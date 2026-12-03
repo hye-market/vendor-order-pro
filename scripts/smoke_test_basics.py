@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""타업체 오더 basics 판매본 화면 시험 (가짜 Supabase 서버 + npm 자료)
+사용: python3 smoke_test_basics.py <make_shop.py --basics 로 만든 폴더> <npm 자료 폴더> [크롬 경로]
+확인: 로그인 → 주문 1건 추가(서버 저장) → 「혜랑이 문의」 주소 → 「PRO 업그레이드」 창·체험 주소 → 개인정보 링크 → 폰 폭 → 콘솔 오류 없음
+"""
+import json, re, sys, time, uuid
+from urllib.parse import urlparse, parse_qs
+from playwright.sync_api import sync_playwright
+
+SHOP_DIR, ASSETS = sys.argv[1], sys.argv[2]
+CHROME = sys.argv[3] if len(sys.argv) > 3 else None
+html = open(f"{SHOP_DIR}/index.html", encoding="utf-8").read()
+REF = re.search(r"https://([a-z0-9]{20})\.supabase\.co", html).group(1)
+NAME = re.search(r'title: "([^"]+)"', html).group(1)
+ORIGIN = "https://shop.test/"
+UID = str(uuid.uuid4())
+DB = {t: [] for t in ["orders", "trash", "customers", "customer_totals", "memos", "product_costs", "sales_archive", "shop_config"]}
+DB["members"] = [{"user_id": UID, "shop_id": "shop1", "role": "owner", "login_id": "boss"}]
+USER = {"id": UID, "email": "boss@liveorder.local", "user_metadata": {}, "aud": "authenticated", "role": "authenticated"}
+LOG = {"rest": [], "errors": []}
+OK, FAIL = [], []
+
+
+def check(name, cond):
+    (OK if cond else FAIL).append(name)
+    print(("  ✔ " if cond else "  ✘ ") + name)
+
+
+def jf(route, body, status=200):
+    route.fulfill(status=status, headers={"content-type": "application/json", "access-control-allow-origin": "*",
+                  "access-control-allow-headers": "*", "access-control-allow-methods": "*",
+                  "access-control-expose-headers": "content-range"}, body=json.dumps(body))
+
+
+def supa(route, req):
+    u = urlparse(req.url); path = u.path; qs = parse_qs(u.query); m = req.method
+    if m == "OPTIONS": return jf(route, {})
+    if path.startswith("/auth/v1/token"):
+        b = json.loads(req.post_data or "{}")
+        if b.get("password") == "goodpass1":
+            return jf(route, {"access_token": "tok", "token_type": "bearer", "expires_in": 3600,
+                              "expires_at": int(time.time()) + 3600, "refresh_token": "r", "user": USER})
+        return jf(route, {"error": "invalid_grant", "msg": "Invalid login credentials", "code": "invalid_credentials"}, 400)
+    if path.startswith("/auth/v1/user"): return jf(route, USER)
+    if path.startswith("/auth/v1/logout"): return route.fulfill(status=204, headers={"access-control-allow-origin": "*"})
+    if path.startswith("/rest/v1/rpc/"):
+        fn = path.rsplit("/", 1)[1]; LOG["rest"].append("rpc:" + fn)
+        if fn == "storage_usage": return jf(route, {"db_bytes": 9_000_000, "orders": len(DB["orders"]), "trash": 0})
+        return jf(route, [])
+    if path.startswith("/realtime"): return jf(route, {})
+    t = path.split("/rest/v1/")[1]
+    LOG["rest"].append(f"{m}:{t}")
+    rows = DB.setdefault(t, [])
+    single = "vnd.pgrst.object" in (req.headers.get("accept") or "")
+    if m in ("GET", "HEAD"):
+        out = [r for r in rows if all(r.get(k) is not None and str(r.get(k)) == v[0].split(".", 1)[1]
+                                       for k, v in qs.items() if v[0].startswith("eq."))]
+        if single: return jf(route, out[0] if out else None) if out else jf(route, {"code": "PGRST116"}, 406)
+        return jf(route, out)
+    if m == "POST":
+        b = json.loads(req.post_data or "[]"); b = b if isinstance(b, list) else [b]
+        for r in b: r.setdefault("id", str(uuid.uuid4())); rows.append(r)
+        return jf(route, b[0] if single else b, 201)
+    if m == "PATCH":
+        b = json.loads(req.post_data or "{}")
+        for r in rows: r.update(b)
+        return jf(route, rows)
+    if m == "DELETE": return jf(route, [])
+    return jf(route, [])
+
+
+def static(route, f, ctype):
+    route.fulfill(status=200, headers={"content-type": ctype, "access-control-allow-origin": "*"}, body=open(f, "rb").read())
+
+
+def handler(route, req):
+    url = req.url
+    if f"{REF}.supabase.co" in url: return supa(route, req)
+    if url.startswith(ORIGIN):
+        f = urlparse(url).path.lstrip("/") or "index.html"
+        try: return static(route, f"{SHOP_DIR}/{f}", "text/html; charset=utf-8")
+        except FileNotFoundError: return route.fulfill(status=404, body="")
+    if "supabase-js@2.119.2/dist/umd/supabase.js" in url:
+        return static(route, f"{ASSETS}/supabase-supabase-js-2.119.2/package/dist/umd/supabase.js", "application/javascript")
+    if "xlsx/0.18.5/xlsx.full.min.js" in url:
+        return static(route, f"{ASSETS}/xlsx-0.18.5/package/dist/xlsx.full.min.js", "application/javascript")
+    return route.fulfill(status=200, headers={"content-type": "text/css"}, body="")   # 글꼴 등
+
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=CHROME) if CHROME else p.chromium.launch()
+    for label, vp in (("컴퓨터", {"width": 1280, "height": 900}), ("폰", {"width": 390, "height": 844})):
+        print(f"[{label}]")
+        ctx = b.new_context(viewport=vp)
+        ctx.route("**/*", handler)
+        pg = ctx.new_page()
+        pg.on("pageerror", lambda e: LOG["errors"].append(str(e)))
+        pg.on("console", lambda m: m.type == "error" and LOG["errors"].append(m.text))
+        pg.goto(ORIGIN + "index.html")
+        pg.wait_for_selector("#lgId")
+        check("로그인 화면에 업체명", NAME in pg.inner_text("#lgTitle"))
+        check("로그인 화면 「혜랑이 문의」", pg.locator("a.lgask").get_attribute("href") == "https://open.kakao.com/o/sGXX5AWi")
+        pg.fill("#lgId", "boss"); pg.fill("#lgPw", "wrongpass"); pg.click("#lgBtn")
+        pg.wait_for_timeout(600)
+        check("틀린 비밀번호 거절", pg.is_visible("#lgId"))
+        pg.fill("#lgPw", "goodpass1"); pg.click("#lgBtn")
+        pg.wait_for_selector("#fName", state="visible", timeout=8000)
+        check("로그인 후 주문 화면", pg.is_visible("#orderForm"))
+        if label == "컴퓨터":
+            n0 = sum(1 for x in LOG["rest"] if x == "POST:orders")
+            pg.fill("#fName", "김손님"); pg.fill("#fProd", "니트"); pg.fill("#fQty", "2"); pg.fill("#fPrice", "15000")
+            pg.click("#fSubmit"); pg.wait_for_timeout(800)
+            check("주문 추가 → 서버 저장", sum(1 for x in LOG["rest"] if x == "POST:orders") == n0 + 1
+                  and any(o.get("customer_name") == "김손님" and o.get("shop_id") == "shop1" for o in DB["orders"]))
+        check("상단 「혜랑이 문의」 주소", pg.get_attribute("#bAsk", "href") == "https://open.kakao.com/o/sGXX5AWi")
+        pg.click("#bUpg"); pg.wait_for_timeout(300)
+        body = pg.inner_text(".modal")
+        check("PRO 업그레이드 창 (택배센터·가계부 안내)", "택배센터" in body and "가계부" in body)
+        check("PRO 체험 링크 = 전체 주소",
+              pg.locator(".modal a.upg").get_attribute("href") == "https://hye-market.github.io/vendor-order-pro/demo/")
+        pg.keyboard.press("Escape")
+        check("개인정보 처리 안내에 업체명", NAME in open(f"{SHOP_DIR}/privacy.html", encoding="utf-8").read())
+        if label == "폰":
+            w = pg.evaluate("document.documentElement.scrollWidth")
+            check("폰 폭에서 가로 넘침 없음", w <= 392)
+        ctx.close()
+    b.close()
+
+# 예상된 것 제외: 틀린 비밀번호 시험의 400, 가짜 서버가 못 여는 실시간(wss) 연결
+errs = [e for e in LOG["errors"] if "favicon" not in e and "status of 400" not in e and "/realtime/v1/websocket" not in e]
+check("콘솔 오류 없음", not errs)
+for e in errs[:5]: print("    오류:", e[:200])
+print(f"\n결과: 통과 {len(OK)} · 실패 {len(FAIL)}")
+sys.exit(1 if FAIL else 0)

@@ -1,4 +1,8 @@
-# 타업체 오더 PRO 틀
+# 타업체 오더 틀 (PRO · basics)
+
+- 판매 안내 페이지: https://hye-market.github.io/vendor-order-pro/sales/ (basics 무료 · PRO 「문의」, 두 체험상점 링크, 오픈카톡 문의)
+- **PRO** = `template/` (가계부 포함) · **basics** = `template-basics/` (무료판, 「혜랑이 문의」·「PRO 업그레이드」 안내 포함)
+- 두 판 모두 **같은 설치 SQL** `sql/new-shop-setup-pro.sql` → basics에서 PRO로 바꿀 때는 파일만 바꾸면 돼요 (데이터·로그인 그대로)
 
 혜마켓 **오더 PRO**(`hye-market/order`)를 바탕으로 만든, 다른 업체용 오더 앱의 기본 틀입니다.
 업체마다 이 틀에 **업체명·Supabase 주소·공개 키**만 넣어서 씁니다. (화면 코드는 하나, 데이터베이스는 업체별로 따로)
@@ -40,8 +44,21 @@ scripts/smoke_test.py       가짜 서버로 화면 시험 (70개 항목, 가계
 
 1. 업체 이메일 Supabase 계정 → 서울 프로젝트 → **Authentication → Users → Add user** (사장 계정, 4자리면 `lo-1234-pin`)
 2. SQL Editor에 `sql/new-shop-setup-pro.sql` 붙여넣고 `SHOP_ID`·`SHOP_NAME`·`OWNER_EMAIL`만 바꿔 Run
-3. `python3 scripts/make_shop.py 업체명 <프로젝트ref> <sb_publishable_키> out/<업체ID>`
-4. 나온 폴더 통째로(`index.html`·`ledger.html`·`privacy.html`·`.github/workflows/keepalive.yml`) `hye-market/<업체ID>-order` 저장소에 올리고 GitHub Pages 켜기 → Actions에서 keepalive 1번 수동 실행
+3. PRO: `python3 scripts/make_shop.py 업체명 <프로젝트ref> <sb_publishable_키> out/<업체ID>`
+   basics: 같은 명령 끝에 `--basics` (index.html·privacy.html만 나와요)
+4. 나온 폴더 통째로(`.github/workflows/keepalive.yml` 포함) `hye-market/<업체ID>-order` 저장소에 올리고 GitHub Pages 켜기 → Actions에서 keepalive 1번 수동 실행
+
+## basics → PRO 업그레이드
+1. 같은 업체로 `make_shop.py ...` (`--basics` 없이) 다시 만들기
+2. 업체 저장소의 `index.html`·`privacy.html`을 바꾸고 `ledger.html`을 더하기 (DB 작업 없음, 로그인 그대로)
+
+## basics 틀 다시 만들기 (체험상점 basics가 바뀌었을 때)
+```bash
+python3 scripts/build_basics.py demo-basics template-basics
+python3 scripts/make_shop.py 테스트상점 abcdefghijklmnopqrst sb_publishable_TEST /tmp/b --basics
+python3 scripts/smoke_test_basics.py /tmp/b <npm 자료 폴더> [크롬 경로]   # 19개 항목
+```
+`build_basics.py`는 체험상점·체험 서버 정보가 하나라도 남으면 멈춰요.
 
 ## 기존 3업체를 PRO로 바꿀 때 (혜 확인 후)
 
