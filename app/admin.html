@@ -91,7 +91,7 @@ input:focus,select:focus{border-color:var(--pink)}
   var URL0 = "https://" + REF + ".supabase.co", APP = "https://orderhye.github.io/app/", KAKAO = "https://pf.kakao.com/_xnwteX";
   var PRICE = { basics: 4900, pro: 9900 };
   var root = document.getElementById("root");
-  var S = { shops: [], usage: null, audit: null, showDemo: false, open: null, added: null };
+  var S = { shops: [], usage: null, audit: null, showDemo: false, open: null, added: null, help: false };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -176,7 +176,8 @@ input:focus,select:focus{border-color:var(--pink)}
     var real = S.shops.filter(function (s) { return !s.demo; }), demo = S.shops.filter(function (s) { return s.demo; });
     var a = S.audit || { ok: true, problems: [] };
     var h = '<header><span class="logo">오더<b>혜</b></span><h1>관리</h1><span class="sp"></span>'
-      + '<button class="btn sm" id="bRef">새로고침</button><button class="btn sm" id="bOut">로그아웃</button></header>';
+      + '<button class="btn sm' + (S.help ? ' pri' : '') + '" id="bHelp">사용법</button><button class="btn sm" id="bRef">새로고침</button><button class="btn sm" id="bOut">로그아웃</button></header>';
+    if (S.help) h += '<div class="card help" id="helpBox" style="margin-bottom:12px">' + helpHTML() + '<div class="btns"><button class="btn sm" id="bHelpX">사용법 닫기</button></div></div>';
     h += '<div class="grid">'
       + stat("사용 중 업체", num(u.shops_hub - u.shops_paused) + "곳", u.shops_paused ? "정지 " + u.shops_paused + "곳" : "정지 없음")
       + stat("이번 달 받을 이용료", won(u.monthly_due), "월정액 업체 합계")
@@ -198,16 +199,21 @@ input:focus,select:focus{border-color:var(--pink)}
       + '<label class="chk"><input type="checkbox" id="cDemo"' + (S.showDemo ? ' checked' : '') + '> 체험상점 ' + demo.length + '개 보기</label></div>';
     h += '<div class="list">' + (real.length ? real.map(shopRow).join("") : '<div class="empty">아직 업체가 없어요. 위에서 첫 업체를 추가해 보세요.</div>')
       + (S.showDemo ? demo.map(shopRow).join("") : '') + '</div>';
-    h += '<div class="row-h"><h2>사용법</h2></div><div class="card help">'
-      + '<b>업체 추가</b> → 업체 이름·코드·아이디·비밀번호 4자리·basics/PRO를 넣으면 바로 쓸 수 있어요. 아래 나오는 안내 문구를 카톡으로 보내면 끝.<br>'
-      + '<b>업체는</b> ' + esc(APP) + ' 에서 아이디·비밀번호로 로그인하면 자기 가게 화면이 열려요 (업체 코드 없음).<br>'
-      + '<b>PRO 전환·basics로</b> → 업체 「관리」에서 바꾸면 업체가 다음에 앱을 열 때 바로 바뀌어요. 데이터는 그대로.<br>'
-      + '<b>정지</b> → 이용료 미납 시. 업체 화면이 「잠시 멈춰 있어요」로 바뀌고 서버도 데이터를 내주지 않아요. 다시 열면 그대로 이어져요.<br>'
-      + '<b>비밀번호 새로 만들기</b> → 업체가 비밀번호를 잊었을 때. 예전 기기는 다시 로그인해야 해요.<br>'
-      + '<b>서버 공간</b>이 70%를 넘거나 하루 100건 업체가 3곳 이상이면 유료(Pro) 서버로 옮길 때예요 — Claude에게 말해 주세요.<br>'
-      + '<b>기존 3업체</b>(토마토·찌누네·러브유어룩)는 각자 서버를 쓰고 있어서 이 목록에 없어요 (업체 코드 주소 그대로).</div>';
     root.innerHTML = '<div class="wrap">' + h + '</div>';
     bind();
+  }
+  function helpHTML() {
+    return '<b style="font-size:15px">오더혜 관리 사용법</b><br>'
+      + '<b>① 업체 추가</b> → 업체 이름·업체 코드(영문)·아이디(비우면 코드)·비밀번호 4자리(자동으로 만들어져요)·basics/PRO·월정액/무료를 넣고 「업체 추가」. 아래 나오는 <b>카톡 안내 문구를 복사</b>해서 업체에 보내면 끝이에요.<br>'
+      + '<b>② 업체는</b> ' + esc(APP) + ' 에서 아이디·비밀번호로 로그인하면 자기 가게 화면이 열려요 (업체 코드·가입 없음).<br>'
+      + '<b>③ PRO 전환·basics로</b> → 업체 「관리」 → 판 바꾸고 「저장」. 업체가 다음에 앱을 열 때 바로 바뀌어요. 데이터는 그대로예요.<br>'
+      + '<b>④ 정지 / 다시 열기</b> → 이용료 미납이면 「관리」 → 상태 「정지」. 업체 화면이 「잠시 멈춰 있어요」로 바뀌고 서버도 데이터를 내주지 않아요. 입금되면 「사용」으로 저장하면 그대로 이어져요.<br>'
+      + '<b>⑤ 이용료 기록</b> → 「관리」의 「이용료 낸 기간」·메모에 적어 두면 목록에 보여요. 위쪽 「이번 달 받을 이용료」는 월정액·사용 중 업체 합계예요.<br>'
+      + '<b>⑥ 비밀번호 새로 만들기</b> → 업체가 비밀번호를 잊었을 때. 새 4자리가 나오면 업체에 알려 주세요. 예전 기기는 다시 로그인해야 해요.<br>'
+      + '<b>⑦ 내려받기</b> → 「전체 내려받기」·「이 업체 내려받기」로 데이터 파일(.json)을 혜 기기에 보관해요. 서버는 매일 새벽 3시 17분에 자동 백업도 해요(14일).<br>'
+      + '<b>⑧ 보안 점검</b> → 초록이면 다른 업체 데이터를 서로 볼 수 없게 잠겨 있다는 뜻이에요. 빨강이면 Claude에게 「보안 점검 확인해 줘」.<br>'
+      + '<b>⑨ 서버 공간</b> → 70%를 넘거나 하루 100건 업체가 3곳 이상이면 유료(Pro) 서버로 옮길 때예요. Claude에게 말해 주세요. (앱은 「바뀐 주문만」 받아서 데이터를 아껴 써요)<br>'
+      + '<b>⑩ 기존 3업체</b>(토마토·찌누네·러브유어룩)는 각자 서버라 이 목록에 없어요. 예전 주소(?s=업체코드) 그대로예요.';
   }
   function stat(k, v, s) { return '<div class="stat"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div><div class="s">' + esc(s) + '</div></div>'; }
   function seg(name, opts, cur) {
@@ -267,6 +273,8 @@ input:focus,select:focus{border-color:var(--pink)}
     else toast("길게 눌러 복사해 주세요");
   }
   function bind() {
+    $("bHelp").onclick = function () { S.help = !S.help; render(); if (S.help) window.scrollTo(0, 0); };
+    if ($("bHelpX")) $("bHelpX").onclick = function () { S.help = false; render(); };
     $("bRef").onclick = function () { load().then(function () { toast("새로고침했어요"); }); };
     $("bOut").onclick = logout;
     $("cDemo").onchange = function () { S.showDemo = this.checked; render(); };

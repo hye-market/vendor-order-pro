@@ -234,4 +234,16 @@ grant select on public.shops, public.members, public.shop_config, public.orders,
   public.live_order_items to service_role;
 -- select cron.schedule('hub-backup-daily', '17 18 * * *', $$select public.ai_fn_call('hub-backup')$$);   -- 03:17 한국 (한 번만)
 
+-- 8) 바뀐 주문만 받기(전송량 아끼기): 주문마다 서버 시각(ms) 자동 기록
+alter table public.orders add column if not exists updated_at bigint;
+update public.orders set updated_at = coalesce(nullif(created_at, 0), (extract(epoch from now()) * 1000)::bigint) where updated_at is null;
+alter table public.orders alter column updated_at set default (extract(epoch from clock_timestamp()) * 1000)::bigint;
+create or replace function public.orders_touch_updated_at() returns trigger language plpgsql set search_path = public as $$
+begin new.updated_at := (extract(epoch from clock_timestamp()) * 1000)::bigint; return new; end $$;
+revoke all on function public.orders_touch_updated_at() from public, anon, authenticated;
+drop trigger if exists orders_touch_updated_at on public.orders;
+create trigger orders_touch_updated_at before insert or update on public.orders for each row execute function public.orders_touch_updated_at();
+create index if not exists orders_shop_updated_idx on public.orders (shop_id, updated_at);
+create index if not exists orders_shop_date_idx on public.orders (shop_id, date);
+
 notify pgrst, 'reload schema';

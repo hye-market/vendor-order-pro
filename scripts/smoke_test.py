@@ -35,6 +35,7 @@ def match(row, qs):
         if op == "gte" and not (str(cell) >= val): return False
         if op == "lt" and not (str(cell) < val): return False
         if op == "lte" and not (str(cell) <= val): return False
+        if op == "gt" and not (float(cell or 0) > float(val)): return False
     return True
 
 def supa(route, req):
@@ -65,7 +66,7 @@ def supa(route, req):
             return fulfill_json(route, [{"d": k[0], "pay": k[1], "amount": v[0], "n": v[1]} for k, v in sorted(agg.items())])
         if fn == "storage_usage": return fulfill_json(route, {"db_bytes": 1000000, "orders": len(DB["orders"]), "trash": 0})
         return fulfill_json(route, [])
-    t = path.rsplit("/", 1)[1]; LOG["rest"].append(f"{m}:{t}")
+    t = path.rsplit("/", 1)[1]; LOG["rest"].append(f"{m}:{t}" + (":delta" if "updated_at" in qs else "") + (":ids" if qs.get("select") == ["id"] and m == "GET" else ""))
     single = "vnd.pgrst.object" in (req.headers.get("accept") or "")
     if t == "members":
         row = {"shop_id": "ztest", "role": "owner", "login_id": "boss"}
@@ -73,6 +74,9 @@ def supa(route, req):
     if t == "shops":
         return fulfill_json(route, [{"id": "ztest", "name": "테스트상점"}])
     rows = DB.setdefault(t, [])
+    if m == "HEAD":   # 개수만 (바뀐 주문만 받기 — 지운 주문 확인)
+        n = len([r for r in rows if match(r, qs)])
+        return route.fulfill(status=200, headers={"content-range": f"*/{n}", "access-control-allow-origin": "*", "access-control-expose-headers": "content-range"}, body="")
     if m == "GET":
         res = [r for r in rows if match(r, qs)]
         if single: return fulfill_json(route, res[0] if res else None) if res else fulfill_json(route, {"code": "PGRST116", "message": "0 rows"}, 406)
@@ -83,6 +87,7 @@ def supa(route, req):
         out = []
         for r in b:
             r = dict(r); r.setdefault("shop_id", "ztest")
+            if t == "orders": r["updated_at"] = int(time.time() * 1000)
             if pk == "id" and not r.get("id"): r["id"] = str(uuid.uuid4())
             ex = next((x for x in rows if x.get(pk) == r.get(pk)), None)
             if ex: ex.update(r); out.append(ex)
@@ -91,7 +96,9 @@ def supa(route, req):
     if m == "PATCH":
         b = json.loads(req.post_data or "{}"); out = []
         for r in rows:
-            if match(r, qs): r.update(b); out.append(r)
+            if match(r, qs):
+                r.update(b); out.append(r)
+                if t == "orders": r["updated_at"] = int(time.time() * 1000)
         return fulfill_json(route, out)
     if m == "DELETE":
         keep = [r for r in rows if not match(r, qs)]; gone = [r for r in rows if match(r, qs)]; DB[t] = keep
@@ -158,6 +165,23 @@ with sync_playwright() as p:
         check(f"[{label}] 주문 저장", any(o.get("customer_name") == ("김민수" if label == "PC" else "이영희") for o in DB["orders"]), DB["orders"][-1:] )
         body = page.inner_text("#app")
         check(f"[{label}] 주문이 화면에 보임", ("김민수" if label == "PC" else "이영희") in body)
+        if label == "PC":
+            # 바뀐 주문만 받기: 다른 기기에서 넣고·고치고·지운 주문이 「바뀐 것만」 받아서 맞춰져요
+            back = """() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); document.dispatchEvent(new Event('visibilitychange'));
+              const real = Date.now; Date.now = () => real() + 120000;
+              Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' }); document.dispatchEvent(new Event('visibilitychange'));
+              setTimeout(() => { Date.now = real; }, 3000); }"""
+            today = DB["orders"][-1]["date"]
+            DB["orders"].append({"id": str(uuid.uuid4()), "shop_id": "ztest", "date": today, "customer_name": "다른기기손님", "product_number": "니트", "size": "", "quantity": 1,
+                                 "unit_price": 9000, "is_paid": False, "is_card": False, "created_at": int(time.time() * 1000), "channel": "", "ship": 0, "updated_at": int(time.time() * 1000)})
+            n0 = len(LOG["rest"]); page.evaluate(back); page.wait_for_timeout(1500)
+            got = LOG["rest"][n0:]
+            check("바뀐 주문만 받기: 다른 기기 주문이 보임", "다른기기손님" in page.inner_text("#app"), got)
+            check("바뀐 주문만 받기: 전체가 아니라 바뀐 것만 요청", "GET:orders:delta" in got and "GET:orders" not in got, got)
+            DB["orders"] = [o for o in DB["orders"] if o["customer_name"] != "다른기기손님"]
+            n0 = len(LOG["rest"]); page.evaluate(back); page.wait_for_timeout(1500)
+            got = LOG["rest"][n0:]
+            check("바뀐 주문만 받기: 다른 기기에서 지운 주문이 사라짐", "다른기기손님" not in page.inner_text("#app") and "GET:orders:ids" in got, got)
         check(f"[{label}] 묶음 줄에 공구 버튼 없음", page.locator("[data-act=ggroup]").count() == 0)
         check(f"[{label}] 킵 버튼 있음", page.locator("[data-act=gkeep], [data-act=keep]").count() > 0 or "킵" in body)
         check(f"[{label}] 공구 고객 칸 없음", page.locator(".fl-group").count() == 0)

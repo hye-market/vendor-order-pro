@@ -7,7 +7,7 @@
 <script>/* 다른 사이트 안에 몰래 넣어 띄우는 것(클릭재킹) 막기 */if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location = window.self.location.href; } catch (e) {} }</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google" content="notranslate">
-<meta name="app-build" content="2612032041">
+<meta name="app-build" content="2612040044">
 <meta name="app-version" content="PRO 1.1">
 <title>__SHOP_NAME__ 오더 PRO</title>
 <script>try{if(/^#(parcel|택배)$/.test(decodeURIComponent(location.hash))){document.documentElement.classList.add("pc-only");document.title="__SHOP_NAME__ 택배센터 PRO";}}catch(e){}</script>
@@ -736,7 +736,7 @@ body:not(.light) .pc-tag.ok{background:rgba(52,165,111,.16);color:#6fd19f}
   </div>
 
 </main>
-<footer class="pvfoot"><span class="madeby">by 오더혜</span><span class="muted" style="display:block;font-size:11px;margin-bottom:4px">오더 PRO 1.1 · 2612032041</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
+<footer class="pvfoot"><span class="madeby">by 오더혜</span><span class="muted" style="display:block;font-size:11px;margin-bottom:4px">오더 PRO 1.1 · 2612040044</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
 </div>
 
 <div id="toasts"></div>
@@ -853,11 +853,52 @@ async function ensureAllLoaded(reason) {
   finally { busy(null); }
 }
 const chunk = (arr, n) => { const o = []; for (let i = 0; i < arr.length; i += n) o.push(arr.slice(i, i + n)); return o; };
+/* ───────── 바뀐 주문만 받기 (전송량 아끼기) ─────────
+   서버가 주문마다 「바뀐 시각(updated_at)」을 적어 둬요 → 다시 맞출 때는 그 뒤에 바뀐 주문만 받아요.
+   지운 주문은 개수로 확인하고, 다를 때만 번호(id)만 받아서 맞춰요.
+   예전 서버(이 칸이 없는 곳)는 지금처럼 전체를 받아요. 처음 열 때·기간을 바꿀 때는 언제나 전체. */
+const DELTA = { at: 0, off: false, run: null };
+function syncMark(raw) {
+  if (raw.length && !("updated_at" in raw[0])) { DELTA.off = true; return; }
+  let m = 0; for (const r of raw) { const u = Number(r.updated_at) || 0; if (u > m) m = u; }
+  DELTA.at = m || 1;
+}
+function deltaOrders() {
+  if (DELTA.off || !DELTA.at) return loaders.orders();
+  if (DELTA.run) return DELTA.run;
+  DELTA.run = (async () => {
+    const cut = S.allLoaded ? null : S.cutoff;
+    const inRange = (qq) => (cut ? qq.gte("date", cut) : qq);
+    let rows;
+    try { rows = await selectAll("orders", "updated_at", (qq) => inRange(qq.gt("updated_at", DELTA.at - 30000))); }
+    catch (e) { if (e && (e.code === "42703" || /updated_at/.test(e.message || ""))) { DELTA.off = true; return loaders.orders(); } throw e; }
+    let m = DELTA.at, changed = false;
+    const idx = new Map(S.orders.map((o, i) => [o.id, i]));
+    for (const r of rows) {
+      const u = Number(r.updated_at) || 0; if (u > m) m = u;
+      const n = fromOrder(r); const i = idx.get(n.id);
+      if (i == null) { idx.set(n.id, S.orders.length); S.orders.push(n); changed = true; }
+      else { const c = S.orders[i]; if (JSON.stringify(c) !== JSON.stringify({ ...c, ...n })) { Object.assign(c, n); changed = true; } }
+    }
+    const { count, error } = await inRange(sb.from("orders").select("id", { count: "exact", head: true }));
+    if (error) throw error;
+    if (count !== S.orders.length) {
+      const ids = new Set();
+      for (let from = 0; ; from += 1000) { const d = await q(inRange(sb.from("orders").select("id")).order("id").range(from, from + 999)); (d || []).forEach((r) => ids.add(r.id)); if (!d || d.length < 1000) break; }
+      S.orders = S.orders.filter((o) => ids.has(o.id)); changed = true;
+      if (S.orders.length !== ids.size) return loaders.orders();   // 서버에만 있는 주문이 있으면 전체로 맞춰요
+    }
+    DELTA.at = m;
+    if (changed) { S.orders = S.orders.slice(); if (typeof loadYearUnpaid === "function") loadYearUnpaid(); if (typeof loadProdOlder === "function") loadProdOlder(); }
+  })().finally(() => { DELTA.run = null; });
+  return DELTA.run;
+}
 const loaders = {
   orders: async () => {
     const cut = S.allLoaded ? null : rangeCutoff();
     S.cutoff = cut;
-    S.orders = (await selectAll("orders", "created_at", cut ? (qq) => qq.gte("date", cut) : null)).map(fromOrder);
+    const raw = await selectAll("orders", "created_at", cut ? (qq) => qq.gte("date", cut) : null);
+    S.orders = raw.map(fromOrder); syncMark(raw);
     // 불러오지 않은 지난 주문은 서버에서 고객별 합계만 받아와요 (총 누적 합계가 정확하도록)
     const older = {}; let olderCount = 0;
     if (cut) {
@@ -879,7 +920,7 @@ const TABLES = Object.keys(loaders);
 const W = { dirty: new Set(), t: null };
 function touch(...tables) {
   tables.forEach((t) => W.dirty.add(t)); clearTimeout(W.t);
-  W.t = setTimeout(async () => { const ts = [...W.dirty]; W.dirty.clear(); try { await Promise.all(ts.map((t) => loaders[t]())); } catch (e) { console.error(e); } render(); }, 250);
+  W.t = setTimeout(async () => { const ts = [...W.dirty]; W.dirty.clear(); try { await Promise.all(ts.map((t) => (t === "orders" ? deltaOrders() : loaders[t]()))); } catch (e) { console.error(e); } render(); }, 250);
 }
 /* 주문 한 건이 바뀔 때마다 전체 주문을 다시 받지 않아요.
    · 내 기기에서 바꾼 것: 화면에 바로 반영 → 2.5초 뒤 합계(누적 미입금·저장공간)만 새로
@@ -892,7 +933,7 @@ function softSync() {
 }
 async function quietReload() {
   if (document.visibilityState !== "visible" || S.editingId) { SOFT.full = setTimeout(quietReload, 60000); return; }
-  try { await loaders.orders(); render(); } catch (e) { console.warn(e); }
+  try { await deltaOrders(); render(); } catch (e) { console.warn(e); }
 }
 function applyOrderEvent(p) {
   if (!p || !p.eventType) { touch("orders"); return; }
@@ -2496,6 +2537,7 @@ const HELP = [
     ["오더혜 문의", "위쪽 노란 「오더혜 문의」를 누르면 오더혜 카카오톡 채널이 열려요. 쓰다가 궁금한 점이나 오류가 있으면 편하게 물어봐요. 화면 맨 아래 「오더 PRO 1.1」 같은 버전 번호를 함께 알려 주면 더 빨리 도와드려요."],
     ["앱 주소·로그인", "오더혜는 모든 업체가 같은 앱을 써요. 주소 orderhye.github.io/app/ 에서 오더혜가 보내 준 아이디·비밀번호로 로그인하면 우리 가게가 바로 열려요 (업체 코드 없어도 돼요). 폰은 주소를 연 뒤 공유 → 「홈 화면에 추가」 하면 앱처럼 열려요. 컴퓨터·태블릿도 같은 주소예요. 예전부터 「?s=업체코드」 주소로 쓰던 업체는 그 주소 그대로 쓰면 돼요."],
     ["모든 기기 공통", "한 번 로그인하면 계속 로그인돼 있어요. 폰에서는 공유 버튼 → 「홈 화면에 추가」를 하면 「오더 PRO」 앱처럼 바로 열려요. 새 버전이 배포되면 화면 아래에 「새 버전이 나왔어요 · 새로고침」 알림이 떠요. 누르면 바로 최신 화면으로 바뀌어요."],
+    ["여러 기기 같이 쓰기", "폰·컴퓨터·태블릿에서 같이 써도 돼요. 다른 기기에서 넣은 주문은 실시간으로 바로 보이고, 잠깐 다른 앱을 보다 돌아오면 그사이 「바뀐 주문만」 받아서 맞춰요. 그래서 주문이 많아도 빠르고 데이터도 적게 써요. 1분 안에 돌아오면(카톡 보내고 오기 등) 다시 받지 않아요."],
   ] },
 ];
 function openHelp() {

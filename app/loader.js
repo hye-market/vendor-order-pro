@@ -99,7 +99,14 @@
       + '<button class="hm-btn" id="hbBtn" type="submit">로그인</button></form>'
       + '<p class="hm-err" id="hbErr">' + (msg ? esc(msg) : "") + '</p>'
       + '<a class="hm-ask" href="' + KAKAO + '" target="_blank" rel="noopener">💬 아이디를 모르면 오더혜 문의</a>'
-      + '<a class="hm-link" href="./?code=1">업체 코드로 들어가기 (기존 업체)</a></div>');
+      + '<a class="hm-link" href="./?code=1">업체 코드로 들어가기 (기존 업체)</a>'
+      + '<details class="hm-help"><summary>사용법</summary><ol>'
+      + '<li>오더혜가 카톡으로 보내 준 <b>아이디·비밀번호</b>를 넣고 로그인해요. 우리 가게 화면이 바로 열려요.</li>'
+      + '<li>폰은 이 주소를 연 뒤 공유 버튼 → 「홈 화면에 추가」 하면 앱처럼 열려요. 컴퓨터·태블릿도 같은 주소예요.</li>'
+      + '<li>한 번 로그인하면 계속 로그인돼 있어요. 주문 입력·입금 체크 등 자세한 사용법은 로그인 후 위쪽 「사용법」에 있어요.</li>'
+      + '<li>비밀번호를 잊었거나 아이디가 없으면 「오더혜 문의」(카카오톡)로 알려 주세요.</li>'
+      + '<li>예전부터 「?s=업체코드」 주소로 쓰던 업체는 그 주소 그대로 쓰거나 「업체 코드로 들어가기」를 눌러요.</li>'
+      + '</ol></details></div>');
     var f = document.getElementById("hbForm"), id = document.getElementById("hbId"), pw = document.getElementById("hbPw"), btn = document.getElementById("hbBtn"), err = document.getElementById("hbErr");
     (prefill ? pw : id).focus();
     f.onsubmit = function (e) {
