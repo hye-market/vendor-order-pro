@@ -7,7 +7,7 @@
 <script>/* 다른 사이트 안에 몰래 넣어 띄우는 것(클릭재킹) 막기 */if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location = window.self.location.href; } catch (e) {} }</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google" content="notranslate">
-<meta name="app-build" content="2612032032">
+<meta name="app-build" content="2612032041">
 <meta name="app-version" content="PRO 1.1">
 <title>__SHOP_NAME__ 오더 PRO</title>
 <script>try{if(/^#(parcel|택배)$/.test(decodeURIComponent(location.hash))){document.documentElement.classList.add("pc-only");document.title="__SHOP_NAME__ 택배센터 PRO";}}catch(e){}</script>
@@ -413,11 +413,13 @@ html.pc-only header,html.pc-only #app{display:none!important}
 .chtr-h{gap:8px;flex-wrap:wrap}
 .chsvg{width:100%;max-width:900px;height:auto;display:block}.chsvg text{font-size:10.5px;fill:var(--muted);font-variant-numeric:tabular-nums}.chsvg text.cv{fill:var(--text);font-weight:600;font-size:10.5px}.chsvg text.cl{fill:var(--primary);font-weight:700}
 .chsvg .cbar:hover rect:not([fill="transparent"]){opacity:.82}.chsvg .cbar.cur rect[fill="transparent"]{fill:color-mix(in srgb,var(--primary) 6%,transparent)}
-.chgrid{display:flex;flex-direction:column;gap:12px}
+.chgrid{display:flex;flex-direction:column;gap:12px}.chcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.chleg span[data-act]{cursor:pointer;border-radius:6px;padding:2px 4px;margin:-2px -4px}.chleg span[data-act]:hover{background:var(--card2)}
+.dseg .pmb{height:24px;font-size:11px;padding:0 8px}.dempty{display:grid;place-items:center;border-radius:50%;border:2px dashed var(--border);font-size:11.5px;text-align:center}
 @media(min-width:1100px){.chgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}}
 .chbody.side{display:flex;align-items:center;gap:24px}.chbody.side .chsvg{flex:1 1 auto;min-width:0}
 .chbody:not(.side){display:grid;gap:8px;justify-items:center}.chbody:not(.side) .chsvg{justify-self:stretch}
-.dwrap{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}.dwrap small{font-size:11px}
+.dwrap{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none;max-width:190px;text-align:center}.dwrap small{font-size:11px;line-height:1.35}
 .donut .dv{font-size:15px;font-weight:800;fill:var(--text);font-variant-numeric:tabular-nums}.donut .dl{font-size:10.5px;fill:var(--muted)}
 .donut circle[stroke-dasharray]:hover{stroke-width:24}
 .chtr.folded{gap:6px}
@@ -717,8 +719,8 @@ body:not(.light) .pc-tag.ok{background:rgba(52,165,111,.16);color:#6fd19f}
   <div id="topPanels"></div>
   <div class="chgrid">
   <section class="card pad" id="chPanel"></section>
+  <div class="chcol">
   <section class="card pad chart" id="chartPanel"></section>
-  </div>
   <section class="card pad" id="costPanel">
     <div class="row between"><h2 class="ttl">상품 원가표 <span class="muted" style="font-size:11.5px;font-weight:400">등록하면 순이익이 더 정확해져요</span></h2>
       <div class="row" style="gap:6px"><button class="btn sm w" id="bCostImport" type="button"><span class="always" style="display:inline"><i class="ic ic-inbox"></i>엑셀로 올리기</span></button><button class="btn sm" id="bCostExport" type="button"><span class="always" style="display:inline"><i class="ic ic-down"></i>엑셀 양식·받기</span></button></div></div>
@@ -730,8 +732,11 @@ body:not(.light) .pc-tag.ok{background:rgba(52,165,111,.16);color:#6fd19f}
     <div id="costMissing"></div>
     <div id="costList"></div>
   </section>
+  </div>
+  </div>
+
 </main>
-<footer class="pvfoot"><span class="madeby">by 오더혜</span><span class="muted" style="display:block;font-size:11px;margin-bottom:4px">오더 PRO 1.1 · 2612032032</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
+<footer class="pvfoot"><span class="madeby">by 오더혜</span><span class="muted" style="display:block;font-size:11px;margin-bottom:4px">오더 PRO 1.1 · 2612032041</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
 </div>
 
 <div id="toasts"></div>
@@ -1781,10 +1786,52 @@ const foldSet = (k, v) => { try { localStorage.setItem("ho-fold-" + k, v ? "1" :
 function donutSVG(parts, size) {
   const tot = parts.reduce((a, p) => a + Math.max(0, p.v), 0); if (!tot) return "";
   const R0 = size / 2, r = R0 - 12, C = 2 * Math.PI * r; let acc = 0, segs = "";
-  parts.filter((p) => p.v > 0).forEach((p) => { const len = (p.v / tot) * C; segs += `<circle cx="${R0}" cy="${R0}" r="${r.toFixed(1)}" fill="none" stroke="${p.c}" stroke-width="20" stroke-dasharray="${Math.max(0, len - (parts.length > 1 ? 1.5 : 0)).toFixed(2)} ${(C - len + (parts.length > 1 ? 1.5 : 0)).toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}" transform="rotate(-90 ${R0} ${R0})"><title>${esc(p.k)} ${won(p.v)} · ${Math.round((p.v / tot) * 100)}%</title></circle>`; acc += len; });
+  parts.filter((p) => p.v > 0).forEach((p) => { const len = (p.v / tot) * C; segs += `<circle data-act="chpick" data-ch="${esc(p.k)}" style="cursor:pointer" cx="${R0}" cy="${R0}" r="${r.toFixed(1)}" fill="none" stroke="${p.c}" stroke-width="20" stroke-dasharray="${Math.max(0, len - (parts.length > 1 ? 1.5 : 0)).toFixed(2)} ${(C - len + (parts.length > 1 ? 1.5 : 0)).toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}" transform="rotate(-90 ${R0} ${R0})"><title>${esc(p.k)} ${won(p.v)} · ${Math.round((p.v / tot) * 100)}% — 누르면 이 채널 주문만 보기</title></circle>`; acc += len; });
   const top = parts.slice().sort((a, b) => b.v - a.v)[0];
   const sh = (v) => (v >= 100000000 ? (v / 100000000).toFixed(1).replace(/\.0$/, "") + "억" : v >= 10000 ? Math.round(v / 10000).toLocaleString() + "만" : v.toLocaleString());
   return `<svg class="donut" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="채널별 비율 원그래프"><circle cx="${R0}" cy="${R0}" r="${r.toFixed(1)}" fill="none" stroke="var(--border)" stroke-width="20"/>${segs}<text x="${R0}" y="${R0 - 3}" text-anchor="middle" class="dv">${sh(tot)}</text><text x="${R0}" y="${R0 + 13}" text-anchor="middle" class="dl">${esc(top.k)} ${Math.round((top.v / tot) * 100)}%</text></svg>`;
+}
+// 🍩 조각·색 표 누르면 → 주문 리스트를 그 채널만 (다시 누르면 전체)
+function pickChannel(ch) {
+  const on = S.chFilter !== ch; S.chFilter = on ? ch : ""; const cf = $("#chFilter"); if (cf) cf.value = S.chFilter; S.tableLimit = 0; render();
+  toast(on ? `📡 ${ch} 주문만 보여요 — 같은 조각을 다시 누르거나 「전체 채널」로 돌아가요` : "전체 채널로 돌아왔어요");
+  if (on) setTimeout(() => { const t = $("#tableCard"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 120);
+}
+// 🖼 채널 그래프 → 이미지(PNG) 저장·공유: 화면 색·글자를 그대로 그림에 옮겨요
+function svgSnap(svg) {
+  const c = svg.cloneNode(true), a = [svg, ...svg.querySelectorAll("*")], b = [c, ...c.querySelectorAll("*")];
+  a.forEach((el, i) => { const cs = getComputedStyle(el); const st = ["fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-dashoffset", "stroke-opacity", "fill-opacity", "opacity", "font-size", "font-weight"].map((k) => `${k}:${cs.getPropertyValue(k)}`).join(";"); b[i].setAttribute("style", st + ";font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif"); b[i].removeAttribute("class"); });
+  const r = svg.getBoundingClientRect(); c.setAttribute("width", r.width); c.setAttribute("height", r.height); c.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok({ im, w: r.width, h: r.height }); im.onerror = no; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(c)); });
+}
+async function chartImage() {
+  const box = $("#chTrend"); if (!box) return toast("그래프를 먼저 펼쳐 주세요", "warn");
+  try {
+    busy("이미지 만드는 중");
+    const bar = box.querySelector(".chsvg"), dn = box.querySelector(".donut");
+    const [bi, di] = await Promise.all([svgSnap(bar), dn ? svgSnap(dn) : null]);
+    const cs = getComputedStyle(document.body), bg = getComputedStyle($("#chPanel")).backgroundColor || "#fff", fg = cs.color, mu = getComputedStyle(box.querySelector(".muted") || document.body).color;
+    const P = 28, gap = 28, W = Math.max(720, Math.round(P * 2 + bi.w + (di ? gap + di.w : 0))), title = box.querySelector(".chtr-h .ttl").textContent.trim(), yoy = [...box.querySelectorAll(".yoyrow .yoy")].map((e) => e.innerText.replace(/\s+/g, " ").trim()).join("   ·   ");
+    const legs = [...box.querySelectorAll(".chleg > span")].map((sp) => ({ c: getComputedStyle(sp.querySelector("i")).backgroundColor, t: sp.innerText.replace(/\s+/g, " ").trim() }));
+    const H = Math.round(P + 34 + 26 + Math.max(bi.h, di ? di.h : 0) + 18 + legs.length * 24 + 36 + P);
+    const cv = document.createElement("canvas"), k = 2; cv.width = W * k; cv.height = H * k; const g = cv.getContext("2d"); g.scale(k, k);
+    const F = (w, z) => `${w} ${z}px Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--primary") || fg; g.fillRect(P, P + 6, 4, 20);
+    g.fillStyle = fg; g.font = F(800, 20); g.fillText(title, P + 12, P + 23);
+    g.font = F(500, 13); g.fillStyle = mu; g.textAlign = "right"; g.fillText(`${(S.config.storeName || "").trim() || "오더혜"} · ${toFull(new Date())}`, W - P, P + 22); g.textAlign = "left";
+    g.font = F(600, 13); g.fillStyle = fg; g.fillText(yoy.replace(/\s+/g, " ").trim(), P, P + 52);
+    const top = P + 66; g.drawImage(bi.im, P, top, bi.w, bi.h); if (di) g.drawImage(di.im, P + bi.w + gap, top + Math.max(0, (bi.h - di.h) / 2), di.w, di.h);
+    let y = top + Math.max(bi.h, di ? di.h : 0) + 28; g.font = F(600, 13);
+    legs.forEach((l) => { g.fillStyle = l.c; g.fillRect(P, y - 10, 11, 11); g.fillStyle = fg; g.fillText(l.t, P + 18, y); y += 24; });
+    g.font = F(500, 11.5); g.fillStyle = mu; g.fillText("by 오더혜", P, H - P + 6);
+    const blob = await new Promise((ok) => cv.toBlob(ok, "image/png")); const name = `채널매출_${title.replace(/\s+/g, "_")}_${toFull(new Date())}.png`;
+    busy(null);
+    const file = new File([blob], name, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { try { await navigator.share({ files: [file], title }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    toast("🖼 그래프 이미지를 저장했어요 — 카톡에 사진으로 보내면 돼요");
+  } catch (e) { busy(null); console.warn(e); toast("이미지를 만들지 못했어요. 잠시 후 다시 해 주세요", "warn"); }
 }
 function stackSVG(cols, chans, label, avg) {
   // 그래프 크기 = 실제 칸 너비(1칸=1px)라서 글자가 커지지 않아요 · 높이는 낮게 고정
@@ -1831,15 +1878,21 @@ function chTrendHTML() {
   const sumBy = {}; cols.forEach((c) => chans.forEach((ch) => { sumBy[ch] = (sumBy[ch] || 0) + (c.v[ch] || 0); })); const all = Object.values(sumBy).reduce((a, b) => a + b, 0) || 1;
   const yi = years.indexOf(yy);
   const head = `<div class="row between chtr-h"><h3 class="ttl" style="font-size:14px;margin:0">${title} 채널 매출</h3><span class="row" style="gap:6px;flex-wrap:nowrap">${view === "m" ? `<span class="oseg"><button type="button" class="pmb" data-act="chyear" data-d="-1" ${yi > 0 ? "" : "disabled"} aria-label="이전 해">‹</button><button type="button" class="pmb on" style="pointer-events:none">20${p2(yy)}</button><button type="button" class="pmb" data-act="chyear" data-d="1" ${yi < years.length - 1 ? "" : "disabled"} aria-label="다음 해">›</button></span>` : ""}<span class="oseg"><button type="button" class="pmb${view === "m" ? " on" : ""}" data-act="chview" data-v="m">월별</button><button type="button" class="pmb${view === "y" ? " on" : ""}" data-act="chview" data-v="y">연도별</button></span></span></div>`;
-  const legend = `<div class="chleg">${chans.map((ch, k) => `<span><i style="background:${chColor(ch)}"></i>${esc(ch)} <b>${won(sumBy[ch] || 0)}</b> <small class="muted">${Math.round(((sumBy[ch] || 0) / all) * 100)}%</small></span>`).join("")}</div>`;
+  const legend = `<div class="chleg">${chans.map((ch, k) => `<span data-act="chpick" data-ch="${esc(ch)}" role="button" tabindex="0" title="${esc(ch)} 주문만 보기"><i style="background:${chColor(ch)}"></i>${esc(ch)} <b>${won(sumBy[ch] || 0)}</b> <small class="muted">${Math.round(((sumBy[ch] || 0) / all) * 100)}%</small></span>`).join("")}</div>`;
   const note = S.chOlderOK === false && S.cutoff ? `<div class="muted" style="font-size:11.5px">불러오지 않은 ${esc(S.cutoff)} 이전 주문은 빠져 있어요 — 아래 「이번만 전체 불러오기」를 누르면 함께 보여요</div>` : `<div class="muted" style="font-size:11.5px">막대에 손가락/마우스를 올리면 채널별 금액이 보여요</div>`;
   const fold = foldGet("ch");
-  const foldBtn = `<button type="button" class="btn sm ghost" data-act="chfold" aria-expanded="${!fold}" title="${fold ? "그래프 펼치기" : "그래프 접기 (합계 한 줄만)"}">${fold ? "펼치기 ▾" : "접기 ▴"}</button>`;
+  const imgBtn = fold ? "" : `<button type="button" class="btn sm ghost" data-act="chimg" title="이 그래프를 이미지로 저장·공유 (월말 결산 보고용)"><span class="always" style="display:inline">🖼 이미지</span></button>`;
+  const foldBtn = imgBtn + `<button type="button" class="btn sm ghost" data-act="chfold" aria-expanded="${!fold}" title="${fold ? "그래프 펼치기" : "그래프 접기 (합계 한 줄만)"}">${fold ? "펼치기 ▾" : "접기 ▴"}</button>`;
   const head2 = head.replace('<span class="row" style="gap:6px;flex-wrap:nowrap">', `<span class="row" style="gap:6px;flex-wrap:nowrap">${fold ? "" : ""}`).replace(/<\/span><\/div>$/, `${foldBtn}</span></div>`);
   if (fold) return `<div class="chtr folded">${head2}${yoyRow}</div>`;
   const pw = ($("#chPanel") && $("#chPanel").clientWidth) || 640, dz = pw >= 560 ? Math.round(chartH(pw) * 0.9) : Math.min(150, chartH(pw));
-  const donut = donutSVG(chans.map((ch) => ({ k: ch, v: sumBy[ch] || 0, c: chColor(ch) })), dz);
-  return `<div class="chtr">${head2}${yoyRow}<div class="chbody${pw >= 560 ? " side" : ""}">${stackSVG(cols, chans, title + " 채널 매출 그래프", avg)}${donut ? `<div class="dwrap">${donut}<small class="muted">${view === "y" ? "전체 기간" : `20${p2(yy)}년`} 채널 비율</small></div>` : ""}</div>${legend}${note}</div>`;
+  // 🍩 원그래프 범위: 그래프 기간(올해/전체) ↔ 이번 달
+  const dsc = S.donutScope === "m" ? "m" : "p", thisM = m.get(`${p2(cy)}-${p2(cm)}`) || {};
+  const dparts = chans.map((ch) => ({ k: ch, v: dsc === "m" ? thisM[ch] || 0 : sumBy[ch] || 0, c: chColor(ch) }));
+  const donut = donutSVG(dparts, dz) || `<div class="dempty muted" style="width:${dz}px;height:${dz}px">이번 달 매출 없음</div>`;
+  const pLab = view === "y" ? "전체 기간" : `20${p2(yy)}년`;
+  const dseg = `<span class="oseg dseg"><button type="button" class="pmb${dsc === "p" ? " on" : ""}" data-act="dscope" data-v="p">${pLab}</button><button type="button" class="pmb${dsc === "m" ? " on" : ""}" data-act="dscope" data-v="m">이번 달</button></span>`;
+  return `<div class="chtr" id="chTrend">${head2}${yoyRow}<div class="chbody${pw >= 560 ? " side" : ""}">${stackSVG(cols, chans, title + " 채널 매출 그래프", avg)}<div class="dwrap">${donut}${dseg}<small class="muted">${dsc === "m" ? `${cm}월` : pLab} 채널 비율<br>조각 누르면 그 채널 주문만</small></div></div>${legend}${note}</div>`;
 }
 function renderProducts(D) {
   const m = {};
@@ -2429,7 +2482,7 @@ const HELP = [
     ["택배비", "⚙ 설정 「고객 택배비 자동 추가」를 켜면 기준 이하 고객에게 「🚚 택배비」 줄이 자동으로 붙어요. 제주·산간은 주소로 자동 계산되고, 고객 창에서 「자동 / 제주·산간 / 무료」를 직접 고를 수 있어요."],
   ] },
   { id: "month", tab: "매출·월말", steps: [
-    ["매출 확인", "「월 판매총액」「월 순매출」「월 순이익(추정)」과 「채널별 매출」, 「이번달 일별 매출」 그래프로 한 달을 확인해요. 순이익 카드에 마우스를 올리면 계산 방법이 나와요. 「채널별 매출」 아래에는 채널별 막대그래프가 있어요 — 「월별」은 한 해 1~12월(‹ › 로 해 바꾸기), 「연도별」은 해마다 합계예요. 막대 색이 채널이고, 막대 위 숫자는 그 달(해) 합계(만 원), 손가락/마우스를 올리면 채널별 금액이 보여요. 아래 색 표에 기간 합계와 비율이 나와요. 불러오지 않은 지난 주문도 서버에서 합계로 받아와 함께 보여줘요. 채널 색은 설정의 채널 순서대로 정해져서, 「채널별 매출」 목록의 색 점·막대와 그래프 색이 같아요. 그래프 위 줄에는 「이번 달」과 「올해(같은 기간)」 매출이 전년 같은 기간보다 ▲몇 % 늘었는지 ▼줄었는지 나오고, 점선은 월(연) 평균이에요(막대에 올리면 그 달의 전년 대비도 보여요). 「일별 매출」 그래프는 ‹ › 로 지난 달을 넘겨 보고 「이번 달」로 돌아와요 — 3개월보다 오래된 달은 「지난 주문 불러오기」를 누르면 보여요. 예전 매출 보관 기록과 주문이 같은 날 겹치면 주문 금액만 세요. 채널 그래프와 일별 매출 그래프는 화면 너비에 맞춰 낮고 작게 그려져요(폰·태블릿·컴퓨터 모두 글자 크기 같음). 채널 막대그래프 옆(폰은 아래)에는 🍩 원그래프로 그 해(연도별은 전체 기간) 채널 비율이 보이고, 가운데에 합계와 1등 채널이 나와요. 각 그래프 오른쪽 위 「접기」를 누르면 합계 한 줄만 남고 「펼치기」로 다시 열려요(기기마다 기억). 그래프 높이는 ⚙ 설정 → 「그래프 크기」에서 작게·보통·크게로 골라요. 컴퓨터(넓은 화면)에서는 채널 매출과 일별 매출이 나란히 두 칸으로 보여요."],
+    ["매출 확인", "「월 판매총액」「월 순매출」「월 순이익(추정)」과 「채널별 매출」, 「이번달 일별 매출」 그래프로 한 달을 확인해요. 순이익 카드에 마우스를 올리면 계산 방법이 나와요. 「채널별 매출」 아래에는 채널별 막대그래프가 있어요 — 「월별」은 한 해 1~12월(‹ › 로 해 바꾸기), 「연도별」은 해마다 합계예요. 막대 색이 채널이고, 막대 위 숫자는 그 달(해) 합계(만 원), 손가락/마우스를 올리면 채널별 금액이 보여요. 아래 색 표에 기간 합계와 비율이 나와요. 불러오지 않은 지난 주문도 서버에서 합계로 받아와 함께 보여줘요. 채널 색은 설정의 채널 순서대로 정해져서, 「채널별 매출」 목록의 색 점·막대와 그래프 색이 같아요. 그래프 위 줄에는 「이번 달」과 「올해(같은 기간)」 매출이 전년 같은 기간보다 ▲몇 % 늘었는지 ▼줄었는지 나오고, 점선은 월(연) 평균이에요(막대에 올리면 그 달의 전년 대비도 보여요). 「일별 매출」 그래프는 ‹ › 로 지난 달을 넘겨 보고 「이번 달」로 돌아와요 — 3개월보다 오래된 달은 「지난 주문 불러오기」를 누르면 보여요. 예전 매출 보관 기록과 주문이 같은 날 겹치면 주문 금액만 세요. 채널 그래프와 일별 매출 그래프는 화면 너비에 맞춰 낮고 작게 그려져요(폰·태블릿·컴퓨터 모두 글자 크기 같음). 채널 막대그래프 옆(폰은 아래)에는 🍩 원그래프로 그 해(연도별은 전체 기간) 채널 비율이 보이고, 가운데에 합계와 1등 채널이 나와요. 각 그래프 오른쪽 위 「접기」를 누르면 합계 한 줄만 남고 「펼치기」로 다시 열려요(기기마다 기억). 그래프 높이는 ⚙ 설정 → 「그래프 크기」에서 작게·보통·크게로 골라요. 컴퓨터(넓은 화면)에서는 채널 매출과 일별 매출이 나란히 두 칸으로 보여요. 원그래프 아래 「올해(전체 기간) | 이번 달」로 비율 기간을 바꾸고, 원그래프 조각이나 아래 색 표의 채널을 누르면 주문 리스트가 그 채널 주문만 보이도록 바로 걸러져요(다시 누르면 전체). 채널 그래프 오른쪽 위 「🖼 이미지」를 누르면 제목·전년 대비·막대·원그래프·채널 합계가 담긴 그림 파일이 저장되고, 폰에서는 바로 카톡 등으로 공유돼요(월말 결산 보고용). 컴퓨터 두 칸 화면에서 「상품 원가표」는 일별 매출 바로 아래(오른쪽 칸)에 있어요."],
     ["많이 팔린 상품 TOP 10", "「순위 초기화」를 누르기 전까지 계속 쌓여요(하루 정리·당월초기화를 해도 유지). ▲▼는 오늘 처음 열었을 때보다 오르고 내린 순위, NEW는 오늘 새로 들어온 상품이에요. 「엑셀」로 전체 순위를 받아요."],
     ["당월·전체 초기화", "새 달이 시작되면 「백업 → 전체 백업」을 받은 뒤 위쪽 「초기화」를 눌러 「당월초기화」를 골라요. 이번 달 주문은 지워지지만 매출 그래프·고객 누적·상품 순위는 남고 휴지통도 함께 비워져요. 「전체 초기화」는 모든 주문과 매출표를 지우는 것으로, 사장님 계정에서 「초기화」라고 입력해야 진행돼요. (폰은 ⋯ 더보기 → 초기화)"],
     ["비용 점검", "⚙ 설정의 순이익 비율, 카드 수수료, 택배비, 포장비가 실제와 맞는지 한 번씩 확인해요."],
@@ -2900,7 +2953,11 @@ function bind() {
     if (b.dataset.act === "dmon") { const d = Number(b.dataset.d); S.dayOff = d === 0 ? 0 : Math.min(0, (S.dayOff || 0) + d); renderChart(); }
     else if (b.dataset.act === "dmonall") ensureAllLoaded("지난 주문 불러오는 중"); });
   { let rt = 0, lw = innerWidth; addEventListener("resize", () => { if (Math.abs(innerWidth - lw) < 40) return; lw = innerWidth; clearTimeout(rt); rt = setTimeout(() => { invalidateHTML(); render(); }, 250); }); }
+  $("#chPanel").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.dataset && e.target.dataset.act === "chpick") { e.preventDefault(); pickChannel(e.target.dataset.ch); } });
   $("#chPanel").addEventListener("click", (e) => { const b = e.target.closest("[data-act]"); if (!b) return;
+    if (b.dataset.act === "chpick") { pickChannel(b.dataset.ch); return; }
+    if (b.dataset.act === "dscope") { S.donutScope = b.dataset.v; render(); return; }
+    if (b.dataset.act === "chimg") { chartImage(); return; }
     if (b.dataset.act === "chfold") { foldSet("ch", !foldGet("ch")); invalidateHTML(); render(); return; }
     if (b.dataset.act === "chview") { S.chView = b.dataset.v; try { localStorage.setItem("ho-chview", S.chView); } catch (er) {} render(); }
     else if (b.dataset.act === "chyear") { S.chYear = (S.chYear || 0) + Number(b.dataset.d); render(); } });
