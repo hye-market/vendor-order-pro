@@ -1,6 +1,8 @@
-# 혜마켓오더 — 타업체 오더 (basics · PRO)
+# 오더혜 — 타업체 오더 (basics · PRO)
 
 ## ⭐ 운영 한눈에 (앱 하나, 업체는 코드로)
+- **이름: 오더혜** (예전 「혜마켓오더」). 앱 화면·판매 페이지·홍보 이미지·사용법 모두 오더혜. 개인정보 안내의 수탁자 표기는 「오더혜 (운영: 혜마켓, 대표 김혜연)」 — 사업자 이름은 법적 표시라 함께 남겨요
+- **주소**: 기존 3업체는 지금 주소 그대로 / **신규 업체는 새 주소 orderhye** (GitHub 조직 `orderhye` 준비되면 적용 — 아래 「새 주소 준비」)
 - **앱 주소 (모든 업체 공통)**: https://hye-market.github.io/vendor-order-pro/app/?s=업체코드
 - **판매 안내**: https://hye-market.github.io/vendor-order-pro/sales/
 - **가격 (카톡 문의로 신청 시)**: basics 설치 무료 · 월 5,000원(하루 167원) / PRO 설치 5,000원 · **오픈 특가 월 10,000원**(정가 15,000원, 하루 333원)
@@ -28,6 +30,12 @@
 - 기존 3업체가 PRO로 올라가면 `--pro` 와 함께 PRO 요금을 받을지 정해서 `--monthly` (무료 업체를 `--pro` 하면 스크립트가 알려 줘요)
 - 예전 주소(`hye-market.github.io/tomato-order/` 등)는 앱 주소로 자동 이동, 로그인 그대로. 비상시 예전 화면: 각 저장소 `old.html`
 - 서버 깨우기(7일 정지 방지): `.github/workflows/keepalive.yml` 이 3일마다 `app/s/` 모든 업체를 깨워요 (새 업체 자동 포함)
+
+### 새 주소 준비 (orderhye — 혜가 한 번만)
+1. GitHub에서 무료 조직(Organization) **`orderhye`** 만들기 (Free 플랜)
+2. 그 안에 공개 저장소 **`orderhye.github.io`** 만들기 (빈 저장소)
+3. claude.ai 설정 → GitHub 연결에서 이 저장소 접근 허용
+→ Claude가 `orderhye.github.io/app/?s=코드` 입구를 만들어요. 화면·업체 목록은 이 저장소(`release/`·`app/s/`)를 그대로 함께 써서 관리는 한 곳이에요
 
 ### 출시·되돌리기 (안정성)
 | 할 일 | 명령 |

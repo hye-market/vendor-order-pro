@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""혜마켓오더 앱(app/) 시험 — 업체 코드로 basics·PRO 연결 (가짜 Supabase + npm 자료)
+"""오더혜 앱(app/) 시험 — 업체 코드로 basics·PRO 연결 (가짜 Supabase + npm 자료)
 사용: python3 smoke_test_app.py <npm 자료 폴더> [크롬 경로]
 저장소 전체를 https://hm.test/vendor-order-pro/ 로 띄우고 app/s/*.json 의 실제 등록 정보를 그대로 써요.
 """
@@ -112,7 +112,7 @@ with sync_playwright() as p:
 
     print("[업체 코드 넣기]")
     pg = page(ctx); pg.goto(APP); pg.wait_for_selector("#hmCode")
-    check("코드 없으면 업체 코드 화면", pg.title() == "혜마켓오더")
+    check("코드 없으면 업체 코드 화면", pg.title() == "오더혜")
     pg.fill("#hmCode", "NO SUCH"); pg.click(".hm-btn"); pg.wait_for_timeout(200)
     check("모양이 틀린 코드 거절", "영문 소문자" in pg.inner_text(".hm-err"))
     pg.fill("#hmCode", "nosuchshop"); pg.click(".hm-btn"); pg.wait_for_selector(".hm-err")

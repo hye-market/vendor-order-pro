@@ -1,4 +1,4 @@
-/* 혜마켓오더 — 앱 하나, 업체는 코드로 (C안: 화면은 하나, 데이터베이스는 업체마다 따로)
+/* 오더혜 — 앱 하나, 업체는 코드로 (C안: 화면은 하나, 데이터베이스는 업체마다 따로)
  *
  * 주소: …/vendor-order-pro/app/?s=업체코드
  *  1) 업체 코드 → ./s/<코드>.json (업체명·서버 주소·공개 키·basics/pro·정지 여부)
@@ -38,11 +38,11 @@
 
   /* ── 화면: 업체 코드 넣기 · 안내 ── */
   function screen(inner) {
-    document.title = "혜마켓오더";
+    document.title = "오더혜";
     document.body.innerHTML = '<main class="hm">' + inner + '<p class="hm-foot">by 혜랑이 · <a href="' + KAKAO + '" target="_blank" rel="noopener">문의</a> · <a href="../sales/">안내</a></p></main>';
   }
   function askCode(msg, prefill) {
-    screen('<div class="hm-card"><div class="hm-logo">혜마켓<b>오더</b></div>'
+    screen('<div class="hm-card"><div class="hm-logo">오더<b>혜</b></div>'
       + '<p class="hm-sub">혜랑이에게 받은 <b>업체 코드</b>를 넣어 주세요.<br>한 번 넣으면 이 기기가 기억해요.</p>'
       + '<form id="hmForm"><input id="hmCode" class="hm-in" placeholder="업체 코드 (예: tomato)" autocapitalize="none" autocomplete="off" spellcheck="false" inputmode="url" value="' + esc(prefill || "") + '">'
       + '<button class="hm-btn" type="submit">들어가기</button></form>'
@@ -58,7 +58,7 @@
     };
   }
   function note(title, body, withSwitch) {
-    screen('<div class="hm-card"><div class="hm-logo">혜마켓<b>오더</b></div><h1 class="hm-h">' + title + '</h1><p class="hm-sub">' + body + '</p>'
+    screen('<div class="hm-card"><div class="hm-logo">오더<b>혜</b></div><h1 class="hm-h">' + title + '</h1><p class="hm-sub">' + body + '</p>'
       + '<a class="hm-btn" href="' + KAKAO + '" target="_blank" rel="noopener">💬 혜랑이 문의</a>'
       + (withSwitch ? '<a class="hm-link" href="./?reset=1">다른 업체 코드로 들어가기</a>' : "") + '</div>');
   }

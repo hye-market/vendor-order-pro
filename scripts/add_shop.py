@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""혜마켓오더 앱(app/)에 업체 등록 · 판 바꾸기 · 정지/다시 열기
+"""오더혜 앱(app/)에 업체 등록 · 판 바꾸기 · 정지/다시 열기
 
   새 업체:   python3 add_shop.py <업체코드> <업체명> <Supabase ref> <publishable 키> [--pro] [--auth-key=이름]
   PRO로:     python3 add_shop.py <업체코드> --pro
