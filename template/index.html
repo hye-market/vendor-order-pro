@@ -7,7 +7,7 @@
 <script>/* 다른 사이트 안에 몰래 넣어 띄우는 것(클릭재킹) 막기 */if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location = window.self.location.href; } catch (e) {} }</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google" content="notranslate">
-<meta name="app-build" content="2612032022">
+<meta name="app-build" content="2612032025">
 <meta name="app-version" content="PRO 1.1">
 <title>__SHOP_NAME__ 오더 PRO</title>
 <script>try{if(/^#(parcel|택배)$/.test(decodeURIComponent(location.hash))){document.documentElement.classList.add("pc-only");document.title="__SHOP_NAME__ 택배센터 PRO";}}catch(e){}</script>
@@ -241,7 +241,7 @@ td.amt{color:var(--text);font-weight:650}
 .vipck{display:inline-flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap}.vipck input{width:13px;height:13px;margin:0}
 
 /* chart */
-.chart svg{width:100%;height:auto;display:block;margin-top:10px}
+.chart svg{width:100%;max-width:900px;height:auto;display:block;margin-top:10px}
 .chart text{fill:var(--muted);font-size:11px}
 
 /* toast / modal / busy */
@@ -720,7 +720,7 @@ body:not(.light) .pc-tag.ok{background:rgba(52,165,111,.16);color:#6fd19f}
     <div id="costList"></div>
   </section>
 </main>
-<footer class="pvfoot"><span class="madeby">by 오더혜</span><span class="muted" style="display:block;font-size:11px;margin-bottom:4px">오더 PRO 1.1 · 2612032022</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
+<footer class="pvfoot"><span class="madeby">by 오더혜</span><span class="muted" style="display:block;font-size:11px;margin-bottom:4px">오더 PRO 1.1 · 2612032025</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
 </div>
 
 <div id="toasts"></div>
@@ -1861,7 +1861,7 @@ function renderChart() {
   const loadBtn = `<button class="btn sm" data-act="dmonall"><span class="always" style="display:inline"><i class="ic ic-down"></i>지난 주문 불러오기</span></button>`;
   let h = `<div class="row between" style="gap:8px"><h2 class="ttl">${isCur ? "이번달" : `${mo + 1}월`} 일별 매출 <span class="muted" style="font-size:12px;font-weight:400">${y}년 ${mo + 1}월</span></h2>${nav}</div>` + (notLoaded || partly ? `<div class="row muted" style="font-size:11.5px;gap:6px;margin:4px 0">${notLoaded ? "이 달 주문은 아직 불러오지 않았어요" : `${esc(S.cutoff)} 이전 날은 불러오지 않았어요`} ${loadBtn}</div>` : "");
   if (!pts.length) { setHTML(el, h + `<p class="muted" style="text-align:center;padding:30px 0;margin:0">${isCur ? "이번달" : `${mo + 1}월`} 매출 데이터 없음</p>`); return; }
-  const W = 640, H = 230, L = 44, R = 12, T = 14, B = 26, last = new Date(y, mo + 1, 0).getDate();
+  const pw = el.clientWidth || 640, W = Math.round(Math.max(300, Math.min(900, pw - 36))), H = W < 480 ? 150 : 180, L = 44, R = 10, T = 14, B = 24, last = new Date(y, mo + 1, 0).getDate();
   const max = Math.max(...pts.map((p) => p.t), 1) * 1.1;
   const X = (d) => L + ((d - 1) / Math.max(last - 1, 1)) * (W - L - R), Y = (t) => T + (1 - t / max) * (H - T - B);
   const line = pts.map((p, i) => `${i ? "L" : "M"}${X(p.d).toFixed(1)},${Y(p.t).toFixed(1)}`).join(" ");
@@ -2395,7 +2395,7 @@ const HELP = [
     ["택배비", "⚙ 설정 「고객 택배비 자동 추가」를 켜면 기준 이하 고객에게 「🚚 택배비」 줄이 자동으로 붙어요. 제주·산간은 주소로 자동 계산되고, 고객 창에서 「자동 / 제주·산간 / 무료」를 직접 고를 수 있어요."],
   ] },
   { id: "month", tab: "매출·월말", steps: [
-    ["매출 확인", "「월 판매총액」「월 순매출」「월 순이익(추정)」과 「채널별 매출」, 「이번달 일별 매출」 그래프로 한 달을 확인해요. 순이익 카드에 마우스를 올리면 계산 방법이 나와요. 「채널별 매출」 아래에는 채널별 막대그래프가 있어요 — 「월별」은 한 해 1~12월(‹ › 로 해 바꾸기), 「연도별」은 해마다 합계예요. 막대 색이 채널이고, 막대 위 숫자는 그 달(해) 합계(만 원), 손가락/마우스를 올리면 채널별 금액이 보여요. 아래 색 표에 기간 합계와 비율이 나와요. 불러오지 않은 지난 주문도 서버에서 합계로 받아와 함께 보여줘요. 채널 색은 설정의 채널 순서대로 정해져서, 「채널별 매출」 목록의 색 점·막대와 그래프 색이 같아요. 그래프 위 줄에는 「이번 달」과 「올해(같은 기간)」 매출이 전년 같은 기간보다 ▲몇 % 늘었는지 ▼줄었는지 나오고, 점선은 월(연) 평균이에요(막대에 올리면 그 달의 전년 대비도 보여요). 「일별 매출」 그래프는 ‹ › 로 지난 달을 넘겨 보고 「이번 달」로 돌아와요 — 3개월보다 오래된 달은 「지난 주문 불러오기」를 누르면 보여요. 예전 매출 보관 기록과 주문이 같은 날 겹치면 주문 금액만 세요. 채널 그래프는 화면 너비에 맞춰 낮고 작게 그려져요(폰·태블릿·컴퓨터 모두 글자 크기 같음)."],
+    ["매출 확인", "「월 판매총액」「월 순매출」「월 순이익(추정)」과 「채널별 매출」, 「이번달 일별 매출」 그래프로 한 달을 확인해요. 순이익 카드에 마우스를 올리면 계산 방법이 나와요. 「채널별 매출」 아래에는 채널별 막대그래프가 있어요 — 「월별」은 한 해 1~12월(‹ › 로 해 바꾸기), 「연도별」은 해마다 합계예요. 막대 색이 채널이고, 막대 위 숫자는 그 달(해) 합계(만 원), 손가락/마우스를 올리면 채널별 금액이 보여요. 아래 색 표에 기간 합계와 비율이 나와요. 불러오지 않은 지난 주문도 서버에서 합계로 받아와 함께 보여줘요. 채널 색은 설정의 채널 순서대로 정해져서, 「채널별 매출」 목록의 색 점·막대와 그래프 색이 같아요. 그래프 위 줄에는 「이번 달」과 「올해(같은 기간)」 매출이 전년 같은 기간보다 ▲몇 % 늘었는지 ▼줄었는지 나오고, 점선은 월(연) 평균이에요(막대에 올리면 그 달의 전년 대비도 보여요). 「일별 매출」 그래프는 ‹ › 로 지난 달을 넘겨 보고 「이번 달」로 돌아와요 — 3개월보다 오래된 달은 「지난 주문 불러오기」를 누르면 보여요. 예전 매출 보관 기록과 주문이 같은 날 겹치면 주문 금액만 세요. 채널 그래프와 일별 매출 그래프는 화면 너비에 맞춰 낮고 작게 그려져요(폰·태블릿·컴퓨터 모두 글자 크기 같음)."],
     ["많이 팔린 상품 TOP 10", "「순위 초기화」를 누르기 전까지 계속 쌓여요(하루 정리·당월초기화를 해도 유지). ▲▼는 오늘 처음 열었을 때보다 오르고 내린 순위, NEW는 오늘 새로 들어온 상품이에요. 「엑셀」로 전체 순위를 받아요."],
     ["당월·전체 초기화", "새 달이 시작되면 「백업 → 전체 백업」을 받은 뒤 위쪽 「초기화」를 눌러 「당월초기화」를 골라요. 이번 달 주문은 지워지지만 매출 그래프·고객 누적·상품 순위는 남고 휴지통도 함께 비워져요. 「전체 초기화」는 모든 주문과 매출표를 지우는 것으로, 사장님 계정에서 「초기화」라고 입력해야 진행돼요. (폰은 ⋯ 더보기 → 초기화)"],
     ["비용 점검", "⚙ 설정의 순이익 비율, 카드 수수료, 택배비, 포장비가 실제와 맞는지 한 번씩 확인해요."],
