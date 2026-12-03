@@ -3,7 +3,7 @@
 
   python3 scripts/build_orderhye.py <orderhye.github.io 저장소 폴더> [--base=https://hye-market.github.io/vendor-order-pro/]
 
-새 주소에는 「입구」만 있어요: app/index.html·ledger.html·privacy.html + 첫 화면(판매 안내)·홍보 이미지
+새 주소에는 「입구」만 있어요: app/index.html·ledger.html·privacy.html + 첫 화면(판매 안내)·홍보 이미지·서버 만들기 안내(setup/)
 화면(release/)·업체 목록(app/s/)·loader.js 는 이 저장소(vendor-order-pro)에서 그대로 불러와요
 → 업체 등록·출시·되돌리기는 지금처럼 이 저장소에서 한 번만 하면 두 주소 모두 반영돼요
 """
@@ -34,6 +34,9 @@ sales = sales.replace("<head>", '<head>\n<script>if(/[?&]s=/.test(location.searc
 open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(sales)
 import shutil
 shutil.copy(os.path.join(src, "..", "sales", "promo.png"), os.path.join(out, "promo.png"))
+# 업체용 서버 만들기 5분 안내 → orderhye.github.io/setup/
+os.makedirs(os.path.join(out, "setup"), exist_ok=True)
+shutil.copy(os.path.join(src, "..", "sales", "setup", "index.html"), os.path.join(out, "setup", "index.html"))
 open(os.path.join(out, ".nojekyll"), "w").write("")
 open(os.path.join(out, "README.md"), "w", encoding="utf-8").write(
     "# 오더혜 (신규 업체 주소)\n\n"

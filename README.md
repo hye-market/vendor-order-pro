@@ -8,6 +8,7 @@
 - **브랜드**: 모든 화면 상단 「오더혜」 로고 · by 오더혜 · 문의 = 오더혜 카카오톡 채널 https://pf.kakao.com/_xnwteX — `scripts/brand_ohye.py` (틀 만들 때 자동 적용)
 - **가격 (카톡 문의로 신청 시)**: basics 설치 무료 · 월 4,900원(하루 163원) / PRO 설치 5,000원 · **오픈 특가 월 9,900원**(정가 15,000원, 하루 330원)
 - **업체별 맞춤 기능 요청은 별도 청구** (화면 틀은 모든 업체 공통 — 맞춤 기능이 필요하면 설정값으로 넣거나 따로 견적)
+- **업체 서버 만들기 5분 안내**: **https://orderhye.github.io/setup/** — 신청 업체에게 카톡으로 이 링크만 보내요. 업체가 Supabase 가입 → 서버(orderhye·Seoul) 만들기 → 혜 이메일을 **Developer**로 초대. Developer는 혜의 무료 2개 한도에 안 들어가요. 원본 `sales/setup/index.html` (초대 이메일 `inviteEmail`) → `build_orderhye.py` 가 복사
 - **홍보 이미지**: `sales/promo.png` (2160×2700, 인스타 4:5) · 원본 `sales/promo/promo.html` (가격 바꾸면 다시 찍기, 카톡 문의 QR 포함) · 판매 페이지 공유 미리보기(og:image)에도 써요
 - **기존 3업체(토마토·찌누네·러브유어룩) basics는 월정액 없이 무료** (`"billing": "free"`). 새 업체는 기본 월정액 (`"billing": "monthly"`)
 - 업체 목록 = `app/s/업체코드.json` 한 파일씩 (업체명 · 서버 ref · 공개 키 · basics/pro · 무료/월정액 · 정지)
