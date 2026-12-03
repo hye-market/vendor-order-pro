@@ -2,10 +2,12 @@
  *
  * 주소: …/vendor-order-pro/app/?s=업체코드
  *  1) 업체 코드 → ./s/<코드>.json (업체명·서버 주소·공개 키·basics/pro·정지 여부)
- *  2) 판에 맞는 틀(../template/ 또는 ../template-basics/)을 받아 자리표시만 바꿔서 그대로 띄워요
- *  → 틀을 고치면 모든 업체에 바로 반영, 업체 추가·PRO 전환·정지는 json 한 줄
+ *  2) 판에 맞는 화면을 ../release/(시험을 통과해 「출시」된 버전)에서 받아 자리표시만 바꿔서 그대로 띄워요
+ *  → 틀(template/)을 고쳐도 scripts/release.py 시험을 통과해야 업체에 나가요. 문제가 생기면 --rollback
+ *  → 업체 추가·PRO 전환·정지는 json 한 줄
  *
- * 빠르게: 지난번 업체 정보를 기억해 두었다가 업체 정보와 화면 틀을 동시에 받아요.
+ * 빠르게: 지난번 업체 정보를 기억해 두었다가 업체 정보와 화면을 동시에 받아요.
+ * 튼튼하게: 마지막으로 잘 열린 화면을 기기에 보관(Cache API) → 인터넷·GitHub가 느리거나 끊겨도 10초 안에 보관본으로 열어요.
  * 이 파일은 전역 이름을 하나도 만들지 않아요 (틀 안의 변수와 겹치지 않게).
  */
 (function () {
@@ -14,8 +16,8 @@
   var KEY = "hm-shop", DATA = "hm-shop-data:";
   var KAKAO = "https://open.kakao.com/o/sGXX5AWi";
   var TPL = {
-    pro:    { main: "../template/index.html",        ledger: "../template/ledger.html", privacy: "../template/privacy.html" },
-    basics: { main: "../template-basics/index.html", ledger: null,                      privacy: "../template-basics/privacy.html" }
+    pro:    { main: "../release/pro/index.html",    ledger: "../release/pro/ledger.html", privacy: "../release/pro/privacy.html" },
+    basics: { main: "../release/basics/index.html", ledger: null,                         privacy: "../release/basics/privacy.html" }
   };
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -69,8 +71,30 @@
       return r.json();
     });
   }
+  // 화면 받기: 10초 제한 → 성공하면 기기에 보관, 실패하면 보관본으로
+  var BOX = "hm-screen-v1";
+  function abs(url) { return new URL(url, location.href).href; }
+  function boxGet(url) {
+    try { return caches.open(BOX).then(function (c) { return c.match(abs(url)); }).then(function (r) { return r ? r.text() : null; }).catch(function () { return null; }); }
+    catch (e) { return Promise.resolve(null); }
+  }
+  function boxPut(url, text) {
+    try { caches.open(BOX).then(function (c) { return c.put(abs(url), new Response(text, { headers: { "content-type": "text/html; charset=utf-8" } })); }).catch(function () {}); } catch (e) {}
+  }
   function getText(url) {
-    return fetch(url, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); });
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 10000);
+    return fetch(url, { cache: "no-cache", signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+      .then(function (t) {
+        clearTimeout(timer);
+        if (!/<\/html>\s*$/i.test(t)) throw new Error("화면 파일이 온전하지 않아요");   // 중간에 잘린 파일은 쓰지 않고 보관본으로
+        boxPut(url, t); return t;
+      })
+      .catch(function (e) {
+        clearTimeout(timer);
+        return boxGet(url).then(function (t) { if (t) return t; throw e; });
+      });
   }
   function tplFor(d) { return TPL[d.edition][PAGE]; }
 

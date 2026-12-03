@@ -8,7 +8,8 @@
 - **홍보 이미지**: `sales/promo.png` (2160×2700, 인스타 4:5) · 원본 `sales/promo/promo.html` (가격 바꾸면 다시 찍기, 카톡 문의 QR 포함) · 판매 페이지 공유 미리보기(og:image)에도 써요
 - **기존 3업체(토마토·찌누네·러브유어룩) basics는 월정액 없이 무료** (`"billing": "free"`). 새 업체는 기본 월정액 (`"billing": "monthly"`)
 - 업체 목록 = `app/s/업체코드.json` 한 파일씩 (업체명 · 서버 ref · 공개 키 · basics/pro · 무료/월정액 · 정지)
-- 화면 = `template/`(PRO) · `template-basics/`(basics) 를 앱이 그대로 불러와 업체 정보만 끼워 넣어요 → **틀을 고치면 모든 업체에 바로 반영**
+- 화면 = 앱이 `release/`(시험을 통과해 출시된 화면)를 불러와 업체 정보만 끼워 넣어요 → **출시 한 번이면 모든 업체에 반영**
+  - 틀(`template/`·`template-basics/`)을 고쳐도 바로 나가지 않아요 → `scripts/release.py` 시험 통과 후에만 출시 (아래 「출시·되돌리기」)
 - 데이터베이스는 업체마다 따로 (C안) → 한 업체 서버에 문제가 생겨도 다른 업체는 그대로
 
 | 할 일 | 명령 (혹은 Claude에게 말하기) |
@@ -28,6 +29,23 @@
 - 예전 주소(`hye-market.github.io/tomato-order/` 등)는 앱 주소로 자동 이동, 로그인 그대로. 비상시 예전 화면: 각 저장소 `old.html`
 - 서버 깨우기(7일 정지 방지): `.github/workflows/keepalive.yml` 이 3일마다 `app/s/` 모든 업체를 깨워요 (새 업체 자동 포함)
 
+### 출시·되돌리기 (안정성)
+| 할 일 | 명령 |
+|---|---|
+| 출시 (시험 통과해야 반영) | `python3 scripts/release.py --assets <npm 자료> [--chrome <크롬>]` → 커밋·푸시 |
+| 바로 전 버전으로 되돌리기 | `python3 scripts/release.py --rollback` → 커밋·푸시 |
+| 지금 출시 버전 | `python3 scripts/release.py --status` (`release/VERSION.json`) |
+- 시험(앱 30 · basics 19 · PRO 71) 중 하나라도 실패하면 출시가 취소되고 업체 화면은 그대로예요
+- 업체 기기에는 마지막으로 잘 열린 화면이 보관돼요 → GitHub·인터넷이 느리거나 끊겨도 10초 안에 보관본으로 열려요 (주문 저장은 업체 서버라 인터넷 필요)
+- 잘린 파일은 쓰지 않아요 (끝까지 받은 화면만 사용)
+- 다른 Claude 대화도 같은 규칙: 저장소의 `CLAUDE.md`
+
+### 저장공간 (걱정 없음)
+- 앱 화면: GitHub 저장소 약 3MB (한도 1GB). 업체가 늘어도 늘지 않아요 (업체당 `app/s/코드.json` 1KB 미만)
+- 주문 데이터: 업체마다 자기 Supabase 무료 서버 500MB. 주문 1건 약 275바이트 → 약 170만 건 (혜마켓 9개월 1,280건 기준 수백 년치)
+- 앱 안 「사용량」에서 업체별 서버 사용량 확인 가능 (storage_usage)
+- 업체 수가 늘어도 서로의 공간을 나눠 쓰지 않아요 (C안)
+
 ### 앱 동작 (app/)
 - `app/index.html`·`ledger.html`·`privacy.html` + `app/loader.js` (전역 변수 없음)
 - 업체 코드: 주소 `?s=` → 없으면 이 기기에 기억한 코드 → 없으면 코드 입력 화면. 로그인 화면 아래 「업체 코드 바꾸기」
@@ -38,7 +56,7 @@
 
 ### 시험
 ```bash
-python3 scripts/smoke_test_app.py <npm 자료 폴더> [크롬 경로]      # 앱: 코드·basics·PRO·가계부·정지·폰 25항목
+python3 scripts/smoke_test_app.py <npm 자료 폴더> [크롬 경로]      # 앱: 코드·basics·PRO·가계부·정지·끊김·폰 30항목
 python3 scripts/make_shop.py 테스트상점 abcdefghijklmnopqrst sb_publishable_TEST /tmp/p && python3 scripts/smoke_test.py /tmp/p <npm 자료>   # PRO 70항목
 python3 scripts/make_shop.py 테스트상점 abcdefghijklmnopqrst sb_publishable_TEST /tmp/b --basics && python3 scripts/smoke_test_basics.py /tmp/b <npm 자료> [크롬]   # basics 19항목
 ```

@@ -21,6 +21,7 @@ OK, FAIL = [], []
 SHOPS = {os.path.basename(f)[:-5]: json.load(open(os.path.join(ROOT, "app", "s", f), encoding="utf-8"))
          for f in os.listdir(os.path.join(ROOT, "app", "s")) if f.endswith(".json")}
 EXTRA = {"paused-test": dict(SHOPS["tomato"], name="정지시험", paused=True)}
+DOWN = {"on": False}   # True면 GitHub(화면 파일·업체 정보)가 끊긴 것처럼
 
 
 def check(name, cond):
@@ -73,6 +74,7 @@ def handler(route, req):
     if m: return supa(route, req, m.group(1))
     if url.startswith(BASE):
         REQ.append("GET " + u.path)
+        if DOWN["on"] and ("/release/" in u.path or "/app/s/" in u.path): return route.abort("internetdisconnected")
         p = u.path[len("/vendor-order-pro/"):] or "index.html"
         if p.endswith("/"): p += "index.html"
         code = re.fullmatch(r"app/s/([a-z0-9-]+)\.json", p)
@@ -136,6 +138,9 @@ with sync_playwright() as p:
     check("개인정보 안내 = 토마토", "토마토" in pg2.inner_text("body")); pg2.close()
     pg.reload(); pg.wait_for_selector("#fName", state="visible", timeout=15000)
     check("새로고침해도 로그인·업체 유지", "토마토" in pg.title())
+    DOWN["on"] = True; pg.reload(); pg.wait_for_selector("#fName", state="visible", timeout=20000)
+    check("GitHub가 끊겨도 기기 보관본으로 열림", "토마토" in pg.title())
+    DOWN["on"] = False
 
     print("[PRO 업체: demo]")
     pg.goto(APP + "?s=demo"); login(pg)
@@ -155,7 +160,7 @@ with sync_playwright() as p:
     check("폰 뒤로가기 → 가계부 닫힘", pg.locator("#ledgerLayer").count() == 0 and "?s=demo" in pg.url)
     pg3 = page(ctx); pg3.goto(BASE + "index.html"); pg3.wait_for_timeout(300); pg3.close()
     n = len(REQ); pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); pg.wait_for_timeout(9500)
-    check("새 버전 확인 = 실제 PRO 틀과 비교", any("/vendor-order-pro/template/index.html" in x for x in REQ[n - 50:]))
+    check("새 버전 확인 = 실제 PRO 틀과 비교", any("/vendor-order-pro/release/pro/index.html" in x for x in REQ[n - 50:]))
     check("PRO 사용법에 「앱 주소·업체 코드」", "앱 주소·업체 코드" in pg.content())
 
     print("[정지 · 업체 바꾸기]")
@@ -173,7 +178,7 @@ with sync_playwright() as p:
     check("폰 basics(찌누네) 열림", "찌누네" in pg.title() and pg.evaluate("document.documentElement.scrollWidth") <= 391)
     ctx.close(); b.close()
 
-errs = [e for e in ERRS if "status of 400" not in e and "/realtime/v1/websocket" not in e and "favicon" not in e and "status of 404" not in e]
+errs = [e for e in ERRS if "status of 400" not in e and "/realtime/v1/websocket" not in e and "favicon" not in e and "status of 404" not in e and "ERR_INTERNET_DISCONNECTED" not in e]
 check("콘솔 오류 없음", not errs)
 for e in errs[:6]: print("    오류:", e[:220])
 print(f"\n결과: 통과 {len(OK)} · 실패 {len(FAIL)}")
