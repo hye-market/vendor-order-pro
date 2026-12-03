@@ -72,6 +72,12 @@ def handler(route, req):
     url = req.url; u = urlparse(url)
     m = re.match(r"https://([a-z0-9]{20})\.supabase\.co", url)
     if m: return supa(route, req, m.group(1))
+    if url.startswith(OH):
+        p = u.path.lstrip("/") or "index.html"
+        if p.endswith("/"): p += "index.html"
+        f = os.path.join(OH_DIR, p)
+        if not os.path.isfile(f): return route.fulfill(status=404, body="")
+        return static(route, f, "text/html; charset=utf-8")
     if url.startswith(BASE):
         REQ.append("GET " + u.path)
         if DOWN["on"] and ("/release/" in u.path or "/app/s/" in u.path): return route.abort("internetdisconnected")
@@ -91,6 +97,10 @@ def handler(route, req):
         f = f"{ASSETS}/pretendard/package/dist/web/variable/" + url.split("/dist/web/variable/")[1]
         return static(route, f, "text/css" if f.endswith(".css") else "font/woff2")
     return route.fulfill(status=200, headers={"content-type": "text/css"}, body="")
+
+
+OH = "https://orderhye.test/"
+OH_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_orderhye_test")
 
 
 def page(ctx):
@@ -170,6 +180,25 @@ with sync_playwright() as p:
     check("업체 코드 바꾸기 → 코드 화면", pg.is_visible("#hmCode"))
     ctx.close()
 
+    print("[새 주소 orderhye]")
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "build_orderhye.py"), OH_DIR, "--base=" + BASE], check=True, capture_output=True)
+    ctx = b.new_context(viewport={"width": 1280, "height": 900}); ctx.route("**/*", handler)
+    pg = page(ctx); pg.goto(OH + "?s=loveyourlook")
+    pg.wait_for_selector("#lgForm", state="visible", timeout=15000)
+    check("새 주소 첫 화면 → 앱(?s= 유지)", pg.url.startswith(OH + "app/") and "러브유어룩" in pg.title())
+    login(pg); pg.wait_for_selector("#fName", state="visible", timeout=15000)
+    L = SHOPS["loveyourlook"]["ref"]
+    pg.fill("#fName", "새주소손님"); pg.fill("#fProd", "가방"); pg.fill("#fPrice", "9000"); pg.click("#fSubmit"); pg.wait_for_timeout(800)
+    check("새 주소에서 주문 저장(업체 서버)", any(r.get("customer_name") == "새주소손님" for r in DB.get((L, "orders"), [])))
+    pg.goto(OH + "app/?s=demo"); login(pg); pg.wait_for_selector("#app:not(.hide)", timeout=20000)
+    n = len(REQ); pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); pg.wait_for_timeout(9500)
+    check("새 주소 PRO 새 버전 확인(다른 주소 허용)", any("/vendor-order-pro/release/pro/index.html" in x for x in REQ[n:]))
+    pg2 = page(ctx); pg2.goto(OH + "app/ledger.html?s=demo"); pg2.wait_for_timeout(2500)
+    check("새 주소 가계부", "가계부" in pg2.title()); pg2.close()
+    ctx.close()
+    import shutil; shutil.rmtree(OH_DIR, ignore_errors=True)
+
     print("[폰]")
     ctx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True); ctx.route("**/*", handler)
     pg = page(ctx); pg.goto(APP); pg.wait_for_selector("#hmCode")
@@ -179,6 +208,8 @@ with sync_playwright() as p:
     ctx.close(); b.close()
 
 errs = [e for e in ERRS if "status of 400" not in e and "/realtime/v1/websocket" not in e and "favicon" not in e and "status of 404" not in e and "ERR_INTERNET_DISCONNECTED" not in e]
+CSP = [e for e in ERRS if "Content Security Policy" in e]
+check("보안 규칙(CSP) 위반 없음", not CSP)
 check("콘솔 오류 없음", not errs)
 for e in errs[:6]: print("    오류:", e[:220])
 print(f"\n결과: 통과 {len(OK)} · 실패 {len(FAIL)}")

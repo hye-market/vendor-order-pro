@@ -10,12 +10,13 @@
              python3 add_shop.py <업체코드> --monthly   (월정액: basics 월 5,000원 · PRO 월 10,000원, 새 업체 기본값)
   목록:      python3 add_shop.py --list
 
-업체 주소: https://hye-market.github.io/vendor-order-pro/app/?s=<업체코드>
+업체 주소(신규): https://orderhye.github.io/app/?s=<업체코드>  · 기존 3업체: https://hye-market.github.io/vendor-order-pro/app/?s=<코드>
 """
 import glob, json, os, re, sys
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "s")
-APP = "https://hye-market.github.io/vendor-order-pro/app/?s="
+APP = "https://orderhye.github.io/app/?s="          # 신규 업체 주소 (오더혜)
+OLD_APP = "https://hye-market.github.io/vendor-order-pro/app/?s="   # 기존 3업체 주소 (그대로 써도 돼요)
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 flags = {a.split("=", 1)[0]: (a.split("=", 1)[1] if "=" in a else True) for a in sys.argv[1:] if a.startswith("--")}
 
@@ -69,4 +70,4 @@ d = {k: d[k] for k in order if k in d}
 os.makedirs(HERE, exist_ok=True)
 open(path, "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
 fee = "무료" if d["billing"] == "free" else ("월 10,000원" if d["edition"] == "pro" else "월 5,000원")
-print(f"저장: app/s/{code}.json  ({d['edition']} · {fee}{', 정지' if d.get('paused') else ''})\n업체 주소: {APP}{code}")
+print(f"저장: app/s/{code}.json  ({d['edition']} · {fee}{', 정지' if d.get('paused') else ''})\n업체 주소: {OLD_APP if code in ('tomato','jjinune','loveyourlook') else APP}{code}")

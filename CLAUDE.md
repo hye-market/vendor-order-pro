@@ -6,6 +6,8 @@
 2. 업체에 내보내려면 반드시 `python3 scripts/release.py --assets <npm 자료> [--chrome <크롬>]` → 시험(앱·basics·PRO) 통과 → 커밋·푸시.
    **`release/` 파일을 손으로 고치거나 복사하지 않아요.** 시험이 실패하면 출시하지 않아요.
 3. 문제가 생기면 즉시 `python3 scripts/release.py --rollback` → 커밋·푸시 (바로 전 출시본으로).
+3-1. `app/loader.js`·`app/*.html` 은 release 단계 없이 바로 나가요(두 주소 모두) → 고치면 반드시 `scripts/smoke_test_app.py` 통과 후 푸시.
+   신규 업체 주소 orderhye.github.io 는 입구만 있음 (`scripts/build_orderhye.py` 로 생성, 화면·업체 목록은 이 저장소).
 4. 업체 등록·PRO 전환·정지·무료/월정액은 `scripts/add_shop.py` 로만 (`app/s/*.json`). 공개 키(sb_publishable_)만 넣어요.
 5. 데이터베이스는 업체마다 따로(C안). 스키마는 **추가만** (칸 지우기·이름 바꾸기 금지) — 두 판 모두 `sql/new-shop-setup-pro.sql` 기준.
 6. 작업할 때마다 앱 안 사용법(PRO `build_template.py` · basics `build_basics.py`)과 `README.md` 운영 사용법을 함께 고쳐요.

@@ -12,12 +12,16 @@
  */
 (function () {
   "use strict";
-  var PAGE = (document.currentScript && document.currentScript.getAttribute("data-page")) || "main";
+  var ME = document.currentScript;
+  var PAGE = (ME && ME.getAttribute("data-page")) || "main";
+  // 다른 주소(orderhye.github.io)에서 쓸 때: data-base = 화면·업체 목록이 있는 곳 (관리는 한 곳)
+  var BASE = (ME && ME.getAttribute("data-base")) || "";
+  function at(rel, local) { return BASE ? BASE + rel : local; }
   var KEY = "hm-shop", DATA = "hm-shop-data:";
   var KAKAO = "https://open.kakao.com/o/sGXX5AWi";
   var TPL = {
-    pro:    { main: "../release/pro/index.html",    ledger: "../release/pro/ledger.html", privacy: "../release/pro/privacy.html" },
-    basics: { main: "../release/basics/index.html", ledger: null,                         privacy: "../release/basics/privacy.html" }
+    pro:    { main: at("release/pro/index.html", "../release/pro/index.html"),       ledger: at("release/pro/ledger.html", "../release/pro/ledger.html"), privacy: at("release/pro/privacy.html", "../release/pro/privacy.html") },
+    basics: { main: at("release/basics/index.html", "../release/basics/index.html"), ledger: null,                                                         privacy: at("release/basics/privacy.html", "../release/basics/privacy.html") }
   };
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -105,11 +109,14 @@
     html = all(html, "__SUPABASE_KEY__", d.key);
     html = all(html, "__AUTH_KEY__", authKey);
     if (/__[A-Z_]+__/.test(html.replace(/__proto__|__esModule/g, ""))) throw new Error("틀에 바꾸지 못한 자리가 있어요");
+    if (BASE) {   // 다른 주소에서는 화면 보안 규칙(CSP)에 화면 파일이 있는 곳을 더해요 (새 버전 확인용)
+      html = all(html, "connect-src 'self'", "connect-src 'self' " + new URL(BASE).origin);
+    }
     if (PAGE === "main") {
       // 가계부도 같은 업체로 (오더 화면 안에서 열려요)
       html = all(html, 'href="./ledger.html"', 'href="./ledger.html?s=' + encodeURIComponent(code) + '"');
       // 🔄 새 버전 확인: 이 앱 주소 대신 실제 화면 틀을 비교 · 새로고침해도 업체 코드 유지
-      html = all(html, 'fetch(location.pathname + "?ver=" + Date.now()', 'fetch(' + JSON.stringify(new URL(tplUrl, location.href).pathname) + ' + "?ver=" + Date.now()');
+      html = all(html, 'fetch(location.pathname + "?ver=" + Date.now()', 'fetch(' + JSON.stringify(abs(tplUrl)) + ' + "?ver=" + Date.now()');
       html = all(html, 'location.replace(location.pathname + "?v=" + m[1] + location.hash)', 'location.replace(location.pathname + "?s=' + code + '&v=" + m[1] + location.hash)');
       // 로그인 화면 아래 「업체 코드 바꾸기」
       var sw = '<script>(function(){function a(){var f=document.getElementById("lgForm");if(!f||document.getElementById("hmSwitch"))return;'
@@ -141,7 +148,7 @@
   if (!valid(cached)) cached = null;
   var early = cached && tplFor(cached) ? getText(tplFor(cached)).catch(function () { return null; }) : null;   // 동시에 받기
 
-  getJSON("./s/" + code + ".json").then(function (d) {
+  getJSON(at("app/s/" + code + ".json", "./s/" + code + ".json")).then(function (d) {
     if (d === null) { lsDel(KEY); lsDel(DATA + code); askCode("「" + code + "」 업체 코드가 없어요. 다시 확인해 주세요.", code); return; }
     if (!valid(d)) throw new Error("업체 정보 형식이 맞지 않아요");
     lsSet(KEY, code); lsSet(DATA + code, JSON.stringify(d));
