@@ -3,7 +3,9 @@
 ## ⭐ 운영 한눈에 (앱 하나, 업체는 코드로)
 - **앱 주소 (모든 업체 공통)**: https://hye-market.github.io/vendor-order-pro/app/?s=업체코드
 - **판매 안내**: https://hye-market.github.io/vendor-order-pro/sales/
-- **가격 (카톡 문의로 신청 시)**: basics 설치 무료 · 월 5,000원 / PRO 설치 5,000원 · 월 10,000원
+- **가격 (카톡 문의로 신청 시)**: basics 설치 무료 · 월 5,000원(하루 167원) / PRO 설치 5,000원 · **오픈 특가 월 10,000원**(정가 15,000원, 하루 333원)
+- **업체별 맞춤 기능 요청은 별도 청구** (화면 틀은 모든 업체 공통 — 맞춤 기능이 필요하면 설정값으로 넣거나 따로 견적)
+- **홍보 이미지**: `sales/promo.png` (2160×2700, 인스타 4:5) · 원본 `sales/promo/promo.html` (가격 바꾸면 다시 찍기, 카톡 문의 QR 포함) · 판매 페이지 공유 미리보기(og:image)에도 써요
 - **기존 3업체(토마토·찌누네·러브유어룩) basics는 월정액 없이 무료** (`"billing": "free"`). 새 업체는 기본 월정액 (`"billing": "monthly"`)
 - 업체 목록 = `app/s/업체코드.json` 한 파일씩 (업체명 · 서버 ref · 공개 키 · basics/pro · 무료/월정액 · 정지)
 - 화면 = `template/`(PRO) · `template-basics/`(basics) 를 앱이 그대로 불러와 업체 정보만 끼워 넣어요 → **틀을 고치면 모든 업체에 바로 반영**
