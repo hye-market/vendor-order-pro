@@ -43,3 +43,24 @@ do $$ begin
     alter publication supabase_realtime add table public.crm_customers;
   end if;
 exception when undefined_object then null; end $$;
+
+-- ===== 판매 페이지 신청서 (2026-12-04 적용) =====
+-- 신청서 함: 누구나 crm_apply()로 넣기만 가능, 읽기·고치기는 owner(혜)만. 앱주문관리가 열릴 때 고객으로 자동 등록(status new → done)
+create table if not exists public.crm_applications (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  shop_name text not null, name text not null, phone text not null, plan text not null,
+  source text not null default '', message text not null default '', page text not null default '',
+  ip_hash text not null default '', status text not null default 'new', customer_id uuid
+);
+create index if not exists crm_applications_new_idx on public.crm_applications (status, created_at);
+create index if not exists crm_applications_ip_idx on public.crm_applications (ip_hash, created_at);
+create index if not exists crm_applications_phone_idx on public.crm_applications (phone, created_at);
+alter table public.crm_applications enable row level security;
+revoke all on public.crm_applications from anon;
+grant select, update, delete on public.crm_applications to authenticated;
+drop policy if exists crm_applications_owner on public.crm_applications;
+create policy crm_applications_owner on public.crm_applications for all to authenticated
+  using ((select public.crm_is_owner())) with check ((select public.crm_is_owner()));
+-- crm_apply: 칸 길이·전화번호·종류 확인, 숨은 칸(봇) 무시, 같은 번호 10분 1번, 같은 곳 1시간 5건·전체 1시간 60건
+-- (함수 본문은 Supabase 마이그레이션 crm_applications_form 과 같아요)
