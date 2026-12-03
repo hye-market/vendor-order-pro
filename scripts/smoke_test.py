@@ -222,6 +222,24 @@ with sync_playwright() as p:
         check(f"[{label}] CSP 차단 없음", not csp, csp[:3])
         page.screenshot(path=f"/tmp/shot_{label}.png", full_page=False)
         ctx.close()
+    # 태블릿 폭: 글자가 한 글자 폭으로 눌려 세로로 보이는 곳이 없는지
+    SCAN = """() => { const out = []; for (const el of document.querySelectorAll('body *')) {
+      if (!el.offsetParent || el.closest('.hide,[hidden]')) continue;
+      const tn = [...el.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim().length >= 2); if (!tn.length) continue;
+      const r = el.getBoundingClientRect(), fs = parseFloat(getComputedStyle(el).fontSize); if (r.width < 1) continue;
+      if (r.height > fs * 4 && r.width < fs * 2.2) out.push((el.id ? '#' + el.id : el.className || el.tagName) + ': ' + tn[0].textContent.trim().slice(0, 12)); }
+      return out; }"""
+    DB["shop_config"][:] = [{"shop_id": "ztest", "data": {"storeName": "테스트상점", "cautionNames": ["새벽별", "교환많은고객님"], "cautionMemo": {"새벽별": "교환 잦음"}, "avoidNames": ["보리차"]}}]
+    for w, hh in [(744, 1133), (800, 1280), (820, 1180), (834, 1194), (1024, 768), (1180, 820)]:
+        ctx = b.new_context(viewport={"width": w, "height": hh}, has_touch=True, service_workers="block"); pg = ctx.new_page(); ctx.route("**/*", router)
+        cons = []; pg.on("console", lambda m: cons.append(m.text)); pg.on("pageerror", lambda e: cons.append("PAGEERROR " + str(e)))
+        pg.goto(ORIGIN); pg.fill("#lgId", "boss"); pg.fill("#lgPw", "1234"); pg.click("#lgBtn")
+        try: pg.wait_for_selector("#app:not(.hide)", timeout=15000)
+        except Exception: print("DEBUG", pg.inner_text("#lgErr") if pg.locator("#lgErr").count() else "", cons[-8:]); raise
+        pg.wait_for_timeout(900)
+        bad = pg.evaluate(SCAN)
+        check(f"[태블릿 {w}px] 세로로 눌린 글자 없음", not bad, bad[:3])
+        ctx.close()
     b.close()
 
 ext = sorted(set(u for u in LOG["external"] if "supabase.co" not in u))

@@ -3,7 +3,7 @@
 혜마켓 **오더 PRO**(`hye-market/order`)를 바탕으로 만든, 다른 업체용 오더 앱의 기본 틀입니다.
 업체마다 이 틀에 **업체명·Supabase 주소·공개 키**만 넣어서 씁니다. (화면 코드는 하나, 데이터베이스는 업체별로 따로)
 
-- 기준 소스: `hye-market/order` 커밋 `dee01e5` (킵 보관 기한·보관 없음 일괄 정리 포함)
+- 기준 소스: `hye-market/order` 커밋 `9f008aa` (태블릿 주의 고객 칸 제목 가로 표시·킵 보관 기한 안내 문구 복사 포함)
 - 앱 이름: `「업체명」 오더 PRO`, 하단 서명 `by 혜랑이`
 
 ## 오더 PRO에서 바꾼 것
@@ -31,7 +31,7 @@ sql/upgrade-to-pro.sql      기존 업체 DB(토마토·찌누네·러브유어�
 scripts/build_template.py   오더 PRO index.html → 틀 다시 만들기 (PRO가 바뀌면 이걸로 다시 뽑음)
 scripts/build_ledger.py     판매허브 가계부 → 업체 가계부 틀
 scripts/make_shop.py        틀 → 업체 폴더 (index.html + ledger.html + privacy.html)
-scripts/smoke_test.py       가짜 서버로 화면 시험 (54개 항목, 가계부 포함)
+scripts/smoke_test.py       가짜 서버로 화면 시험 (60개 항목, 가계부·태블릿 폭 포함)
 ```
 
 ## 새 업체 만들기

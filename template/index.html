@@ -446,6 +446,7 @@ body:not(.light) .pc-tag.ok{background:rgba(52,165,111,.16);color:#6fd19f}
 .fl-keep .item{flex-wrap:wrap;row-gap:4px;column-gap:10px}.fl-keep .item>.l{flex:1 1 auto;min-width:0}.fl-keep .item>.row{order:3}
 .gdp.auto .gdv{color:var(--muted);font-weight:550}
 @media(max-width:520px){.fl-keep .nm small{display:none}}
+.ib.knot.late{color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,transparent)}
 .ssb.sk{border-color:color-mix(in srgb,#127a66 45%,var(--border))}.ssb.sk .ic{color:#127a66}
 .btn.gdone{color:var(--success);border-color:color-mix(in srgb,var(--success) 45%,var(--border))}.btn.gdone[data-armed="1"]{background:var(--success);color:#fff;border-color:var(--success)}
 @media(max-width:400px){.btn.gdone .ic{display:none}}
@@ -469,12 +470,13 @@ body:not(.light) .pc-tag.ok{background:rgba(52,165,111,.16);color:#6fd19f}
 @keyframes whit{50%{opacity:.55}}
 .wempty{font-size:12.5px;color:var(--muted)}
 .wmemo{font-size:11px;font-weight:500;color:var(--muted);margin-left:5px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom}.wchip.hit .wmemo{color:#fff}
-.wh{flex-wrap:wrap}.wh .ttl{flex:1;min-width:0}
+.wh{flex-wrap:wrap}.wh .ttl{flex:1 0 auto;min-width:max-content;white-space:nowrap}
 .wfold{order:-1;width:24px;height:24px;border:0;border-radius:var(--r-sm);background:none;color:var(--muted);cursor:pointer;display:inline-grid;place-items:center;margin-right:-2px}.wfold:hover{background:var(--card2);color:var(--text)}
 .wfold .ic{transition:transform .15s}.watch.fold .wfold .ic{transform:rotate(-90deg)}
 .watch.fold .wchips,.watch.fold .wnote,.watch.fold .wadd{display:none}.watch.fold .wcard{padding-top:8px;padding-bottom:8px}
-.wadd .inp{width:110px}#wCaMemo{width:120px}
-@media(max-width:700px){.wadd{width:100%}.wadd .inp{flex:1;width:auto;min-width:0}}
+/* 이름·메모 칸은 남는 폭만큼 늘고, 자리가 모자라면 제목 아래 한 줄로 내려가요 (폰·태블릿·PC 공통) */
+.wadd{flex:1 1 260px;justify-content:flex-end;min-width:0;max-width:100%}.wadd .inp{flex:1 1 0;width:auto;min-width:0;max-width:150px}.wadd .btn{flex:none}
+@media(max-width:700px){.wadd{flex-basis:100%}.wadd .inp{max-width:none}}
 .pvfoot{text-align:center;padding:14px 0 20px;font-size:12px}
 .btn.ask{background:#FEE500;border-color:#FEE500;color:#191919;font-weight:700;text-decoration:none}.btn.ask:hover{background:#FEE500;filter:brightness(.96)}
 .hbtns .btn.ask{width:auto;padding:0 10px}
@@ -1055,6 +1057,17 @@ function groupOrders(name) {
 // D-day: 출고일까지 남은 날
 function dday(ymd) { if (!ymd) return null; const t = new Date(); t.setHours(0, 0, 0, 0); const d = new Date(ymd + "T00:00:00"); return Math.round((d - t) / 864e5); }
 const ddTag = (ymd, kind) => { const n = dday(ymd); if (n === null || isNaN(n)) return ""; return n > 0 ? `<span class="dd${n <= 2 ? " soon" : ""}">${kind ? kind + " " : ""}D-${n}</span>` : n === 0 ? `<span class="dd today">${kind ? "기한 오늘" : "오늘 출고"}</span>` : `<span class="dd late">${kind ? "기한 " : ""}${-n}일 지남</span>`; };
+// 🔖 킵 보관 기한 안내 문구 (고객별 카톡용) — 보관 상품·기한·입금 금액
+function keepNoticeText(name) {
+  const kept = S.orders.filter((o) => o.customerName === name && !o.isPaid && !o.isCard);
+  const first = kept.filter((o) => !isExtra(o)).reduce((m, o) => (!m || o.date < m ? o.date : m), ""); const { st, due } = keepDates({ n: name, first });
+  const items = {}; kept.filter((o) => !isExtra(o)).forEach((o) => { const k = `${o.productNumber || "상품"}${o.size ? " " + o.size : ""}`; items[k] = (items[k] || 0) + (Number(o.quantity) || 0); });
+  const sum = kept.reduce((a, o) => a + amt(o), 0); const c = S.config; const acct = [c.bank, c.account, c.holder].filter(Boolean).join(" ");
+  const n = dday(due); const left = n === null || isNaN(n) ? "" : n > 0 ? ` — ${n}일 남았어요` : n === 0 ? " — 오늘까지예요" : ` — 기한이 ${-n}일 지났어요`;
+  return [`[${S.config.storeName || CFG.title || "라이브"}] ${name}님 보관 상품 안내`, st ? `· 보관 시작: ${ymd2(st)} (${dowOf(st)})` : "", due ? `· 보관 기한: ${ymd2(due)} (${dowOf(due)})${left}` : "",
+    Object.keys(items).length ? `· 보관 상품: ${Object.entries(items).map(([k, q]) => `${k} ${q}개`).join(", ")}` : "", sum > 0 ? `· 입금하실 금액: ${won(sum)}${acct ? `\n  (${acct})` : ""}` : "", "",
+    n !== null && n < 0 ? "보관 기한이 지나 확인 부탁드려요. 입금해 주시면 바로 보내드릴게요. 감사합니다 :)" : "기한 안에 입금해 주시면 바로 보내드릴게요. 기한이 지나면 보관이 어려울 수 있어요. 감사합니다 :)"].filter((x, i) => x !== "" || i === 5).join("\n");
+}
 // 공구 출고일 안내 문구 (고객별 카톡용)
 function groupNoticeText(name) {
   const g = ginfo(name), l = groupOrders(name); const od = g.od || (l[0] ? shortToFull(l[0].date) : "");
@@ -1092,13 +1105,6 @@ function setShip(ids, v, label) {
 }
 // 업체 앱은 가계부 연동이 없어요
 function ledgerSync() { return Promise.resolve(null); }
-// 보고 있는 날짜 오더 매출 (가계부용) — 계좌이체 / 카드 / 미입금
-function daySalesText() {
-  const d = S.dateFilter, l = S.orders.filter((o) => o.date === d); const t = { 계좌이체: 0, 카드: 0, 미입금: 0 }, c = { 계좌이체: 0, 카드: 0, 미입금: 0 };
-  l.forEach((o) => { const k = o.isCard ? "카드" : o.isPaid ? "계좌이체" : "미입금"; t[k] += amt(o); c[k]++; });
-  const tot = t.계좌이체 + t.카드 + t.미입금, ship = l.filter(isAutoShip).reduce((a, o) => a + amt(o), 0);
-  return [`[${fileTag()} 오더 매출] ${shortToFull(d)}`, `총 판매 ${won(tot)} (${l.length}건)`, `· 계좌이체 ${won(t.계좌이체)} (${c.계좌이체}건)`, `· 카드 ${won(t.카드)} (${c.카드}건)`, `· 미입금 ${won(t.미입금)} (${c.미입금}건)`, ship ? `· 그중 고객 택배비 ${won(ship)}` : ""].filter(Boolean).join("\n");
-}
 // 채널 고르기 작은 메뉴 (줄마다 선택칸을 두지 않아 화면이 가벼워요)
 function openChMenu(btn) {
   closeChMenu(); const o = S.orders.find((x) => x.id === btn.dataset.id); if (!o) return;
@@ -1540,7 +1546,7 @@ function flagPanel(kind) {
   const rows = [...by.values()].sort(keep ? (a, b) => (b.cnt ? 1 : 0) - (a.cnt ? 1 : 0) || cmp(keepDates(a).due || "9", keepDates(b).due || "9") || cmp(a.n, b.n) : (a, b) => { const x = ginfo(a.n).sd || "9", y = ginfo(b.n).sd || "9"; return cmp(x, y) || cmp(a.n, b.n); });
   const idle = rows.filter((r) => !r.cnt && cfg.has(r.n));
   let h = `<section class="card pad fl-${kind}"><div class="row between"><h2 class="ttl">${label} 고객 <span class="muted" style="font-size:12px;font-weight:400">${rows.length}명</span></h2><span class="row" style="gap:6px">${idle.length && S.canWrite ? `<button class="btn sm" data-act="flagidle" data-kind="${kind}" title="${keep ? "보관 주문이 없는 킵 고객을 한 번에 풀어요" : "보관(미입금) 주문이 없는 공구 고객을 한 번에 출고 완료로 기록해요"}"><span class="always" style="display:inline"><i class="ic ic-checksq"></i>보관 없음 ${idle.length}명 ${keep ? "정리" : "출고 완료"}</span></button>` : ""}${!keep && (S.config.groupDone || []).length ? `<button class="btn sm" data-act="gdonelog" title="출고 완료한 공구 기록"><span class="always" style="display:inline"><i class="ic ic-file"></i>완료 기록 ${(S.config.groupDone || []).length}</span></button>` : ""}${rows.length ? `<span class="row" style="gap:6px">${keep ? "" : `<button class="btn sm" data-act="groupprod" title="공구 상품마다 누가 몇 개 주문했는지"><span class="always" style="display:inline"><i class="ic ic-list"></i>상품별 보기</span></button>`}<button class="btn sm" data-act="${keep ? "keepview" : "groupview"}"><span class="always" style="display:inline"><i class="ic ic-copy"></i>${label} 주문만 보기</span></button></span>` : ""}</span></div>`;
-  h += rows.length ? `<div class="list">${rows.map((r, i) => `<div class="item"><div class="l"><span class="n">${i + 1}</span><span class="nm"><button type="button" class="linkbtn" data-act="cust" data-name="${esc(r.n)}">${esc(r.n)}</button>${keep && r.last ? ` <small class="muted">마지막 ${esc(r.last)}</small>` : ""}${keep && r.cnt ? ddTag(keepDates(r).due, "기한") : ""}</span></div><span class="row" style="gap:6px;flex-wrap:nowrap"><span style="text-align:right;line-height:1.3;font-size:12px">${r.cnt ? `보관 <b>${r.cnt}건</b><br><b class="c-danger">${won(r.sum)}</b>` : `<span class="muted">보관 주문 없음</span>`}</span>${!keep && cfg.has(r.n) ? `<button class="btn sm gdone" data-act="gdone" data-name="${esc(r.n)}" title="출고 완료 — 칸에서 빼고 기록으로 남겨요"><span class="always" style="display:inline"><i class="ic ic-check"></i>출고 완료</span></button>` : ""}${!keep ? `<button class="ib" data-act="gnotice" data-name="${esc(r.n)}" title="출고일 안내 문구 복사 (카톡용)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>` : ""}${cfg.has(r.n) ? `<button class="btn sm" data-act="${keep ? "keepoff" : "groupoff"}" data-name="${esc(r.n)}" title="${label} 풀기"><span class="always" style="display:inline">풀기</span></button>` : ""}</span>${!keep ? groupDates(r) : r.cnt ? keepDatesHTML(r) : ""}</div>`).join("")}</div>`
+  h += rows.length ? `<div class="list">${rows.map((r, i) => `<div class="item"><div class="l"><span class="n">${i + 1}</span><span class="nm"><button type="button" class="linkbtn" data-act="cust" data-name="${esc(r.n)}">${esc(r.n)}</button>${keep && r.last ? ` <small class="muted">마지막 ${esc(r.last)}</small>` : ""}${keep && r.cnt ? ddTag(keepDates(r).due, "기한") : ""}</span></div><span class="row" style="gap:6px;flex-wrap:nowrap"><span style="text-align:right;line-height:1.3;font-size:12px">${r.cnt ? `보관 <b>${r.cnt}건</b><br><b class="c-danger">${won(r.sum)}</b>` : `<span class="muted">보관 주문 없음</span>`}</span>${!keep && cfg.has(r.n) ? `<button class="btn sm gdone" data-act="gdone" data-name="${esc(r.n)}" title="출고 완료 — 칸에서 빼고 기록으로 남겨요"><span class="always" style="display:inline"><i class="ic ic-check"></i>출고 완료</span></button>` : ""}${keep && r.cnt ? `<button class="ib knot${dday(keepDates(r).due) < 0 ? " late" : ""}" data-act="knotice" data-name="${esc(r.n)}" title="보관 기한 안내 문구 복사 (카톡용)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>` : ""}${!keep ? `<button class="ib" data-act="gnotice" data-name="${esc(r.n)}" title="출고일 안내 문구 복사 (카톡용)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>` : ""}${cfg.has(r.n) ? `<button class="btn sm" data-act="${keep ? "keepoff" : "groupoff"}" data-name="${esc(r.n)}" title="${label} 풀기"><span class="always" style="display:inline">풀기</span></button>` : ""}</span>${!keep ? groupDates(r) : r.cnt ? keepDatesHTML(r) : ""}</div>`).join("")}</div>`
     : `<p class="muted" style="font-size:12.5px;margin:10px 0 0">고객 이름을 누르거나 묶음 줄 「${label}」${keep ? "을" : "를"} 누르면 여기에 모여요.${keep ? " 택배 주소록에서 킵으로 한 고객도 함께 보여요." : ""}</p>`;
   return h + `</section>`;
 }
@@ -2118,7 +2124,7 @@ const HELP = [
   { id: "before", tab: "라방 전", steps: [
     ["앱 열기", "컴퓨터·태블릿·폰 중 쓸 기기에서 이 앱을 열고 아이디·비밀번호로 로그인해요. 위쪽에 「● 실시간 동기화」가 보이면 모든 기기가 같은 주문을 봐요."],
     ["날짜 확인", "「주문 입력」 옆 날짜가 오늘인지 봐요. 달력에서 굵은 날짜는 주문이 있는 날이에요."],
-    ["거파·주의 고객 확인", "주문 입력 바로 위 「거파 고객」「주의 고객」 칸에서 오늘 조심할 고객을 한눈에 봐요. 주의 고객은 이름·메모를 쓰고 「추가」, 이름 옆 ×로 빼요. 제목 앞 ⌄를 누르면 칸을 접어 화면을 넓게 쓸 수 있어요(접어도 이름 입력 경고는 그대로, 기기마다 따로 기억)."],
+    ["거파·주의 고객 확인", "주문 입력 바로 위 「거파 고객」「주의 고객」 칸에서 오늘 조심할 고객을 한눈에 봐요. 주의 고객은 이름·메모를 쓰고 「추가」, 이름 옆 ×로 빼요. 제목 앞 ⌄를 누르면 칸을 접어 화면을 넓게 쓸 수 있어요(접어도 이름 입력 경고는 그대로, 기기마다 따로 기억). 태블릿처럼 칸이 좁으면 이름·메모 입력칸이 제목 아래 줄로 내려가요."],
     ["오늘 메모", "오른쪽 「메모」에 오늘 라방 상품, 할인, 공지할 내용을 적어 두면 모든 기기에서 같이 보여요."],
     ["새 상품 원가", "오늘 처음 파는 상품은 아래 「상품 원가표」에 원가를 먼저 넣어 두면 순이익이 정확해요. 상품이 많으면 「엑셀로 올리기」를 써요."],
     ["계좌·결제링크", "⚙ 설정 → 「입금 계좌」「결제링크」를 한 번 넣어 두면 모든 안내 문구에 자동으로 들어가요. 주소에 {금액}을 넣으면 고객마다 금액이 바뀌어요."],
@@ -2146,7 +2152,7 @@ const HELP = [
     ["가계부", "위쪽 「가계부」를 누르면 새 창으로 가계부가 열려요(로그인 없이 바로). 오더에서 입금·카드로 체크한 주문은 가계부 매출로 바로 들어가고, 하루 정리·당월초기화로 지워도 가계부에는 남아요(휴지통으로 옮긴 실수 주문은 빠져요). 가계부에서는 사입비·택배비·고정비 같은 지출만 넣으면 월·연 순이익이 보여요."],
   ] },
   { id: "cust", tab: "고객 관리", steps: [
-    ["킵 고객", "주문 리스트 묶음 줄 「킵」을 누르거나 고객 창에서 체크해요. 「킵 고객」 칸에 모이고 「킵 주문만 보기」로 보관 주문만 볼 수 있어요. 주문 리스트에서 그 고객 주문을 모두 지우면(줄 삭제·선택 삭제·일 리스트 삭제·하루 정리·초기화) 킵 칸에서도 자동으로 빠지고, 「되돌리기」나 휴지통에서 되살리면 다시 들어와요. 보관 중인 킵 고객은 「보관 시작 26-11-17 · 기한 26-12-01」이 한 줄로 보이고(기한은 ⚙ 설정 「킵 보관 기본 기한」 14일, 고객마다 달력으로 바꾸기 가능) 기한 D-3·○일 지남 표시가 붙어요. 기한이 오늘이거나 지난 킵 고객은 위쪽 「출고 요약」에 「킵 기한 ○명」으로 알려 줘요. 칸 위 「보관 없음 ○명 정리」로 보관 주문이 없는 킵 고객을 한 번에 풀어요(되돌리기 가능)."],
+    ["킵 고객", "주문 리스트 묶음 줄 「킵」을 누르거나 고객 창에서 체크해요. 「킵 고객」 칸에 모이고 「킵 주문만 보기」로 보관 주문만 볼 수 있어요. 주문 리스트에서 그 고객 주문을 모두 지우면(줄 삭제·선택 삭제·일 리스트 삭제·하루 정리·초기화) 킵 칸에서도 자동으로 빠지고, 「되돌리기」나 휴지통에서 되살리면 다시 들어와요. 보관 중인 킵 고객은 「보관 시작 26-11-17 · 기한 26-12-01」이 한 줄로 보이고(기한은 ⚙ 설정 「킵 보관 기본 기한」 14일, 고객마다 달력으로 바꾸기 가능) 기한 D-3·○일 지남 표시가 붙어요. 기한이 오늘이거나 지난 킵 고객은 위쪽 「출고 요약」에 「킵 기한 ○명」으로 알려 줘요. 칸 위 「보관 없음 ○명 정리」로 보관 주문이 없는 킵 고객을 한 번에 풀어요(되돌리기 가능). 보관 중인 킵 고객 줄의 복사 버튼을 누르면 보관 기한 안내 문구(보관 시작·기한·남은/지난 날·보관 상품·입금 금액·계좌)가 카톡용으로 복사돼요. 기한이 지난 고객은 복사 버튼이 빨갛게 보여요."],
     ["거파 고객", "묶음 줄 「거파」나 고객 창에서 표시해요. 주문 입력 위 「거파 고객」 칸과 「거파고객별 누적액」 맨 위에 바로 나타나요. 「풀기」나 누적액의 「선택 삭제」를 하면 두 곳에서 모두 자동으로 빠져요."],
     ["주의 고객", "주문 입력 위 「주의 고객」 칸에 이름(쉼표로 여러 명)과 메모(선택, 예: 반품 잦음)를 넣고 「추가」해요. 메모는 이름 옆과 경고 문구에 같이 보이고, 같은 이름에 메모를 다시 쓰면 바뀌어요. 고객 창에서 체크해도 돼요. 목록 필터 「주의 고객만」으로 그 고객 주문만 봐요. 이름 옆 ×로 빼고, 실수로 뺐으면 알림창 「되돌리기」로 다시 넣어요. 주문 리스트 이름 옆에 「주의」 표시가 붙어요."],
     ["거파고객별 누적액", "년도 구분 없이 전체 기간 미입금이 고객별로 모여요. 작업자가 「선택 삭제」하거나 「풀기」할 때까지 계속 보여요. 복사 버튼으로 한 명씩, 「○명 한 번에」로 거파 안내 문구를 보내요. 「삭제한 고객」에서 되돌려요."],
@@ -2781,6 +2787,8 @@ function bind() {
       const el = document.querySelector(".fl-keep"); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600); }
     } else if (act === "gojump") {
       const el = document.querySelector(".fl-group"); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600); }
+    } else if (act === "knotice") {
+      shareText(keepNoticeText(b.dataset.name), `${b.dataset.name}님 보관 기한 안내 문구를 복사했어요`);
     } else if (act === "gnotice") {
       shareText(groupNoticeText(b.dataset.name), `${b.dataset.name}님 출고일 안내 문구를 복사했어요`);
     } else if (act === "groupprod") {
