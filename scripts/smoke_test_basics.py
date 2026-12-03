@@ -84,7 +84,10 @@ def handler(route, req):
         return static(route, f"{ASSETS}/supabase-supabase-js-2.119.2/package/dist/umd/supabase.js", "application/javascript")
     if "xlsx/0.18.5/xlsx.full.min.js" in url:
         return static(route, f"{ASSETS}/xlsx-0.18.5/package/dist/xlsx.full.min.js", "application/javascript")
-    return route.fulfill(status=200, headers={"content-type": "text/css"}, body="")   # 글꼴 등
+    if "pretendard@1.3.9/dist/web/variable/" in url:   # 글꼴 (PRO와 같은 파일 — 무결성 검사까지 진짜로 확인)
+        rest = url.split("/dist/web/variable/")[1]
+        return static(route, f"{ASSETS}/pretendard/package/dist/web/variable/{rest}", "text/css" if rest.endswith(".css") else "font/woff2")
+    return route.fulfill(status=200, headers={"content-type": "text/css"}, body="")   # 그 밖
 
 
 with sync_playwright() as p:
