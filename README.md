@@ -11,7 +11,9 @@
 | 구분 | 내용 |
 |---|---|
 | 뺀 기능 | 공구 고객 (칸·버튼·필터·고객 창 체크·출고 알림·사용법) — 코드 안 `FEAT_GROUP = false` |
-| 끊은 연동 | 가계부·세무 메뉴와 혜마켓 가계부 자동 전송 (업체 매출이 혜마켓 장부로 가지 않게) |
+| 끊은 연동 | 혜마켓 가계부·세무로 보내던 자동 전송 (업체 매출이 혜마켓 장부로 가지 않게) |
+| 가계부 | 업체 전용 `ledger.html` — 상단 「가계부」 버튼으로 새 창, **오더 로그인 그대로(따로 로그인 없음)**. 업체 서버에 저장, 오더 입금·카드 주문이 바로 매출로(동기화 없음), 하루 정리로 지운 주문도 보관분으로 남음. 판매허브 가계부(hyemarket-tax ledger) 화면을 옮김: 월간 대시보드·입력·고정비·연간·항목 설정·사용법·CSV |
+| 택배 | 택배센터는 오더 안에서 바로 열림 (로그인 없음) |
 | 보안 | CSP·SRI(외부 파일 3개 고정)·클릭재킹 차단·referrer 숨김, 로그인 5번 틀리면 잠금, 4자리 PIN 지원(`lo-<PIN>-pin`), 🔑 비밀번호 변경·8자 안내 띠 |
 | 그대로 | 자동 로그아웃 **없음**, 택배센터(LoIS 엑셀·송장·주소록), 킵 기한, 거파·주의 고객, 할인/쿠폰, 택배비 자동, 출고 방법(택배·위탁·바로출고), 판매채널, TOP 10 |
 | 문의 | 상단 노란 「혜랑이 문의」 → 오픈카톡 https://open.kakao.com/o/sGXX5AWi (모든 업체 공통, 업체가 못 바꿈) |
@@ -21,12 +23,15 @@
 
 ```
 template/index.html      틀 (자리표시 __SHOP_NAME__ · __SUPABASE_REF__ · __SUPABASE_KEY__)
+template/ledger.html     가계부 틀 (오더와 같은 로그인 보관 이름 __AUTH_KEY__)
 template/privacy.html    업체 개인정보 처리 안내 틀
+sql/ledger-addon.sql     가계부 서버 준비 (설치·업그레이드 SQL에도 들어 있음)
 sql/new-shop-setup-pro.sql  새 업체 DB 설치 (테이블 11 · 정책 14 · 함수 7 · 실시간)
 sql/upgrade-to-pro.sql      기존 업체 DB(토마토·찌누네·러브유어룩) → PRO 구조로 (데이터 유지, 여러 번 실행해도 안전)
 scripts/build_template.py   오더 PRO index.html → 틀 다시 만들기 (PRO가 바뀌면 이걸로 다시 뽑음)
-scripts/make_shop.py        틀 → 업체 폴더 (index.html + privacy.html)
-scripts/smoke_test.py       가짜 서버로 화면 시험 (44개 항목)
+scripts/build_ledger.py     판매허브 가계부 → 업체 가계부 틀
+scripts/make_shop.py        틀 → 업체 폴더 (index.html + ledger.html + privacy.html)
+scripts/smoke_test.py       가짜 서버로 화면 시험 (54개 항목, 가계부 포함)
 ```
 
 ## 새 업체 만들기
@@ -34,12 +39,12 @@ scripts/smoke_test.py       가짜 서버로 화면 시험 (44개 항목)
 1. 업체 이메일 Supabase 계정 → 서울 프로젝트 → **Authentication → Users → Add user** (사장 계정, 4자리면 `lo-1234-pin`)
 2. SQL Editor에 `sql/new-shop-setup-pro.sql` 붙여넣고 `SHOP_ID`·`SHOP_NAME`·`OWNER_EMAIL`만 바꿔 Run
 3. `python3 scripts/make_shop.py 업체명 <프로젝트ref> <sb_publishable_키> out/<업체ID>`
-4. 나온 `index.html`·`privacy.html`을 `hye-market/<업체ID>-order` 저장소에 올리고 GitHub Pages 켜기 (+ keepalive 워크플로)
+4. 나온 `index.html`·`ledger.html`·`privacy.html`을 `hye-market/<업체ID>-order` 저장소에 올리고 GitHub Pages 켜기 (+ keepalive 워크플로)
 
 ## 기존 3업체를 PRO로 바꿀 때 (혜 확인 후)
 
 1. 업체 Supabase SQL Editor에서 `sql/upgrade-to-pro.sql` 실행 (주문·고객 데이터는 그대로)
-2. `make_shop.py`로 만든 `index.html`·`privacy.html`로 교체
+2. `make_shop.py`로 만든 `index.html`·`ledger.html`·`privacy.html`로 교체 (로그인은 그대로 유지)
 
 ## 오더 PRO가 바뀌었을 때 틀 다시 만들기
 
@@ -49,3 +54,8 @@ python3 scripts/make_shop.py 테스트상점 abcdefghijklmnopqrst sb_publishable
 python3 scripts/smoke_test.py /tmp/shoptest <npm 자료 폴더>
 ```
 `build_template.py`는 바꿀 자리를 정확히 찾지 못하면 멈추고 어느 부분인지 알려 줍니다.
+
+## 체험상점 (demo/)
+- https://hye-market.github.io/vendor-order-pro/demo/ — 혜마켓 live-order 서버의 `demo` 업체 칸 (혜마켓 데이터와 분리)
+- `make_shop.py 체험상점 pderfthftwkemhyxwrzx <키> demo --auth-key=demo-vendor-pro-auth` 로 만듦 (같은 주소의 혜마켓 오더 로그인과 섞이지 않게)
+- live-order에는 혜마켓 가계부 연동(ledger_archive)이 따로 있어서, 체험상점 가계부는 `vendor_ledger_for_demo` 마이그레이션으로 표·함수만 따로 추가함 (sql/ledger-addon.sql 을 live-order에 실행하지 말 것)

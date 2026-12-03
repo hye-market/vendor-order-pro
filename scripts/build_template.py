@@ -65,7 +65,7 @@ rep('<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>\n'
     f'<script src="{XLSX_JS}" integrity="{XLSX_SRI}" crossorigin="anonymous"></script>\n'
     f'<script src="{SUPA_JS}" integrity="{SUPA_SRI}" crossorigin="anonymous"></script>\n')
 rep('  title: "혜마켓",\n  supabaseUrl: "https://pderfthftwkemhyxwrzx.supabase.co",\n  supabaseAnonKey: "sb_publishable_fhfbUFfz6MUVbF2yGutuIw_mPk9eSlu",\n',
-    '  title: "__SHOP_NAME__",\n  supabaseUrl: "https://__SUPABASE_REF__.supabase.co",\n  supabaseAnonKey: "__SUPABASE_KEY__",\n')
+    '  title: "__SHOP_NAME__",\n  supabaseUrl: "https://__SUPABASE_REF__.supabase.co",\n  supabaseAnonKey: "__SUPABASE_KEY__",\n  authKey: "__AUTH_KEY__",   // 로그인 보관 이름 — 가계부(ledger.html)와 같아야 로그인 없이 열려요\n')
 
 # ───────── 2) 하단 서명 + 업체 개인정보 처리 안내 ─────────
 rep('.pvfoot{text-align:center;padding:14px 0 20px;font-size:12px}\n',
@@ -117,7 +117,7 @@ rep('      // 공구 표시할 때 그 묶음 줄 날짜를 주문일로 저장�
     '      // 공구 표시할 때 그 묶음 줄 날짜를 주문일로 저장해요\n')
 
 # ───────── 6) 사용법: 공구·가계부 항목 빼고 보안 안내 넣기 ─────────
-rep_re(r'    \["가계부·세무", "[^"]*"\],\n', '')
+rep_re(r'    \["가계부·세무", "[^"]*"\],\n', '    ["가계부", "위쪽 「가계부」를 누르면 새 창으로 가계부가 열려요(로그인 없이 바로). 오더에서 입금·카드로 체크한 주문은 가계부 매출로 바로 들어가고, 하루 정리·당월초기화로 지워도 가계부에는 남아요(휴지통으로 옮긴 실수 주문은 빠져요). 가계부에서는 사입비·택배비·고정비 같은 지출만 넣으면 월·연 순이익이 보여요."],\n')
 rep_re(r'    \["공구 고객", "[^"]*"\],\n', '')
 rep("주문 리스트에서 그 고객 주문을 모두 지우면(줄 삭제·선택 삭제·일 리스트 삭제·하루 정리·초기화) 킵·공구 칸에서도 자동으로 빠지고",
     "주문 리스트에서 그 고객 주문을 모두 지우면(줄 삭제·선택 삭제·일 리스트 삭제·하루 정리·초기화) 킵 칸에서도 자동으로 빠지고")
@@ -237,6 +237,14 @@ rep('      <button class="btn" id="bHelp"',
 rep('    ["모든 기기 공통", "한 번 로그인하면 계속 로그인돼 있어요.',
     '    ["혜랑이 문의", "위쪽 노란 「혜랑이 문의」를 누르면 혜랑이 오픈카톡방이 열려요. 쓰다가 궁금한 점이나 오류가 있으면 편하게 물어봐요."],\n'
     '    ["모든 기기 공통", "한 번 로그인하면 계속 로그인돼 있어요.')
+
+# ───────── 9) 가계부 버튼 (같은 로그인으로 바로 열림) ─────────
+rep("sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });",
+    "sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, storageKey: CFG.authKey } });")
+rep('      <button class="btn" id="bTheme"',
+    '      <a class="btn" id="bLedger" href="./ledger.html" target="_blank" rel="noopener" title="가계부 — 로그인 없이 바로 열려요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2 2 0 0 1 6 2.5h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 20.5a2 2 0 0 0 2 2h14v-4M9 7h7M9 11h5"/></svg><span class="lbl always" style="display:inline">가계부</span></a>\n'
+    '      <button class="btn" id="bTheme"')
+rep('.hbtns .btn.ask{width:auto;padding:0 10px}\n', '.hbtns .btn.ask{width:auto;padding:0 10px}\n.hbtns a.btn{text-decoration:none}\n#bLedger{width:auto;padding:0 10px;color:var(--text)}\n')
 
 # ───────── 마지막 점검 ─────────
 left = [m for m in re.findall(r"[^\n]{0,40}혜마켓[^\n]{0,40}", h)]

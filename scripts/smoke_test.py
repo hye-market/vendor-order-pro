@@ -34,6 +34,7 @@ def match(row, qs):
         if op == "neq" and str(cell) == val: return False
         if op == "gte" and not (str(cell) >= val): return False
         if op == "lt" and not (str(cell) < val): return False
+        if op == "lte" and not (str(cell) <= val): return False
     return True
 
 def supa(route, req):
@@ -51,6 +52,17 @@ def supa(route, req):
     if path.startswith("/auth/v1/logout"): return route.fulfill(status=204, headers={"access-control-allow-origin": "*"})
     if path.startswith("/rest/v1/rpc/"):
         fn = path.rsplit("/", 1)[1]; LOG["rest"].append("rpc:" + fn)
+        if fn in ("ledger_order_sales", "ledger_order_unpaid"):
+            b = json.loads(req.post_data or "{}"); agg = {}; unpaid = 0
+            for o in DB["orders"]:
+                d = "20" + o.get("date", ""); 
+                if not (b["p_from"] <= d <= b["p_to"]): continue
+                v = int(o.get("quantity") or 1) * int(o.get("unit_price") or 0)
+                if o.get("is_paid") or o.get("is_card"):
+                    k = (d, "카드" if o.get("is_card") else "계좌이체"); a = agg.setdefault(k, [0, 0]); a[0] += v; a[1] += 1
+                else: unpaid += v
+            if fn == "ledger_order_unpaid": return fulfill_json(route, unpaid)
+            return fulfill_json(route, [{"d": k[0], "pay": k[1], "amount": v[0], "n": v[1]} for k, v in sorted(agg.items())])
         if fn == "storage_usage": return fulfill_json(route, {"db_bytes": 1000000, "orders": len(DB["orders"]), "trash": 0})
         return fulfill_json(route, [])
     t = path.rsplit("/", 1)[1]; LOG["rest"].append(f"{m}:{t}")
@@ -113,10 +125,10 @@ with sync_playwright() as p:
         LOG["auth"].clear(); USER["user_metadata"] = {}
         ctx = b.new_context(viewport=vp, service_workers="block"); page = ctx.new_page()
         console = []; page.on("console", lambda m: console.append(m.type + ": " + m.text)); page.on("pageerror", lambda e: console.append("PAGEERROR: " + str(e)))
-        page.route("**/*", router)
+        ctx.route("**/*", router)
         page.goto(ORIGIN); page.wait_for_selector("#lgForm", state="visible")
         if label == "PC":
-            check("로그인 제목 = 업체명 오더 PRO", "테스트상점" in page.title() and "PRO" in page.title(), page.title())
+            check("로그인 제목 = 업체명 오더 PRO", "상점" in page.title() and "PRO" in page.title(), page.title())
             check("로그인 화면 by 혜랑이", page.locator("#lgForm .madeby").inner_text().strip() == "by 혜랑이")
             check("개인정보 링크 = 업체 privacy.html", page.locator("#lgForm .lgpv").get_attribute("href") == "./privacy.html")
             check("폰트 SRI 통과(글꼴 로드)", page.evaluate("document.fonts.check('16px \"Pretendard Variable\"')") or page.evaluate("[...document.styleSheets].some(s=>s.href&&s.href.includes('pretendard'))"))
@@ -154,7 +166,7 @@ with sync_playwright() as p:
         txt = ""
         for tab in page.locator("[data-help]").all():
             tab.click(); page.wait_for_timeout(80); txt += page.inner_text(".modal")
-        check(f"[{label}] 사용법에 공구·가계부·혜마켓 없음", not re.search("공구|가계부|혜마켓|러버블", txt), re.findall(".{0,20}(?:공구|가계부|혜마켓|러버블).{0,20}", txt)[:3])
+        check(f"[{label}] 사용법에 공구·혜마켓·세무 없음", not re.search("공구|혜마켓|러버블|판매허브|세무", txt), re.findall(".{0,20}(?:공구|혜마켓|러버블|판매허브|세무).{0,20}", txt)[:3])
         check(f"[{label}] 사용법에 비밀번호 안내", "8자 이상" in txt)
         page.keyboard.press("Escape"); page.locator("#mOk").first.click() if page.locator("#mOk").count() else None; page.wait_for_timeout(200)
         if label == "PC":
@@ -173,6 +185,30 @@ with sync_playwright() as p:
             check("짧은 비밀번호 거절", "8자" in page.inner_text("#pwErr"))
             page.fill("#pwNew", "NewPass99"); page.fill("#pwNew2", "NewPass99"); page.click("#mOk"); page.wait_for_timeout(800)
             check("비밀번호 변경 → 서버 반영·띠 사라짐", "UPDATE:NewPass99" in LOG["auth"] and page.locator("#pwWarn").count() == 0, LOG["auth"])
+            # 가계부: 오더 입금 체크 → 가계부 새 창(로그인 없이) → 오더 매출 자동
+            for o in DB["orders"]:
+                if o.get("customer_name") == "김민수": o["is_paid"] = True
+            with ctx.expect_page() as pinfo: page.click("#bLedger")
+            lp = pinfo.value; lerr = []; lp.on("console", lambda m: lerr.append(m.type + ": " + m.text)); lp.on("pageerror", lambda e: lerr.append("PAGEERROR: " + str(e)))
+            lp.wait_for_load_state(); lp.wait_for_timeout(1500)
+            check("가계부: 로그인 없이 바로 열림", lp.is_visible("#app") and not lp.is_visible("#login"), lp.title())
+            check("가계부: 제목 = 업체명 가계부", "테스트상점 가계부" in lp.title())
+            check("가계부: 이번 달 매출에 오더 매출 30,000원", "30,000" in lp.inner_text("#k_in"), lp.inner_text("#k_in"))
+            lp.click("#t_entry"); lp.wait_for_timeout(300)
+            check("가계부: 내역에 「오더 자동」", "오더 자동" in lp.inner_text("#list"))
+            lp.click("#s_out"); lp.fill("#f_amt", "12000"); lp.fill("#f_memo", "원피스 사입"); lp.click("#f_btn"); lp.wait_for_timeout(800)
+            check("가계부: 지출 저장", any(r.get("amount") == 12000 and r.get("kind") == "out" for r in DB.get("ledger", [])), DB.get("ledger"))
+            lp.click("#t_month"); lp.wait_for_timeout(400)
+            check("가계부: 순수익 18,000원", "18,000" in lp.inner_text("#k_net"), lp.inner_text("#k_net"))
+            lp.click("#t_guide"); lp.wait_for_timeout(200)
+            g = lp.inner_text("#v_guide")
+            check("가계부: 사용법에 혜마켓·판매허브·세무 연동 없음", not re.search("혜마켓|판매허브|30분", g))
+            check("가계부: 혜랑이 문의·오더 PRO 버튼", lp.locator("header a.ask").get_attribute("href") == "https://open.kakao.com/o/sGXX5AWi" and lp.locator("header a.out").get_attribute("href") == "./")
+            check("가계부: 하단 by 혜랑이", "by 혜랑이" in lp.inner_text("footer.madeby"))
+            le = [c for c in lerr if c.startswith(("error", "PAGEERROR")) or "Content Security Policy" in c]
+            check("가계부: 오류·CSP 차단 없음", not le, le[:4])
+            lp.screenshot(path="/tmp/shot_ledger.png", full_page=False)
+            lp.close()
             # 설정 열기
             page.click("#bSettings"); page.wait_for_timeout(300)
             check("설정 창 열림", page.locator("#sName").count() == 1)

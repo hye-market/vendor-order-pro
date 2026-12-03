@@ -27,6 +27,7 @@ window.LIVE_ORDER_CONFIG = {
   title: "체험상점",
   supabaseUrl: "https://pderfthftwkemhyxwrzx.supabase.co",
   supabaseAnonKey: "sb_publishable_fhfbUFfz6MUVbF2yGutuIw_mPk9eSlu",
+  authKey: "demo-vendor-pro-auth",   // 로그인 보관 이름 — 가계부(ledger.html)와 같아야 로그인 없이 열려요
   loginDomain: "liveorder.local",
   dbLimitMB: 500,   // 수파베이스 무료 요금제 저장 공간(MB)
 };
@@ -477,6 +478,8 @@ body:not(.light) .pc-tag.ok{background:rgba(52,165,111,.16);color:#6fd19f}
 .pvfoot{text-align:center;padding:14px 0 20px;font-size:12px}
 .btn.ask{background:#FEE500;border-color:#FEE500;color:#191919;font-weight:700;text-decoration:none}.btn.ask:hover{background:#FEE500;filter:brightness(.96)}
 .hbtns .btn.ask{width:auto;padding:0 10px}
+.hbtns a.btn{text-decoration:none}
+#bLedger{width:auto;padding:0 10px;color:var(--text)}
 .madeby{display:block;text-align:center;font-weight:700;color:inherit;font-size:13px;letter-spacing:-.2px}
 .lgcard .madeby{margin-top:14px}.pvfoot .madeby{margin-bottom:6px}
 .pwwarn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px auto 0;max-width:1200px;padding:10px 14px;border-radius:var(--r-md);border:1px solid color-mix(in srgb,var(--danger) 45%,transparent);background:color-mix(in srgb,var(--danger) 10%,transparent);font-size:13px}
@@ -524,6 +527,7 @@ body:not(.light) .pc-tag.ok{background:rgba(52,165,111,.16);color:#6fd19f}
       <button class="btn w desk-only" id="bReset" title="초기화 — 하루 정리 / 휴지통 / 당월초기화 / 전체 초기화 중에서 골라요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg><span class="lbl">초기화</span></button>
       <button class="btn mob-only" id="bMore" title="더보기"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
       <button class="btn hide" id="bParcel" title="택배센터"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span class="lbl always" style="display:inline">택배</span></button>
+      <a class="btn" id="bLedger" href="./ledger.html" target="_blank" rel="noopener" title="가계부 — 로그인 없이 바로 열려요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2 2 0 0 1 6 2.5h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 20.5a2 2 0 0 0 2 2h14v-4M9 7h7M9 11h5"/></svg><span class="lbl always" style="display:inline">가계부</span></a>
       <button class="btn" id="bTheme" title="밝게/어둡게"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg></button>
       <button class="btn desk-only" id="bPw" title="비밀번호 변경"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7M17 6l2.5 2.5M14.5 8.5 17 11"/></svg><span class="lbl">비밀번호</span></button>
       <button class="btn desk-only" id="bLogout" title="로그아웃"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="lbl">로그아웃</span></button>
@@ -2139,6 +2143,7 @@ const HELP = [
     ["정산서 보내기", "「고객 정산서」에서 고객을 골라 「카톡용 복사」나 「엑셀」로 보내요."],
     ["하루 정리", "주문 리스트의 「일 리스트 삭제」나 위쪽 「초기화」를 누르면 정리 창이 열려요. 「하루 정리」(기록 남기고 비우기)는 매출표·고객 누적·상품 순위에 보관하고 그날 리스트를 비워요. 「휴지통으로 옮기기」는 잘못 넣은 주문용이에요(30일 안에 되돌리기 가능). 지우기 전 「백업 엑셀 받기」가 기본으로 켜져 있어서, 정리할 주문이 엑셀로 먼저 저장돼요(저장이 안 되면 멈춰요)."],
     ["백업", "위쪽 「백업 → 오늘 백업」으로 하루 한 번 받아 두면 안심이에요. 주문·고객별·상품별·채널이 한 파일에 들어가요. (폰은 ⋯ 더보기 안에 있어요)"],
+    ["가계부", "위쪽 「가계부」를 누르면 새 창으로 가계부가 열려요(로그인 없이 바로). 오더에서 입금·카드로 체크한 주문은 가계부 매출로 바로 들어가고, 하루 정리·당월초기화로 지워도 가계부에는 남아요(휴지통으로 옮긴 실수 주문은 빠져요). 가계부에서는 사입비·택배비·고정비 같은 지출만 넣으면 월·연 순이익이 보여요."],
   ] },
   { id: "cust", tab: "고객 관리", steps: [
     ["킵 고객", "주문 리스트 묶음 줄 「킵」을 누르거나 고객 창에서 체크해요. 「킵 고객」 칸에 모이고 「킵 주문만 보기」로 보관 주문만 볼 수 있어요. 주문 리스트에서 그 고객 주문을 모두 지우면(줄 삭제·선택 삭제·일 리스트 삭제·하루 정리·초기화) 킵 칸에서도 자동으로 빠지고, 「되돌리기」나 휴지통에서 되살리면 다시 들어와요. 보관 중인 킵 고객은 「보관 시작 26-11-17 · 기한 26-12-01」이 한 줄로 보이고(기한은 ⚙ 설정 「킵 보관 기본 기한」 14일, 고객마다 달력으로 바꾸기 가능) 기한 D-3·○일 지남 표시가 붙어요. 기한이 오늘이거나 지난 킵 고객은 위쪽 「출고 요약」에 「킵 기한 ○명」으로 알려 줘요. 칸 위 「보관 없음 ○명 정리」로 보관 주문이 없는 킵 고객을 한 번에 풀어요(되돌리기 가능)."],
@@ -3396,7 +3401,7 @@ async function boot() {
   bind();
   if (!CFG.supabaseUrl || !CFG.supabaseAnonKey) { showLogin("⚙ 아직 서버 설정이 안 됐어요. index.html 위쪽 설정 칸에 수파베이스 주소와 키를 넣어 주세요."); $("#lgBtn").disabled = true; return; }
   if (!window.supabase || !window.supabase.createClient) { showLogin("서버 연결 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요."); return; }
-  sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "demo-vendor-pro-auth" } });
+  sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, storageKey: CFG.authKey } });
   $("#lgForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const id = $("#lgId").value.trim(), pw = $("#lgPw").value;
