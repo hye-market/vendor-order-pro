@@ -7,7 +7,7 @@
 <script>/* 다른 사이트 안에 몰래 넣어 띄우는 것(클릭재킹) 막기 */if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location = window.self.location.href; } catch (e) {} }</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google" content="notranslate">
-<meta name="app-build" content="2612031957">
+<meta name="app-build" content="2612031959">
 <meta name="app-version" content="PRO 1.1">
 <title>__SHOP_NAME__ 오더 PRO</title>
 <script>try{if(/^#(parcel|택배)$/.test(decodeURIComponent(location.hash))){document.documentElement.classList.add("pc-only");document.title="__SHOP_NAME__ 택배센터 PRO";}}catch(e){}</script>
@@ -714,7 +714,7 @@ body:not(.light) .pc-tag.ok{background:rgba(52,165,111,.16);color:#6fd19f}
     <div id="costList"></div>
   </section>
 </main>
-<footer class="pvfoot"><span class="madeby">by 혜랑이</span><span class="muted" style="display:block;font-size:11px;margin-bottom:4px">오더 PRO 1.1 · 2612031957</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
+<footer class="pvfoot"><span class="madeby">by 혜랑이</span><span class="muted" style="display:block;font-size:11px;margin-bottom:4px">오더 PRO 1.1 · 2612031959</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
 </div>
 
 <div id="toasts"></div>
@@ -1749,7 +1749,9 @@ function chMonthData() {
   const def = chList()[0];
   for (const o of S.orders) add(String(o.date || "").slice(0, 5), chOf(o), amt(o));
   for (const r of S.chOlder || []) add(r.ym, r.ch || def, r.t);
-  for (const r of S.salesRaw || []) { const mk = String(r.monthKey || ""); if (/^\d{4}-\d{2}$/.test(mk)) add(mk.slice(2), def, Number(r.total) || 0); }
+  // 예전 매출 보관(일 합계)은 불러온 기간에서 주문이 없는 날만 더해요 (지난 기간은 서버 함수가 같은 규칙으로 계산)
+  const od = new Set(S.orders.map((o) => o.date)), cut = S.cutoff || "";
+  for (const r of S.salesRaw || []) { const mk = String(r.monthKey || ""); if (!/^\d{4}-\d{2}$/.test(mk)) continue; const d = `${mk.slice(2)}-${String(r.day).padStart(2, "0")}`; if ((!cut || d >= cut || S.chOlderOK === false) && !od.has(d)) add(mk.slice(2), def, Number(r.total) || 0); }
   return m;
 }
 function stackSVG(cols, chans, label) {

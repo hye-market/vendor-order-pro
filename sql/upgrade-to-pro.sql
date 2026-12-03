@@ -64,12 +64,23 @@ $$;
 create or replace function public.channel_month_totals(before text default null)
 returns table(ym text, channel text, total bigint, qty bigint)
 language sql stable set search_path to 'public' as $$
-  select left(o.date, 5), coalesce(trim(o.channel), ''),
-         coalesce(sum(o.quantity::bigint * o.unit_price), 0)::bigint,
-         coalesce(sum(case when coalesce(o.product_number,'') <> '🚚 택배비' and o.unit_price >= 0 then o.quantity else 0 end), 0)::bigint
-  from public.orders o
-  where o.shop_id = public.my_shop() and o.date ~ '^\d{2}-\d{2}-\d{2}$' and (before is null or o.date < before)
-  group by 1, 2 $$;
+  with o as (
+    select o.date, coalesce(trim(o.channel), '') ch, o.quantity::bigint q, o.unit_price p, o.product_number pn
+    from public.orders o
+    where o.shop_id = public.my_shop() and o.date ~ '^\d{2}-\d{2}-\d{2}$' and (before is null or o.date < before)
+  ), a as ( -- 예전 매출 보관(일 합계) 중 주문이 없는 날만
+    select right(s.month_key, 5) || '-' || lpad(s.day::text, 2, '0') as d, s.total
+    from public.sales_archive s
+    where s.shop_id = public.my_shop() and s.month_key ~ '^\d{4}-\d{2}$'
+  )
+  select left(date, 5), ch, coalesce(sum(q * p), 0)::bigint,
+         coalesce(sum(case when coalesce(pn,'') <> '🚚 택배비' and p >= 0 then q else 0 end), 0)::bigint
+  from o group by 1, 2
+  union all
+  select left(a.d, 5), '', sum(a.total)::bigint, 0::bigint from a
+  where (before is null or a.d < before)
+    and not exists (select 1 from public.orders x where x.shop_id = public.my_shop() and x.date = a.d)
+  group by 1 $$;
 revoke execute on function public.unpaid_totals_all() from anon, public;
 revoke execute on function public.product_totals(bigint) from anon, public;
 grant execute on function public.unpaid_totals_all() to authenticated;

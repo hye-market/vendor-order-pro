@@ -7,7 +7,7 @@
 <script>/* 다른 사이트 안에 몰래 넣어 띄우는 것(클릭재킹) 막기 */if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location = window.self.location.href; } catch (e) {} }</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google" content="notranslate">
-<meta name="app-build" content="2612031449">
+<meta name="app-build" content="2612031957">
 <meta name="app-version" content="PRO 1.1">
 <title>__SHOP_NAME__ 오더 PRO</title>
 <script>try{if(/^#(parcel|택배)$/.test(decodeURIComponent(location.hash))){document.documentElement.classList.add("pc-only");document.title="__SHOP_NAME__ 택배센터 PRO";}}catch(e){}</script>
@@ -409,6 +409,11 @@ html.pc-only header,html.pc-only #app{display:none!important}
 .shsel.s1{background:#5b4bc4;border-color:#5b4bc4;color:#fff}.shsel.s2{background:#1f6fd1;border-color:#1f6fd1;color:#fff}
 @media(pointer:coarse){.shsel{padding:4px 9px;font-size:12px}}
 .chsel.on{background:#e8eefc;border-color:#b9c8f0;color:#2d55b8}
+.chtr{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:grid;gap:8px}
+.chtr-h{gap:8px;flex-wrap:wrap}
+.chsvg{width:100%;height:auto;display:block}.chsvg text{font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}.chsvg text.cv{fill:var(--text);font-weight:600;font-size:10.5px}.chsvg text.cl{fill:var(--primary);font-weight:700}
+.chsvg .cbar:hover rect:not([fill="transparent"]){opacity:.82}.chsvg .cbar.cur rect[fill="transparent"]{fill:color-mix(in srgb,var(--primary) 6%,transparent)}
+.chleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px}.chleg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.chleg i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .chbar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--primary) 70%,transparent);margin-top:3px}
 .ctag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 5px;border-radius:6px;margin-left:3px;vertical-align:middle;white-space:nowrap}.ctag.keep{background:#dcf6f0;color:#127a66}.ctag.avoid{background:#fdeaea;color:#c0362c}.ctag.addr{background:#fff3d6;color:#8a5a00;border:0;cursor:pointer}
 .pc-tag.reg{background:#ffe9a8;color:#8a5a00}.pc-tag.keep{background:#dcf6f0;color:#127a66}.pc-tag.ok{background:#e3f5e8;color:#1d7a3a}.pc-tag.warn{background:#fdeaea;color:#c0362c}
@@ -709,7 +714,7 @@ body:not(.light) .pc-tag.ok{background:rgba(52,165,111,.16);color:#6fd19f}
     <div id="costList"></div>
   </section>
 </main>
-<footer class="pvfoot"><span class="madeby">by 혜랑이</span><span class="muted" style="display:block;font-size:11px;margin-bottom:4px">오더 PRO 1.1 · 2612031449</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
+<footer class="pvfoot"><span class="madeby">by 혜랑이</span><span class="muted" style="display:block;font-size:11px;margin-bottom:4px">오더 PRO 1.1 · 2612031957</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
 </div>
 
 <div id="toasts"></div>
@@ -838,7 +843,7 @@ const loaders = {
       catch (e) { console.warn("order_totals_before 없음", e); }
     }
     S.olderTotals = older; S.olderCount = olderCount;
-    loadUsage(); loadYearUnpaid(); loadProdOlder();
+    loadUsage(); loadYearUnpaid(); loadProdOlder(); loadChOlder(cut);
   },
   customer_totals: async () => { S.custArchive = (await selectAll("customer_totals")).map((r) => ({ customerName: r.customer_name, total: Number(r.total) || 0 })); },
   sales_archive: async () => { S.salesRaw = (await selectAll("sales_archive")).map((r) => ({ monthKey: r.month_key, day: Number(r.day), total: Number(r.total) || 0 })); },
@@ -1686,6 +1691,13 @@ function prodTop(n) {
   if (S.cutoff && !S.allLoaded && S.prodOlder && S.prodOlder.since === since) add(S.prodOlder.m);
   return Object.values(pm).filter((r) => r.q > 0).sort((a, b) => b.q - a.q || b.t - a.t).slice(0, n);
 }
+// 📡 채널별 월·연 매출: 불러오지 않은 지난 주문은 서버에서 월×채널 합계만 받아요
+async function loadChOlder(cut) {
+  if (!cut) { S.chOlder = []; S.chOlderOK = true; return; }
+  try { S.chOlder = ((await q(sb.rpc("channel_month_totals", { before: cut }))) || []).map((r) => ({ ym: r.ym, ch: r.channel || "", t: Number(r.total) || 0, n: Number(r.qty) || 0 })); S.chOlderOK = true; }
+  catch (e) { console.warn("channel_month_totals 없음", e); S.chOlder = []; S.chOlderOK = false; }
+  render();
+}
 async function loadProdOlder() {
   if (!sb || !SHOP || !S.cutoff || S.allLoaded) return;
   const since = Number(S.config.prodSince) || 0;
@@ -1725,10 +1737,56 @@ function renderTop(D) {
   const mSum = Object.values(cm).reduce((s, r) => s + r.m, 0) || 1;
   const chRows = Object.entries(cm).filter(([c, r]) => r.m || chs.includes(c));
   const chHTML = `<h2 class="ttl">채널별 매출 <span class="muted" style="font-size:12px;font-weight:400">${esc(mk)} · 당일 ${esc(S.dateFilter)}</span></h2><div class="list">${chRows.map(([c, r]) => `<div class="item" style="display:block"><div class="row between" style="flex-wrap:nowrap"><span class="nm"><b>${esc(c)}</b> <small class="muted">${r.n}개</small></span><span class="v">${won(r.m)} <small class="muted" style="font-weight:400">당일 ${won(r.d)} · ${Math.round((r.m / mSum) * 100)}%</small></span></div><div class="chbar" style="width:${Math.max(2, Math.round((r.m / mSum) * 100))}%"></div></div>`).join("")}</div>`;
-  setHTML($("#chPanel"), chHTML);
+  setHTML($("#chPanel"), chHTML + chTrendHTML());
   const from = since ? (() => { const d = new Date(since); return `${d.getMonth() + 1}월 ${d.getDate()}일부터`; })() : "처음부터";
   setHTML($("#topPanels"), `<section class="card pad"><div class="row between"><h2 class="ttl">많이 팔린 상품 TOP 10 <span class="muted" style="font-size:12px;font-weight:400">${from} · 초기화 전까지 유지 · ▲▼ 오늘 시작 대비</span></h2><span class="row" style="gap:6px">${prods.length ? `<button class="btn sm" data-act="topexcel"><span class="always" style="display:inline"><i class="ic ic-down"></i>엑셀</span></button>` : ""}${S.canWrite ? `<button class="btn sm" data-act="prodreset" title="순위를 지우고 지금부터 다시 세요">${'<i class="ic ic-reset"></i>'}순위 초기화</button>` : ""}</span></div>`
     + (prods.length ? `<div class="list cols2">${prods.map((r, i) => `<div class="item"><div class="l">${rk(i)}<span class="nm">${esc(r.k)}</span>${mv(r.k, i)}</div><span class="v">${r.q.toLocaleString()}개 <small class="muted" style="font-weight:400">${won(r.t)}</small></span></div>`).join("")}</div>` : `<p class="muted" style="text-align:center;padding:14px 0;margin:0">아직 집계된 상품이 없어요</p>`) + `</section>`);
+}
+const CH_COLORS = ["var(--primary)", "#5b7cfa", "#f08c3a", "#a35bd6", "#e05d7a", "#2bb3c0", "#8a8f98", "#c9a227"];
+// 월(yy-mm) × 채널 합계 — 불러온 주문 + 서버의 지난 주문 + 예전 매출 보관(sales_archive, 기본 채널)
+function chMonthData() {
+  const m = new Map(), add = (ym, ch, t) => { if (!ym || !t) return; const k = ym; if (!m.has(k)) m.set(k, {}); const r = m.get(k); r[ch] = (r[ch] || 0) + t; };
+  const def = chList()[0];
+  for (const o of S.orders) add(String(o.date || "").slice(0, 5), chOf(o), amt(o));
+  for (const r of S.chOlder || []) add(r.ym, r.ch || def, r.t);
+  for (const r of S.salesRaw || []) { const mk = String(r.monthKey || ""); if (/^\d{4}-\d{2}$/.test(mk)) add(mk.slice(2), def, Number(r.total) || 0); }
+  return m;
+}
+function stackSVG(cols, chans, label) {
+  const W = 640, H = 220, L = 46, Rr = 8, T = 18, B = 26, n = cols.length || 1;
+  const tot = cols.map((c) => chans.reduce((s, ch) => s + Math.max(0, c.v[ch] || 0), 0));
+  const max = Math.max(...tot, 1) * 1.12, bw = Math.min(46, ((W - L - Rr) / n) * 0.62);
+  const X = (i) => L + ((i + 0.5) / n) * (W - L - Rr), Y = (v) => T + (1 - v / max) * (H - T - B);
+  const short = (v) => (v >= 100000000 ? (v / 100000000).toFixed(1).replace(/\.0$/, "") + "억" : v >= 10000 ? Math.round(v / 10000).toLocaleString() + "만" : v.toLocaleString());
+  let g = "";
+  for (let i = 0; i <= 3; i++) { const v = (max / 3) * i, yy = Y(v); g += `<line x1="${L}" x2="${W - Rr}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="var(--border)" stroke-dasharray="3 4"/><text x="${L - 6}" y="${(yy + 4).toFixed(1)}" text-anchor="end">${short(Math.round(v))}</text>`; }
+  cols.forEach((c, i) => {
+    let y0 = H - B; const x = X(i) - bw / 2;
+    const tip = `${c.full} · 합계 ${won(tot[i])}` + chans.filter((ch) => c.v[ch]).map((ch) => `\n${ch} ${won(c.v[ch])}`).join("");
+    let bars = "";
+    chans.forEach((ch, k) => { const v = Math.max(0, c.v[ch] || 0); if (!v) return; const h = Y(0) - Y(v); y0 -= h; bars += `<rect x="${x.toFixed(1)}" y="${y0.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h, 0.5).toFixed(1)}" fill="${CH_COLORS[k % CH_COLORS.length]}"/>`; });
+    g += `<g class="cbar${c.cur ? " cur" : ""}"><title>${esc(tip)}</title><rect x="${(X(i) - (W - L - Rr) / n / 2).toFixed(1)}" y="${T}" width="${((W - L - Rr) / n).toFixed(1)}" height="${H - T - B}" fill="transparent"/>${bars}${tot[i] ? `<text x="${X(i).toFixed(1)}" y="${(y0 - 5).toFixed(1)}" text-anchor="middle" class="cv">${short(tot[i])}</text>` : ""}<text x="${X(i).toFixed(1)}" y="${H - 8}" text-anchor="middle"${c.cur ? ' class="cl"' : ""}>${esc(c.lab)}</text></g>`;
+  });
+  return `<svg class="chsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${g}</svg>`;
+}
+function chTrendHTML() {
+  const m = chMonthData(), now = new Date(), cy = now.getFullYear() % 100, cm = now.getMonth() + 1;
+  const years = [...new Set([...m.keys()].map((k) => Number(k.slice(0, 2))))].sort((a, b) => a - b);
+  if (!years.length) return "";
+  let view = S.chView; if (!view) { try { view = localStorage.getItem("ho-chview") || "m"; } catch (e) { view = "m"; } S.chView = view; }
+  if (S.chYear == null || !years.includes(S.chYear)) S.chYear = years.includes(cy) ? cy : years[years.length - 1];
+  const yy = S.chYear, p2 = (n) => String(n).padStart(2, "0");
+  const used = new Set(); m.forEach((r) => Object.keys(r).forEach((c) => used.add(c)));
+  const chans = [...chList().filter((c) => used.has(c)), ...[...used].filter((c) => !chList().includes(c)).sort(cmp)];
+  let cols, title;
+  if (view === "y") { cols = years.map((y) => { const v = {}; for (let k = 1; k <= 12; k++) { const r = m.get(`${p2(y)}-${p2(k)}`); if (r) for (const c in r) v[c] = (v[c] || 0) + r[c]; } return { lab: `20${p2(y)}`, full: `20${p2(y)}년`, v, cur: y === cy }; }); title = "연도별"; }
+  else { cols = Array.from({ length: 12 }, (_, i) => ({ lab: `${i + 1}월`, full: `20${p2(yy)}년 ${i + 1}월`, v: m.get(`${p2(yy)}-${p2(i + 1)}`) || {}, cur: yy === cy && i + 1 === cm })); title = `20${p2(yy)}년 월별`; }
+  const sumBy = {}; cols.forEach((c) => chans.forEach((ch) => { sumBy[ch] = (sumBy[ch] || 0) + (c.v[ch] || 0); })); const all = Object.values(sumBy).reduce((a, b) => a + b, 0) || 1;
+  const yi = years.indexOf(yy);
+  const head = `<div class="row between chtr-h"><h3 class="ttl" style="font-size:14px;margin:0">${title} 채널 매출</h3><span class="row" style="gap:6px;flex-wrap:nowrap">${view === "m" ? `<span class="oseg"><button type="button" class="pmb" data-act="chyear" data-d="-1" ${yi > 0 ? "" : "disabled"} aria-label="이전 해">‹</button><button type="button" class="pmb on" style="pointer-events:none">20${p2(yy)}</button><button type="button" class="pmb" data-act="chyear" data-d="1" ${yi < years.length - 1 ? "" : "disabled"} aria-label="다음 해">›</button></span>` : ""}<span class="oseg"><button type="button" class="pmb${view === "m" ? " on" : ""}" data-act="chview" data-v="m">월별</button><button type="button" class="pmb${view === "y" ? " on" : ""}" data-act="chview" data-v="y">연도별</button></span></span></div>`;
+  const legend = `<div class="chleg">${chans.map((ch, k) => `<span><i style="background:${CH_COLORS[k % CH_COLORS.length]}"></i>${esc(ch)} <b>${won(sumBy[ch] || 0)}</b> <small class="muted">${Math.round(((sumBy[ch] || 0) / all) * 100)}%</small></span>`).join("")}</div>`;
+  const note = S.chOlderOK === false && S.cutoff ? `<div class="muted" style="font-size:11.5px">불러오지 않은 ${esc(S.cutoff)} 이전 주문은 빠져 있어요 — 아래 「이번만 전체 불러오기」를 누르면 함께 보여요</div>` : `<div class="muted" style="font-size:11.5px">막대에 손가락/마우스를 올리면 채널별 금액이 보여요</div>`;
+  return `<div class="chtr">${head}${stackSVG(cols, chans, title + " 채널 매출 그래프")}${legend}${note}</div>`;
 }
 function renderProducts(D) {
   const m = {};
@@ -2308,7 +2366,7 @@ const HELP = [
     ["택배비", "⚙ 설정 「고객 택배비 자동 추가」를 켜면 기준 이하 고객에게 「🚚 택배비」 줄이 자동으로 붙어요. 제주·산간은 주소로 자동 계산되고, 고객 창에서 「자동 / 제주·산간 / 무료」를 직접 고를 수 있어요."],
   ] },
   { id: "month", tab: "매출·월말", steps: [
-    ["매출 확인", "「월 판매총액」「월 순매출」「월 순이익(추정)」과 「채널별 매출」, 「이번달 일별 매출」 그래프로 한 달을 확인해요. 순이익 카드에 마우스를 올리면 계산 방법이 나와요."],
+    ["매출 확인", "「월 판매총액」「월 순매출」「월 순이익(추정)」과 「채널별 매출」, 「이번달 일별 매출」 그래프로 한 달을 확인해요. 순이익 카드에 마우스를 올리면 계산 방법이 나와요. 「채널별 매출」 아래에는 채널별 막대그래프가 있어요 — 「월별」은 한 해 1~12월(‹ › 로 해 바꾸기), 「연도별」은 해마다 합계예요. 막대 색이 채널이고, 막대 위 숫자는 그 달(해) 합계(만 원), 손가락/마우스를 올리면 채널별 금액이 보여요. 아래 색 표에 기간 합계와 비율이 나와요. 불러오지 않은 지난 주문도 서버에서 합계로 받아와 함께 보여줘요."],
     ["많이 팔린 상품 TOP 10", "「순위 초기화」를 누르기 전까지 계속 쌓여요(하루 정리·당월초기화를 해도 유지). ▲▼는 오늘 처음 열었을 때보다 오르고 내린 순위, NEW는 오늘 새로 들어온 상품이에요. 「엑셀」로 전체 순위를 받아요."],
     ["당월·전체 초기화", "새 달이 시작되면 「백업 → 전체 백업」을 받은 뒤 위쪽 「초기화」를 눌러 「당월초기화」를 골라요. 이번 달 주문은 지워지지만 매출 그래프·고객 누적·상품 순위는 남고 휴지통도 함께 비워져요. 「전체 초기화」는 모든 주문과 매출표를 지우는 것으로, 사장님 계정에서 「초기화」라고 입력해야 진행돼요. (폰은 ⋯ 더보기 → 초기화)"],
     ["비용 점검", "⚙ 설정의 순이익 비율, 카드 수수료, 택배비, 포장비가 실제와 맞는지 한 번씩 확인해요."],
@@ -2771,6 +2829,9 @@ function bind() {
     if (i < order.length - 1) { $(order[i + 1]).focus(); $(order[i + 1]).select && $(order[i + 1]).select(); } else addOrder();
   }));
   $("#orderForm").addEventListener("submit", (e) => { e.preventDefault(); addOrder(); });
+  $("#chPanel").addEventListener("click", (e) => { const b = e.target.closest("[data-act]"); if (!b) return;
+    if (b.dataset.act === "chview") { S.chView = b.dataset.v; try { localStorage.setItem("ho-chview", S.chView); } catch (er) {} render(); }
+    else if (b.dataset.act === "chyear") { S.chYear = (S.chYear || 0) + Number(b.dataset.d); render(); } });
   try { $("#fCont").checked = localStorage.getItem("ho-cont") === "1"; } catch (e) {}
   $("#fCont").addEventListener("change", (e) => { try { localStorage.setItem("ho-cont", e.target.checked ? "1" : "0"); } catch (er) {} toast(e.target.checked ? "연속 입력 켬 — 주문을 넣어도 고객명이 남아요" : "연속 입력 끔"); if (e.target.checked && $("#fName").value) $("#fProd").focus(); });
   $("#bCal").addEventListener("click", (e) => { e.stopPropagation(); const c = $("#cal"); const open = c.classList.contains("hide"); c.classList.toggle("hide"); if (open) { S.calMonth = null; renderCal(); } });
