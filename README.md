@@ -4,7 +4,8 @@
 - **앱 주소 (모든 업체 공통)**: https://hye-market.github.io/vendor-order-pro/app/?s=업체코드
 - **판매 안내**: https://hye-market.github.io/vendor-order-pro/sales/
 - **가격 (카톡 문의로 신청 시)**: basics 설치 무료 · 월 5,000원 / PRO 설치 5,000원 · 월 10,000원
-- 업체 목록 = `app/s/업체코드.json` 한 파일씩 (업체명 · 서버 ref · 공개 키 · basics/pro · 정지)
+- **기존 3업체(토마토·찌누네·러브유어룩) basics는 월정액 없이 무료** (`"billing": "free"`). 새 업체는 기본 월정액 (`"billing": "monthly"`)
+- 업체 목록 = `app/s/업체코드.json` 한 파일씩 (업체명 · 서버 ref · 공개 키 · basics/pro · 무료/월정액 · 정지)
 - 화면 = `template/`(PRO) · `template-basics/`(basics) 를 앱이 그대로 불러와 업체 정보만 끼워 넣어요 → **틀을 고치면 모든 업체에 바로 반영**
 - 데이터베이스는 업체마다 따로 (C안) → 한 업체 서버에 문제가 생겨도 다른 업체는 그대로
 
@@ -15,11 +16,13 @@
 | PRO → basics | `python3 scripts/add_shop.py <코드> --basics` |
 | 이용료 미납 정지 | `python3 scripts/add_shop.py <코드> --pause` → 「잠시 멈춰 있어요」 화면 (데이터 보관) |
 | 다시 열기 | `python3 scripts/add_shop.py <코드> --resume` |
+| 무료로 / 월정액으로 | `python3 scripts/add_shop.py <코드> --free` · `--monthly` (기록용 — 화면은 같아요. 이용료 확인·정지 판단에 써요) |
 | 업체 목록 | `python3 scripts/add_shop.py --list` |
 
 등록 후 커밋·푸시하면 1~2분 뒤 적용. 업체에게는 `app/?s=코드` 주소만 보내면 돼요.
 
-**등록된 업체**: tomato(토마토) · jjinune(찌누네) · loveyourlook(러브유어룩) = basics / demo(PRO 체험) · demo-basics(basics 체험)
+**등록된 업체**: tomato(토마토) · jjinune(찌누네) · loveyourlook(러브유어룩) = basics **무료** / demo(PRO 체험) · demo-basics(basics 체험) = 무료
+- 기존 3업체가 PRO로 올라가면 `--pro` 와 함께 PRO 요금을 받을지 정해서 `--monthly` (무료 업체를 `--pro` 하면 스크립트가 알려 줘요)
 - 예전 주소(`hye-market.github.io/tomato-order/` 등)는 앱 주소로 자동 이동, 로그인 그대로. 비상시 예전 화면: 각 저장소 `old.html`
 - 서버 깨우기(7일 정지 방지): `.github/workflows/keepalive.yml` 이 3일마다 `app/s/` 모든 업체를 깨워요 (새 업체 자동 포함)
 

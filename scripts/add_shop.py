@@ -6,6 +6,8 @@
   basics로:  python3 add_shop.py <업체코드> --basics
   정지:      python3 add_shop.py <업체코드> --pause      (이용료 미납 등 — 데이터는 그대로)
   다시 열기: python3 add_shop.py <업체코드> --resume
+  요금:      python3 add_shop.py <업체코드> --free      (월정액 없이 무료 — 기존 3업체 basics)
+             python3 add_shop.py <업체코드> --monthly   (월정액: basics 월 5,000원 · PRO 월 10,000원, 새 업체 기본값)
   목록:      python3 add_shop.py --list
 
 업체 주소: https://hye-market.github.io/vendor-order-pro/app/?s=<업체코드>
@@ -20,7 +22,8 @@ flags = {a.split("=", 1)[0]: (a.split("=", 1)[1] if "=" in a else True) for a in
 if "--list" in flags:
     for f in sorted(glob.glob(os.path.join(HERE, "*.json"))):
         d = json.load(open(f, encoding="utf-8"))
-        print(f"{os.path.basename(f)[:-5]:16} {d['edition']:7} {'⏸ 정지' if d.get('paused') else '●  사용'}  {d['name']}  {d['ref']}")
+        fee = "무료" if d.get("billing") == "free" else "월정액"
+        print(f"{os.path.basename(f)[:-5]:16} {d['edition']:7} {fee:4} {'⏸ 정지' if d.get('paused') else '●  사용'}  {d['name']}  {d['ref']}")
     sys.exit(0)
 
 if not args:
@@ -41,7 +44,8 @@ if len(args) >= 4:
         sys.exit("공개 키(sb_publishable_…)만 넣어요. 비밀 키는 절대 넣지 않아요")
     if d and d.get("ref") != ref:
         sys.exit(f"이미 다른 서버로 등록된 코드예요 ({d['ref']}). 다른 코드를 쓰세요")
-    d = {"name": name, "ref": ref, "key": key, "edition": (d or {}).get("edition", "basics")}
+    old = d or {}
+    d = dict(old, name=name, ref=ref, key=key, edition=old.get("edition", "basics"), billing=old.get("billing", "monthly"))
 elif d is None:
     sys.exit("없는 업체코드예요. 새 업체는 업체명·ref·키까지 넣어요")
 
@@ -49,12 +53,20 @@ if "--pro" in flags: d["edition"] = "pro"
 if "--basics" in flags: d["edition"] = "basics"
 if "--pause" in flags: d["paused"] = True
 if "--resume" in flags: d.pop("paused", None)
+if "--free" in flags: d["billing"] = "free"
+if "--monthly" in flags: d["billing"] = "monthly"
+d.setdefault("billing", "monthly")
+if "--pro" in flags and d["billing"] == "free" and "--free" not in flags:
+    print("참고: 무료 업체를 PRO로 바꿨어요. PRO 월정액(월 10,000원)을 받으려면 --monthly 도 같이 해 주세요")
+if d.get("paused") and d["billing"] == "free" and "--pause" in flags:
+    print("참고: 무료 업체를 정지했어요 (이용료와 상관없는 정지)")
 if "--auth-key" in flags:
     if not re.fullmatch(r"[A-Za-z0-9_-]{3,80}", str(flags["--auth-key"])): sys.exit("--auth-key 형식이 맞지 않아요")
     d["authKey"] = flags["--auth-key"]
 
-order = ["name", "ref", "key", "edition", "authKey", "paused"]
+order = ["name", "ref", "key", "edition", "billing", "authKey", "paused"]
 d = {k: d[k] for k in order if k in d}
 os.makedirs(HERE, exist_ok=True)
 open(path, "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
-print(f"저장: app/s/{code}.json  ({d['edition']}{', 정지' if d.get('paused') else ''})\n업체 주소: {APP}{code}")
+fee = "무료" if d["billing"] == "free" else ("월 10,000원" if d["edition"] == "pro" else "월 5,000원")
+print(f"저장: app/s/{code}.json  ({d['edition']} · {fee}{', 정지' if d.get('paused') else ''})\n업체 주소: {APP}{code}")
