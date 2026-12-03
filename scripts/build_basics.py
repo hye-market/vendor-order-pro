@@ -48,6 +48,9 @@ if bad:
     sys.exit(f"[실패] {f}: 체험상점 글자가 남았어요: {bad[0][:120]!r}")
 if "demo-vendor" in h or DEMO_REF in h or DEMO_KEY in h:
     sys.exit(f"[실패] {f}: 체험 서버 정보가 남았어요")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from brand_ohye import brand   # 오더혜 로고·서명·문의(카카오톡 채널)
+h = brand(h, True)
 open(os.path.join(dst, f), "w", encoding="utf-8").write(h)
 
 # ── privacy.html ──
@@ -58,6 +61,7 @@ if p.count("체험상점") < 5:
 p = p.replace("체험상점", "__SHOP_NAME__")
 if "체험" in p or DEMO_REF in p:
     sys.exit(f"[실패] {f}: 체험 글자·서버 정보가 남았어요")
+p = brand(p, True)
 open(os.path.join(dst, f), "w", encoding="utf-8").write(p)
 
 print(f"완료: {dst}/index.html, privacy.html (basics 판매용 틀)")

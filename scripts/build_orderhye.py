@@ -3,7 +3,7 @@
 
   python3 scripts/build_orderhye.py <orderhye.github.io 저장소 폴더> [--base=https://hye-market.github.io/vendor-order-pro/]
 
-새 주소에는 「입구」만 있어요: app/index.html·ledger.html·privacy.html (+ 첫 화면 이동)
+새 주소에는 「입구」만 있어요: app/index.html·ledger.html·privacy.html + 첫 화면(판매 안내)·홍보 이미지
 화면(release/)·업체 목록(app/s/)·loader.js 는 이 저장소(vendor-order-pro)에서 그대로 불러와요
 → 업체 등록·출시·되돌리기는 지금처럼 이 저장소에서 한 번만 하면 두 주소 모두 반영돼요
 """
@@ -24,10 +24,16 @@ for f in ("index.html", "ledger.html", "privacy.html"):
     h = h.replace("<head>", '<head>\n<!-- 오더혜 새 주소 입구: 화면·업체 목록은 ' + base + ' 에서 불러와요 (자동 생성 — scripts/build_orderhye.py) -->', 1)
     open(os.path.join(out, "app", f), "w", encoding="utf-8").write(h)
 
-open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(
-    '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-    '<title>오더혜</title><script>location.replace("./app/" + location.search + location.hash);</script>'
-    '<meta http-equiv="refresh" content="0; url=./app/"></head><body><a href="./app/">오더혜 열기</a></body></html>\n')
+# 첫 화면 = 판매 안내 (sales/index.html 사본). 업체 코드가 붙어 오면(?s=) 앱으로 보내요
+sales = open(os.path.join(src, "..", "sales", "index.html"), encoding="utf-8").read()
+sales = re.sub(r"<!--REDIRECT-->.*?<!--/REDIRECT-->", "", sales, flags=re.S)
+for a, b in (('href="../app/"', 'href="./app/"'), ('href="../demo/"', 'href="./app/?s=demo"'), ('href="../demo-basics/"', 'href="./app/?s=demo-basics"')):
+    sales = sales.replace(a, b)
+if "../" in sales: sys.exit("[멈춤] 판매 페이지에 예전 주소(../)가 남았어요")
+sales = sales.replace("<head>", '<head>\n<script>if(/[?&]s=/.test(location.search))location.replace("./app/"+location.search+location.hash);</script>', 1)
+open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(sales)
+import shutil
+shutil.copy(os.path.join(src, "..", "sales", "promo.png"), os.path.join(out, "promo.png"))
 open(os.path.join(out, ".nojekyll"), "w").write("")
 open(os.path.join(out, "README.md"), "w", encoding="utf-8").write(
     "# 오더혜 (신규 업체 주소)\n\n"

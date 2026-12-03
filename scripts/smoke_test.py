@@ -129,7 +129,7 @@ with sync_playwright() as p:
         page.goto(ORIGIN); page.wait_for_selector("#lgForm", state="visible")
         if label == "PC":
             check("로그인 제목 = 업체명 오더 PRO", "상점" in page.title() and "PRO" in page.title(), page.title())
-            check("로그인 화면 by 혜랑이", page.locator("#lgForm .madeby").inner_text().strip() == "by 혜랑이")
+            check("로그인 화면 by 오더혜", page.locator("#lgForm .madeby").inner_text().strip() == "by 오더혜")
             check("개인정보 링크 = 업체 privacy.html", page.locator("#lgForm .lgpv").get_attribute("href") == "./privacy.html")
             check("폰트 SRI 통과(글꼴 로드)", page.evaluate("document.fonts.check('16px \"Pretendard Variable\"')") or page.evaluate("[...document.styleSheets].some(s=>s.href&&s.href.includes('pretendard'))"))
             # 틀린 비밀번호 5번 → 잠금
@@ -144,9 +144,9 @@ with sync_playwright() as p:
         check(f"[{label}] 로그인 성공·앱 표시", page.is_visible("#app"))
         check(f"[{label}] 비밀번호 안내 띠", page.is_visible("#pwWarn"))
         a = page.locator("#bAsk")
-        check(f"[{label}] 혜랑이 문의 버튼(오픈카톡)", a.is_visible() and a.get_attribute("href") == "https://open.kakao.com/o/sGXX5AWi" and a.get_attribute("target") == "_blank" and "문의" in (a.inner_text() or "") )
+        check(f"[{label}] 오더혜 문의 버튼(카카오톡 채널)", a.is_visible() and a.get_attribute("href") == "https://pf.kakao.com/_xnwteX" and a.get_attribute("target") == "_blank" and "문의" in (a.inner_text() or "") )
         check(f"[{label}] 가계부·세무 버튼 없음", page.locator("#bBooks").count() == 0)
-        check(f"[{label}] 앱 하단 by 혜랑이", page.locator("footer.pvfoot .madeby").inner_text().strip() == "by 혜랑이")
+        check(f"[{label}] 앱 하단 by 오더혜", page.locator("footer.pvfoot .madeby").inner_text().strip() == "by 오더혜")
         check(f"[{label}] 공구 필터 없음", page.locator("#payFilter option[value=group]").count() == 0)
         # 주문 넣기
         if label == "PC":
@@ -214,8 +214,8 @@ with sync_playwright() as p:
             lp.click("#t_guide"); lp.wait_for_timeout(200)
             g = lp.inner_text("#v_guide")
             check("가계부: 사용법에 혜마켓·판매허브·세무 연동 없음", not re.search("혜마켓|판매허브|30분", g))
-            check("가계부: 혜랑이 문의·오더 PRO 버튼", lp.locator("header a.ask").get_attribute("href") == "https://open.kakao.com/o/sGXX5AWi" and lp.locator("header a.out").get_attribute("href") == "./")
-            check("가계부: 하단 by 혜랑이", "by 혜랑이" in lp.inner_text("footer.madeby"))
+            check("가계부: 오더혜 문의·오더 PRO 버튼", lp.locator("header a.ask").get_attribute("href") == "https://pf.kakao.com/_xnwteX" and lp.locator("header a.out").get_attribute("href") == "./")
+            check("가계부: 하단 by 오더혜", "by 오더혜" in lp.inner_text("footer.madeby"))
             le = [c for c in console[n_console:] if (c.startswith(("error", "PAGEERROR")) and "WebSocket" not in c and "realtime" not in c.lower() and "ERR_FAILED" not in c) or ("Content Security Policy" in c and "wss://" not in c)]
             check("가계부: 오류·CSP 차단 없음", not le, le[:4])
             page.screenshot(path="/tmp/shot_ledger.png", full_page=False)

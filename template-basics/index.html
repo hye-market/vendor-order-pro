@@ -73,7 +73,7 @@ header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 8
 .btn .lbl{display:none}
 @media(min-width:640px){.btn .lbl{display:inline}}
 .btn.always .lbl{display:inline}
-/* 혜랑이 문의(노란) · PRO 업그레이드(보라) */
+/* 오더혜 문의(노란) · PRO 업그레이드(보라) */
 .btn.ask{background:#FEE500;border-color:#FEE500;color:#191919;font-weight:700;text-decoration:none}.btn.ask:hover{background:#FEE500;filter:brightness(.96)}
 .btn.upg{background:linear-gradient(135deg,#6d5dfc,#b44cf0);border-color:transparent;color:#fff;font-weight:800;text-decoration:none}.btn.upg:hover{background:linear-gradient(135deg,#6d5dfc,#b44cf0);filter:brightness(1.08)}
 .hbtns .btn.ask,.hbtns .btn.upg{width:auto;padding:0 10px}
@@ -245,34 +245,35 @@ td.amt{color:var(--primary);font-weight:600}
 .pill.card.on{background:color-mix(in srgb,var(--primary) 18%,transparent);border-color:var(--primary);color:var(--primary)}
 .pill input{display:none}
 .ro #formCard input,.ro #tableWrap input,.ro button.w{pointer-events:none;opacity:.5}
+.ohlogo{display:inline-flex;align-items:center;flex:none;font-weight:900;letter-spacing:-.03em;font-size:14px;line-height:1;padding:5px 8px 5px 9px;border-radius:9px;border:1.5px solid currentColor;margin-right:8px;white-space:nowrap;vertical-align:middle}.ohlogo b{color:#e9789a;font-weight:900}#lgForm>.ohlogo,.lgcard>.ohlogo{font-size:17px;padding:7px 12px;margin:0 auto 12px}
 </style>
 </head>
 <body class="notranslate" translate="no">
 
 <section id="login" class="hide">
   <form id="lgForm" class="card lgcard" autocomplete="on">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" class="lglogo"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M11 3 8 9l4 12 4-12-3-6"/><path d="M2 9h20"/></svg>
+    <span class="ohlogo" aria-label="오더혜">오더<b>혜</b></span>
     <h1 id="lgTitle">LIVE ORDER</h1>
     <div class="muted" style="margin:-4px 0 18px">관리자 로그인</div>
     <input class="inp" id="lgId" name="username" placeholder="아이디" autocomplete="username" autocapitalize="none" spellcheck="false">
     <input class="inp" id="lgPw" name="password" type="password" placeholder="비밀번호" autocomplete="current-password">
     <button class="btn primary always" id="lgBtn" type="submit" style="height:44px;width:100%;font-size:15px">로그인</button>
     <div id="lgErr" class="lgerr"></div>
-    <a class="btn ask always lgask" href="https://open.kakao.com/o/sGXX5AWi" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.4.3.7.6.5l4.3-2.8c.5.1 1 .1 1.4.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg><span class="lbl">로그인이 안 되나요? 혜랑이 문의</span></a>
-    <div class="madeby">by 혜랑이<br><a class="pvlink" href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></div>
+    <a class="btn ask always lgask" href="https://pf.kakao.com/_xnwteX" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.4.3.7.6.5l4.3-2.8c.5.1 1 .1 1.4.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg><span class="lbl">로그인이 안 되나요? 오더혜 문의</span></a>
+    <div class="madeby">by 오더혜<br><a class="pvlink" href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></div>
   </form>
 </section>
 
 <header>
   <div class="container hbar">
     <div class="brand">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M11 3 8 9l4 12 4-12-3-6"/><path d="M2 9h20"/></svg>
+      <span class="ohlogo" aria-label="오더혜">오더<b>혜</b></span>
       <h1 id="brandName">LIVE ORDER</h1>
       <span id="syncBadge" class="badge">연결 중…</span>
       <span id="who" class="badge desk-only" style="border-style:dashed"></span>
     </div>
     <div class="hbtns">
-      <a class="btn ask" id="bAsk" href="https://open.kakao.com/o/sGXX5AWi" target="_blank" rel="noopener" title="혜랑이에게 문의하기 (오픈카톡)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.4.3.7.6.5l4.3-2.8c.5.1 1 .1 1.4.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg><span class="askL">혜랑이 문의</span><span class="askS">문의</span></a>
+      <a class="btn ask" id="bAsk" href="https://pf.kakao.com/_xnwteX" target="_blank" rel="noopener" title="오더혜 문의하기 (카카오톡 채널)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.4.3.7.6.5l4.3-2.8c.5.1 1 .1 1.4.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg><span class="askL">오더혜 문의</span><span class="askS">문의</span></a>
       <button class="btn upg" id="bUpg" title="PRO 업그레이드 안내"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><b>PRO</b><span class="lbl">업그레이드</span></button>
       <button class="btn" id="bHelp" title="사용법"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg><span class="lbl">사용법</span></button>
       <button class="btn desk-only" id="bBackup" title="백업"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg><span class="lbl">백업</span></button>
@@ -379,7 +380,7 @@ td.amt{color:var(--primary);font-weight:600}
   </section>
   <section class="card pad chart" id="chartPanel"></section>
 </main>
-<footer class="madeby">by 혜랑이<br><a class="pvlink" href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
+<footer class="madeby">by 오더혜<br><a class="pvlink" href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
 </div>
 
 <div id="toasts"></div>
@@ -1338,14 +1339,14 @@ const HELP = [
     ["모든 기기 공통", "아이디·비밀번호로 한 번 로그인하면 계속 로그인돼 있어요. 폰에서는 공유 버튼 → 「홈 화면에 추가」를 하면 앱처럼 바로 열려요."],
   ] },
   { id: "ask", tab: "문의·PRO", steps: [
-    ["앱 주소·업체 코드", "오더혜는 모든 업체가 같은 앱을 써요. 혜랑이가 보내 준 「?s=업체코드」가 붙은 앱 주소로 열면 우리 가게로 바로 들어와요. 다른 기기에서는 처음 한 번 업체 코드를 넣으면 기억해요. 업체를 바꾸려면 로그인 화면 아래 「업체 코드 바꾸기」를 눌러요."],
-    ["혜랑이 문의", "위쪽 노란 「혜랑이 문의」(폰은 「문의」)를 누르면 혜랑이 오픈카톡방이 열려요. 쓰다가 궁금한 점이나 오류가 있으면 편하게 물어봐요. 로그인 화면에도 같은 버튼이 있어요."],
+    ["앱 주소·업체 코드", "오더혜는 모든 업체가 같은 앱을 써요. 오더혜가 보내 준 「?s=업체코드」가 붙은 앱 주소로 열면 우리 가게로 바로 들어와요. 다른 기기에서는 처음 한 번 업체 코드를 넣으면 기억해요. 업체를 바꾸려면 로그인 화면 아래 「업체 코드 바꾸기」를 눌러요."],
+    ["오더혜 문의", "위쪽 노란 「오더혜 문의」(폰은 「문의」)를 누르면 오더혜 카카오톡 채널이 열려요. 쓰다가 궁금한 점이나 오류가 있으면 편하게 물어봐요. 로그인 화면에도 같은 버튼이 있어요."],
     ["PRO 업그레이드", "위쪽 보라색 「PRO 업그레이드」(폰은 「PRO」)를 누르면 PRO에만 있는 기능 — 택배센터, 가계부, 킵·주의 고객, 할인/쿠폰, 택배비 자동, 출고 방법, 판매채널별 매출, TOP 10 — 을 한눈에 볼 수 있어요."],
-    ["PRO 미리 써 보기", "안내 창의 「PRO 체험해 보기」를 누르면 PRO 체험상점이 새 창으로 열려요. 체험 아이디·비밀번호는 「혜랑이 문의」로 받아요."],
+    ["PRO 미리 써 보기", "안내 창의 「PRO 체험해 보기」를 누르면 PRO 체험상점이 새 창으로 열려요. 체험 아이디·비밀번호는 「오더혜 문의」로 받아요."],
     ["바꿔도 그대로", "PRO로 바꿔도 지금까지 넣은 주문·고객·원가·누적 합계와 아이디·비밀번호는 그대로 이어서 써요. 신청은 안내 창의 「업그레이드 문의」로 해요."],
   ] },
 ];
-const KAKAO_URL = "https://open.kakao.com/o/sGXX5AWi";
+const KAKAO_URL = "https://pf.kakao.com/_xnwteX";
 const PRO_DEMO_URL = "https://hye-market.github.io/vendor-order-pro/demo/";
 const PRO_FEATURES = [
   ["📦", "택배센터", "CJ대한통운 LoIS 엑셀을 버튼 한 번으로 만들고, 송장번호 넣기·택배 주소록까지 한곳에서 해요."],
@@ -1360,7 +1361,7 @@ function openUpgrade() {
   modal({ title: "⭐ PRO로 업그레이드", okText: "닫기", cancelText: null,
     bodyHTML: `<p class="muted" style="margin:0 0 4px;font-size:13px;line-height:1.55">지금 쓰는 건 <b style="color:var(--text)">기본(basics) 오더</b>예요. <b style="color:var(--text)">오더 PRO</b>에는 아래 기능이 더 들어 있어요.</p>
       <div class="upgl">${PRO_FEATURES.map(([ic, t, d]) => `<div class="upgi"><div class="ic">${ic}</div><div><b>${t}</b><span>${d}</span></div></div>`).join("")}</div>
-      <div class="upgnote">✔ 바꿔도 지금까지 넣은 주문·고객·원가·누적 합계와 아이디·비밀번호는 그대로예요.<br>✔ PRO 체험 아이디·비밀번호는 「혜랑이 문의」로 받아요.<br>✔ PRO 이용료: 설치 5,000원 · <b style="color:var(--text)">오픈 특가 월 10,000원</b> (정가 15,000원, 하루 333원) — 「업그레이드 문의」로 신청 시<br>✔ 업체별 맞춤 기능은 별도로 청구돼요.</div>
+      <div class="upgnote">✔ 바꿔도 지금까지 넣은 주문·고객·원가·누적 합계와 아이디·비밀번호는 그대로예요.<br>✔ PRO 체험 아이디·비밀번호는 「오더혜 문의」로 받아요.<br>✔ PRO 이용료: 설치 5,000원 · <b style="color:var(--text)">오픈 특가 월 9,900원</b> (정가 15,000원, 하루 330원) — 「업그레이드 문의」로 신청 시<br>✔ 업체별 맞춤 기능은 별도로 청구돼요.</div>
       <div class="upgbtns"><a class="btn upg always" href="${PRO_DEMO_URL}" target="_blank" rel="noopener">⭐ PRO 체험해 보기</a><a class="btn ask always" href="${KAKAO_URL}" target="_blank" rel="noopener">💬 업그레이드 문의</a></div>`,
     onMount: (r) => { r.querySelector(".modal").style.maxWidth = "520px"; } });
 }

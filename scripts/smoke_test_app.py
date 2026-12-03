@@ -140,7 +140,7 @@ with sync_playwright() as p:
     check("주문이 토마토 서버에 저장", any(r.get("customer_name") == "김손님" for r in DB.get((T["ref"], "orders"), [])))
     check("다른 업체 서버로는 요청 없음", not any(x.split()[0] not in (T["ref"],) and "/rest/" in x for x in REQ if re.match(r"[a-z0-9]{20} ", x)))
     check("로그인 보관 이름 = 예전 주소와 같음", pg.evaluate(f"!!localStorage.getItem('sb-{T['ref']}-auth-token')"))
-    check("PRO 안내 창에 가격", (pg.click("#bUpg"), pg.wait_for_timeout(300), "월 10,000원" in pg.inner_text(".modal"))[2])
+    check("PRO 안내 창에 가격", (pg.click("#bUpg"), pg.wait_for_timeout(300), "월 9,900원" in pg.inner_text(".modal"))[2])
     pg.keyboard.press("Escape")
     pg2 = page(ctx); pg2.goto(APP + "ledger.html"); pg2.wait_for_selector(".hm-h")
     check("basics 가계부 → 「PRO 기능」 안내", "PRO" in pg2.inner_text(".hm-h")); pg2.close()

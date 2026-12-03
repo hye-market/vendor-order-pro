@@ -10,6 +10,7 @@
    신규 업체 주소 orderhye.github.io 는 입구만 있음 (`scripts/build_orderhye.py` 로 생성, 화면·업체 목록은 이 저장소).
 4. 업체 등록·PRO 전환·정지·무료/월정액은 `scripts/add_shop.py` 로만 (`app/s/*.json`). 공개 키(sb_publishable_)만 넣어요.
 5. 데이터베이스는 업체마다 따로(C안). 스키마는 **추가만** (칸 지우기·이름 바꾸기 금지) — 두 판 모두 `sql/new-shop-setup-pro.sql` 기준.
+5-1. 브랜드는 오더혜: 로고·by 오더혜·문의(https://pf.kakao.com/_xnwteX)는 `scripts/brand_ohye.py`가 틀마다 입혀요 (빌드 스크립트가 자동 호출). 「혜랑이」·예전 오픈카톡 주소를 새로 넣지 않아요.
 6. 작업할 때마다 앱 안 사용법(PRO `build_template.py` · basics `build_basics.py`)과 `README.md` 운영 사용법을 함께 고쳐요.
 7. 혜(운영자)는 개발자가 아니에요. 설명은 쉬운 한국어로, 결과는 "업체 화면이 어떻게 바뀌는지" 기준으로.
 

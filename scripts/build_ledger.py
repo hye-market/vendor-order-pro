@@ -206,5 +206,7 @@ for bad in ["혜마켓", "판매허브", "qiftxoamhjptmxrhnqnd", "hub_", "order-
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from inapp_ledger import patch_ledger
 h = patch_ledger(h)
+from brand_ohye import brand   # 오더혜 로고·서명·문의(카카오톡 채널)
+h = brand(h, True)
 open(dst, "w", encoding="utf-8").write(h)
 print("완료:", dst, len(h.encode()), "bytes")

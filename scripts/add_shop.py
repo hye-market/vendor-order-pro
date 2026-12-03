@@ -7,7 +7,7 @@
   정지:      python3 add_shop.py <업체코드> --pause      (이용료 미납 등 — 데이터는 그대로)
   다시 열기: python3 add_shop.py <업체코드> --resume
   요금:      python3 add_shop.py <업체코드> --free      (월정액 없이 무료 — 기존 3업체 basics)
-             python3 add_shop.py <업체코드> --monthly   (월정액: basics 월 5,000원 · PRO 월 10,000원, 새 업체 기본값)
+             python3 add_shop.py <업체코드> --monthly   (월정액: basics 월 4,900원 · PRO 월 9,900원, 새 업체 기본값)
   목록:      python3 add_shop.py --list
 
 업체 주소(신규): https://orderhye.github.io/app/?s=<업체코드>  · 기존 3업체: https://hye-market.github.io/vendor-order-pro/app/?s=<코드>
@@ -58,7 +58,7 @@ if "--free" in flags: d["billing"] = "free"
 if "--monthly" in flags: d["billing"] = "monthly"
 d.setdefault("billing", "monthly")
 if "--pro" in flags and d["billing"] == "free" and "--free" not in flags:
-    print("참고: 무료 업체를 PRO로 바꿨어요. PRO 월정액(월 10,000원)을 받으려면 --monthly 도 같이 해 주세요")
+    print("참고: 무료 업체를 PRO로 바꿨어요. PRO 월정액(월 9,900원)을 받으려면 --monthly 도 같이 해 주세요")
 if d.get("paused") and d["billing"] == "free" and "--pause" in flags:
     print("참고: 무료 업체를 정지했어요 (이용료와 상관없는 정지)")
 if "--auth-key" in flags:
@@ -69,5 +69,5 @@ order = ["name", "ref", "key", "edition", "billing", "authKey", "paused"]
 d = {k: d[k] for k in order if k in d}
 os.makedirs(HERE, exist_ok=True)
 open(path, "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
-fee = "무료" if d["billing"] == "free" else ("월 10,000원" if d["edition"] == "pro" else "월 5,000원")
+fee = "무료" if d["billing"] == "free" else ("월 9,900원" if d["edition"] == "pro" else "월 4,900원")
 print(f"저장: app/s/{code}.json  ({d['edition']} · {fee}{', 정지' if d.get('paused') else ''})\n업체 주소: {OLD_APP if code in ('tomato','jjinune','loveyourlook') else APP}{code}")

@@ -4,8 +4,9 @@
 - **이름: 오더혜** (예전 「혜마켓오더」). 앱 화면·판매 페이지·홍보 이미지·사용법 모두 오더혜. 개인정보 안내의 수탁자 표기는 「오더혜 (운영: 혜마켓, 대표 김혜연)」 — 사업자 이름은 법적 표시라 함께 남겨요
 - **주소**: 기존 3업체는 지금 주소 그대로 / **신규 업체는 새 주소 orderhye** (GitHub 조직 `orderhye` 준비되면 적용 — 아래 「새 주소 준비」)
 - **앱 주소**: 신규 업체 **https://orderhye.github.io/app/?s=업체코드** · 기존 3업체 https://hye-market.github.io/vendor-order-pro/app/?s=코드 (두 주소 모두 같은 화면·같은 업체 목록 — 관리는 이 저장소 한 곳)
-- **판매 안내**: https://hye-market.github.io/vendor-order-pro/sales/
-- **가격 (카톡 문의로 신청 시)**: basics 설치 무료 · 월 5,000원(하루 167원) / PRO 설치 5,000원 · **오픈 특가 월 10,000원**(정가 15,000원, 하루 333원)
+- **판매 안내**: **https://orderhye.github.io/** (예전 `…/vendor-order-pro/sales/` 는 새 주소로 자동 이동). 원본은 `sales/index.html` → `build_orderhye.py` 가 새 주소 첫 화면으로 복사
+- **브랜드**: 모든 화면 상단 「오더혜」 로고 · by 오더혜 · 문의 = 오더혜 카카오톡 채널 https://pf.kakao.com/_xnwteX — `scripts/brand_ohye.py` (틀 만들 때 자동 적용)
+- **가격 (카톡 문의로 신청 시)**: basics 설치 무료 · 월 4,900원(하루 163원) / PRO 설치 5,000원 · **오픈 특가 월 9,900원**(정가 15,000원, 하루 330원)
 - **업체별 맞춤 기능 요청은 별도 청구** (화면 틀은 모든 업체 공통 — 맞춤 기능이 필요하면 설정값으로 넣거나 따로 견적)
 - **홍보 이미지**: `sales/promo.png` (2160×2700, 인스타 4:5) · 원본 `sales/promo/promo.html` (가격 바꾸면 다시 찍기, 카톡 문의 QR 포함) · 판매 페이지 공유 미리보기(og:image)에도 써요
 - **기존 3업체(토마토·찌누네·러브유어룩) basics는 월정액 없이 무료** (`"billing": "free"`). 새 업체는 기본 월정액 (`"billing": "monthly"`)
@@ -30,6 +31,13 @@
 - 기존 3업체가 PRO로 올라가면 `--pro` 와 함께 PRO 요금을 받을지 정해서 `--monthly` (무료 업체를 `--pro` 하면 스크립트가 알려 줘요)
 - 예전 주소(`hye-market.github.io/tomato-order/` 등)는 앱 주소로 자동 이동, 로그인 그대로. 비상시 예전 화면: 각 저장소 `old.html`
 - 서버 깨우기(7일 정지 방지): `.github/workflows/keepalive.yml` 이 3일마다 `app/s/` 모든 업체를 깨워요 (새 업체 자동 포함)
+
+### 체험 계정 (basics 10 · PRO 10)
+- 아이디 `basic01`~`basic10`(basics 체험) · `pro01`~`pro10`(PRO 체험), 비밀번호는 숫자 4자리 — **목록은 혜에게만 따로 전달 (이 공개 저장소에 적지 않아요)**
+- 계정마다 자기 체험상점(`demo-b01`~, `demo-p01`~)이 있어서 여러 사람이 동시에 써도 섞이지 않아요. 예시 주문 72건 · PRO는 판매채널·가계부·택배 주소록 예시 포함, 계좌는 가짜(체험은행)
+- 체험 주소: basics `https://orderhye.github.io/app/?s=demo-basics` · PRO `https://orderhye.github.io/app/?s=demo`
+- 다음 사람에게 주기 전 초기화: live-order SQL `select public.demo_reset('demo-p01', true);` (basics는 `demo-b01`, false)
+- 비밀번호 바꾸기/계정 추가: `select public.demo_account('pro01','새4자리','demo-p01',true);` (함수는 로그인한 사람·외부에서 못 불러요)
 
 ### 새 주소 orderhye (완료)
 - GitHub 조직 `orderhye` · 저장소 `orderhye/orderhye.github.io` (Claude 앱은 이 저장소에만 권한)
@@ -78,7 +86,7 @@ npm 자료 폴더: `npm pack @supabase/supabase-js@2.119.2 xlsx@0.18.5 pretendar
 
 - 기준 소스: `hye-market/order` 커밋 `2df503a` (📡 채널별 매출 월별·연도별 그래프 + 📦 보관 출고·킵 안내·보관 ○일째 + 전문가형 주문 입력칸·연속 입력·단가 쉼표·빠른 금액·주문 리스트 정돈 포함)
 - **정식 판매본 PRO 1.1** — 체험 계정·예시 데이터·혜마켓 서버 정보 없이 (틀에 `체험`·`demo-vendor` 글자가 있으면 `build_template.py`가 멈춤)
-- 앱 이름: `「업체명」 오더 PRO`, 하단 서명 `by 혜랑이`
+- 앱 이름: `「업체명」 오더 PRO`, 하단 서명 `by 오더혜`
 - 사용법에 「앱 주소·업체 코드」 안내 (PRO는 `build_template.py`, basics는 `build_basics.py` 가 넣어요 — 틀을 다시 뽑아도 유지)
 
 ## 오더 PRO에서 바꾼 것
@@ -86,13 +94,13 @@ npm 자료 폴더: `npm pack @supabase/supabase-js@2.119.2 xlsx@0.18.5 pretendar
 | 구분 | 내용 |
 |---|---|
 | 뺀 기능 | 공구 고객 (칸·버튼·필터·고객 창 체크·출고 알림·사용법·⚙ 설정 「공구 문구」 탭) — 코드 안 `FEAT_GROUP = false` |
-| 판매본 표시 | 화면 맨 아래 `오더 PRO 1.1 · 빌드번호`, 사용법 「혜랑이 문의」에 버전 번호 안내. 빌드번호는 틀을 만들 때마다 새로 찍혀서 업체 화면에 「새 버전이 나왔어요 · 새로고침」 알림이 떠요 |
+| 판매본 표시 | 화면 맨 아래 `오더 PRO 1.1 · 빌드번호`, 사용법 「오더혜 문의」에 버전 번호 안내. 빌드번호는 틀을 만들 때마다 새로 찍혀서 업체 화면에 「새 버전이 나왔어요 · 새로고침」 알림이 떠요 |
 | 끊은 연동 | 혜마켓 가계부·세무로 보내던 자동 전송 (업체 매출이 혜마켓 장부로 가지 않게) |
 | 가계부 | 업체 전용 `ledger.html` — 상단 「가계부」 버튼을 누르면 **오더 화면 안에서 겹쳐 열림(같은 주소 iframe) → 오더 로그인 그대로, 로그인 칸 안 보임(폰 홈 화면 앱 포함)**. 「← 오더 PRO」·뒤로가기·Esc로 닫힘, Ctrl/⌘ 클릭은 새 창. 가계부를 주소로 직접 열어도 처음엔 「여는 중…」만 보이고 로그인 안 된 기기에서만 로그인 칸. 클릭재킹 막기는 같은 앱 안만 허용(`scripts/inapp_ledger.py`, 틀 다시 뽑을 때 자동 적용). 업체 서버에 저장, 오더 입금·카드 주문이 바로 매출로(동기화 없음), 하루 정리로 지운 주문도 보관분으로 남음. 판매허브 가계부(hyemarket-tax ledger) 화면을 옮김: 월간 대시보드·입력·고정비·연간·항목 설정·사용법·CSV |
 | 택배 | 택배센터는 오더 안에서 바로 열림 (로그인 없음) |
 | 보안 | CSP·SRI(외부 파일 3개 고정)·클릭재킹 차단·referrer 숨김, 로그인 5번 틀리면 잠금, 4자리 PIN 지원(`lo-<PIN>-pin`), 🔑 비밀번호 변경·8자 안내 띠 |
 | 그대로 | 자동 로그아웃 **없음**, 택배센터(LoIS 엑셀·송장·주소록), 킵 기한, 거파·주의 고객, 할인/쿠폰, 택배비 자동, 출고 방법(택배·위탁·바로출고), 판매채널, TOP 10 |
-| 문의 | 상단 노란 「혜랑이 문의」 → 오픈카톡 https://open.kakao.com/o/sGXX5AWi (모든 업체 공통, 업체가 못 바꿈) |
+| 문의 | 상단 노란 「오더혜 문의」 → 카카오톡 채널 https://pf.kakao.com/_xnwteX (모든 업체 공통, 업체가 못 바꿈) |
 | 문구 | 혜마켓·러버블 문구 → 업체명/「예전 프로그램」, 개인정보 링크는 업체 자기 `privacy.html` |
 
 ## 파일
@@ -156,5 +164,5 @@ python3 scripts/make_shop.py 체험상점 pderfthftwkemhyxwrzx <키> /tmp/demo -
 - 소스: `hye-market/loveyourlook-order` index.html·privacy.html에서 업체명·서버 주소·공개 키만 바꿈 + 로그인 보관 이름 `demo-vendor-basic-auth` (같은 주소의 혜마켓 오더·PRO 체험상점 로그인과 섞이지 않게)
 - 서버: live-order 프로젝트의 `basic` 업체 칸 (아이디 `basic` = basic@liveorder.local). 혜마켓·PRO 체험상점(`demo`) 데이터와 분리
 - 예시 데이터: PRO 체험상점 주문 73건·원가 8·고객 3·메모를 복사 (혜 시험 주문 노노·나나 제외)
-- 데모에만 추가(2026-12-03): 상단 노란 「혜랑이 문의」(폰은 「문의」, 로그인 화면에도) → 오픈카톡, 보라 「PRO 업그레이드」(폰은 「PRO」) → PRO 기능 안내 창 + 「PRO 체험해 보기」(../demo/)·「업그레이드 문의」. 사용법에 「문의·PRO」 탭 추가. 실제 3업체 basics 앱에는 아직 넣지 않음
+- 데모에만 추가(2026-12-03): 상단 노란 「오더혜 문의」(폰은 「문의」, 로그인 화면에도) → 카카오톡 채널, 보라 「PRO 업그레이드」(폰은 「PRO」) → PRO 기능 안내 창 + 「PRO 체험해 보기」(../demo/)·「업그레이드 문의」. 사용법에 「문의·PRO」 탭 추가. 실제 3업체 basics 앱에는 아직 넣지 않음
 - 필요 없어지면 `basic` 계정·shop 삭제

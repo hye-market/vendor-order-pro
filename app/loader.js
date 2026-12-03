@@ -18,7 +18,7 @@
   var BASE = (ME && ME.getAttribute("data-base")) || "";
   function at(rel, local) { return BASE ? BASE + rel : local; }
   var KEY = "hm-shop", DATA = "hm-shop-data:";
-  var KAKAO = "https://open.kakao.com/o/sGXX5AWi";
+  var KAKAO = "https://pf.kakao.com/_xnwteX";
   var TPL = {
     pro:    { main: at("release/pro/index.html", "../release/pro/index.html"),       ledger: at("release/pro/ledger.html", "../release/pro/ledger.html"), privacy: at("release/pro/privacy.html", "../release/pro/privacy.html") },
     basics: { main: at("release/basics/index.html", "../release/basics/index.html"), ledger: null,                                                         privacy: at("release/basics/privacy.html", "../release/basics/privacy.html") }
@@ -43,15 +43,15 @@
   /* ── 화면: 업체 코드 넣기 · 안내 ── */
   function screen(inner) {
     document.title = "오더혜";
-    document.body.innerHTML = '<main class="hm">' + inner + '<p class="hm-foot">by 혜랑이 · <a href="' + KAKAO + '" target="_blank" rel="noopener">문의</a> · <a href="../sales/">안내</a></p></main>';
+    document.body.innerHTML = '<main class="hm">' + inner + '<p class="hm-foot">by 오더혜 · <a href="' + KAKAO + '" target="_blank" rel="noopener">문의</a> · <a href="https://orderhye.github.io/">안내</a></p></main>';
   }
   function askCode(msg, prefill) {
     screen('<div class="hm-card"><div class="hm-logo">오더<b>혜</b></div>'
-      + '<p class="hm-sub">혜랑이에게 받은 <b>업체 코드</b>를 넣어 주세요.<br>한 번 넣으면 이 기기가 기억해요.</p>'
+      + '<p class="hm-sub">오더혜에서 받은 <b>업체 코드</b>를 넣어 주세요.<br>한 번 넣으면 이 기기가 기억해요.</p>'
       + '<form id="hmForm"><input id="hmCode" class="hm-in" placeholder="업체 코드 (예: tomato)" autocapitalize="none" autocomplete="off" spellcheck="false" inputmode="url" value="' + esc(prefill || "") + '">'
       + '<button class="hm-btn" type="submit">들어가기</button></form>'
       + (msg ? '<p class="hm-err">' + esc(msg) + '</p>' : "")
-      + '<a class="hm-ask" href="' + KAKAO + '" target="_blank" rel="noopener">💬 코드를 모르면 혜랑이 문의</a></div>');
+      + '<a class="hm-ask" href="' + KAKAO + '" target="_blank" rel="noopener">💬 코드를 모르면 오더혜 문의</a></div>');
     var f = document.getElementById("hmForm"), i = document.getElementById("hmCode");
     i.focus();
     f.onsubmit = function (e) {
@@ -63,7 +63,7 @@
   }
   function note(title, body, withSwitch) {
     screen('<div class="hm-card"><div class="hm-logo">오더<b>혜</b></div><h1 class="hm-h">' + title + '</h1><p class="hm-sub">' + body + '</p>'
-      + '<a class="hm-btn" href="' + KAKAO + '" target="_blank" rel="noopener">💬 혜랑이 문의</a>'
+      + '<a class="hm-btn" href="' + KAKAO + '" target="_blank" rel="noopener">💬 오더혜 문의</a>'
       + (withSwitch ? '<a class="hm-link" href="./?reset=1">다른 업체 코드로 들어가기</a>' : "") + '</div>');
   }
 
@@ -152,9 +152,9 @@
     if (d === null) { lsDel(KEY); lsDel(DATA + code); askCode("「" + code + "」 업체 코드가 없어요. 다시 확인해 주세요.", code); return; }
     if (!valid(d)) throw new Error("업체 정보 형식이 맞지 않아요");
     lsSet(KEY, code); lsSet(DATA + code, JSON.stringify(d));
-    if (d.paused) { note("잠시 멈춰 있어요", esc(d.name) + " 오더는 지금 이용이 멈춰 있어요.<br>이용료 확인이나 다시 열기는 혜랑이에게 문의해 주세요. 그동안 넣은 주문·고객 데이터는 그대로 보관돼요.", true); return; }
+    if (d.paused) { note("잠시 멈춰 있어요", esc(d.name) + " 오더는 지금 이용이 멈춰 있어요.<br>이용료 확인이나 다시 열기는 오더혜에 문의해 주세요. 그동안 넣은 주문·고객 데이터는 그대로 보관돼요.", true); return; }
     var tpl = tplFor(d);
-    if (!tpl) { note("PRO 기능이에요", "가계부는 오더 PRO에서 쓸 수 있어요.<br>업그레이드는 혜랑이에게 문의해 주세요.", false); return; }
+    if (!tpl) { note("PRO 기능이에요", "가계부는 오더 PRO에서 쓸 수 있어요.<br>업그레이드는 오더혜에 문의해 주세요.", false); return; }
     var p = (early && cached.edition === d.edition) ? early.then(function (t) { return t || getText(tpl); }) : getText(tpl);
     return p.then(function (html) { show(fill(html, d, code, tpl)); });
   }).catch(function (e) {

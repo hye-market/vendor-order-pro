@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """타업체 오더 basics 판매본 화면 시험 (가짜 Supabase 서버 + npm 자료)
 사용: python3 smoke_test_basics.py <make_shop.py --basics 로 만든 폴더> <npm 자료 폴더> [크롬 경로]
-확인: 로그인 → 주문 1건 추가(서버 저장) → 「혜랑이 문의」 주소 → 「PRO 업그레이드」 창·체험 주소 → 개인정보 링크 → 폰 폭 → 콘솔 오류 없음
+확인: 로그인 → 주문 1건 추가(서버 저장) → 「오더혜 문의」 주소 → 「PRO 업그레이드」 창·체험 주소 → 개인정보 링크 → 폰 폭 → 콘솔 오류 없음
 """
 import json, re, sys, time, uuid
 from urllib.parse import urlparse, parse_qs
@@ -99,7 +99,7 @@ with sync_playwright() as p:
         pg.goto(ORIGIN + "index.html")
         pg.wait_for_selector("#lgId")
         check("로그인 화면에 업체명", NAME in pg.inner_text("#lgTitle"))
-        check("로그인 화면 「혜랑이 문의」", pg.locator("a.lgask").get_attribute("href") == "https://open.kakao.com/o/sGXX5AWi")
+        check("로그인 화면 「오더혜 문의」", pg.locator("a.lgask").get_attribute("href") == "https://pf.kakao.com/_xnwteX")
         pg.fill("#lgId", "boss"); pg.fill("#lgPw", "wrongpass"); pg.click("#lgBtn")
         pg.wait_for_timeout(600)
         check("틀린 비밀번호 거절", pg.is_visible("#lgId"))
@@ -112,7 +112,7 @@ with sync_playwright() as p:
             pg.click("#fSubmit"); pg.wait_for_timeout(800)
             check("주문 추가 → 서버 저장", sum(1 for x in LOG["rest"] if x == "POST:orders") == n0 + 1
                   and any(o.get("customer_name") == "김손님" and o.get("shop_id") == "shop1" for o in DB["orders"]))
-        check("상단 「혜랑이 문의」 주소", pg.get_attribute("#bAsk", "href") == "https://open.kakao.com/o/sGXX5AWi")
+        check("상단 「오더혜 문의」 주소", pg.get_attribute("#bAsk", "href") == "https://pf.kakao.com/_xnwteX")
         pg.click("#bUpg"); pg.wait_for_timeout(300)
         body = pg.inner_text(".modal")
         check("PRO 업그레이드 창 (택배센터·가계부 안내)", "택배센터" in body and "가계부" in body)
