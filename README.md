@@ -157,6 +157,7 @@ python3 scripts/make_shop.py 체험상점 pderfthftwkemhyxwrzx <키> /tmp/demo -
 ## 체험상점 (demo/)
 - https://hye-market.github.io/vendor-order-pro/demo/ — 혜마켓 live-order 서버의 `demo` 업체 칸 (혜마켓 데이터와 분리)
 - `make_shop.py 체험상점 pderfthftwkemhyxwrzx <키> demo --auth-key=demo-vendor-pro-auth` 로 만듦 (같은 주소의 혜마켓 오더 로그인과 섞이지 않게)
+- 2026-12-03 정리: 예전 공용 체험상점 `demo` 의 실제 계좌·예금주·카드/결제 링크를 가짜(체험은행 123-456-789012)로 바꾸고, 실제 이름이 들어간 택배 주소록 2건·휴지통 2건·고객 합계를 지움. 예시 주문 72건(채널 섞음)만 남김
 - live-order에는 혜마켓 가계부 연동(ledger_archive)이 따로 있어서, 체험상점 가계부는 `vendor_ledger_for_demo` 마이그레이션으로 표·함수만 따로 추가함 (sql/ledger-addon.sql 을 live-order에 실행하지 말 것)
 
 ## 체험상점 basics (demo-basics/)
@@ -166,3 +167,7 @@ python3 scripts/make_shop.py 체험상점 pderfthftwkemhyxwrzx <키> /tmp/demo -
 - 예시 데이터: PRO 체험상점 주문 73건·원가 8·고객 3·메모를 복사 (혜 시험 주문 노노·나나 제외)
 - 데모에만 추가(2026-12-03): 상단 노란 「오더혜 문의」(폰은 「문의」, 로그인 화면에도) → 카카오톡 채널, 보라 「PRO 업그레이드」(폰은 「PRO」) → PRO 기능 안내 창 + 「PRO 체험해 보기」(../demo/)·「업그레이드 문의」. 사용법에 「문의·PRO」 탭 추가. 실제 3업체 basics 앱에는 아직 넣지 않음
 - 필요 없어지면 `basic` 계정·shop 삭제
+
+## 혜마켓 자체 프로그램 로고 (2026-12-03)
+- 혜마켓 오더(`hye-market/order`, PRO 원본) · 판매허브 세무/가계부(`hye-market/hyemarket-tax`) · 혜마켓 라이브(`hye-market/live`) 모두 위쪽·로그인 화면에 **오더혜** 로고. 이름(혜마켓·판매허브)은 그대로
+- 라이브 셀러 스튜디오 안내 문구도 「혜마켓오더」→「오더혜」
