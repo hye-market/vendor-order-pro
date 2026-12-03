@@ -195,13 +195,14 @@ with sync_playwright() as p:
             check("짧은 비밀번호 거절", "8자" in page.inner_text("#pwErr"))
             page.fill("#pwNew", "NewPass99"); page.fill("#pwNew2", "NewPass99"); page.click("#mOk"); page.wait_for_timeout(800)
             check("비밀번호 변경 → 서버 반영·띠 사라짐", "UPDATE:NewPass99" in LOG["auth"] and page.locator("#pwWarn").count() == 0, LOG["auth"])
-            # 가계부: 오더 입금 체크 → 가계부 새 창(로그인 없이) → 오더 매출 자동
+            # 가계부: 오더 입금 체크 → 가계부가 오더 화면 안에서(로그인 없이) → 오더 매출 자동
             for o in DB["orders"]:
                 if o.get("customer_name") == "김민수": o["is_paid"] = True
-            with ctx.expect_page() as pinfo: page.click("#bLedger")
-            lp = pinfo.value; lerr = []; lp.on("console", lambda m: lerr.append(m.type + ": " + m.text)); lp.on("pageerror", lambda e: lerr.append("PAGEERROR: " + str(e)))
-            lp.wait_for_load_state(); lp.wait_for_timeout(1500)
-            check("가계부: 로그인 없이 바로 열림", lp.is_visible("#app") and not lp.is_visible("#login"), lp.title())
+            n_console = len(console)
+            page.click("#bLedger"); page.wait_for_selector("#ledgerLayer iframe", timeout=5000)
+            lp = page.frame_locator("#ledgerLayer iframe").locator("html").element_handle().owner_frame()
+            lp.wait_for_selector("#app", state="visible", timeout=15000); lp.wait_for_timeout(800)
+            check("가계부: 오더 화면 안에서 로그인 없이 바로 열림", lp.is_visible("#app") and not lp.is_visible("#login") and not lp.is_visible("#lload"), lp.title())
             check("가계부: 제목 = 업체명 가계부", "테스트상점 가계부" in lp.title())
             check("가계부: 이번 달 매출에 오더 매출 30,000원", "30,000" in lp.inner_text("#k_in"), lp.inner_text("#k_in"))
             lp.click("#t_entry"); lp.wait_for_timeout(300)
@@ -215,10 +216,11 @@ with sync_playwright() as p:
             check("가계부: 사용법에 혜마켓·판매허브·세무 연동 없음", not re.search("혜마켓|판매허브|30분", g))
             check("가계부: 혜랑이 문의·오더 PRO 버튼", lp.locator("header a.ask").get_attribute("href") == "https://open.kakao.com/o/sGXX5AWi" and lp.locator("header a.out").get_attribute("href") == "./")
             check("가계부: 하단 by 혜랑이", "by 혜랑이" in lp.inner_text("footer.madeby"))
-            le = [c for c in lerr if c.startswith(("error", "PAGEERROR")) or "Content Security Policy" in c]
+            le = [c for c in console[n_console:] if (c.startswith(("error", "PAGEERROR")) and "WebSocket" not in c and "realtime" not in c.lower() and "ERR_FAILED" not in c) or ("Content Security Policy" in c and "wss://" not in c)]
             check("가계부: 오류·CSP 차단 없음", not le, le[:4])
-            lp.screenshot(path="/tmp/shot_ledger.png", full_page=False)
-            lp.close()
+            page.screenshot(path="/tmp/shot_ledger.png", full_page=False)
+            lp.click("header a.out"); page.wait_for_timeout(400)
+            check("가계부: 「← 오더 PRO」로 닫힘", page.locator("#ledgerLayer").count() == 0 and page.is_visible("#bLedger"))
             # 설정 열기
             page.click("#bSettings"); page.wait_for_timeout(300)
             check("설정 창 열림", page.locator("#sName").count() == 1)

@@ -82,6 +82,8 @@
     html = all(html, "__AUTH_KEY__", authKey);
     if (/__[A-Z_]+__/.test(html.replace(/__proto__|__esModule/g, ""))) throw new Error("틀에 바꾸지 못한 자리가 있어요");
     if (PAGE === "main") {
+      // 가계부도 같은 업체로 (오더 화면 안에서 열려요)
+      html = all(html, 'href="./ledger.html"', 'href="./ledger.html?s=' + encodeURIComponent(code) + '"');
       // 🔄 새 버전 확인: 이 앱 주소 대신 실제 화면 틀을 비교 · 새로고침해도 업체 코드 유지
       html = all(html, 'fetch(location.pathname + "?ver=" + Date.now()', 'fetch(' + JSON.stringify(new URL(tplUrl, location.href).pathname) + ' + "?ver=" + Date.now()');
       html = all(html, 'location.replace(location.pathname + "?v=" + m[1] + location.hash)', 'location.replace(location.pathname + "?s=' + code + '&v=" + m[1] + location.hash)');

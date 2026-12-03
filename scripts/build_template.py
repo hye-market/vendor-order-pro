@@ -11,7 +11,7 @@
 
 사용: python3 build_template.py <pro index.html> <출력 index.html>
 """
-import sys, re
+import os, sys, re
 
 src, dst = sys.argv[1], sys.argv[2]
 h = open(src, encoding="utf-8").read()
@@ -267,5 +267,9 @@ for bad in ["pderfthftwkemhyxwrzx", "sb_publishable_fhfb", "hye-market.github.io
         sys.exit(f"[실패] 혜마켓 서버 정보가 남아 있어요: {bad}")
 if re.search(r"체험|demo-vendor", h):
     sys.exit("[실패] 판매본에 체험(데모) 흔적이 있어요")
+# 가계부를 오더 화면 안에서 열기 (로그인 화면 없이) — scripts/inapp_ledger.py
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from inapp_ledger import patch_order
+h = patch_order(h)
 open(dst, "w", encoding="utf-8").write(h)
 print("완료:", dst, len(h.encode()), "bytes")

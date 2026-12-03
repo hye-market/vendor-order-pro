@@ -2,7 +2,7 @@
 <html lang="ko" translate="no">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css; font-src 'self' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/woff2-dynamic-subset/ data:; img-src 'self' data: blob:; connect-src 'self' https://pderfthftwkemhyxwrzx.supabase.co wss://pderfthftwkemhyxwrzx.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css; font-src 'self' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/woff2-dynamic-subset/ data:; img-src 'self' data: blob:; connect-src 'self' https://pderfthftwkemhyxwrzx.supabase.co wss://pderfthftwkemhyxwrzx.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:">
 <meta name="referrer" content="no-referrer">
 <script>/* 다른 사이트 안에 몰래 넣어 띄우는 것(클릭재킹) 막기 */if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location = window.self.location.href; } catch (e) {} }</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -539,7 +539,7 @@ body:not(.light) .pc-tag.ok{background:rgba(52,165,111,.16);color:#6fd19f}
       <button class="btn w desk-only" id="bReset" title="초기화 — 하루 정리 / 휴지통 / 당월초기화 / 전체 초기화 중에서 골라요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg><span class="lbl">초기화</span></button>
       <button class="btn mob-only" id="bMore" title="더보기"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
       <button class="btn hide" id="bParcel" title="택배센터"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span class="lbl always" style="display:inline">택배</span></button>
-      <a class="btn" id="bLedger" href="./ledger.html" target="_blank" rel="noopener" title="가계부 — 로그인 없이 바로 열려요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2 2 0 0 1 6 2.5h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 20.5a2 2 0 0 0 2 2h14v-4M9 7h7M9 11h5"/></svg><span class="lbl always" style="display:inline">가계부</span></a>
+      <a class="btn" id="bLedger" href="./ledger.html" target="_blank" rel="noopener" title="가계부 — 오더 화면 안에서 로그인 없이 바로 열려요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2 2 0 0 1 6 2.5h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 20.5a2 2 0 0 0 2 2h14v-4M9 7h7M9 11h5"/></svg><span class="lbl always" style="display:inline">가계부</span></a>
       <button class="btn" id="bTheme" title="밝게/어둡게"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg></button>
       <button class="btn desk-only" id="bPw" title="비밀번호 변경"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7M17 6l2.5 2.5M14.5 8.5 17 11"/></svg><span class="lbl">비밀번호</span></button>
       <button class="btn desk-only" id="bLogout" title="로그아웃"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="lbl">로그아웃</span></button>
@@ -2227,7 +2227,7 @@ const HELP = [
     ["정산서 보내기", "「고객 정산서」에서 고객을 골라 「카톡용 복사」나 「엑셀」로 보내요."],
     ["하루 정리", "주문 리스트의 「일 리스트 삭제」나 위쪽 「초기화」를 누르면 정리 창이 열려요. 「하루 정리」(기록 남기고 비우기)는 매출표·고객 누적·상품 순위에 보관하고 그날 리스트를 비워요. 「휴지통으로 옮기기」는 잘못 넣은 주문용이에요(30일 안에 되돌리기 가능). 지우기 전 「백업 엑셀 받기」가 기본으로 켜져 있어서, 정리할 주문이 엑셀로 먼저 저장돼요(저장이 안 되면 멈춰요)."],
     ["백업", "위쪽 「백업 → 오늘 백업」으로 하루 한 번 받아 두면 안심이에요. 주문·고객별·상품별·채널이 한 파일에 들어가요. (폰은 ⋯ 더보기 안에 있어요)"],
-    ["가계부", "위쪽 「가계부」를 누르면 새 창으로 가계부가 열려요(로그인 없이 바로). 오더에서 입금·카드로 체크한 주문은 가계부 매출로 바로 들어가고, 하루 정리·당월초기화로 지워도 가계부에는 남아요(휴지통으로 옮긴 실수 주문은 빠져요). 가계부에서는 사입비·택배비·고정비 같은 지출만 넣으면 월·연 순이익이 보여요."],
+    ["가계부", "위쪽 「가계부」를 누르면 오더 화면 안에서 가계부가 바로 열려요(로그인 없이, 폰 홈 화면 앱에서도). 다 보면 가계부 위쪽 「← 오더 PRO」로 돌아와요. 오더에서 입금·카드로 체크한 주문은 가계부 매출로 바로 들어가고, 하루 정리·당월초기화로 지워도 가계부에는 남아요(휴지통으로 옮긴 실수 주문은 빠져요). 가계부에서는 사입비·택배비·고정비 같은 지출만 넣으면 월·연 순이익이 보여요."],
   ] },
   { id: "cust", tab: "고객 관리", steps: [
     ["킵 고객", "주문 리스트 묶음 줄 「킵」을 누르거나 고객 창에서 체크해요. 「킵 고객」 칸에 모이고 「킵 주문만 보기」로 보관 주문만 볼 수 있어요. 주문 리스트에서 그 고객 주문을 모두 지우면(줄 삭제·선택 삭제·일 리스트 삭제·하루 정리·초기화) 킵 칸에서도 자동으로 빠지고, 「되돌리기」나 휴지통에서 되살리면 다시 들어와요. 보관 중인 킵 고객은 「보관 시작 26-11-17 · 기한 26-12-01」이 한 줄로 보이고(기한은 ⚙ 설정 「킵 보관 기본 기한」 14일, 고객마다 달력으로 바꾸기 가능) 기한 D-3·○일 지남 표시가 붙어요. 기한이 오늘이거나 지난 킵 고객은 위쪽 「출고 요약」에 「킵 기한 ○명」으로 알려 줘요. 칸 위 「보관 없음 ○명 정리」로 보관 주문이 없는 킵 고객을 한 번에 풀어요(되돌리기 가능). 킵 고객 줄마다 있는 「안내 복사」 버튼(「풀기」 옆)을 누르면 보관 기한 안내 문구(보관 시작·기한·남은/지난 날·보관 상품·입금 금액·계좌)가 카톡용으로 복사돼요. 기한이 지난 고객은 「안내 복사」 버튼이 빨갛게 보여요. 보관 상품이 없는 고객은 「지금 보관 중인 상품은 없어요」로 나와요. 문구는 ⚙ 설정 → 「킵 기한 문구」에서 바꾸고, 아래 「미리보기」에서 고객을 골라 실제로 어떻게 나오는지 바로 확인해요. 킵 고객 주문은 출고 방법이 「보관」으로 잡혀 택배 송장 목록에 바로 올라가지 않아요. 안내 문구의 보관 상품은 출고 방법 「보관」 상품(입금 여부 상관없이)과 아직 입금 전인 택배 상품을 함께 세요 — 입금을 마친 보관 상품이면 「결제 완료, 말씀해 주시면 보내드릴게요」로 나가요. 킵 고객 칸에는 「📦 ○일째」(기본 기한 이상이면 빨강)가 보이고, 기한이 지난 고객이 있으면 처음 열 때 알림과 출고 요약 「킵 기한 · 지남」으로 알려줘요. 「택배로 출고」는 그 고객의 보관 상품을 모든 날짜 한꺼번에 택배로 바꾸고(되돌리기 가능), 칸 위 「보관으로 정리 ○건」은 킵 고객 주문 중 아직 택배로 남은 보관 상품(미입금, 또는 보관 시작일 이후)을 한 번에 보관으로 바꿔요. 문구에 {보관일}(보관 ○일째)도 쓸 수 있어요."],
@@ -3538,6 +3538,35 @@ async function boot() {
   if (data && data.session) startApp(data.session); else showLogin();
 }
 boot();
+})();
+</script>
+<script>/* 가계부: 오더 화면 안에서 열기 */
+(function () {
+  var BG = '#f4f4f2';
+  function open(href) {
+    if (document.getElementById('ledgerLayer')) return;
+    var w = document.createElement('div'); w.id = 'ledgerLayer';
+    w.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:' + BG + ';display:flex;align-items:center;justify-content:center;color:#6b6b6b;font-size:14px';
+    w.textContent = '가계부 여는 중…';
+    var f = document.createElement('iframe'); f.src = href; f.title = '가계부';
+    f.style.cssText = 'position:absolute;inset:0;border:0;width:100%;height:100%;display:block;background:' + BG;
+    w.appendChild(f); document.body.appendChild(w);
+    document.documentElement.style.overflow = 'hidden';
+    try { history.pushState({ ledger: 1 }, ''); } catch (e) {}
+  }
+  function close(fromBack) {
+    var w = document.getElementById('ledgerLayer'); if (!w) return;
+    w.remove(); document.documentElement.style.overflow = '';
+    if (!fromBack && history.state && history.state.ledger) { try { history.back(); } catch (e) {} }
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('#bLedger');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;   // 새 창을 원하면 Ctrl/⌘ 클릭
+    e.preventDefault(); open(a.getAttribute('href'));
+  }, true);
+  window.addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.hm === 'ledger-close') close(false); });
+  window.addEventListener('popstate', function () { close(true); });   // 폰 뒤로가기
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(false); });
 })();
 </script>
 </body>

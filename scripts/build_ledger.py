@@ -6,7 +6,7 @@
  - 세무 연동·혜마켓 문구 제거, 보안(CSP·SRI·클릭재킹), 상단 「혜랑이 문의」·「오더 PRO」, 하단 by 혜랑이
 사용: python3 build_ledger.py <판매허브 ledger/index.html> <출력 ledger.html>
 """
-import re, sys
+import os, re, sys
 
 src, dst = sys.argv[1], sys.argv[2]
 h = open(src, encoding="utf-8").read()
@@ -202,5 +202,9 @@ rep("/* 판매허브 세무와 같은 규칙 */", "/* 세무 신고 때 쓰는 �
 for bad in ["혜마켓", "판매허브", "qiftxoamhjptmxrhnqnd", "hub_", "order-sync", "30분", "hyemarket.app"]:
     if bad in h:
         sys.exit(f"[실패] 남아 있으면 안 되는 문구: {bad} → {re.findall('.{0,40}' + re.escape(bad) + '.{0,40}', h)[:2]}")
+# 가계부를 오더 화면 안에서 열기 (로그인 화면 없이) — scripts/inapp_ledger.py
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from inapp_ledger import patch_ledger
+h = patch_ledger(h)
 open(dst, "w", encoding="utf-8").write(h)
 print("완료:", dst, len(h.encode()), "bytes")
