@@ -7,7 +7,7 @@
 <script>/* 다른 사이트 안에 몰래 넣어 띄우는 것(클릭재킹) 막기 */if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location = window.self.location.href; } catch (e) {} }</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google" content="notranslate">
-<meta name="app-build" content="2612031959">
+<meta name="app-build" content="2612032016">
 <meta name="app-version" content="PRO 1.1">
 <title>체험상점 오더 PRO</title>
 <script>try{if(/^#(parcel|택배)$/.test(decodeURIComponent(location.hash))){document.documentElement.classList.add("pc-only");document.title="체험상점 택배센터 PRO";}}catch(e){}</script>
@@ -413,6 +413,9 @@ html.pc-only header,html.pc-only #app{display:none!important}
 .chtr-h{gap:8px;flex-wrap:wrap}
 .chsvg{width:100%;height:auto;display:block}.chsvg text{font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}.chsvg text.cv{fill:var(--text);font-weight:600;font-size:10.5px}.chsvg text.cl{fill:var(--primary);font-weight:700}
 .chsvg .cbar:hover rect:not([fill="transparent"]){opacity:.82}.chsvg .cbar.cur rect[fill="transparent"]{fill:color-mix(in srgb,var(--primary) 6%,transparent)}
+.chdot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:0}
+.chsvg .avgl{stroke:var(--text);stroke-opacity:.45;stroke-width:1.2;stroke-dasharray:6 4}.chsvg text.avgt{fill:var(--text);fill-opacity:.7;font-size:10.5px;font-weight:600}
+.yoyrow{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px}.yoy{white-space:nowrap}.yoy .up{color:var(--success,#1f9d6b);font-weight:700}.yoy .dn{color:var(--danger,#d63031);font-weight:700}
 .chleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px}.chleg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.chleg i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .chbar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--primary) 70%,transparent);margin-top:3px}
 .ctag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 5px;border-radius:6px;margin-left:3px;vertical-align:middle;white-space:nowrap}.ctag.keep{background:#dcf6f0;color:#127a66}.ctag.avoid{background:#fdeaea;color:#c0362c}.ctag.addr{background:#fff3d6;color:#8a5a00;border:0;cursor:pointer}
@@ -556,6 +559,7 @@ body:not(.light) .pc-tag.ok{background:rgba(52,165,111,.16);color:#6fd19f}
 .pwwarn b{color:var(--danger)}
 .pvfoot a,.lgpv{color:var(--muted);text-decoration:underline}
 .lgpv{display:block;font-size:11.5px;margin-top:6px}
+.brand .ohlogo{margin-right:0;color:var(--text)}.brand .ohlogo{font-size:15px}
 .ohlogo{display:inline-flex;align-items:center;flex:none;font-weight:900;letter-spacing:-.03em;font-size:14px;line-height:1;padding:5px 8px 5px 9px;border-radius:9px;border:1.5px solid currentColor;margin-right:8px;white-space:nowrap;vertical-align:middle}.ohlogo b{color:#e9789a;font-weight:900}#lgForm>.ohlogo,.lgcard>.ohlogo{font-size:17px;padding:7px 12px;margin:0 auto 12px}
 </style>
 </head>
@@ -716,7 +720,7 @@ body:not(.light) .pc-tag.ok{background:rgba(52,165,111,.16);color:#6fd19f}
     <div id="costList"></div>
   </section>
 </main>
-<footer class="pvfoot"><span class="madeby">by 오더혜</span><span class="muted" style="display:block;font-size:11px;margin-bottom:4px">오더 PRO 1.1 · 2612031959</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
+<footer class="pvfoot"><span class="madeby">by 오더혜</span><span class="muted" style="display:block;font-size:11px;margin-bottom:4px">오더 PRO 1.1 · 2612032016</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
 </div>
 
 <div id="toasts"></div>
@@ -1738,13 +1742,15 @@ function renderTop(D) {
   for (const o of D.monthly) { const c = chOf(o); const r = cm[c] || (cm[c] = { d: 0, m: 0, n: 0 }); const a = amt(o); r.m += a; if (o.date === S.dateFilter) r.d += a; if (!isExtra(o)) r.n += Number(o.quantity) || 0; }
   const mSum = Object.values(cm).reduce((s, r) => s + r.m, 0) || 1;
   const chRows = Object.entries(cm).filter(([c, r]) => r.m || chs.includes(c));
-  const chHTML = `<h2 class="ttl">채널별 매출 <span class="muted" style="font-size:12px;font-weight:400">${esc(mk)} · 당일 ${esc(S.dateFilter)}</span></h2><div class="list">${chRows.map(([c, r]) => `<div class="item" style="display:block"><div class="row between" style="flex-wrap:nowrap"><span class="nm"><b>${esc(c)}</b> <small class="muted">${r.n}개</small></span><span class="v">${won(r.m)} <small class="muted" style="font-weight:400">당일 ${won(r.d)} · ${Math.round((r.m / mSum) * 100)}%</small></span></div><div class="chbar" style="width:${Math.max(2, Math.round((r.m / mSum) * 100))}%"></div></div>`).join("")}</div>`;
+  const chHTML = `<h2 class="ttl">채널별 매출 <span class="muted" style="font-size:12px;font-weight:400">${esc(mk)} · 당일 ${esc(S.dateFilter)}</span></h2><div class="list">${chRows.map(([c, r]) => `<div class="item" style="display:block"><div class="row between" style="flex-wrap:nowrap"><span class="nm"><i class="chdot" style="background:${chColor(c)}"></i><b>${esc(c)}</b> <small class="muted">${r.n}개</small></span><span class="v">${won(r.m)} <small class="muted" style="font-weight:400">당일 ${won(r.d)} · ${Math.round((r.m / mSum) * 100)}%</small></span></div><div class="chbar" style="width:${Math.max(2, Math.round((r.m / mSum) * 100))}%;background:${chColor(c)}"></div></div>`).join("")}</div>`;
   setHTML($("#chPanel"), chHTML + chTrendHTML());
   const from = since ? (() => { const d = new Date(since); return `${d.getMonth() + 1}월 ${d.getDate()}일부터`; })() : "처음부터";
   setHTML($("#topPanels"), `<section class="card pad"><div class="row between"><h2 class="ttl">많이 팔린 상품 TOP 10 <span class="muted" style="font-size:12px;font-weight:400">${from} · 초기화 전까지 유지 · ▲▼ 오늘 시작 대비</span></h2><span class="row" style="gap:6px">${prods.length ? `<button class="btn sm" data-act="topexcel"><span class="always" style="display:inline"><i class="ic ic-down"></i>엑셀</span></button>` : ""}${S.canWrite ? `<button class="btn sm" data-act="prodreset" title="순위를 지우고 지금부터 다시 세요">${'<i class="ic ic-reset"></i>'}순위 초기화</button>` : ""}</span></div>`
     + (prods.length ? `<div class="list cols2">${prods.map((r, i) => `<div class="item"><div class="l">${rk(i)}<span class="nm">${esc(r.k)}</span>${mv(r.k, i)}</div><span class="v">${r.q.toLocaleString()}개 <small class="muted" style="font-weight:400">${won(r.t)}</small></span></div>`).join("")}</div>` : `<p class="muted" style="text-align:center;padding:14px 0;margin:0">아직 집계된 상품이 없어요</p>`) + `</section>`);
 }
 const CH_COLORS = ["var(--primary)", "#5b7cfa", "#f08c3a", "#a35bd6", "#e05d7a", "#2bb3c0", "#8a8f98", "#c9a227"];
+// 채널 색: 설정의 채널 순서대로 고정 (목록 막대·그래프가 같은 색)
+const chColor = (ch) => { const L = chList(); let i = L.indexOf(ch); if (i < 0) { const ex = (S._chEx || (S._chEx = [])); if (!ex.includes(ch)) ex.push(ch); i = L.length + ex.indexOf(ch); } return CH_COLORS[i % CH_COLORS.length]; };
 // 월(yy-mm) × 채널 합계 — 불러온 주문 + 서버의 지난 주문 + 예전 매출 보관(sales_archive, 기본 채널)
 function chMonthData() {
   const m = new Map(), add = (ym, ch, t) => { if (!ym || !t) return; const k = ym; if (!m.has(k)) m.set(k, {}); const r = m.get(k); r[ch] = (r[ch] || 0) + t; };
@@ -1756,7 +1762,7 @@ function chMonthData() {
   for (const r of S.salesRaw || []) { const mk = String(r.monthKey || ""); if (!/^\d{4}-\d{2}$/.test(mk)) continue; const d = `${mk.slice(2)}-${String(r.day).padStart(2, "0")}`; if ((!cut || d >= cut || S.chOlderOK === false) && !od.has(d)) add(mk.slice(2), def, Number(r.total) || 0); }
   return m;
 }
-function stackSVG(cols, chans, label) {
+function stackSVG(cols, chans, label, avg) {
   const W = 640, H = 220, L = 46, Rr = 8, T = 18, B = 26, n = cols.length || 1;
   const tot = cols.map((c) => chans.reduce((s, ch) => s + Math.max(0, c.v[ch] || 0), 0));
   const max = Math.max(...tot, 1) * 1.12, bw = Math.min(46, ((W - L - Rr) / n) * 0.62);
@@ -1764,13 +1770,15 @@ function stackSVG(cols, chans, label) {
   const short = (v) => (v >= 100000000 ? (v / 100000000).toFixed(1).replace(/\.0$/, "") + "억" : v >= 10000 ? Math.round(v / 10000).toLocaleString() + "만" : v.toLocaleString());
   let g = "";
   for (let i = 0; i <= 3; i++) { const v = (max / 3) * i, yy = Y(v); g += `<line x1="${L}" x2="${W - Rr}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="var(--border)" stroke-dasharray="3 4"/><text x="${L - 6}" y="${(yy + 4).toFixed(1)}" text-anchor="end">${short(Math.round(v))}</text>`; }
+  if (avg > 0) { const ya = Y(avg).toFixed(1); g += `<line x1="${L}" x2="${W - Rr}" y1="${ya}" y2="${ya}" class="avgl"/><text x="${L + 4}" y="${(Y(avg) - 4).toFixed(1)}" text-anchor="start" class="avgt">평균 ${short(Math.round(avg))}</text>`; }
   cols.forEach((c, i) => {
     let y0 = H - B; const x = X(i) - bw / 2;
-    const tip = `${c.full} · 합계 ${won(tot[i])}` + chans.filter((ch) => c.v[ch]).map((ch) => `\n${ch} ${won(c.v[ch])}`).join("");
+    const tip = `${c.full} · 합계 ${won(tot[i])}${c.yoy || ""}` + chans.filter((ch) => c.v[ch]).map((ch) => `\n${ch} ${won(c.v[ch])}`).join("");
     let bars = "";
-    chans.forEach((ch, k) => { const v = Math.max(0, c.v[ch] || 0); if (!v) return; const h = Y(0) - Y(v); y0 -= h; bars += `<rect x="${x.toFixed(1)}" y="${y0.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h, 0.5).toFixed(1)}" fill="${CH_COLORS[k % CH_COLORS.length]}"/>`; });
+    chans.forEach((ch, k) => { const v = Math.max(0, c.v[ch] || 0); if (!v) return; const h = Y(0) - Y(v); y0 -= h; bars += `<rect x="${x.toFixed(1)}" y="${y0.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h, 0.5).toFixed(1)}" fill="${chColor(ch)}"/>`; });
     g += `<g class="cbar${c.cur ? " cur" : ""}"><title>${esc(tip)}</title><rect x="${(X(i) - (W - L - Rr) / n / 2).toFixed(1)}" y="${T}" width="${((W - L - Rr) / n).toFixed(1)}" height="${H - T - B}" fill="transparent"/>${bars}${tot[i] ? `<text x="${X(i).toFixed(1)}" y="${(y0 - 5).toFixed(1)}" text-anchor="middle" class="cv">${short(tot[i])}</text>` : ""}<text x="${X(i).toFixed(1)}" y="${H - 8}" text-anchor="middle"${c.cur ? ' class="cl"' : ""}>${esc(c.lab)}</text></g>`;
   });
+  g = g.replace(/(<line[^>]*class="avgl"[^>]*\/><text[^>]*class="avgt"[^>]*>[^<]*<\/text>)(.*)$/s, "$2$1"); // 평균선은 막대 위에
   return `<svg class="chsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${g}</svg>`;
 }
 function chTrendHTML() {
@@ -1783,14 +1791,24 @@ function chTrendHTML() {
   const used = new Set(); m.forEach((r) => Object.keys(r).forEach((c) => used.add(c)));
   const chans = [...chList().filter((c) => used.has(c)), ...[...used].filter((c) => !chList().includes(c)).sort(cmp)];
   let cols, title;
-  if (view === "y") { cols = years.map((y) => { const v = {}; for (let k = 1; k <= 12; k++) { const r = m.get(`${p2(y)}-${p2(k)}`); if (r) for (const c in r) v[c] = (v[c] || 0) + r[c]; } return { lab: `20${p2(y)}`, full: `20${p2(y)}년`, v, cur: y === cy }; }); title = "연도별"; }
-  else { cols = Array.from({ length: 12 }, (_, i) => ({ lab: `${i + 1}월`, full: `20${p2(yy)}년 ${i + 1}월`, v: m.get(`${p2(yy)}-${p2(i + 1)}`) || {}, cur: yy === cy && i + 1 === cm })); title = `20${p2(yy)}년 월별`; }
+  const mt = (y, mo) => { const r = m.get(`${p2(y)}-${p2(mo)}`); return r ? Object.values(r).reduce((a, b) => a + b, 0) : 0; };
+  const yt = (y, upto = 12) => { let t = 0; for (let k = 1; k <= upto; k++) t += mt(y, k); return t; };
+  const pct = (a, b) => (b > 0 ? Math.round(((a - b) / b) * 100) : null);
+  const yoyTxt = (a, b) => { const v = pct(a, b); return v === null ? "" : `\n전년 같은 ${view === "y" ? "기간" : "달"} 대비 ${v >= 0 ? "▲" : "▼"}${Math.abs(v)}% (${won(b)})`; };
+  if (view === "y") { cols = years.map((y) => { const v = {}; for (let k = 1; k <= 12; k++) { const r = m.get(`${p2(y)}-${p2(k)}`); if (r) for (const c in r) v[c] = (v[c] || 0) + r[c]; } return { lab: `20${p2(y)}`, full: `20${p2(y)}년`, v, cur: y === cy, yoy: yoyTxt(yt(y), yt(y - 1)) }; }); title = "연도별"; }
+  else { cols = Array.from({ length: 12 }, (_, i) => ({ lab: `${i + 1}월`, full: `20${p2(yy)}년 ${i + 1}월`, v: m.get(`${p2(yy)}-${p2(i + 1)}`) || {}, cur: yy === cy && i + 1 === cm, yoy: yoyTxt(mt(yy, i + 1), mt(yy - 1, i + 1)) })); title = `20${p2(yy)}년 월별`; }
+  const tots = cols.map((c) => Object.values(c.v).reduce((a, b) => a + b, 0)).filter((t) => t > 0); const avg = tots.length > 1 ? tots.reduce((a, b) => a + b, 0) / tots.length : 0;
+  // 📈 전년 대비 요약 (같은 기간끼리 비교)
+  const chip = (lab, a, b) => { const v = pct(a, b); return `<span class="yoy">${lab} <b>${won(a)}</b> ${v === null ? `<small class="muted">전년 기록 없음</small>` : `<small class="${v >= 0 ? "up" : "dn"}">${v >= 0 ? "▲" : "▼"}${Math.abs(v)}%</small> <small class="muted">전년 ${won(b)}</small>`}</span>`; };
+  const upto = yy === cy ? cm : 12;
+  const yoyRow = view === "y" ? `<div class="yoyrow">${chip(`${cy + 2000}년 (1~${cm}월)`, yt(cy, cm), yt(cy - 1, cm))}${avg ? `<span class="yoy muted">연 평균 <b>${won(Math.round(avg))}</b></span>` : ""}</div>`
+    : `<div class="yoyrow">${yy === cy ? chip(`이번 달(${cm}월)`, mt(cy, cm), mt(cy - 1, cm)) : ""}${chip(`20${p2(yy)}년${upto < 12 ? ` 1~${upto}월` : ""}`, yt(yy, upto), yt(yy - 1, upto))}${avg ? `<span class="yoy muted">월 평균 <b>${won(Math.round(avg))}</b></span>` : ""}</div>`;
   const sumBy = {}; cols.forEach((c) => chans.forEach((ch) => { sumBy[ch] = (sumBy[ch] || 0) + (c.v[ch] || 0); })); const all = Object.values(sumBy).reduce((a, b) => a + b, 0) || 1;
   const yi = years.indexOf(yy);
   const head = `<div class="row between chtr-h"><h3 class="ttl" style="font-size:14px;margin:0">${title} 채널 매출</h3><span class="row" style="gap:6px;flex-wrap:nowrap">${view === "m" ? `<span class="oseg"><button type="button" class="pmb" data-act="chyear" data-d="-1" ${yi > 0 ? "" : "disabled"} aria-label="이전 해">‹</button><button type="button" class="pmb on" style="pointer-events:none">20${p2(yy)}</button><button type="button" class="pmb" data-act="chyear" data-d="1" ${yi < years.length - 1 ? "" : "disabled"} aria-label="다음 해">›</button></span>` : ""}<span class="oseg"><button type="button" class="pmb${view === "m" ? " on" : ""}" data-act="chview" data-v="m">월별</button><button type="button" class="pmb${view === "y" ? " on" : ""}" data-act="chview" data-v="y">연도별</button></span></span></div>`;
-  const legend = `<div class="chleg">${chans.map((ch, k) => `<span><i style="background:${CH_COLORS[k % CH_COLORS.length]}"></i>${esc(ch)} <b>${won(sumBy[ch] || 0)}</b> <small class="muted">${Math.round(((sumBy[ch] || 0) / all) * 100)}%</small></span>`).join("")}</div>`;
+  const legend = `<div class="chleg">${chans.map((ch, k) => `<span><i style="background:${chColor(ch)}"></i>${esc(ch)} <b>${won(sumBy[ch] || 0)}</b> <small class="muted">${Math.round(((sumBy[ch] || 0) / all) * 100)}%</small></span>`).join("")}</div>`;
   const note = S.chOlderOK === false && S.cutoff ? `<div class="muted" style="font-size:11.5px">불러오지 않은 ${esc(S.cutoff)} 이전 주문은 빠져 있어요 — 아래 「이번만 전체 불러오기」를 누르면 함께 보여요</div>` : `<div class="muted" style="font-size:11.5px">막대에 손가락/마우스를 올리면 채널별 금액이 보여요</div>`;
-  return `<div class="chtr">${head}${stackSVG(cols, chans, title + " 채널 매출 그래프")}${legend}${note}</div>`;
+  return `<div class="chtr">${head}${yoyRow}${stackSVG(cols, chans, title + " 채널 매출 그래프", avg)}${legend}${note}</div>`;
 }
 function renderProducts(D) {
   const m = {};
@@ -1828,14 +1846,20 @@ function renderStatement() {
     <button class="btn sm" data-act="cust" data-name="${esc(S.statementCustomer)}" ${S.statementCustomer ? "" : "disabled"}><span class="always" style="display:inline"><i class="ic ic-user"></i>고객 정보</span></button></div>`);
 }
 function renderChart() {
-  const n = new Date(); const y = n.getFullYear(), mo = n.getMonth(); const mk = curMonthKey();
-  const day = {};
-  S.salesRaw.filter((r) => r.monthKey === mk).forEach((r) => { day[Number(r.day)] = (day[Number(r.day)] || 0) + (Number(r.total) || 0); });
-  S.orders.filter((o) => isCurrentMonth(o.date)).forEach((o) => { const d = Number(o.date.split("-")[2]); day[d] = (day[d] || 0) + amt(o); });
+  const n0 = new Date(); const off = S.dayOff || 0; const n = new Date(n0.getFullYear(), n0.getMonth() + off, 1); const y = n.getFullYear(), mo = n.getMonth();
+  const mk = `${y}-${String(mo + 1).padStart(2, "0")}`, sk = mk.slice(2); const isCur = off === 0;
+  // 주문이 있는 날은 주문 합계, 주문이 없는 날만 예전 매출 보관(일 합계)을 써요 — 같은 날을 두 번 세지 않아요
+  const day = {}, od = new Set();
+  S.orders.filter((o) => String(o.date).slice(0, 5) === sk).forEach((o) => { const d = Number(o.date.split("-")[2]); od.add(d); day[d] = (day[d] || 0) + amt(o); });
+  S.salesRaw.filter((r) => r.monthKey === mk && !od.has(Number(r.day))).forEach((r) => { day[Number(r.day)] = (day[Number(r.day)] || 0) + (Number(r.total) || 0); });
+  const notLoaded = S.cutoff && !S.allLoaded && `${sk}-31` < S.cutoff, partly = S.cutoff && !S.allLoaded && !notLoaded && `${sk}-01` < S.cutoff;
+  const minOff = (() => { const ks = [...chMonthData().keys()].sort(); if (!ks.length) return 0; const [a, b] = ks[0].split("-").map(Number); return (2000 + a - n0.getFullYear()) * 12 + (b - 1 - n0.getMonth()); })();
+  const nav = `<span class="oseg"><button type="button" class="pmb" data-act="dmon" data-d="-1" ${off > minOff ? "" : "disabled"} aria-label="이전 달">‹</button>${isCur ? "" : `<button type="button" class="pmb" data-act="dmon" data-d="0">이번 달</button>`}<button type="button" class="pmb" data-act="dmon" data-d="1" ${off < 0 ? "" : "disabled"} aria-label="다음 달">›</button></span>`;
   const pts = Object.entries(day).map(([d, t]) => ({ d: Number(d), t })).sort((a, b) => a.d - b.d);
   const el = $("#chartPanel");
-  let h = `<h2 class="ttl">이번달 일별 매출 <span class="muted" style="font-size:12px;font-weight:400">${y}년 ${mo + 1}월</span></h2>`;
-  if (!pts.length) { setHTML(el, h + `<p class="muted" style="text-align:center;padding:30px 0;margin:0">이번달 매출 데이터 없음</p>`); return; }
+  const loadBtn = `<button class="btn sm" data-act="dmonall"><span class="always" style="display:inline"><i class="ic ic-down"></i>지난 주문 불러오기</span></button>`;
+  let h = `<div class="row between" style="gap:8px"><h2 class="ttl">${isCur ? "이번달" : `${mo + 1}월`} 일별 매출 <span class="muted" style="font-size:12px;font-weight:400">${y}년 ${mo + 1}월</span></h2>${nav}</div>` + (notLoaded || partly ? `<div class="row muted" style="font-size:11.5px;gap:6px;margin:4px 0">${notLoaded ? "이 달 주문은 아직 불러오지 않았어요" : `${esc(S.cutoff)} 이전 날은 불러오지 않았어요`} ${loadBtn}</div>` : "");
+  if (!pts.length) { setHTML(el, h + `<p class="muted" style="text-align:center;padding:30px 0;margin:0">${isCur ? "이번달" : `${mo + 1}월`} 매출 데이터 없음</p>`); return; }
   const W = 640, H = 230, L = 44, R = 12, T = 14, B = 26, last = new Date(y, mo + 1, 0).getDate();
   const max = Math.max(...pts.map((p) => p.t), 1) * 1.1;
   const X = (d) => L + ((d - 1) / Math.max(last - 1, 1)) * (W - L - R), Y = (t) => T + (1 - t / max) * (H - T - B);
@@ -1846,7 +1870,7 @@ function renderChart() {
   for (const d of [1, 5, 10, 15, 20, 25, last]) grid += `<text x="${X(d)}" y="${H - 8}" text-anchor="middle">${d}</text>`;
   const dots = pts.map((p) => `<circle cx="${X(p.d).toFixed(1)}" cy="${Y(p.t).toFixed(1)}" r="3.5" fill="var(--primary)"><title>${mo + 1}/${p.d} · ${won(p.t)}</title></circle>`).join("");
   setHTML(el, h + `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="이번달 일별 매출 차트"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--primary)" stop-opacity=".38"/><stop offset="1" stop-color="var(--primary)" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#gg)"/><path d="${line}" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linejoin="round"/>${dots}</svg>
-    <div class="muted" style="font-size:11.5px;margin-top:4px">점 위에 손가락/마우스를 올리면 날짜별 금액이 보여요 · 이번달 합계 <b class="c-primary">${won(pts.reduce((s, p) => s + p.t, 0))}</b></div>`);
+    <div class="muted" style="font-size:11.5px;margin-top:4px">점 위에 손가락/마우스를 올리면 날짜별 금액이 보여요 · ${isCur ? "이번달" : `${mo + 1}월`} 합계 <b class="c-primary">${won(pts.reduce((s, p) => s + p.t, 0))}</b></div>`);
 }
 
 /* ───────── calendar ───────── */
@@ -2370,7 +2394,7 @@ const HELP = [
     ["택배비", "⚙ 설정 「고객 택배비 자동 추가」를 켜면 기준 이하 고객에게 「🚚 택배비」 줄이 자동으로 붙어요. 제주·산간은 주소로 자동 계산되고, 고객 창에서 「자동 / 제주·산간 / 무료」를 직접 고를 수 있어요."],
   ] },
   { id: "month", tab: "매출·월말", steps: [
-    ["매출 확인", "「월 판매총액」「월 순매출」「월 순이익(추정)」과 「채널별 매출」, 「이번달 일별 매출」 그래프로 한 달을 확인해요. 순이익 카드에 마우스를 올리면 계산 방법이 나와요. 「채널별 매출」 아래에는 채널별 막대그래프가 있어요 — 「월별」은 한 해 1~12월(‹ › 로 해 바꾸기), 「연도별」은 해마다 합계예요. 막대 색이 채널이고, 막대 위 숫자는 그 달(해) 합계(만 원), 손가락/마우스를 올리면 채널별 금액이 보여요. 아래 색 표에 기간 합계와 비율이 나와요. 불러오지 않은 지난 주문도 서버에서 합계로 받아와 함께 보여줘요."],
+    ["매출 확인", "「월 판매총액」「월 순매출」「월 순이익(추정)」과 「채널별 매출」, 「이번달 일별 매출」 그래프로 한 달을 확인해요. 순이익 카드에 마우스를 올리면 계산 방법이 나와요. 「채널별 매출」 아래에는 채널별 막대그래프가 있어요 — 「월별」은 한 해 1~12월(‹ › 로 해 바꾸기), 「연도별」은 해마다 합계예요. 막대 색이 채널이고, 막대 위 숫자는 그 달(해) 합계(만 원), 손가락/마우스를 올리면 채널별 금액이 보여요. 아래 색 표에 기간 합계와 비율이 나와요. 불러오지 않은 지난 주문도 서버에서 합계로 받아와 함께 보여줘요. 채널 색은 설정의 채널 순서대로 정해져서, 「채널별 매출」 목록의 색 점·막대와 그래프 색이 같아요. 그래프 위 줄에는 「이번 달」과 「올해(같은 기간)」 매출이 전년 같은 기간보다 ▲몇 % 늘었는지 ▼줄었는지 나오고, 점선은 월(연) 평균이에요(막대에 올리면 그 달의 전년 대비도 보여요). 「일별 매출」 그래프는 ‹ › 로 지난 달을 넘겨 보고 「이번 달」로 돌아와요 — 3개월보다 오래된 달은 「지난 주문 불러오기」를 누르면 보여요. 예전 매출 보관 기록과 주문이 같은 날 겹치면 주문 금액만 세요."],
     ["많이 팔린 상품 TOP 10", "「순위 초기화」를 누르기 전까지 계속 쌓여요(하루 정리·당월초기화를 해도 유지). ▲▼는 오늘 처음 열었을 때보다 오르고 내린 순위, NEW는 오늘 새로 들어온 상품이에요. 「엑셀」로 전체 순위를 받아요."],
     ["당월·전체 초기화", "새 달이 시작되면 「백업 → 전체 백업」을 받은 뒤 위쪽 「초기화」를 눌러 「당월초기화」를 골라요. 이번 달 주문은 지워지지만 매출 그래프·고객 누적·상품 순위는 남고 휴지통도 함께 비워져요. 「전체 초기화」는 모든 주문과 매출표를 지우는 것으로, 사장님 계정에서 「초기화」라고 입력해야 진행돼요. (폰은 ⋯ 더보기 → 초기화)"],
     ["비용 점검", "⚙ 설정의 순이익 비율, 카드 수수료, 택배비, 포장비가 실제와 맞는지 한 번씩 확인해요."],
@@ -2833,6 +2857,9 @@ function bind() {
     if (i < order.length - 1) { $(order[i + 1]).focus(); $(order[i + 1]).select && $(order[i + 1]).select(); } else addOrder();
   }));
   $("#orderForm").addEventListener("submit", (e) => { e.preventDefault(); addOrder(); });
+  $("#chartPanel").addEventListener("click", (e) => { const b = e.target.closest("[data-act]"); if (!b) return;
+    if (b.dataset.act === "dmon") { const d = Number(b.dataset.d); S.dayOff = d === 0 ? 0 : Math.min(0, (S.dayOff || 0) + d); renderChart(); }
+    else if (b.dataset.act === "dmonall") ensureAllLoaded("지난 주문 불러오는 중"); });
   $("#chPanel").addEventListener("click", (e) => { const b = e.target.closest("[data-act]"); if (!b) return;
     if (b.dataset.act === "chview") { S.chView = b.dataset.v; try { localStorage.setItem("ho-chview", S.chView); } catch (er) {} render(); }
     else if (b.dataset.act === "chyear") { S.chYear = (S.chYear || 0) + Number(b.dataset.d); render(); } });

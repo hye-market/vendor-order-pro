@@ -57,18 +57,20 @@ rep('<meta charset="utf-8">\n',
 rep("<title>오더혜 PRO</title>", "<title>__SHOP_NAME__ 오더 PRO</title>")
 # 혜마켓 앱은 상단 로고가 「오더혜 PRO」 — 업체 앱은 「(가게 이름) 오더 PRO」 그대로
 rep('<meta name="apple-mobile-web-app-title" content="오더혜">', '<meta name="apple-mobile-web-app-title" content="오더 PRO">')
-rep('<h1 id="brandName">오더혜<span class="pro">PRO</span></h1>', '<h1 id="brandName">오더<span class="pro">PRO</span></h1>')
+rep('<label>업체명 (안내 문구·정산서·엑셀 파일 이름에 들어가요 · 화면 위 로고는 오더혜)</label>', '<label>업체명 (화면 위 제목, 엑셀 파일 이름에 들어가요)</label>')
+rep('<h1 id="brandName"><span class="pro">PRO</span></h1>', '<h1 id="brandName">오더<span class="pro">PRO</span></h1>')
 rep('<h1 id="lgTitle">오더혜<span class="pro">PRO</span></h1>', '<h1 id="lgTitle">오더<span class="pro">PRO</span></h1>')
+rep('<span id="lgBrand"></span>', '<span id="lgBrand">오더</span>')
 rep('''  // 상단 로고: 오더혜 PRO (가게 이름은 안내 문구·정산서에 그대로 써요)
-  $("#brandName").innerHTML = `오더혜<span class="pro">PRO</span>`;
+  $("#brandName").innerHTML = `<span class="pro">PRO</span>`;
   document.title = "오더혜 PRO";''', '''  const name = (S.config.storeName || CFG.title || "").trim();
   $("#brandName").innerHTML = `${esc(name || "라이브")} 오더<span class="pro">PRO</span>`;
   document.title = (name || "라이브") + " 오더 PRO";''')
-rep('$("#lgTitle").innerHTML = `오더혜<span class="pro">PRO</span>`; $("#lgBrand").textContent = "오더혜";', '$("#lgTitle").innerHTML = `${esc(CFG.title || "라이브")} 오더<span class="pro">PRO</span>`; $("#lgBrand").textContent = `${CFG.title || "라이브"} 오더`;')
+rep('$("#lgTitle").innerHTML = `오더혜<span class="pro">PRO</span>`; $("#lgBrand").textContent = "";', '$("#lgTitle").innerHTML = `${esc(CFG.title || "라이브")} 오더<span class="pro">PRO</span>`; $("#lgBrand").textContent = `${CFG.title || "라이브"} 오더`;')
 rep('  document.title = "오더혜 PRO";\n  bind();', '  document.title = (CFG.title || "라이브") + " 오더 PRO";\n  bind();')
 rep('「홈 화면에 추가」를 하면 「오더혜」 앱처럼', '「홈 화면에 추가」를 하면 「오더 PRO」 앱처럼')
 rep('modal({ title: "오더혜 PRO 사용법"', 'modal({ title: "오더 PRO 사용법"')
-rep('document.title="혜마켓 택배센터 PRO";', 'document.title="__SHOP_NAME__ 택배센터 PRO";')
+rep('document.title="오더혜 택배센터 PRO";', 'document.title="__SHOP_NAME__ 택배센터 PRO";')
 rep('<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>\n'
     '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">\n'
     f'<script src="{XLSX_JS}"></script>\n'
@@ -123,14 +125,14 @@ rep_re(r'(    <div class="tplpv"><label>미리보기 <select class="inp sm" id="
 # ───────── 5) 혜마켓 문구 정리 ─────────
 rep('CFG.title || "혜마켓"', 'CFG.title || "라이브"', count=h.count('CFG.title || "혜마켓"'))
 rep('placeholder="예: 혜마켓"', 'placeholder="예: __SHOP_NAME__"')
-rep('document.title = "혜마켓 택배센터 PRO";', 'document.title = (CFG.title || "라이브") + " 택배센터 PRO";')
+rep('document.title = "오더혜 택배센터 PRO";', 'document.title = (CFG.title || "라이브") + " 택배센터 PRO";')
 rep('document.title = "오더혜 PRO";', 'document.title = (CFG.title || "라이브") + " 오더 PRO";')
-rep("혜마켓오더 닉네임 (자동 연결용)", "오더 닉네임 (자동 연결용)")
+rep("오더혜 닉네임 (자동 연결용)", "오더 닉네임 (자동 연결용)")
 rep("혜마켓오더 주문 → 주소록", "오더 주문 → 주소록")
 rep("/* ── 혜마켓오더 주문 → 주문자별 묶음 ── */", "/* ── 오더 주문 → 주문자별 묶음 ── */")
 rep("혜마켓 등록 형식 '수하인 형식(통합형)'", "LoIS 등록 형식 '수하인 형식(통합형)'")
 rep("// 예전 혜마켓오더의 customer_totals_archive", "// 예전 프로그램의 customer_totals_archive")
-rep("<b>예전 혜마켓오더(러버블)에서 옮길 때</b> — 러버블 데이터베이스의", "<b>예전 프로그램에서 옮길 때</b> — 예전 데이터베이스의")
+rep("<b>예전 러버블 오더 앱에서 옮길 때</b> — 러버블 데이터베이스의", "<b>예전 프로그램에서 옮길 때</b> — 예전 데이터베이스의")
 rep('      // 공구 표시할 때 그 묶음 줄 날짜를 주문일로 저장해요 (가계부 「혜마켓 공구」 분류 기준)\n',
     '      // 공구 표시할 때 그 묶음 줄 날짜를 주문일로 저장해요\n')
 
