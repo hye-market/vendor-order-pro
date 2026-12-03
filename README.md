@@ -14,6 +14,7 @@
 | 끊은 연동 | 가계부·세무 메뉴와 혜마켓 가계부 자동 전송 (업체 매출이 혜마켓 장부로 가지 않게) |
 | 보안 | CSP·SRI(외부 파일 3개 고정)·클릭재킹 차단·referrer 숨김, 로그인 5번 틀리면 잠금, 4자리 PIN 지원(`lo-<PIN>-pin`), 🔑 비밀번호 변경·8자 안내 띠 |
 | 그대로 | 자동 로그아웃 **없음**, 택배센터(LoIS 엑셀·송장·주소록), 킵 기한, 거파·주의 고객, 할인/쿠폰, 택배비 자동, 출고 방법(택배·위탁·바로출고), 판매채널, TOP 10 |
+| 문의 | 상단 노란 「혜랑이 문의」 → 오픈카톡 https://open.kakao.com/o/sGXX5AWi (모든 업체 공통, 업체가 못 바꿈) |
 | 문구 | 혜마켓·러버블 문구 → 업체명/「예전 프로그램」, 개인정보 링크는 업체 자기 `privacy.html` |
 
 ## 파일
@@ -25,7 +26,7 @@ sql/new-shop-setup-pro.sql  새 업체 DB 설치 (테이블 11 · 정책 14 · �
 sql/upgrade-to-pro.sql      기존 업체 DB(토마토·찌누네·러브유어룩) → PRO 구조로 (데이터 유지, 여러 번 실행해도 안전)
 scripts/build_template.py   오더 PRO index.html → 틀 다시 만들기 (PRO가 바뀌면 이걸로 다시 뽑음)
 scripts/make_shop.py        틀 → 업체 폴더 (index.html + privacy.html)
-scripts/smoke_test.py       가짜 서버로 화면 시험 (42개 항목)
+scripts/smoke_test.py       가짜 서버로 화면 시험 (44개 항목)
 ```
 
 ## 새 업체 만들기

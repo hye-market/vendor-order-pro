@@ -225,6 +225,19 @@ rep('  $("#bLogout").addEventListener("click", logout);\n',
 rep('["bReset", "↺ 초기화", "하루 정리 · 휴지통 · 당월초기화 · 전체 초기화 중에서 골라요"], ["bLogout",',
     '["bReset", "↺ 초기화", "하루 정리 · 휴지통 · 당월초기화 · 전체 초기화 중에서 골라요"], ["bPw", "🔑 비밀번호 변경", "8자 이상 영문+숫자로 바꾸기"], ["bLogout",')
 
+# ───────── 8) 상단 「혜랑이 문의」 (오픈카톡) — 모든 업체 공통, 업체가 바꿀 수 없음 ─────────
+SUPPORT_URL = "https://open.kakao.com/o/sGXX5AWi"
+rep('.pvfoot{text-align:center;padding:14px 0 20px;font-size:12px}\n',
+    '.pvfoot{text-align:center;padding:14px 0 20px;font-size:12px}\n'
+    '.btn.ask{background:#FEE500;border-color:#FEE500;color:#191919;font-weight:700;text-decoration:none}.btn.ask:hover{background:#FEE500;filter:brightness(.96)}\n'
+    '.hbtns .btn.ask{width:auto;padding:0 10px}\n')
+rep('      <button class="btn" id="bHelp"',
+    f'      <a class="btn ask always" id="bAsk" href="{SUPPORT_URL}" target="_blank" rel="noopener" title="혜랑이에게 문의하기 (오픈카톡)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.4.3.7.6.5l4.3-2.8c.5.1 1 .1 1.4.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg><span class="lbl">혜랑이 문의</span></a>\n'
+    '      <button class="btn" id="bHelp"')
+rep('    ["모든 기기 공통", "한 번 로그인하면 계속 로그인돼 있어요.',
+    '    ["혜랑이 문의", "위쪽 노란 「혜랑이 문의」를 누르면 혜랑이 오픈카톡방이 열려요. 쓰다가 궁금한 점이나 오류가 있으면 편하게 물어봐요."],\n'
+    '    ["모든 기기 공통", "한 번 로그인하면 계속 로그인돼 있어요.')
+
 # ───────── 마지막 점검 ─────────
 left = [m for m in re.findall(r"[^\n]{0,40}혜마켓[^\n]{0,40}", h)]
 if left:

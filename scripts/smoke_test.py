@@ -131,6 +131,8 @@ with sync_playwright() as p:
         page.wait_for_selector("#app:not(.hide)", timeout=15000); page.wait_for_timeout(1200)
         check(f"[{label}] 로그인 성공·앱 표시", page.is_visible("#app"))
         check(f"[{label}] 비밀번호 안내 띠", page.is_visible("#pwWarn"))
+        a = page.locator("#bAsk")
+        check(f"[{label}] 혜랑이 문의 버튼(오픈카톡)", a.is_visible() and a.get_attribute("href") == "https://open.kakao.com/o/sGXX5AWi" and a.get_attribute("target") == "_blank" and "문의" in (a.inner_text() or "") )
         check(f"[{label}] 가계부·세무 버튼 없음", page.locator("#bBooks").count() == 0)
         check(f"[{label}] 앱 하단 by 혜랑이", page.locator("footer.pvfoot .madeby").inner_text().strip() == "by 혜랑이")
         check(f"[{label}] 공구 필터 없음", page.locator("#payFilter option[value=group]").count() == 0)
