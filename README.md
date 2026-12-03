@@ -76,7 +76,7 @@ npm 자료 폴더: `npm pack @supabase/supabase-js@2.119.2 xlsx@0.18.5 pretendar
 
 혜마켓 **오더 PRO**(`hye-market/order`)를 바탕으로 만든 업체용 틀입니다.
 
-- 기준 소스: `hye-market/order` 커밋 `bee6f6b` (📦 보관 출고·킵 안내·보관 ○일째 + 전문가형 주문 입력칸·연속 입력·단가 쉼표·빠른 금액·주문 리스트 정돈 포함)
+- 기준 소스: `hye-market/order` 커밋 `9a0489f` (📡 채널별 매출 월별·연도별 그래프 + 📦 보관 출고·킵 안내·보관 ○일째 + 전문가형 주문 입력칸·연속 입력·단가 쉼표·빠른 금액·주문 리스트 정돈 포함)
 - **정식 판매본 PRO 1.1** — 체험 계정·예시 데이터·혜마켓 서버 정보 없이 (틀에 `체험`·`demo-vendor` 글자가 있으면 `build_template.py`가 멈춤)
 - 앱 이름: `「업체명」 오더 PRO`, 하단 서명 `by 혜랑이`
 - 사용법에 「앱 주소·업체 코드」 안내 (PRO는 `build_template.py`, basics는 `build_basics.py` 가 넣어요 — 틀을 다시 뽑아도 유지)
@@ -102,8 +102,9 @@ template/index.html      틀 (자리표시 __SHOP_NAME__ · __SUPABASE_REF__ · 
 template/ledger.html     가계부 틀 (오더와 같은 로그인 보관 이름 __AUTH_KEY__)
 template/privacy.html    업체 개인정보 처리 안내 틀
 sql/ledger-addon.sql     가계부 서버 준비 (설치·업그레이드 SQL에도 들어 있음)
-sql/new-shop-setup-pro.sql  새 업체 DB 설치 (테이블 11 · 정책 14 · 함수 7 · 실시간)
+sql/new-shop-setup-pro.sql  새 업체 DB 설치 (테이블 11 · 정책 14 · 함수 8 · 실시간)
 sql/upgrade-to-pro.sql      기존 업체 DB(토마토·찌누네·러브유어룩) → PRO 구조로 (데이터 유지, 여러 번 실행해도 안전)
+                            ※ 채널별 월·연 그래프의 「지난 주문」 합계용 함수(channel_month_totals)도 들어 있음 — 기존 PRO 업체는 이 SQL을 한 번 다시 실행하면 3개월 이전 주문까지 그래프에 나와요(안 해도 그래프는 불러온 주문으로 보여요)
 scripts/build_template.py   오더 PRO index.html → 틀 다시 만들기 (PRO가 바뀌면 이걸로 다시 뽑음)
 scripts/build_ledger.py     판매허브 가계부 → 업체 가계부 틀
 scripts/make_shop.py        틀 → 업체 폴더 (index.html + ledger.html + privacy.html + .github/workflows/keepalive.yml)

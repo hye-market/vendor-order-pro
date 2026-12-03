@@ -119,6 +119,16 @@ language sql stable set search_path to 'public' as $$
   where o.shop_id = public.my_shop() and coalesce(o.created_at,0) >= since and o.unit_price >= 0
     and coalesce(o.product_number,'') <> '' and o.product_number <> '🚚 택배비'
   group by trim(o.product_number) $$;
+-- 📡 채널별 월·연 매출 그래프: 불러오지 않은 지난 주문의 월×채널 합계 (추가만)
+create or replace function public.channel_month_totals(before text default null)
+returns table(ym text, channel text, total bigint, qty bigint)
+language sql stable set search_path to 'public' as $$
+  select left(o.date, 5), coalesce(trim(o.channel), ''),
+         coalesce(sum(o.quantity::bigint * o.unit_price), 0)::bigint,
+         coalesce(sum(case when coalesce(o.product_number,'') <> '🚚 택배비' and o.unit_price >= 0 then o.quantity else 0 end), 0)::bigint
+  from public.orders o
+  where o.shop_id = public.my_shop() and o.date ~ '^\d{2}-\d{2}-\d{2}$' and (before is null or o.date < before)
+  group by 1, 2 $$;
 create or replace function public.storage_usage() returns json
 language sql stable security definer set search_path to 'public' as $$
   select json_build_object('db_bytes', pg_database_size(current_database()),
@@ -135,7 +145,7 @@ grant select, insert, update, delete on public.orders, public.trash, public.cust
   public.memos, public.product_costs, public.sales_archive, public.parcel_customers to authenticated;
 grant select, insert, update on public.shop_config to authenticated;
 grant execute on function public.my_shop(), public.my_role(), public.order_totals_before(text), public.unpaid_totals_year(text),
-  public.unpaid_totals_all(), public.product_totals(bigint), public.storage_usage() to authenticated;
+  public.unpaid_totals_all(), public.product_totals(bigint), public.storage_usage(), public.channel_month_totals(text) to authenticated;
 
 -- ── 실시간 동기화 ──
 do $$ declare t text; begin

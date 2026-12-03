@@ -60,10 +60,22 @@ language sql stable set search_path to 'public' as $$
   group by trim(o.product_number)
 $$;
 
+-- 📡 채널별 월·연 매출 그래프: 불러오지 않은 지난 주문의 월×채널 합계 (추가만)
+create or replace function public.channel_month_totals(before text default null)
+returns table(ym text, channel text, total bigint, qty bigint)
+language sql stable set search_path to 'public' as $$
+  select left(o.date, 5), coalesce(trim(o.channel), ''),
+         coalesce(sum(o.quantity::bigint * o.unit_price), 0)::bigint,
+         coalesce(sum(case when coalesce(o.product_number,'') <> '🚚 택배비' and o.unit_price >= 0 then o.quantity else 0 end), 0)::bigint
+  from public.orders o
+  where o.shop_id = public.my_shop() and o.date ~ '^\d{2}-\d{2}-\d{2}$' and (before is null or o.date < before)
+  group by 1, 2 $$;
 revoke execute on function public.unpaid_totals_all() from anon, public;
 revoke execute on function public.product_totals(bigint) from anon, public;
 grant execute on function public.unpaid_totals_all() to authenticated;
 grant execute on function public.product_totals(bigint) to authenticated;
+revoke execute on function public.channel_month_totals(text) from anon, public;
+grant execute on function public.channel_month_totals(text) to authenticated;
 
 -- ═══ 가계부 ═══ (sql/ledger-addon.sql 과 같은 내용)
 -- ═══════════════════════════════════════════════════════════════

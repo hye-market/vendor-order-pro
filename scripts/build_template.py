@@ -54,7 +54,20 @@ rep('<meta charset="utf-8">\n',
     f'<meta http-equiv="Content-Security-Policy" content="{CSP}">\n'
     '<meta name="referrer" content="no-referrer">\n'
     '<script>/* 다른 사이트 안에 몰래 넣어 띄우는 것(클릭재킹) 막기 */if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location = window.self.location.href; } catch (e) {} }</script>\n')
-rep("<title>혜마켓 오더 PRO</title>", "<title>__SHOP_NAME__ 오더 PRO</title>")
+rep("<title>오더혜 PRO</title>", "<title>__SHOP_NAME__ 오더 PRO</title>")
+# 혜마켓 앱은 상단 로고가 「오더혜 PRO」 — 업체 앱은 「(가게 이름) 오더 PRO」 그대로
+rep('<meta name="apple-mobile-web-app-title" content="오더혜">', '<meta name="apple-mobile-web-app-title" content="오더 PRO">')
+rep('<h1 id="brandName">오더혜<span class="pro">PRO</span></h1>', '<h1 id="brandName">오더<span class="pro">PRO</span></h1>')
+rep('<h1 id="lgTitle">오더혜<span class="pro">PRO</span></h1>', '<h1 id="lgTitle">오더<span class="pro">PRO</span></h1>')
+rep('''  // 상단 로고: 오더혜 PRO (가게 이름은 안내 문구·정산서에 그대로 써요)
+  $("#brandName").innerHTML = `오더혜<span class="pro">PRO</span>`;
+  document.title = "오더혜 PRO";''', '''  const name = (S.config.storeName || CFG.title || "").trim();
+  $("#brandName").innerHTML = `${esc(name || "라이브")} 오더<span class="pro">PRO</span>`;
+  document.title = (name || "라이브") + " 오더 PRO";''')
+rep('$("#lgTitle").innerHTML = `오더혜<span class="pro">PRO</span>`; $("#lgBrand").textContent = "오더혜";', '$("#lgTitle").innerHTML = `${esc(CFG.title || "라이브")} 오더<span class="pro">PRO</span>`; $("#lgBrand").textContent = `${CFG.title || "라이브"} 오더`;')
+rep('  document.title = "오더혜 PRO";\n  bind();', '  document.title = (CFG.title || "라이브") + " 오더 PRO";\n  bind();')
+rep('「홈 화면에 추가」를 하면 「오더혜」 앱처럼', '「홈 화면에 추가」를 하면 「오더 PRO」 앱처럼')
+rep('modal({ title: "오더혜 PRO 사용법"', 'modal({ title: "오더 PRO 사용법"')
 rep('document.title="혜마켓 택배센터 PRO";', 'document.title="__SHOP_NAME__ 택배센터 PRO";')
 rep('<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>\n'
     '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">\n'
@@ -111,7 +124,7 @@ rep_re(r'(    <div class="tplpv"><label>미리보기 <select class="inp sm" id="
 rep('CFG.title || "혜마켓"', 'CFG.title || "라이브"', count=h.count('CFG.title || "혜마켓"'))
 rep('placeholder="예: 혜마켓"', 'placeholder="예: __SHOP_NAME__"')
 rep('document.title = "혜마켓 택배센터 PRO";', 'document.title = (CFG.title || "라이브") + " 택배센터 PRO";')
-rep('document.title = "혜마켓 오더 PRO";', 'document.title = (CFG.title || "라이브") + " 오더 PRO";')
+rep('document.title = "오더혜 PRO";', 'document.title = (CFG.title || "라이브") + " 오더 PRO";')
 rep("혜마켓오더 닉네임 (자동 연결용)", "오더 닉네임 (자동 연결용)")
 rep("혜마켓오더 주문 → 주소록", "오더 주문 → 주소록")
 rep("/* ── 혜마켓오더 주문 → 주문자별 묶음 ── */", "/* ── 오더 주문 → 주문자별 묶음 ── */")
