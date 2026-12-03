@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css; font-src 'self' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/woff2-dynamic-subset/ data:; img-src 'self' data: blob:; connect-src 'self' https://qiftxoamhjptmxrhnqnd.supabase.co wss://qiftxoamhjptmxrhnqnd.supabase.co https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css; font-src 'self' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/woff2-dynamic-subset/ data:; img-src 'self' data: blob:; connect-src 'self' https://qiftxoamhjptmxrhnqnd.supabase.co wss://qiftxoamhjptmxrhnqnd.supabase.co https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>오더혜 앱주문관리</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
@@ -118,7 +118,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--pink3)}
 .help h3{margin-top:18px}.help li{margin:4px 0}.help p{margin:6px 0}
 footer{text-align:center;color:var(--sub);font-size:12px;padding:20px 0 30px}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
-@media(max-width:600px){main{padding:10px}.card .v{font-size:20px}header h1{font-size:16px}.hide-m{display:none}}
+@media(max-width:600px){main{padding:10px}.card .v{font-size:20px}header{gap:6px;padding:10px 10px}header h1{font-size:15px;white-space:nowrap}header h1 .logo{font-size:12px;padding:2px 6px}.chip{font-size:11px;padding:2px 7px}#helpBtn .t,#out .t{display:none}.hide-m{display:none}}
 </style>
 </head>
 <body>
@@ -135,7 +135,7 @@ const SB_KEY='sb_publishable_eKlArOsIwfV7x49EjAV19A_KlU4blFi';
 const ID_DOMAIN='@hyemarket.app';
 const CACHE='crm-cache-v2', OLD_KEY='hye_app_orders_v1';
 const REPO_API='https://api.github.com/repos/hye-market/vendor-order-pro/contents/app/s';
-const VERSION='앱주문관리 2.1';
+const VERSION='앱주문관리 2.2';
 
 const DEF_SETTINGS={
   products:[{name:'송금링크',price:0,monthly:0},{name:'오더 basics',price:0,monthly:4900},{name:'오더 PRO',price:5000,monthly:9900},{name:'세무',price:0,monthly:0},{name:'가계부',price:0,monthly:0}],
@@ -143,6 +143,9 @@ const DEF_SETTINGS={
   types:['상담','무료체험','유료','무료'],
   sources:['카톡채널','인스타그램','스레드','네이버밴드','지인소개','홈페이지','기타'],
   trialSlots:5, trialDays:14, noticeDays:3, soonDays:3,
+  platforms:['밴드','인스타그램','유튜브','틱톡','카카오톡','그립','기타'], orderSizes:['20건 미만','20~50건','50~100건','100건 이상'],
+  trialUrl:'https://orderhye.github.io/app/',
+  trialAccounts:[...Array.from({length:10},(_,i)=>({id:'pro'+String(i+1).padStart(2,'0'),ed:'pro',pw:'',dirty:false})),...Array.from({length:10},(_,i)=>({id:'basic'+String(i+1).padStart(2,'0'),ed:'basics',pw:'',dirty:false}))],
   account:'', appBase:'https://orderhye.github.io/app/?s=',
   templates:{
     '결제 안내':'[오더혜] {업체명} {고객명}님, 안녕하세요.\n이용료 {금액}원 안내드려요.\n결제일: {결제일}\n입금 계좌: {계좌}\n감사합니다 :)',
@@ -151,6 +154,7 @@ const DEF_SETTINGS={
     '체험 종료 안내':'[오더혜] {업체명} {고객명}님, 무료체험 잘 써 보고 계신가요?\n체험이 {체험종료일}에 끝나요 ({체험남은날}).\n계속 쓰시려면 월 {월정액}원으로 이어서 이용하실 수 있어요. 데이터는 그대로예요!\n입금 계좌: {계좌}',
     '납품 안내':'[오더혜] {업체명} {고객명}님, 주문하신 {상품} 준비가 끝났어요!\n앱 주소: {앱주소}\n버전: {버전}\n처음 로그인 방법과 사용법은 앱 안 「사용법」에 있어요. 궁금한 점은 오더혜 카톡으로 편하게 물어봐 주세요.',
     '입금 확인':'[오더혜] {업체명} {고객명}님, {금액}원 입금 확인했어요. 감사합니다!\n다음 결제일: {결제일}',
+    '체험 계정 안내':'[오더혜] {업체명} {고객명}님, 무료체험 계정을 보내 드려요!\n주소: {체험주소}\n아이디: {체험아이디}\n비밀번호: {체험비밀번호}\n체험 기간: {체험시작일} ~ {체험종료일}\n체험 중에 넣은 주문은 연습용이라 정식으로 시작할 때 새로 시작해요. 궁금한 점은 편하게 물어봐 주세요 :)',
     '신청 감사 안내':'[오더혜] {업체명} {고객명}님, 오더혜 신청 감사해요!\n신청하신 {신청}을 바로 준비해 드릴게요. 궁금한 점은 이 번호나 오더혜 카카오톡 채널로 편하게 물어봐 주세요 :)'
   }
 };
@@ -192,11 +196,11 @@ let route='dash';
 
 function cacheSave(){try{localStorage.setItem(CACHE,JSON.stringify({customers:[...C.values()],settings:SET,pending:[...pending],mode,at:Date.now()}))}catch(e){}}
 function cacheLoad(){try{const d=JSON.parse(localStorage.getItem(CACHE)||'null');if(!d)return false;C=new Map((d.customers||[]).map(c=>[c.id,norm(c)]));SET=normSet(d.settings);pending=new Set(d.pending||[]);return true}catch(e){return false}}
-function normSet(s){const o=Object.assign(structuredClone(DEF_SETTINGS),s||{});o.templates=Object.assign({},DEF_SETTINGS.templates,(s||{}).templates||{});return o}
+function normSet(s){const o=Object.assign(structuredClone(DEF_SETTINGS),s||{});if(!Array.isArray(o.trialAccounts)||!o.trialAccounts.length)o.trialAccounts=structuredClone(DEF_SETTINGS.trialAccounts);o.templates=Object.assign({},DEF_SETTINGS.templates,(s||{}).templates||{});return o}
 function norm(c){
   c=Object.assign({id:uid(),company:'',name:'',phone:'',regDate:today(),type:'상담',source:'',status:'상담',products:[],edition:'',shopCode:'',ver:'',deliverDate:'',memo:'',
-    links:{},billing:{},trial:{},charges:[],payments:[],deposits:[],schedules:[],versions:[],features:[],consults:[],notices:[]},c||{});
-  for(const k of ['products','charges','payments','deposits','schedules','versions','features','consults','notices'])if(!Array.isArray(c[k]))c[k]=[];
+    links:{},billing:{},trial:{},platforms:[],dailyOrders:'',trialAccount:'',charges:[],payments:[],deposits:[],schedules:[],versions:[],features:[],consults:[],notices:[]},c||{});
+  for(const k of ['products','platforms','charges','payments','deposits','schedules','versions','features','consults','notices'])if(!Array.isArray(c[k]))c[k]=[];
   c.links=Object.assign({github:'',supabase:'',url:''},c.links||{});
   c.billing=Object.assign({cycle:'none',amount:0,nextBill:'',auto:true,useDeposit:true,product:'',anchor:0},c.billing||{});
   c.trial=Object.assign({start:'',end:''},c.trial||{});
@@ -221,7 +225,7 @@ const progName=c=>[c.edition==='pro'?'오더 PRO':c.edition==='basics'?'오더 b
 const verTxt=c=>{const v=c.ver||(c.versions.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]||{}).ver||'';return [c.edition==='pro'?'PRO':c.edition==='basics'?'basics':'',v].filter(Boolean).join(' ')||'-'};
 const who=c=>c.company||c.name||'(이름 없음)';
 const prodPrice=name=>SET.products.find(p=>p.name===name)||{price:0,monthly:0};
-const edProd=c=>c.edition==='pro'?'오더 PRO':c.edition==='basics'?'오더 basics':(c.billing.product||c.products[0]||'');
+const edProd=c=>c.edition==='pro'?'오더 PRO':c.edition==='basics'?'오더 basics':(c.billing.product||c.products[0]||(/^pro/.test(c.trialAccount||'')?'오더 PRO':/^basic/.test(c.trialAccount||'')?'오더 basics':''));
 
 function events(){ // 캘린더·알림용 모든 일정
   const ev=[];
@@ -291,11 +295,11 @@ async function deleteCustomer(id){
   C.delete(id);pending.delete(id);cacheSave();
   if(mode==='cloud'){const {error}=await sb.from('crm_customers').delete().eq('id',id);if(error)toast('삭제를 서버에 못 올렸어요: '+error.message)}
 }
-async function saveSettings(){
+async function saveSettings(quiet){
   cacheSave();
-  if(mode==='local'){pending.add('__settings');cacheSave();toast('설정을 이 기기에 저장했어요');return}
+  if(mode==='local'){pending.add('__settings');cacheSave();if(!quiet)toast('설정을 이 기기에 저장했어요');return}
   const {error}=await sb.from('crm_settings').upsert({id:1,data:SET});
-  if(error){pending.add('__settings');toast('설정 저장 실패: '+error.message)}else{pending.delete('__settings');toast('설정을 저장했어요')}
+  if(error){pending.add('__settings');toast('설정 저장 실패: '+error.message)}else{pending.delete('__settings');if(!quiet)toast('설정을 저장했어요')}
 }
 async function retryPending(){if(mode!=='cloud'||!pending.size)return;for(const id of [...pending]){if(id==='__settings'){await saveSettings();continue}const c=C.get(id);if(c)await saveCustomer(c,true);else pending.delete(id)}setSync(pending.size?`못 올린 ${pending.size}건`:'저장됨 ✓',pending.size>0)}
 let rt=null;
@@ -319,13 +323,13 @@ async function pullApps(){
     if(error||!data||!data.length)return 0;
     for(const a of data){
       const d=fmt(new Date(a.created_at)),pn=PLAN[a.plan]||a.plan;
-      const con={id:'app-'+a.id,date:d,how:'신청서',content:`판매 페이지 신청 — ${pn}${a.source?' · '+a.source:''}${a.message?' · '+a.message:''}`,next:today(),nextDone:false};
+      const con={id:'app-'+a.id,date:d,how:'신청서',content:`판매 페이지 신청 — ${pn}${a.source?' · '+a.source:''}${a.platforms?' · '+a.platforms.replace(/,/g,'/'):''}${a.daily_orders?' · 하루 '+a.daily_orders:''}${a.message?' · '+a.message:''}`,next:today(),nextDone:false};
       let c=[...C.values()].find(x=>x.id!==a.id&&digits(x.phone)&&digits(x.phone)===digits(a.phone));
-      if(c){ if(!c.consults.some(x=>x.id===con.id))c.consults.push(con); c.newApp=true; c.appPlan=pn; }
+      if(c){ if(!c.consults.some(x=>x.id===con.id))c.consults.push(con); c.newApp=true; c.appPlan=pn; if(a.platforms&&!c.platforms.length)c.platforms=a.platforms.split(',').filter(Boolean); if(a.daily_orders&&!c.dailyOrders)c.dailyOrders=a.daily_orders; }
       else{
         c=C.get(a.id)||norm({id:a.id,company:a.shop_name,name:a.name,phone:fmtPhone(a.phone),regDate:d,source:a.source||'홈페이지',status:'상담',
           type:a.plan==='trial'?'무료체험':'상담',edition:a.plan==='pro'?'pro':a.plan==='basics'?'basics':'',
-          products:a.plan==='pro'?['오더 PRO']:a.plan==='basics'?['오더 basics']:[],consults:[con],memo:a.message||''});
+          products:a.plan==='pro'?['오더 PRO']:a.plan==='basics'?['오더 basics']:[],consults:[con],memo:a.message||'',platforms:(a.platforms||'').split(',').filter(Boolean),dailyOrders:a.daily_orders||''});
         c.newApp=true;c.appPlan=pn;
       }
       const ok=await saveCustomer(c,true);
@@ -348,13 +352,33 @@ async function loadShops(force){
   SHOPS=out;shopsLoaded=true;try{sessionStorage.setItem('crm-shops',JSON.stringify({shops:SHOPS,rel:REL,at:Date.now()}))}catch(e){}
 }
 
+/* ================= 체험 계정 짝짓기 ================= */
+const acc=id=>SET.trialAccounts.find(a=>a.id===id);
+const accShop=id=>/^pro/.test(id)?'demo-p'+id.slice(3):'demo-b'+id.slice(5);
+const resetSql=id=>`select public.demo_reset('${accShop(id)}', ${/^pro/.test(id)});`;
+const usingTrial=c=>c.type==='무료체험'&&isActive(c)&&c.trialAccount;
+function accUser(id){return [...C.values()].find(c=>usingTrial(c)&&c.trialAccount===id)}
+function pickAccount(ed){const free=SET.trialAccounts.filter(a=>a.ed===ed&&!accUser(a.id));return free.find(a=>!a.dirty)||free[0]||null}
+async function startTrial(c,quiet){
+  const ed=c.edition==='basics'?'basics':'pro';
+  if(!c.trialAccount||!acc(c.trialAccount)||(accUser(c.trialAccount)&&accUser(c.trialAccount).id!==c.id)){
+    const a=pickAccount(ed);if(!a){toast(`비어 있는 ${ed==='pro'?'PRO':'basics'} 체험 계정이 없어요 (설정에서 추가)`);return false}
+    if(a.dirty&&!quiet&&!await ask(`비어 있는 계정이 「${a.id}」뿐인데 아직 초기화 전이에요.\n이전 사람이 넣은 주문이 남아 있어요. 그래도 배정할까요?`,{ok:'배정'}))return false;
+    c.trialAccount=a.id;a.dirty=true;await saveSettings(true);
+  }
+  c.type='무료체험';if(['상담',''].includes(c.status))c.status='체험';
+  if(!c.trial.start)c.trial.start=today();if(!c.trial.end)c.trial.end=addDays(c.trial.start,N(SET.trialDays)||14);
+  c.consults.push({id:sid(),date:today(),how:'메모',content:`체험 계정 ${c.trialAccount} 배정 (${c.trial.start} ~ ${c.trial.end})`,next:''});
+  return true;
+}
+
 /* ================= 문자 템플릿 ================= */
 function fill(tpl,c,extra={}){
   const a=alloc(c),od=a.overDue;
   const v={업체명:c.company,고객명:c.name,금액:N(extra.amount||c.billing.amount||a.unpaid).toLocaleString('ko-KR'),월정액:N(c.billing.amount||prodPrice(edProd(c)).monthly).toLocaleString('ko-KR'),
     미수금:Math.max(0,a.unpaid).toLocaleString('ko-KR'),결제일:c.billing.nextBill||'-',만료일:c.billing.nextBill?addDays(c.billing.nextBill,-1):'-',남은날:c.billing.nextBill?ddPlain(addDays(c.billing.nextBill,-1)):'',
     밀린결제일:od||'-',계좌:SET.account||'(설정에서 계좌를 넣어 주세요)',예치금:depBal(c).toLocaleString('ko-KR'),체험종료일:c.trial.end||'-',체험남은날:c.trial.end?ddPlain(c.trial.end):'',
-    상품:c.products.join(', ')||progName(c)||'프로그램',프로그램:progName(c)||'프로그램',버전:verTxt(c),앱주소:c.links.url||(c.shopCode?SET.appBase+c.shopCode:'-'),납기일:c.deliverDate||'-',신청:c.appPlan||progName(c)||'오더혜'};
+    상품:c.products.join(', ')||progName(c)||'프로그램',프로그램:progName(c)||'프로그램',버전:verTxt(c),앱주소:c.links.url||(c.shopCode?SET.appBase+c.shopCode:'-'),납기일:c.deliverDate||'-',신청:c.appPlan||progName(c)||'오더혜',체험아이디:c.trialAccount||'(체험 계정 배정 전)',체험비밀번호:(acc(c.trialAccount)||{}).pw||'(설정에서 비밀번호를 넣어 주세요)',체험주소:SET.trialUrl,체험시작일:c.trial.start||'-'};
   return tpl.replace(/\{([^}]+)\}/g,(m,k)=>k in v?v[k]:m);
 }
 async function quickMsg(id,name){const c=C.get(id);if(!c)return;await copy(fill(SET.templates[name]||'',c));c.notices.push({id:sid(),date:today(),kind:name,key:name==='만료 예정 안내'?c.billing.nextBill:name==='체험 종료 안내'?c.trial.end:''});await saveCustomer(c,true);render()}
@@ -383,7 +407,7 @@ async function start(){
   loadShops().then(()=>{if(['dash','cust'].includes(route))render()});
 }
 function shell(){
-  $('#app').innerHTML=`<header><h1><span class="logo">오더혜</span> 앱주문관리</h1><span class="chip" id="sync">…</span><button class="btn sm ol" id="out" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.6)">로그아웃</button></header>
+  $('#app').innerHTML=`<header><h1><span class="logo">오더혜</span> 앱주문관리</h1><span class="chip" id="sync">…</span><a class="btn sm" href="#help" id="helpBtn" style="background:#fff;color:var(--pink);display:inline-flex;align-items:center;text-decoration:none">❓<span class="t"> 사용법</span></a><button class="btn sm ol" id="out" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.6)" aria-label="로그아웃">⏻<span class="t"> 로그아웃</span></button></header>
   <nav id="nav">${[['dash','대시보드'],['cust','고객'],['cal','캘린더'],['con','상담·진행'],['pay','결제'],['stat','통계'],['set','설정·백업'],['help','사용법']].map(([k,t])=>`<a href="#${k}" data-r="${k}">${t}</a>`).join('')}</nav>
   <main id="main"></main><footer>${VERSION} · by 오더혜</footer>`;
   $('#out').onclick=async()=>{if(!await ask('로그아웃할까요?\n(이 기기에 보관한 내용도 지워요)'))return;await sb.auth.signOut();try{localStorage.removeItem(CACHE)}catch(e){}C=new Map();location.hash='';loginView()};
@@ -444,7 +468,7 @@ function vDash(){
   ${mode==='local'?'<div class="notice">⚠️ 서버 표가 아직 준비되지 않아 <b>이 기기에만</b> 저장하고 있어요. 준비가 끝나면 다음에 열 때 자동으로 서버에 올라가요.</div>':''}
   <h2>오늘 챙길 일</h2>
   <div class="alerts" style="margin-bottom:8px">
-    ${alertBox('🆕 판매 페이지 새 신청','amber',newApps.map(c=>{const x=c.consults.filter(y=>y.how==='신청서').sort((p,q)=>(q.date||'').localeCompare(p.date||''))[0]||{};return aRow(c,`<td><b>${esc(who(c))}</b><br><span class="muted">${esc(c.name)}</span> <span class="muted nw">${esc(c.phone)}</span></td><td>${esc(c.appPlan||'')}<br><span class="muted">${esc((x.content||'').replace(/^판매 페이지 신청 — [^·]*·? ?/,'').slice(0,40))}</span></td><td class="nw">${esc(x.date||'')}</td><td class="nw"><button class="btn sm pk" data-msg="${c.id}" data-t="신청 감사 안내">문자</button> <button class="btn sm" data-seen="${c.id}">확인</button></td>`)}),'<th>고객</th><th>신청</th><th>신청일</th><th></th>','새 신청이 없어요')}
+    ${alertBox('🆕 판매 페이지 새 신청','amber',newApps.map(c=>{const x=c.consults.filter(y=>y.how==='신청서').sort((p,q)=>(q.date||'').localeCompare(p.date||''))[0]||{};return aRow(c,`<td><b>${esc(who(c))}</b><br><span class="muted">${esc(c.name)}</span> <span class="muted nw">${esc(c.phone)}</span></td><td style="min-width:11em">${esc(c.appPlan||'')}<br><span class="muted">${esc((x.content||'').replace(/^판매 페이지 신청 — [^·]*·? ?/,'').slice(0,40))}</span></td><td class="nw">${esc(x.date||'')}</td><td class="nw"><button class="btn sm pk" data-msg="${c.id}" data-t="신청 감사 안내">문자</button> <button class="btn sm" data-seen="${c.id}">확인</button></td>`)}),'<th>고객</th><th>신청</th><th>신청일</th><th></th>','새 신청이 없어요')}
     ${alertBox('🚨 결제일 지난 고객','red',overdue.map(payRow),PH,'결제 밀린 고객이 없어요 👍')}
     ${alertBox('⏰ 납기 지남','red',late.map(x=>delRow(x.c,x.d,x.l)),H)}
     ${alertBox('📌 오늘 납기','amber',tod.map(x=>delRow(x.c,x.d,x.l)),H)}
@@ -452,6 +476,7 @@ function vDash(){
     ${alertBox('💸 미입금','red',unp.map(payRow),PH)}
     ${alertBox('🌗 부분입금','amber',part.map(payRow),PH)}
     ${alertBox(`🔔 이용기간 만료 예정 (${nd}일 안)`,'amber',exp.map(c=>aRow(c,`<td><b>${esc(who(c))}</b><br><span class="muted">${esc(progName(c))}</span></td><td class="nw">${addDays(c.billing.nextBill,-1)}까지 ${ddTxt(c.billing.nextBill)}</td><td class="num">${won(c.billing.amount)}<br><span class="muted">예치금 ${won(depBal(c))}</span></td><td>${sentFor(c,'만료 예정 안내',c.billing.nextBill)?'<span class="b b-mint">안내함</span>':''} <button class="btn sm pk" data-msg="${c.id}" data-t="만료 예정 안내">안내 복사</button></td>`)),'<th>고객</th><th>이용기간</th><th class="num">월정액</th><th></th>','곧 만료되는 고객이 없어요')}
+    ${alertBox('🧹 초기화가 필요한 체험 계정','',SET.trialAccounts.filter(a=>a.dirty&&!accUser(a.id)).map(a=>`<tr><td class="nw"><b>${esc(a.id)}</b> <span class="muted">${a.ed==='pro'?'PRO':'basics'}</span></td><td class="muted">이전 체험 고객 주문이 남아 있어요</td><td class="nw"><button class="btn sm gh" data-cmd="${esc(resetSql(a.id))}">초기화 명령 복사</button> <button class="btn sm" data-clean="${esc(a.id)}">초기화 완료</button></td></tr>`),'<th>계정</th><th></th><th></th>')}
     ${alertBox('🎁 무료체험 종료 임박','',trialSoon.map(c=>aRow(c,`<td><b>${esc(who(c))}</b></td><td class="nw">${esc(c.trial.end)} ${ddTxt(c.trial.end)}</td><td>${sentFor(c,'체험 종료 안내',c.trial.end)?'<span class="b b-mint">안내함</span>':''} <button class="btn sm pk" data-msg="${c.id}" data-t="체험 종료 안내">안내 복사</button> <button class="btn sm" data-conv="${c.id}">유료 전환</button></td>`)),'<th>고객</th><th>체험 종료</th><th></th>','곧 끝나는 체험이 없어요')}
   </div>
   <div id="emptyLine" class="row muted" style="margin-bottom:14px"></div>
@@ -461,9 +486,11 @@ function vDash(){
       ${shopTable(linked,al)}
     </div>
     <div class="box"><h3>🎁 무료체험 (${trials.length}/${N(SET.trialSlots)}명)</h3>
-      ${trials.length?`<table><tr><th>고객</th><th>시작</th><th>종료</th><th></th></tr>${trials.map(c=>aRow(c,`<td><b>${esc(who(c))}</b><br><span class="muted">${esc(verTxt(c))}</span></td><td class="nw">${c.trial.start?esc(c.trial.start):'<span class="b b-amber">시작 전</span>'}</td><td class="nw">${c.trial.end?esc(c.trial.end)+' '+ddTxt(c.trial.end):'-'}</td><td><button class="btn sm" data-conv="${c.id}">유료 전환</button></td>`)).join('')}</table>`:'<div class="empty">체험 중인 고객이 없어요. 고객 정보에서 유형을 「무료체험」으로 바꾸면 여기에 나와요.</div>'}
+      ${trials.length?`<div class="scroll"><table><tr><th>고객</th><th>체험 계정</th><th>시작</th><th>종료</th><th></th></tr>${trials.map(c=>aRow(c,`<td><b>${esc(who(c))}</b><br><span class="muted">${esc(verTxt(c))}</span></td><td class="nw">${c.trialAccount?`<b>${esc(c.trialAccount)}</b>`:`<button class="btn sm pk" data-trial="${c.id}">계정 배정·시작</button>`}</td><td class="nw">${c.trial.start?esc(c.trial.start):'<span class="b b-amber">시작 전</span>'}</td><td class="nw">${c.trial.end?esc(c.trial.end)+' '+ddTxt(c.trial.end):'-'}</td><td class="nw">${c.trialAccount?`<button class="btn sm pk" data-msg="${c.id}" data-t="체험 계정 안내">계정 문자</button> `:''}<button class="btn sm" data-conv="${c.id}">유료 전환</button></td>`)).join('')}</table></div>`:'<div class="empty">체험 중인 고객이 없어요. 고객 정보에서 유형을 「무료체험」으로 바꾸면 여기에 나와요.</div>'}
     </div>
   </div>`;
+  document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=e=>{e.stopPropagation();copy(b.dataset.cmd)});
+  document.querySelectorAll('[data-clean]').forEach(b=>b.onclick=async()=>{const a=acc(b.dataset.clean);if(a){a.dirty=false;await saveSettings(true);toast(a.id+' 초기화 완료로 표시했어요');render()}});
   const el=$('#emptyLine');if(el)el.innerHTML=EMPTY.length?'✓ 문제 없음: '+EMPTY.map(t=>`<span class="b b-gray">${esc(t)} 0</span>`).join(' '):'';
   bindCommon();
   const rs=$('#reShops');if(rs)rs.onclick=async()=>{rs.disabled=true;await loadShops(true);render()};
@@ -482,6 +509,7 @@ function bindCommon(){
   document.querySelectorAll('[data-open]').forEach(e=>e.onclick=ev=>{if(ev.target.closest('button'))return;openCust(e.dataset.open)});
   document.querySelectorAll('[data-msg]').forEach(b=>b.onclick=e=>{e.stopPropagation();quickMsg(b.dataset.msg,b.dataset.t)});
   document.querySelectorAll('[data-conv]').forEach(b=>b.onclick=e=>{e.stopPropagation();convertTrial(b.dataset.conv)});
+  document.querySelectorAll('[data-trial]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const c=C.get(b.dataset.trial);if(c&&await startTrial(c)){await saveCustomer(c);render();toast(`체험 계정 ${c.trialAccount} 배정! 「계정 문자」로 보내 주세요`)}});
   document.querySelectorAll('[data-seen]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const c=C.get(b.dataset.seen);if(c){c.newApp=false;await saveCustomer(c,true);render()}});
   document.querySelectorAll('[data-newshop]').forEach(b=>b.onclick=e=>{e.stopPropagation();const code=b.dataset.newshop,s=SHOPS[code]||{};newCust({company:s.name||'',shopCode:code,edition:s.edition||'',products:[s.edition==='pro'?'오더 PRO':'오더 basics'],type:s.billing==='free'?'무료':'유료',status:'운영중'})});
 }
@@ -489,9 +517,10 @@ async function convertTrial(id){
   const c=C.get(id);if(!c)return;const p=prodPrice(edProd(c));
   const amt=await ask(`「${who(c)}」 유료로 바꿀까요?\n월정액 금액을 확인해 주세요. 첫 결제일은 ${c.trial.end&&c.trial.end>today()?c.trial.end:today()}이에요.`,{input:String(c.billing.amount||p.monthly||0),ok:'유료 전환'});
   if(amt===false)return;
+  if(!c.edition&&c.trialAccount)c.edition=/^pro/.test(c.trialAccount)?'pro':'basics';if(c.edition){const pn=c.edition==='pro'?'오더 PRO':'오더 basics';if(!c.products.includes(pn))c.products.push(pn)}
   c.type='유료';c.status='운영중';c.billing.cycle='monthly';c.billing.amount=N(String(amt).replace(/[^0-9]/g,''));c.billing.product=c.billing.product||edProd(c);
   c.billing.nextBill=c.trial.end&&c.trial.end>today()?c.trial.end:today();c.billing.anchor=pd(c.billing.nextBill).getDate();c.billing.auto=true;
-  c.consults.push({id:sid(),date:today(),how:'메모',content:'무료체험 → 유료 전환',next:''});
+  c.consults.push({id:sid(),date:today(),how:'메모',content:`무료체험 → 유료 전환${c.trialAccount?` (체험 계정 ${c.trialAccount} 반납)`:''}`,next:''});
   autoRenew(c);await saveCustomer(c);render();
 }
 
@@ -499,7 +528,7 @@ async function convertTrial(id){
 let F={q:'',type:'',status:'',ed:'',pay:'',sort:'reg'};
 function vCust(){
   const cs=[...C.values()].map(c=>({c,a:alloc(c)})).filter(({c,a})=>{
-    const t=[c.company,c.name,c.phone,c.shopCode,c.memo,c.source].join(' ').toLowerCase();
+    const t=[c.company,c.name,c.phone,c.shopCode,c.memo,c.source,c.trialAccount,c.platforms.join(' ')].join(' ').toLowerCase();
     return (!F.q||t.includes(F.q.toLowerCase()))&&(!F.type||c.type===F.type)&&(!F.status||c.status===F.status)&&(!F.ed||c.edition===F.ed)
       &&(!F.pay||(F.pay==='결제지남'?a.overdue.length:payState(c,a)===F.pay));
   });
@@ -519,8 +548,8 @@ function vCust(){
    ${cs.map(({c,a})=>{const ps=payState(c,a);return `<tr class="click" data-open="${c.id}">
      <td class="nw">${c.newApp?'<span class="b b-amber">NEW</span> ':''}<b>${esc(c.company||'-')}</b>${c.shopCode?` <span class="muted">${esc(c.shopCode)}</span>`:''}</td>
      <td class="nw">${esc(c.regDate)}</td><td class="nw">${esc(c.name)}<br><span class="muted">${esc(c.phone)}</span></td>
-     <td>${typeBadge(c)}</td><td class="nw">${esc(c.source||'-')}</td>
-     <td class="nw">${esc(progName(c)||'-')}<br><span class="muted">${esc(verTxt(c))}</span></td>
+     <td>${typeBadge(c)}</td><td class="nw">${esc(c.source||'-')}${c.platforms.length||c.dailyOrders?`<br><span class="muted">${esc(c.platforms.slice(0,2).join('·')+(c.platforms.length>2?'…':''))}${c.dailyOrders?' · '+esc(c.dailyOrders):''}</span>`:''}</td>
+     <td class="nw">${esc(progName(c)||'-')}<br><span class="muted">${esc(verTxt(c))}${usingTrial(c)?' · 체험 '+esc(c.trialAccount):''}</span></td>
      <td class="nw">${c.type==='무료체험'&&c.trial.end?`체험 ~${esc(c.trial.end)} ${ddTxt(c.trial.end)}`:isMonthly(c)&&c.billing.nextBill?`${esc(c.billing.nextBill)} ${ddTxt(c.billing.nextBill)}`:'-'}</td>
      <td class="num">${won(depBal(c))}</td>
      <td class="num">${a.unpaid>0?`<span class="red">${won(a.unpaid)}</span>`:won(0)}${a.overdue.length?'<br><span class="b b-red">결제 지남</span>':ps&&ps!=='완납'?`<br><span class="b b-amber">${ps}</span>`:''}</td>
@@ -585,14 +614,14 @@ function vPay(){
   const byM={};pays.forEach(p=>byM[p.method||'기타']=(byM[p.method||'기타']||0)+N(p.amount));
   const open=cs.flatMap(c=>al.get(c.id).open.map(x=>({...x,c}))).sort((a,b)=>(a.due||a.date||'').localeCompare(b.due||b.date||''));
   const months=[...new Set(cs.flatMap(c=>c.payments.map(p=>ym(p.date))).concat([ym(today())]))].filter(Boolean).sort().reverse();
-  $('#main').innerHTML=`
+  $('#main').innerHTML=`${reportBox()}
   <div class="box"><h3>🚨 결제일 지난 고객 (자동 표시)</h3>${overdue.length?`<div class="scroll"><table><tr><th>고객</th><th>전화</th><th>밀린 결제일</th><th class="num">미수금</th><th class="num">예치금</th><th></th></tr>${overdue.map(c=>{const a=al.get(c.id);return `<tr class="click" data-open="${c.id}"><td><b>${esc(who(c))}</b> ${c.shopCode&&SHOPS[c.shopCode]&&SHOPS[c.shopCode].paused?'<span class="b b-red">정지됨</span>':''}</td><td class="nw">${esc(c.phone)}</td><td class="nw">${a.overDue} ${ddTxt(a.overDue)}</td><td class="num red">${won(a.unpaid)}</td><td class="num">${won(depBal(c))}</td><td class="nw"><button class="btn sm pk" data-msg="${c.id}" data-t="미납 안내">미납 문자</button>${c.shopCode?` <button class="btn sm gh" data-cmd="python3 scripts/add_shop.py ${esc(c.shopCode)} --pause">정지 명령 복사</button>`:''}</td></tr>`}).join('')}</table></div>`:'<div class="empty">결제 밀린 고객이 없어요 👍</div>'}</div>
   <div class="box"><h3>📄 아직 다 못 받은 청구</h3>${open.length?`<div class="scroll"><table><tr><th>결제일</th><th></th><th>고객</th><th>내용</th><th class="num">청구</th><th class="num">받은 돈</th><th class="num">남은 돈</th></tr>${open.map(x=>`<tr class="click" data-open="${x.c.id}"><td class="nw">${esc(x.due||x.date)}</td><td>${ddTxt(x.due||x.date)}</td><td>${esc(who(x.c))}</td><td>${esc(x.title)}</td><td class="num">${won(x.amount)}</td><td class="num">${won(x.paidAmt)}</td><td class="num red">${won(x.amount-x.paidAmt)}</td></tr>`).join('')}</table></div>`:'<div class="empty">남은 청구가 없어요</div>'}</div>
   <div class="box"><div class="row"><h3 style="margin:0">💰 입금 기록</h3><span class="sp"></span><select id="pm"><option value="">전체 기간</option>${months.map(x=>`<option ${x===payM?'selected':''}>${x}</option>`).join('')}</select></div>
    <div class="sum"><span>입금 ${won(pays.reduce((a,p)=>a+N(p.amount),0))}</span>${Object.entries(byM).map(([k,v])=>`<span class="muted" style="font-weight:600">${esc(k)} ${won(v)}</span>`).join('')}<span>예치금 충전 ${won(deps.reduce((a,d)=>a+N(d.amount),0))}</span></div>
    ${pays.length?`<div class="scroll"><table><tr><th>날짜</th><th>고객</th><th>구분</th><th>방법</th><th>메모</th><th class="num">금액</th></tr>${pays.map(p=>`<tr class="click" data-open="${p.c.id}"><td class="nw">${esc(p.date)}</td><td>${esc(who(p.c))}</td><td>${esc(p.kind)}</td><td>${esc(p.method)}</td><td>${esc(p.memo||'')}</td><td class="num">${won(p.amount)}</td></tr>`).join('')}</table></div>`:'<div class="empty">이 기간 입금이 없어요</div>'}
   </div>`;
-  $('#pm').onchange=e=>{payM=e.target.value;vPay()};
+  $('#pm').onchange=e=>{payM=e.target.value;vPay()};bindReport();
   document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=e=>{e.stopPropagation();copy(b.dataset.cmd)});
   bindCommon();
 }
@@ -610,6 +639,7 @@ function vStat(){
   const chg=prev?Math.round((last-prev)/prev*100):null;
   const mrr=cs.filter(isMonthly).reduce((a,c)=>a+N(c.billing.amount),0);
   $('#main').innerHTML=`
+  ${reportBox()}
   <div class="cards">
    <div class="card"><div class="k">이번 달 매출(입금)</div><div class="v">${won(last)}</div><div class="s">${chg===null?'지난달 입금 없음':`지난달보다 ${chg>=0?'▲':'▼'} ${Math.abs(chg)}%`}</div></div>
    <div class="card"><div class="k">최근 12개월 매출</div><div class="v">${won(total)}</div><div class="s">월 평균 ${won(Math.round(total/12))}</div></div>
@@ -628,9 +658,66 @@ function vStat(){
   <div class="grid g2">
    <div class="box"><h3>유입경로별 고객</h3>${countBars(cs,c=>c.source||'미입력')}</div>
    <div class="box"><h3>유형별 고객</h3>${countBars(cs,c=>c.type)}</div>
+   <div class="box"><h3>방송 플랫폼별 고객 <span class="muted" style="font-weight:500">(여러 개 선택 포함)</span></h3>${multiBars(cs,c=>c.platforms.length?c.platforms:['미입력'])}</div>
+   <div class="box"><h3>하루 주문 수별 고객</h3>${countBars(cs,c=>c.dailyOrders||'미입력')}</div>
   </div>`;
+  bindReport();
 }
+function multiBars(cs,f){const m={};cs.forEach(c=>f(c).forEach(k=>m[k]=(m[k]||0)+1));const e=Object.entries(m).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...e.map(x=>x[1]));return e.length?e.map(([k,v])=>`<div class="hb"><span>${esc(k)}</span><span class="t"><i style="width:${v/mx*100}%"></i></span><span class="num">${v}명</span></div>`).join(''):'<div class="empty">고객이 없어요</div>'}
 function countBars(cs,f){const m={};cs.forEach(c=>{const k=f(c);m[k]=(m[k]||0)+1});const e=Object.entries(m).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...e.map(x=>x[1]));return e.length?e.map(([k,v])=>`<div class="hb"><span>${esc(k)}</span><span class="t"><i style="width:${v/mx*100}%"></i></span><span class="num">${v}명</span></div>`).join(''):'<div class="empty">고객이 없어요</div>'}
+
+/* ================= 월말 정산 엑셀 ================= */
+let repM='';
+function reportBox(){
+  const T=pd(today());const ms=[];for(let i=0;i<13;i++)ms.push(ym(fmt(new Date(T.getFullYear(),T.getMonth()-i,1))));
+  if(!repM)repM=T.getDate()<=7?ms[1]:ms[0];
+  return `<div class="box"><div class="row" style="margin:0"><h3 style="margin:0">📥 월말 정산 엑셀</h3><span class="sp"></span><select id="repM" aria-label="정산 월">${ms.map(m=>`<option ${m===repM?'selected':''}>${m}</option>`).join('')}</select><button class="btn pk" id="repGo">엑셀 받기</button></div><p class="muted" style="margin:6px 0 0">요약 · 고객별 정산 · 입금 · 청구 · 미수 고객 · 예치금 · 상품별 7장이 한 파일로 나와요</p></div>`;
+}
+function bindReport(){const s=$('#repM');if(!s)return;s.onchange=e=>repM=e.target.value;$('#repGo').onclick=async()=>{const b=$('#repGo');b.disabled=true;b.textContent='만드는 중…';try{await monthReport(repM)}catch(e){toast('엑셀을 만들지 못했어요: '+(e.message||e))}b.disabled=false;b.textContent='엑셀 받기'}}
+function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((res,rej)=>{const t=document.createElement('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';t.integrity='sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw';t.crossOrigin='anonymous';t.onload=res;t.onerror=()=>rej(new Error('엑셀 도구를 받지 못했어요'));document.head.appendChild(t)})}
+function asOf(c,end){return alloc({...c,charges:c.charges.filter(x=>(x.date||'')<=end),payments:c.payments.filter(p=>(p.date||'')<=end)})}
+async function monthReport(m){
+  await loadXLSX();
+  const [y,mo]=m.split('-').map(Number),end=fmt(new Date(y,mo,0)),cs=[...C.values()],inM=d=>ym(d)===m;
+  const W=(rows,widths,money)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=widths.map(w=>({wch:w}));const r=XLSX.utils.decode_range(ws['!ref']);
+    for(let R=1;R<=r.e.r;R++)for(const C of money){const a=XLSX.utils.encode_cell({r:R,c:C});if(ws[a]&&typeof ws[a].v==='number')ws[a].z='#,##0'}return ws};
+  const pays=cs.flatMap(c=>c.payments.filter(p=>inM(p.date)).map(p=>({...p,c}))).sort((a,b)=>a.date.localeCompare(b.date));
+  const chs=cs.flatMap(c=>alloc(c).list.filter(x=>inM(x.date)).map(x=>({...x,c}))).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const deps=cs.flatMap(c=>c.deposits.filter(d=>inM(d.date)).map(d=>({...d,c}))).sort((a,b)=>a.date.localeCompare(b.date));
+  const byMethod={};pays.forEach(p=>byMethod[p.method||'기타']=(byMethod[p.method||'기타']||0)+N(p.amount));
+  const ao=new Map(cs.map(c=>[c.id,asOf(c,end)]));
+  const unpaidCs=cs.filter(c=>ao.get(c.id).unpaid>0);
+  const overdueCs=cs.filter(c=>ao.get(c.id).open.some(x=>(x.due||x.date)<end));
+  const depEnd=cs.reduce((a,c)=>a+c.deposits.filter(d=>(d.date||'')<=end).reduce((s,d)=>s+N(d.amount),0),0);
+  const conv=cs.filter(c=>c.consults.some(x=>inM(x.date)&&/유료 전환/.test(x.content||''))).length;
+  const sum=[['오더혜 월말 정산',m],['만든 날',today()],[],['항목','금액·수'],
+    ['매출 (이번 달 입금 합계)',pays.reduce((a,p)=>a+N(p.amount),0)],
+    ...Object.entries(byMethod).map(([k,v])=>['  └ '+k,v]),
+    ['이번 달 청구 합계',chs.reduce((a,x)=>a+x.amount,0)],
+    ['예치금 충전',deps.filter(d=>N(d.amount)>0).reduce((a,d)=>a+N(d.amount),0)],
+    ['예치금 사용(차감)',-deps.filter(d=>N(d.amount)<0).reduce((a,d)=>a+N(d.amount),0)],
+    ['월말 예치금 잔액 (맡아 둔 돈)',depEnd],
+    ['월말 미수금 합계',unpaidCs.reduce((a,c)=>a+ao.get(c.id).unpaid,0)],
+    ['월말 결제 지난 고객',overdueCs.length],
+    ['이번 달 새 고객',cs.filter(c=>inM(c.regDate)).length],
+    ['이번 달 유료 전환',conv],
+    ['정기결제 고객 (지금)',cs.filter(isMonthly).length],
+    ['매달 들어올 월정액 (지금)',cs.filter(isMonthly).reduce((a,c)=>a+N(c.billing.amount),0)]];
+  const per=[['업체명','고객명','전화','유형','판','상태','이번 달 청구','이번 달 입금','월말 미수금','월말 예치금','다음 결제일']];
+  cs.filter(c=>c.charges.some(x=>inM(x.date))||c.payments.some(p=>inM(p.date))||ao.get(c.id).unpaid>0||depBal(c)>0||isMonthly(c)).sort((a,b)=>who(a).localeCompare(who(b),'ko'))
+    .forEach(c=>per.push([c.company,c.name,c.phone,c.type,c.edition==='pro'?'PRO':c.edition==='basics'?'basics':'',c.status,c.charges.filter(x=>inM(x.date)).reduce((a,x)=>a+N(x.amount),0),c.payments.filter(p=>inM(p.date)).reduce((a,p)=>a+N(p.amount),0),ao.get(c.id).unpaid,c.deposits.filter(d=>(d.date||'')<=end).reduce((a,d)=>a+N(d.amount),0),isMonthly(c)?c.billing.nextBill:'']));
+  const prod={};chs.forEach(x=>{const k=x.product||(x.kind==='월정액'?edProd(x.c):'')||x.c.products[0]||'기타';prod[k]=prod[k]||[0,0];prod[k][0]+=x.amount;prod[k][1]+=x.paidAmt});
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,W(sum,[30,16],[1]),'요약');
+  XLSX.utils.book_append_sheet(wb,W(per,[16,10,15,9,8,9,13,13,13,13,12],[6,7,8,9]),'고객별 정산');
+  XLSX.utils.book_append_sheet(wb,W([['날짜','업체명','고객명','구분','방법','금액','메모'],...pays.map(p=>[p.date,p.c.company,p.c.name,p.kind,p.method,N(p.amount),p.memo||''])],[11,16,10,8,10,12,24],[5]),'입금');
+  XLSX.utils.book_append_sheet(wb,W([['청구일','결제일','업체명','내용','상품','구분','금액','받은 돈(지금)','남은 돈'],...chs.map(x=>[x.date,x.due||'',x.c.company,x.title,x.product||'',x.kind,x.amount,x.paidAmt,x.amount-x.paidAmt])],[11,11,16,28,12,8,12,13,12],[6,7,8]),'청구');
+  XLSX.utils.book_append_sheet(wb,W([['업체명','고객명','전화','밀린 결제일','월말 미수금','예치금 잔액'],...unpaidCs.map(c=>{const a=ao.get(c.id);return [c.company,c.name,c.phone,(a.open[0]&&(a.open[0].due||a.open[0].date))||'',a.unpaid,depBal(c)]})],[16,10,15,12,13,12],[4,5]),'미수 고객');
+  XLSX.utils.book_append_sheet(wb,W([['날짜','업체명','고객명','금액(+충전/−사용)','메모'],...deps.map(d=>[d.date,d.c.company,d.c.name,N(d.amount),d.memo||''])],[11,16,10,16,26],[3]),'예치금');
+  XLSX.utils.book_append_sheet(wb,W([['상품','이번 달 청구','그중 받은 돈','남은 돈'],...Object.entries(prod).map(([k,v])=>[k,v[0],v[1],v[0]-v[1]])],[16,14,14,12],[1,2,3]),'상품별');
+  XLSX.writeFile(wb,`오더혜_월말정산_${m}.xlsx`);
+  toast(`${m} 월말 정산 엑셀을 내려받았어요`);
+}
 
 /* ================= 설정·백업 ================= */
 function vSet(){
@@ -648,7 +735,14 @@ function vSet(){
    <div class="full"><label>고객 유형 (쉼표로 구분)</label><input id="sTy" value="${esc(SET.types.join(', '))}"></div>
    <div class="full"><label>유입경로 (쉼표로 구분)</label><input id="sSo" value="${esc(SET.sources.join(', '))}"></div>
    <div class="full"><label>진행 상태 (쉼표로 구분, 순서대로 상담·진행 보드에 나와요)</label><input id="sSt" value="${esc(SET.statuses.join(', '))}"></div>
+   <div class="full"><label>방송 플랫폼 (쉼표로 구분)</label><input id="sPf" value="${esc(SET.platforms.join(', '))}"></div>
+   <div class="full"><label>하루 주문 수 구간 (쉼표로 구분)</label><input id="sOs" value="${esc(SET.orderSizes.join(', '))}"></div>
+   <div class="full"><label>체험 주소 (체험 계정 문자에 들어가요)</label><input id="sTu" value="${esc(SET.trialUrl)}"></div>
   </div></div>
+  <div class="box"><h3>🎟️ 체험 계정</h3><p class="muted">무료체험 고객에게 자동으로 배정해요. 비밀번호는 <b>혜 계정만 볼 수 있는 서버</b>에 저장돼요(공개 저장소에는 안 올라가요). 체험이 끝난 계정은 「초기화 필요」가 되고, 초기화 명령을 Claude에게 주거나 직접 실행한 뒤 「초기화 완료」를 눌러요.</p>
+   <div class="scroll mini"><table><tr><th>아이디</th><th>판</th><th>비밀번호</th><th>지금 쓰는 고객</th><th>상태</th><th></th></tr>
+   ${SET.trialAccounts.map((a,i)=>{const u=accUser(a.id);return `<tr><td><b>${esc(a.id)}</b></td><td>${a.ed==='pro'?'<span class="b b-pink">PRO</span>':'<span class="b b-blue">basics</span>'}</td><td><input data-apw="${i}" value="${esc(a.pw)}" inputmode="numeric" maxlength="8" style="width:90px" autocomplete="off"></td><td>${u?`<a href="#" data-open="${u.id}">${esc(who(u))}</a> <span class="muted">~${esc(u.trial.end||'')}</span>`:'<span class="muted">비어 있음</span>'}</td><td>${u?'<span class="b b-mint">사용 중</span>':a.dirty?'<span class="b b-amber">초기화 필요</span>':'<span class="b b-gray">깨끗</span>'}</td><td class="nw"><button class="btn sm gh" data-cmd="${esc(resetSql(a.id))}">초기화 명령</button>${a.dirty&&!u?` <button class="btn sm" data-clean="${esc(a.id)}">초기화 완료</button>`:''} <button class="btn sm rd" data-adel="${i}">✕</button></td></tr>`}).join('')}</table></div>
+   <div class="row" style="margin-top:8px"><button class="btn sm" id="accAddP">+ PRO 계정</button><button class="btn sm" id="accAddB">+ basics 계정</button><span class="muted">새 계정은 live-order 서버에도 만들어야 해요 (Claude에게 「체험 계정 추가해 줘」)</span></div></div>
   <div class="box"><h3>💬 안내 문자 틀</h3><p class="muted">넣을 수 있는 칸: {업체명} {고객명} {금액} {월정액} {미수금} {결제일} {만료일} {남은날} {밀린결제일} {계좌} {예치금} {체험종료일} {체험남은날} {상품} {프로그램} {버전} {앱주소} {납기일}</p>
    ${Object.entries(SET.templates).map(([k,v])=>`<div style="margin-bottom:10px"><div class="row" style="margin-bottom:4px"><b>${esc(k)}</b><span class="sp"></span><button class="btn sm rd" data-tdel="${esc(k)}">삭제</button></div><textarea data-tpl="${esc(k)}" rows="4">${esc(v)}</textarea></div>`).join('')}
    <button class="btn sm" id="tadd">+ 문자 틀 추가</button></div>
@@ -668,9 +762,17 @@ function vSet(){
   $('#sSave').onclick=async()=>{
     document.querySelectorAll('[data-tpl]').forEach(t=>SET.templates[t.dataset.tpl]=t.value);
     const L=v=>v.split(',').map(x=>x.trim()).filter(Boolean);
-    Object.assign(SET,{trialSlots:N($('#sTs').value),trialDays:N($('#sTd').value)||14,noticeDays:N($('#sNd').value)||3,soonDays:N($('#sSd').value)||3,account:$('#sAc').value.trim(),appBase:$('#sAb').value.trim(),types:L($('#sTy').value),sources:L($('#sSo').value),statuses:L($('#sSt').value)});
+    document.querySelectorAll('[data-apw]').forEach(i=>SET.trialAccounts[+i.dataset.apw].pw=i.value.trim());
+    Object.assign(SET,{platforms:L($('#sPf').value),orderSizes:L($('#sOs').value),trialUrl:$('#sTu').value.trim()||DEF_SETTINGS.trialUrl,trialSlots:N($('#sTs').value),trialDays:N($('#sTd').value)||14,noticeDays:N($('#sNd').value)||3,soonDays:N($('#sSd').value)||3,account:$('#sAc').value.trim(),appBase:$('#sAb').value.trim(),types:L($('#sTy').value),sources:L($('#sSo').value),statuses:L($('#sSt').value)});
     await saveSettings();
   };
+  document.querySelectorAll('[data-apw]').forEach(i=>i.onchange=()=>{SET.trialAccounts[+i.dataset.apw].pw=i.value.trim()});
+  document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>copy(b.dataset.cmd));
+  document.querySelectorAll('[data-clean]').forEach(b=>b.onclick=async()=>{const a=acc(b.dataset.clean);if(a){a.dirty=false;await saveSettings(true);vSet()}});
+  document.querySelectorAll('[data-adel]').forEach(b=>b.onclick=async()=>{const a=SET.trialAccounts[+b.dataset.adel];if(accUser(a.id)){toast('사용 중인 계정은 지울 수 없어요');return}if(await ask(`체험 계정 ${a.id}를 목록에서 뺄까요?`,{danger:true,ok:'빼기'})){SET.trialAccounts.splice(+b.dataset.adel,1);await saveSettings(true);vSet()}});
+  const addAcc=ed=>async()=>{const pre=ed==='pro'?'pro':'basic';const n=SET.trialAccounts.filter(a=>a.ed===ed).map(a=>N(a.id.replace(pre,''))).reduce((m,x)=>Math.max(m,x),0)+1;SET.trialAccounts.push({id:pre+String(n).padStart(2,'0'),ed,pw:'',dirty:false});await saveSettings(true);vSet()};
+  $('#accAddP').onclick=addAcc('pro');$('#accAddB').onclick=addAcc('basics');
+  document.querySelectorAll('#main [data-open]').forEach(e=>e.onclick=ev=>{ev.preventDefault();openCust(e.dataset.open)});
   $('#bJ').onclick=()=>download(`앱주문관리_백업_${today()}.json`,JSON.stringify({app:'crm',v:2,settings:SET,customers:[...C.values()]},null,1),'application/json');
   $('#bC').onclick=exportCSV;
   $('#bCp').onclick=()=>copy(JSON.stringify({app:'crm',v:2,settings:SET,customers:[...C.values()]}));
@@ -701,7 +803,7 @@ function exportCSV(){
 function vHelp(){
   $('#main').innerHTML=`<div class="box help">
   <h2>앱주문관리 사용법</h2>
-  <p>송금링크·오더(basics·PRO)·세무·가계부를 주문한 고객을 한곳에서 관리해요. <b>서버에 저장</b>되어 폰·PC 어디서 열어도 같은 내용이 보이고, 한쪽에서 고치면 다른 기기에도 바로 반영돼요.</p>
+  <p>어느 화면에서든 오른쪽 위 <b>❓ 사용법</b> 버튼을 누르면 이 화면이 열려요. 송금링크·오더(basics·PRO)·세무·가계부를 주문한 고객을 한곳에서 관리해요. <b>서버에 저장</b>되어 폰·PC 어디서 열어도 같은 내용이 보이고, 한쪽에서 고치면 다른 기기에도 바로 반영돼요.</p>
   <h3>1. 들어가기</h3><ul><li>주소: <b>hye-market.github.io/vendor-order-pro/admin/</b> (폰은 홈 화면에 추가해 두면 앱처럼 열려요)</li><li>아이디·비밀번호는 <b>판매허브(세무·가계부)와 같아요</b>. 혜 계정(owner)만 들어갈 수 있어요.</li><li>로그아웃하면 이 기기에 보관한 내용도 지워져요 (서버에는 그대로).</li></ul>
   <h3>2. 대시보드 — 오늘 챙길 일</h3><ul>
    <li><b>결제일 지난 고객</b>: 결제일이 지났는데 다 못 받은 고객이 자동으로 빨갛게 나와요.</li>
@@ -710,7 +812,9 @@ function vHelp(){
    <li><b>이용기간 만료 예정</b>: 다음 결제일 ○일 전부터 나와요(설정에서 바꿈). 「안내 복사」를 누르면 문자가 복사되고 「안내함」 표시가 남아요.</li>
    <li><b>무료체험</b>: 체험 인원(기본 5명)과 종료 D-day. 「유료 전환」을 누르면 월정액과 첫 결제일이 자동으로 잡혀요.</li>
    <li><b>오더혜 사용현황</b>: 실제 업체 목록(앱 업체코드)을 읽어서 PRO·basics·월정액·무료·정지 수를 보여줘요. 고객과 연결 안 된 업체는 「고객 등록」 한 번으로 만들 수 있어요. 결제가 밀렸는데 앱은 사용 중이면 빨간 글씨로 알려줘요.</li></ul>
-  <h3>🆕 판매 페이지 신청서 (자동 등록)</h3><ul><li>orderhye.github.io 판매 페이지 「신청서」로 들어온 신청은 <b>앱주문관리를 열면 자동으로 고객이 돼요</b> (열어 두면 바로 들어와요).</li><li>대시보드 맨 위 「🆕 판매 페이지 새 신청」에 나와요. 「문자」로 신청 감사 안내를 복사하고, 연락했으면 「확인」. 고객 창을 열어 저장해도 확인돼요.</li><li>무료체험 신청은 유형 「무료체험」·체험 「시작 전」으로 들어와요. 체험 아이디를 보내고 고객 창에서 <b>체험 시작일</b>을 넣으면 종료일이 자동으로 잡혀요.</li><li>같은 전화번호 고객이 이미 있으면 새로 만들지 않고 그 고객의 상담 기록에 붙여요.</li><li>스팸 막기: 같은 번호는 10분에 한 번, 같은 곳에서는 1시간 5건까지만 받아요.</li></ul>
+  <h3>🆕 판매 페이지 신청서 (자동 등록)</h3><ul><li>신청서에서 <b>방송 플랫폼</b>(여러 개)과 <b>하루 주문 수</b>도 받아요 → 고객 정보·고객 목록(유입경로 아래)·통계에 나와요.</li><li>orderhye.github.io 판매 페이지 「신청서」로 들어온 신청은 <b>앱주문관리를 열면 자동으로 고객이 돼요</b> (열어 두면 바로 들어와요).</li><li>대시보드 맨 위 「🆕 판매 페이지 새 신청」에 나와요. 「문자」로 신청 감사 안내를 복사하고, 연락했으면 「확인」. 고객 창을 열어 저장해도 확인돼요.</li><li>무료체험 신청은 유형 「무료체험」·체험 「시작 전」으로 들어와요. 체험 아이디를 보내고 고객 창에서 <b>체험 시작일</b>을 넣으면 종료일이 자동으로 잡혀요.</li><li>같은 전화번호 고객이 이미 있으면 새로 만들지 않고 그 고객의 상담 기록에 붙여요.</li><li>스팸 막기: 같은 번호는 10분에 한 번, 같은 곳에서는 1시간 5건까지만 받아요.</li></ul>
+  <h3>🎟️ 체험 계정 자동 짝짓기</h3><ul><li>무료체험 고객의 「계정 배정·시작」(대시보드 무료체험 칸)이나 고객 창 「자동 배정」을 누르면 <b>비어 있는 체험 계정(pro01~ / basic01~)이 자동으로 붙고</b> 체험 기간(14일)이 잡혀요. 판이 basics면 basic 계정, 아니면 PRO 계정.</li><li>「계정 문자」를 누르면 주소·아이디·비밀번호·기간이 들어간 안내 문자가 복사돼요. 비밀번호는 「설정·백업 → 체험 계정」에 한 번 넣어 두세요(혜 계정만 보이는 서버에 저장).</li><li>유료 전환·해지하면 계정이 자동으로 반납돼요. 반납된 계정은 대시보드 「🧹 초기화가 필요한 체험 계정」에 나와요 → 「초기화 명령 복사」 후 Claude에게 붙여넣어 「실행해 줘」 → 「초기화 완료」.</li><li>배정할 때는 초기화된 깨끗한 계정을 먼저 골라요.</li></ul>
+  <h3>📥 월말 정산 엑셀</h3><ul><li>「통계」나 「결제」 탭 맨 위에서 월을 고르고 「엑셀 받기」. 매달 1~7일에는 지난달이 먼저 골라져 있어요.</li><li>시트 7장: 요약(매출·방법별·예치금 충전/사용/잔액·미수·결제 지난 고객·새 고객·유료 전환·월정액), 고객별 정산, 입금, 청구, 미수 고객, 예치금, 상품별.</li><li>미수금·예치금은 그 달 마지막 날 기준이에요.</li></ul>
   <h3>3. 고객 — 한 줄 보기</h3><ul><li>업체명·등록일·고객명·유형·유입경로·프로그램 버전·결제일·예치금·미수금·상태를 한 줄로 봐요.</li><li>위의 칸으로 검색·거르기·정렬, 「엑셀(CSV)」로 내려받기.</li><li>줄을 누르면 고객 창이 열려요.</li></ul>
   <h3>4. 고객 창</h3><ul>
    <li><b>기본</b>: 연락처, 유형(상담·무료체험·유료·무료), 유입경로, 상태, 주문 상품, 오더 판(basics·PRO), <b>업체코드</b>(오더혜 앱 코드 — 넣으면 실제 앱 상태가 옆에 보여요), 버전, 납기일, 체험 기간, 주소들.</li>
@@ -743,7 +847,8 @@ async function saveCur(){
     if(!cur.trial.start)cur.trial.start=today();if(!cur.trial.end)cur.trial.end=addDays(cur.trial.start,N(SET.trialDays)||14);
   }
   if(cur.billing.nextBill&&!N(cur.billing.anchor))cur.billing.anchor=pd(cur.billing.nextBill).getDate();
-  delete cur._new;const c=cur;c.newApp=false;autoRenew(c);dirty=false;await saveCustomer(c);
+  delete cur._new;const c=cur;c.newApp=false;
+  if(c.trialAccount&&c.type==='무료체험'){const u=accUser(c.trialAccount);if(u&&u.id!==c.id){toast(`${c.trialAccount}는 「${who(u)}」 고객이 쓰는 중이에요`);return}const a=acc(c.trialAccount);if(a&&!a.dirty){a.dirty=true;saveSettings(true)}}autoRenew(c);dirty=false;await saveCustomer(c);
   if(c.shopCode&&!SHOPS[c.shopCode])loadShops(true);
   $('#mask').classList.remove('on');cur=null;render();
 }
@@ -778,6 +883,9 @@ function tInfo(c,a,shop){return `<div class="form">
   <div><label>업체코드 (오더혜 앱)</label><input data-f="shopCode" value="${esc(c.shopCode)}" placeholder="예: tomato" autocapitalize="off"></div>
   <div><label>프로그램 버전</label><input data-f="ver" value="${esc(c.ver)}" placeholder="예: 1.1"></div>
   <div><label>앱 상태 (업체 목록)</label><div style="padding:8px 0">${!c.shopCode?'<span class="muted">업체코드를 넣으면 보여요</span>':!shop?'<span class="muted">확인 중… (저장 후 새로고침)</span>':shop.missing?'<span class="red">업체 목록에 없는 코드예요</span>':`${shop.edition==='pro'?'<span class="b b-pink">PRO</span>':'<span class="b b-blue">basics</span>'} ${shop.billing==='free'?'무료':'월정액'} ${shop.paused?'<span class="b b-red">정지</span>':'<span class="b b-mint">사용 중</span>'}`}</div></div>
+  <div class="full chk"><label style="display:block;color:var(--sub);font-size:12px">방송 플랫폼</label>${SET.platforms.map(p=>`<label><input type="checkbox" data-pf="${esc(p)}" ${c.platforms.includes(p)?'checked':''}>${esc(p)}</label>`).join('')}</div>
+  <div><label>하루 주문 수</label><select data-f="dailyOrders">${L(SET.orderSizes,c.dailyOrders)}</select></div>
+  <div><label>체험 계정</label><div class="row" style="margin:0;gap:6px"><select data-f="trialAccount" style="flex:1"><option value="">없음</option>${SET.trialAccounts.map(a=>{const u=accUser(a.id);return `<option value="${esc(a.id)}" ${a.id===c.trialAccount?'selected':''}>${esc(a.id)}${u&&u.id!==c.id?' (사용 중: '+esc(who(u))+')':a.dirty?' (초기화 전)':''}</option>`}).join('')}</select><button class="btn sm pk" id="autoAcc" type="button">자동 배정</button></div></div>
   <div><label>무료체험 시작</label><input data-t="start" type="date" value="${esc(c.trial.start)}"></div>
   <div><label>무료체험 종료 (결제 D-day)</label><input data-t="end" type="date" value="${esc(c.trial.end)}"></div>
   <div class="full"><label>앱 주소 (고객이 쓰는 주소)</label><input data-lk="url" value="${esc(c.links.url)}" placeholder="${esc(c.shopCode?SET.appBase+c.shopCode:'https://…')}"></div>
@@ -840,6 +948,8 @@ function bindModal(){
     if(i.dataset.f==='shopCode'){c.shopCode=i.value.trim()}});
   M.querySelectorAll('[data-t]').forEach(i=>i.onchange=()=>{c.trial[i.dataset.t]=i.value;if(i.dataset.t==='start'&&i.value&&!c.trial.end){c.trial.end=addDays(i.value,N(SET.trialDays)||14);const e=M.querySelector('[data-t=end]');if(e)e.value=c.trial.end}mark()});
   M.querySelectorAll('[data-lk]').forEach(i=>i.oninput=()=>{c.links[i.dataset.lk]=i.value;mark()});
+  M.querySelectorAll('[data-pf]').forEach(i=>i.onchange=()=>{const n=i.dataset.pf;c.platforms=i.checked?[...new Set([...c.platforms,n])]:c.platforms.filter(x=>x!==n);mark()});
+  const aa=$('#autoAcc');if(aa)aa.onclick=async()=>{const u=c.trialAccount&&accUser(c.trialAccount);if(c.trialAccount&&(!u||u.id===c.id)&&c.type==='무료체험'){toast('이미 '+c.trialAccount+' 계정이 배정돼 있어요');return}c.trialAccount='';if(await startTrial(c)){mark();drawModal();toast(`체험 계정 ${c.trialAccount} 배정 — 저장을 눌러 주세요`)}};
   M.querySelectorAll('[data-prod]').forEach(i=>i.onchange=()=>{const n=i.dataset.prod;c.products=i.checked?[...new Set([...c.products,n])]:c.products.filter(x=>x!==n);mark()});
   M.querySelectorAll('[data-b]').forEach(i=>i.onchange=()=>{const k=i.dataset.b;c.billing[k]=k==='amount'?N(i.value):i.value;if(k==='nextBill')c.billing.anchor=i.value?pd(i.value).getDate():0;mark();if(k==='cycle'){if(i.value==='monthly'){if(!N(c.billing.amount))c.billing.amount=prodPrice(edProd(c)).monthly;if(!c.billing.nextBill)c.billing.nextBill=today();if(!c.billing.product)c.billing.product=edProd(c)}drawModal()}else updSum()});
   M.querySelectorAll('[data-bc]').forEach(i=>i.onchange=()=>{c.billing[i.dataset.bc]=i.checked;mark()});

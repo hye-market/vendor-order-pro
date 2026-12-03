@@ -64,3 +64,8 @@ create policy crm_applications_owner on public.crm_applications for all to authe
   using ((select public.crm_is_owner())) with check ((select public.crm_is_owner()));
 -- crm_apply: 칸 길이·전화번호·종류 확인, 숨은 칸(봇) 무시, 같은 번호 10분 1번, 같은 곳 1시간 5건·전체 1시간 60건
 -- (함수 본문은 Supabase 마이그레이션 crm_applications_form 과 같아요)
+
+-- ===== 신청서 문항 추가 (2026-12-04, 마이그레이션 crm_apply_platforms_orders) =====
+alter table public.crm_applications add column if not exists platforms text not null default '';
+alter table public.crm_applications add column if not exists daily_orders text not null default '';
+-- crm_apply 가 p_platforms·p_orders 를 더 받아요 (예전 8칸 호출도 그대로 동작). daily_orders 는 정해진 4구간만 저장

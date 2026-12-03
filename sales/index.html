@@ -102,6 +102,11 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:30px 0 40px
 .pl label:has(input:checked){border-color:var(--green);background:var(--green-soft);color:var(--green)}
 .pl label.pv:has(input:checked){border-color:var(--violet);background:#f0eeff;color:var(--violet)}
 .pl label:has(input:focus-visible){outline:2px solid var(--green);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:700;cursor:pointer;background:#fff;min-height:40px}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips label:has(input:checked){border-color:var(--green);background:var(--green-soft);color:var(--green)}
+.chips label:has(input:focus-visible){outline:2px solid var(--green);outline-offset:2px}
 .agree{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--muted)}
 .agree input{width:20px;height:20px;margin-top:2px;flex:none}
 .agree details{border:0;padding:0;margin:4px 0 0;background:none}
@@ -243,7 +248,11 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:30px 0 40px
       <div><label class="l" for="aName">성함 <i>*</i></label><input type="text" id="aName" maxlength="20" autocomplete="name" required></div>
       <div><label class="l" for="aPhone">연락처 <i>*</i></label><input type="tel" id="aPhone" maxlength="13" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" required></div>
       <div><label class="l" for="aSrc">어떻게 알게 되셨어요?</label><select id="aSrc"><option value="">선택 안 함</option><option>인스타그램</option><option>스레드</option><option>카톡채널</option><option>네이버밴드</option><option>지인소개</option><option>검색</option><option>기타</option></select></div>
-      <div class="full"><label class="l" for="aMsg">하고 싶은 말 <span style="font-weight:600;color:var(--muted)">(선택)</span></label><textarea id="aMsg" maxlength="500" placeholder="예: 인스타 라방 하루 50건 정도 받아요 / 택배 엑셀이 필요해요"></textarea></div>
+      <div class="full"><label class="l" id="pfL">어디서 방송하세요? <span style="font-weight:600;color:var(--muted)">(여러 개 선택)</span></label>
+        <div class="chips" role="group" aria-labelledby="pfL"><label><input type="checkbox" name="pf" value="밴드">밴드</label><label><input type="checkbox" name="pf" value="인스타그램">인스타그램</label><label><input type="checkbox" name="pf" value="유튜브">유튜브</label><label><input type="checkbox" name="pf" value="틱톡">틱톡</label><label><input type="checkbox" name="pf" value="카카오톡">카카오톡</label><label><input type="checkbox" name="pf" value="그립">그립</label><label><input type="checkbox" name="pf" value="기타">기타</label></div></div>
+      <div class="full"><label class="l" id="odL">하루 주문은 몇 건쯤 받으세요?</label>
+        <div class="chips" role="radiogroup" aria-labelledby="odL"><label><input type="radio" name="od" value="20건 미만">20건 미만</label><label><input type="radio" name="od" value="20~50건">20~50건</label><label><input type="radio" name="od" value="50~100건">50~100건</label><label><input type="radio" name="od" value="100건 이상">100건 이상</label></div></div>
+      <div class="full"><label class="l" for="aMsg">하고 싶은 말 <span style="font-weight:600;color:var(--muted)">(선택)</span></label><textarea id="aMsg" maxlength="500" placeholder="예: 택배 엑셀이 필요해요 / 매니저랑 같이 입력해요"></textarea></div>
       <div class="hpf" aria-hidden="true"><label>비워 두세요<input type="text" id="aHp" tabindex="-1" autocomplete="off"></label></div>
       <div class="full agree"><input type="checkbox" id="aOk"><div><label for="aOk"><b style="color:var(--ink)">개인정보 수집·이용에 동의해요 (필수)</b></label>
         <details><summary>자세히 보기</summary><p>수집 항목: 업체 이름, 성함, 연락처, (선택) 알게 된 경로·남긴 말<br>목적: 오더혜 신청 확인과 상담·안내 연락<br>보관: 상담이 끝난 뒤 1년, 또는 삭제를 요청하시면 바로 지워요<br>운영: 오더혜 (운영: 혜마켓) · 동의하지 않으면 신청서 대신 카카오톡으로 문의해 주세요.</p></details></div></div>
@@ -304,7 +313,7 @@ f.addEventListener('submit',async e=>{
   if(!document.getElementById('aOk').checked){err.textContent='개인정보 수집·이용에 동의해 주세요';return}
   btn.disabled=true;btn.textContent='보내는 중…';
   try{
-    const r=await fetch(RPC,{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({p_shop:v('aShop'),p_name:v('aName'),p_phone:phone,p_plan:plan,p_source:v('aSrc'),p_message:v('aMsg'),p_page:location.hostname+location.pathname,p_hp:v('aHp')})});
+    const r=await fetch(RPC,{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({p_shop:v('aShop'),p_name:v('aName'),p_phone:phone,p_plan:plan,p_source:v('aSrc'),p_message:v('aMsg'),p_page:location.hostname+location.pathname,p_hp:v('aHp'),p_platforms:[...f.querySelectorAll('input[name=pf]:checked')].map(x=>x.value).join(','),p_orders:(f.querySelector('input[name=od]:checked')||{}).value||''})});
     const d=await r.json().catch(()=>({}));
     if(!r.ok||!d.ok){err.textContent=MSG[d.error]||'보내지 못했어요. 잠시 뒤 다시 보내거나 카카오톡으로 문의해 주세요';btn.disabled=false;btn.textContent='신청서 보내기';return}
     const name={trial:'무료체험',basics:'basics',pro:'PRO',consult:'상담'}[plan],shownPhone=v('aPhone');
