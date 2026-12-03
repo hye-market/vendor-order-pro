@@ -65,4 +65,5 @@ python3 scripts/smoke_test.py /tmp/shoptest <npm 자료 폴더>
 - 소스: `hye-market/loveyourlook-order` index.html·privacy.html에서 업체명·서버 주소·공개 키만 바꿈 + 로그인 보관 이름 `demo-vendor-basic-auth` (같은 주소의 혜마켓 오더·PRO 체험상점 로그인과 섞이지 않게)
 - 서버: live-order 프로젝트의 `basic` 업체 칸 (아이디 `basic` = basic@liveorder.local). 혜마켓·PRO 체험상점(`demo`) 데이터와 분리
 - 예시 데이터: PRO 체험상점 주문 73건·원가 8·고객 3·메모를 복사 (혜 시험 주문 노노·나나 제외)
+- 데모에만 추가(2026-12-03): 상단 노란 「혜랑이 문의」(폰은 「문의」, 로그인 화면에도) → 오픈카톡, 보라 「PRO 업그레이드」(폰은 「PRO」) → PRO 기능 안내 창 + 「PRO 체험해 보기」(../demo/)·「업그레이드 문의」. 사용법에 「문의·PRO」 탭 추가. 실제 3업체 basics 앱에는 아직 넣지 않음
 - 필요 없어지면 `basic` 계정·shop 삭제

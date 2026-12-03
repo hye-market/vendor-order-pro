@@ -73,6 +73,20 @@ header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 8
 .btn .lbl{display:none}
 @media(min-width:640px){.btn .lbl{display:inline}}
 .btn.always .lbl{display:inline}
+/* 혜랑이 문의(노란) · PRO 업그레이드(보라) */
+.btn.ask{background:#FEE500;border-color:#FEE500;color:#191919;font-weight:700;text-decoration:none}.btn.ask:hover{background:#FEE500;filter:brightness(.96)}
+.btn.upg{background:linear-gradient(135deg,#6d5dfc,#b44cf0);border-color:transparent;color:#fff;font-weight:800;text-decoration:none}.btn.upg:hover{background:linear-gradient(135deg,#6d5dfc,#b44cf0);filter:brightness(1.08)}
+.hbtns .btn.ask,.hbtns .btn.upg{width:auto;padding:0 10px}
+.hbtns a.btn{text-decoration:none}
+.askS{display:none}
+@media(max-width:639px){.hbtns .askL{display:none}.hbtns .askS{display:inline}.hbtns .btn.ask,.hbtns .btn.upg{padding:0 9px}.hbtns .btn.upg svg{display:none}}
+.lgask{display:flex;width:100%;height:40px;margin-top:10px;font-size:13.5px}
+.upgl{display:flex;flex-direction:column;gap:2px;margin:4px 0 2px}
+.upgi{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}.upgi:last-child{border-bottom:0}
+.upgi .ic{flex:none;width:26px;font-size:18px;line-height:1.3;text-align:center}
+.upgi b{display:block;font-size:13.5px}.upgi span{display:block;font-size:12.5px;line-height:1.5;color:var(--muted);margin-top:1px}
+.upgnote{font-size:12px;line-height:1.55;color:var(--muted);background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin-top:10px}
+.upgbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.upgbtns .btn{flex:1 1 180px;height:42px;font-size:13.5px}
 
 main{display:flex;flex-direction:column;gap:12px;margin-top:12px}
 @media(min-width:640px){main{gap:20px;margin-top:20px}}
@@ -244,6 +258,7 @@ td.amt{color:var(--primary);font-weight:600}
     <input class="inp" id="lgPw" name="password" type="password" placeholder="비밀번호" autocomplete="current-password">
     <button class="btn primary always" id="lgBtn" type="submit" style="height:44px;width:100%;font-size:15px">로그인</button>
     <div id="lgErr" class="lgerr"></div>
+    <a class="btn ask always lgask" href="https://open.kakao.com/o/sGXX5AWi" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.4.3.7.6.5l4.3-2.8c.5.1 1 .1 1.4.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg><span class="lbl">로그인이 안 되나요? 혜랑이 문의</span></a>
     <div class="madeby">by 혜랑이<br><a class="pvlink" href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></div>
   </form>
 </section>
@@ -257,6 +272,8 @@ td.amt{color:var(--primary);font-weight:600}
       <span id="who" class="badge desk-only" style="border-style:dashed"></span>
     </div>
     <div class="hbtns">
+      <a class="btn ask" id="bAsk" href="https://open.kakao.com/o/sGXX5AWi" target="_blank" rel="noopener" title="혜랑이에게 문의하기 (오픈카톡)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.4.3.7.6.5l4.3-2.8c.5.1 1 .1 1.4.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg><span class="askL">혜랑이 문의</span><span class="askS">문의</span></a>
+      <button class="btn upg" id="bUpg" title="PRO 업그레이드 안내"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><b>PRO</b><span class="lbl">업그레이드</span></button>
       <button class="btn" id="bHelp" title="사용법"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg><span class="lbl">사용법</span></button>
       <button class="btn desk-only" id="bBackup" title="백업"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg><span class="lbl">백업</span></button>
       <button class="btn w desk-only" id="bImport" title="엑셀 불러오기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3m0 0L8 7m4-4 4 4M4 21h16"/></svg><span class="lbl">불러오기</span></button>
@@ -1320,7 +1337,32 @@ const HELP = [
     ["휴대폰", "주문 목록이 카드 모양으로 보여요. ✏를 누르면 수정 창이 떠요. 사파리·크롬 같은 인터넷 창에서 열면 돼요."],
     ["모든 기기 공통", "아이디·비밀번호로 한 번 로그인하면 계속 로그인돼 있어요. 폰에서는 공유 버튼 → 「홈 화면에 추가」를 하면 앱처럼 바로 열려요."],
   ] },
+  { id: "ask", tab: "문의·PRO", steps: [
+    ["혜랑이 문의", "위쪽 노란 「혜랑이 문의」(폰은 「문의」)를 누르면 혜랑이 오픈카톡방이 열려요. 쓰다가 궁금한 점이나 오류가 있으면 편하게 물어봐요. 로그인 화면에도 같은 버튼이 있어요."],
+    ["PRO 업그레이드", "위쪽 보라색 「PRO 업그레이드」(폰은 「PRO」)를 누르면 PRO에만 있는 기능 — 택배센터, 가계부, 킵·주의 고객, 할인/쿠폰, 택배비 자동, 출고 방법, 판매채널별 매출, TOP 10 — 을 한눈에 볼 수 있어요."],
+    ["PRO 미리 써 보기", "안내 창의 「PRO 체험해 보기」를 누르면 PRO 체험상점이 새 창으로 열려요. 체험 아이디·비밀번호는 「혜랑이 문의」로 받아요."],
+    ["바꿔도 그대로", "PRO로 바꿔도 지금까지 넣은 주문·고객·원가·누적 합계와 아이디·비밀번호는 그대로 이어서 써요. 신청은 안내 창의 「업그레이드 문의」로 해요."],
+  ] },
 ];
+const KAKAO_URL = "https://open.kakao.com/o/sGXX5AWi";
+const PRO_DEMO_URL = "../demo/";
+const PRO_FEATURES = [
+  ["📦", "택배센터", "CJ대한통운 LoIS 엑셀을 버튼 한 번으로 만들고, 송장번호 넣기·택배 주소록까지 한곳에서 해요."],
+  ["📒", "가계부", "입금·카드 주문이 매출로 자동으로 들어가요. 지출·고정비·연간 정리까지, 따로 로그인 없이 바로 열려요."],
+  ["🧊", "킵 고객", "모아서 보내는 고객의 보관 기한을 관리하고, 보관 기한 안내 문구를 바로 복사해요."],
+  ["⚠️", "주의 고객", "교환·취소가 잦은 고객을 따로 표시하고 메모를 남겨 둬요."],
+  ["🎟", "할인/쿠폰 · 택배비 자동", "할인과 쿠폰을 주문에 넣고, 무료배송 기준·제주 추가 요금까지 택배비를 자동으로 계산해요."],
+  ["🚚", "출고 방법", "택배·위탁배송·바로출고를 주문마다 체크해서 출고 누락을 막아요."],
+  ["📺", "판매채널 · TOP 10", "라방·밴드·인스타 등 채널별 매출과 잘 팔린 상품 TOP 10을 한눈에 봐요."],
+];
+function openUpgrade() {
+  modal({ title: "⭐ PRO로 업그레이드", okText: "닫기", cancelText: null,
+    bodyHTML: `<p class="muted" style="margin:0 0 4px;font-size:13px;line-height:1.55">지금 쓰는 건 <b style="color:var(--text)">기본(basics) 오더</b>예요. <b style="color:var(--text)">오더 PRO</b>에는 아래 기능이 더 들어 있어요.</p>
+      <div class="upgl">${PRO_FEATURES.map(([ic, t, d]) => `<div class="upgi"><div class="ic">${ic}</div><div><b>${t}</b><span>${d}</span></div></div>`).join("")}</div>
+      <div class="upgnote">✔ 바꿔도 지금까지 넣은 주문·고객·원가·누적 합계와 아이디·비밀번호는 그대로예요.<br>✔ PRO 체험 아이디·비밀번호는 「혜랑이 문의」로 받아요.</div>
+      <div class="upgbtns"><a class="btn upg always" href="${PRO_DEMO_URL}" target="_blank" rel="noopener">⭐ PRO 체험해 보기</a><a class="btn ask always" href="${KAKAO_URL}" target="_blank" rel="noopener">💬 업그레이드 문의</a></div>`,
+    onMount: (r) => { r.querySelector(".modal").style.maxWidth = "520px"; } });
+}
 function openHelp() {
   let cur = "during";
   const draw = (r) => {
@@ -1591,6 +1633,7 @@ function bind() {
   $("#bCostExport").addEventListener("click", exportCosts);
   $("#bCostImport").addEventListener("click", () => { if (!window.XLSX) { toast("엑셀 도구를 불러오지 못했어요", "err"); return; } pickFile(".xlsx,.xls,.csv", importCosts); });
   $("#bHelp").addEventListener("click", openHelp);
+  $("#bUpg").addEventListener("click", openUpgrade);
   $("#bLogout").addEventListener("click", logout);
   $("#bPw").addEventListener("click", () => openPwChange());
   $("#loadRange").addEventListener("change", async (e) => { lsSet(RANGE_KEY, e.target.value); S.allLoaded = false; busy("주문 불러오는 중"); try { await loaders.orders(); } catch (err) { toast(errMsg(err), "err"); } finally { busy(null); render(); } });
