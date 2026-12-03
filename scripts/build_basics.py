@@ -38,10 +38,10 @@ h = rep(h, DEMO_REF, "__SUPABASE_REF__", 3, f)          # 보안 머리말(CSP h
 h = rep(h, DEMO_KEY, "__SUPABASE_KEY__", 1, f)
 h = rep(h, 'storageKey: "demo-vendor-basic-auth"', 'storageKey: "__AUTH_KEY__"', 1, f)
 h = rep(h, 'const PRO_DEMO_URL = "../demo/";', f'const PRO_DEMO_URL = "{PRO_DEMO}";', 1, f)
-# 사용법 「문의·PRO」 탭 맨 앞에: 앱 주소·업체 코드 (판매본만 — 업체는 app/?s=코드 로 들어와요)
+# 사용법 「문의·PRO」 탭 맨 앞에: 앱 주소·로그인 (판매본만 — 새 업체는 app/ 에서 아이디로, 기존 업체는 app/?s=코드)
 h = rep(h, '  { id: "ask", tab: "문의·PRO", steps: [\n',
         '  { id: "ask", tab: "문의·PRO", steps: [\n'
-        '    ["앱 주소·업체 코드", "오더혜는 모든 업체가 같은 앱을 써요. 혜랑이가 보내 준 「?s=업체코드」가 붙은 앱 주소로 열면 우리 가게로 바로 들어와요. 다른 기기에서는 처음 한 번 업체 코드를 넣으면 기억해요. 업체를 바꾸려면 로그인 화면 아래 「업체 코드 바꾸기」를 눌러요."],\n', 1, f)
+        '    ["앱 주소·로그인", "오더혜는 모든 업체가 같은 앱을 써요. 주소 orderhye.github.io/app/ 에서 오더혜가 보내 준 아이디·비밀번호로 로그인하면 우리 가게가 바로 열려요 (업체 코드 없어도 돼요). 폰은 주소를 연 뒤 공유 → 「홈 화면에 추가」 하면 앱처럼 열려요. 컴퓨터·태블릿도 같은 주소예요. 예전부터 「?s=업체코드」 주소로 쓰던 업체는 그 주소 그대로 쓰면 돼요."],\n', 1, f)
 # 남아도 되는 곳: PRO 안내 창의 「PRO 체험상점」 설명뿐
 bad = [line for line in h.splitlines() if "체험상점" in line and "PRO 체험상점" not in line]
 if bad:

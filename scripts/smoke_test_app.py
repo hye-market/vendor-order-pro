@@ -22,6 +22,37 @@ SHOPS = {os.path.basename(f)[:-5]: json.load(open(os.path.join(ROOT, "app", "s",
          for f in os.listdir(os.path.join(ROOT, "app", "s")) if f.endswith(".json")}
 EXTRA = {"paused-test": dict(SHOPS["tomato"], name="정지시험", paused=True)}
 DOWN = {"on": False}   # True면 GitHub(화면 파일·업체 정보)가 끊긴 것처럼
+HUB_REF = "pderfthftwkemhyxwrzx"   # 셀러헬퍼식 공용 서버 (loader.js HUB)
+HUB_SHOPS = [{"id": "gana", "name": "가나상회", "edition": "pro", "billing": "monthly", "paused": False, "note": None, "paid_until": None,
+              "created_at": "2026-12-04T00:00:00Z", "demo": False, "logins": "gana", "last_login": None, "orders": 120, "orders_30d": 40, "last_order_ms": None},
+             {"id": "demo-p01", "name": "체험상점", "edition": "pro", "billing": "free", "paused": False, "note": "체험", "paid_until": None,
+              "created_at": "2026-12-03T00:00:00Z", "demo": True, "logins": "pro01", "last_login": None, "orders": 72, "orders_30d": 0, "last_order_ms": None}]
+ADMIN_CALLS = []
+def _adm(name, fn):
+    def h(route, body): ADMIN_CALLS.append((name, body)); return jf(route, fn(body))
+    return h
+def _add(b):
+    HUB_SHOPS.insert(0, {"id": b["p_id"], "name": b["p_name"], "edition": b["p_edition"], "billing": b["p_billing"], "paused": False, "note": None,
+                         "paid_until": None, "created_at": "2026-12-04T01:00:00Z", "demo": False, "logins": b["p_login"], "last_login": None,
+                         "orders": 0, "orders_30d": 0, "last_order_ms": None})
+    return {"shop": b["p_id"], "login": b["p_login"]}
+def _set(b):
+    for x in HUB_SHOPS:
+        if x["id"] == b["p_id"]:
+            x.update({k: v for k, v in (("name", b.get("p_name")), ("edition", b.get("p_edition")), ("billing", b.get("p_billing")), ("paused", b.get("p_paused")), ("note", b.get("p_note"))) if v is not None})
+    return {}
+ADMIN_FN = {
+    "hub_shops": _adm("hub_shops", lambda b: HUB_SHOPS),
+    "hub_usage": _adm("hub_usage", lambda b: {"db_bytes": 20_000_000, "limit_bytes": 524288000, "orders_all": 3000, "orders_hub": 120,
+                                              "shops_hub": sum(1 for x in HUB_SHOPS if not x["demo"]), "shops_paused": sum(1 for x in HUB_SHOPS if not x["demo"] and x["paused"]),
+                                              "monthly_due": 9900, "last_backup": None}),
+    "hub_audit": _adm("hub_audit", lambda b: {"ok": True, "problems": []}),
+    "hub_add_shop": _adm("hub_add_shop", _add),
+    "hub_set_shop": _adm("hub_set_shop", _set),
+    "hub_set_pin": _adm("hub_set_pin", lambda b: "gana"),
+    "hub_export": _adm("hub_export", lambda b: {"orders": []}),
+}
+HUBME = {"v": {"shop": "gana", "name": "가나상회", "edition": "pro", "hub": True, "paused": False, "admin": False}}
 
 
 def check(name, cond):
@@ -48,6 +79,8 @@ def supa(route, req, ref):
     if path.startswith("/rest/v1/rpc/"):
         fn = path.rsplit("/", 1)[1]
         if fn == "storage_usage": return jf(route, {"db_bytes": 9_000_000, "orders": 0, "trash": 0})
+        if fn == "hub_me": return jf(route, HUBME["v"])
+        if fn in ADMIN_FN: return ADMIN_FN[fn](route, json.loads(req.post_data or "{}"))
         return jf(route, [] if fn not in ("my_shop", "my_role") else "shop1")
     t = path.split("/rest/v1/")[1]
     rows = DB.setdefault((ref, t), [{"user_id": UID, "shop_id": "shop1", "role": "owner", "login_id": "boss"}] if t == "members" else [])
@@ -120,9 +153,60 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROME) if CHROME else p.chromium.launch()
     ctx = b.new_context(viewport={"width": 1280, "height": 900}); ctx.route("**/*", handler)
 
+    print("[셀러헬퍼식: 아이디로 로그인 → 업체 자동 연결]")
+    pg = page(ctx); pg.goto(APP); pg.wait_for_selector("#hbForm")
+    check("코드 없으면 오더혜 로그인 화면", pg.title() == "오더혜" and pg.is_visible("#hbId"))
+    pg.fill("#hbId", "gana"); pg.fill("#hbPw", "9999"); pg.click("#hbBtn"); pg.wait_for_timeout(600)
+    check("틀린 비밀번호 안내", "맞지 않아요" in pg.inner_text("#hbErr"))
+    pg.fill("#hbPw", "1234"); pg.click("#hbBtn")
+    pg.wait_for_selector("#app:not(.hide)", timeout=20000); pg.wait_for_timeout(500)
+    check("로그인 → 서버가 알려 준 업체·PRO 화면", "가나상회" in pg.title() and "PRO" in pg.title() and not pg.is_visible("#login"))
+    check("주소에 업체 코드 없음", pg.url.rstrip("/").endswith("/app"))
+    check("공용 서버로만 연결", any(x.startswith(HUB_REF + " POST /rest/v1/rpc/hub_me") for x in REQ))
+    check("가계부 버튼 주소 그대로(코드 없음)", (pg.get_attribute("#bLedger", "href") or "").endswith("ledger.html"))
+    pg.reload(); pg.wait_for_selector("#app:not(.hide)", timeout=20000)
+    check("다시 열면 로그인 없이 바로 우리 가게", "가나상회" in pg.title() and not pg.is_visible("#hbForm"))
+    pg2 = page(ctx); pg2.goto(APP + "ledger.html"); pg2.wait_for_timeout(2500)
+    check("가계부 주소 직접 → 같은 업체·로그인 유지", "가계부" in pg2.title() and "가나상회" in pg2.title() and pg2.is_visible("#app")); pg2.close()
+    HUBME["v"] = dict(HUBME["v"], edition="basics", name="가나상회")
+    pg.reload(); pg.wait_for_selector("#fName", state="visible", timeout=20000)
+    check("관리자가 basics로 바꾸면 다음 열 때 basics 화면", "가나상회" in pg.title() and "PRO" not in pg.title())
+    HUBME["v"] = dict(HUBME["v"], paused=True)
+    pg.reload(); pg.wait_for_selector(".hm-h", timeout=15000)
+    check("정지하면 「잠시 멈춰 있어요」", "멈춰" in pg.inner_text(".hm-h"))
+    HUBME["v"] = dict(HUBME["v"], paused=False, edition="pro")
+    pg.evaluate("localStorage.removeItem('orderhye-hub-auth')"); pg.reload(); pg.wait_for_selector("#hbForm")
+    check("로그아웃(로그인 기록 없음) → 오더혜 로그인 화면", pg.is_visible("#hbId"))
+    HUBME["v"] = {"shop": "hyemarket", "name": "혜마켓", "edition": None, "hub": False, "paused": False, "admin": True}
+    pg.fill("#hbId", "hye-market@naver.com"); pg.fill("#hbPw", "1234"); pg.click("#hbBtn"); pg.wait_for_selector(".hm-h")
+    check("관리자 계정 → 「관리자 화면 열기」", "관리자" in pg.inner_text(".hm-h") and pg.get_attribute(".hm-btn", "href") == "./admin.html")
+
+    print("[혜 관리자 화면]")
+    pg2 = page(ctx); pg2.goto(APP + "admin.html"); pg2.wait_for_selector(".stat", timeout=15000)
+    check("관리자 화면: 같은 로그인으로 바로 열림", "가나상회" in pg2.inner_text("#root") and "보안 점검 통과" in pg2.inner_text("#root"))
+    check("관리자 화면: 서버 공간·이용료 표시", "3.8%" in pg2.inner_text("#root") and "9,900원" in pg2.inner_text("#root"))
+    check("체험상점은 기본으로 숨김", "pro01" not in pg2.inner_text(".list"))
+    pg2.fill("#aName", "다라옷장"); pg2.fill("#aId", "Dara!"); pg2.click("#aBtn"); pg2.wait_for_timeout(200)
+    check("잘못된 업체 코드 거절", "영문 소문자" in pg2.inner_text("#aErr"))
+    pg2.fill("#aId", "dara"); pg2.fill("#aPin", "4321"); pg2.click('[data-seg="aEd"] [data-v="pro"]'); pg2.click("#aBtn")
+    pg2.wait_for_selector("#addMsg", timeout=8000)
+    add = [b for n, b in ADMIN_CALLS if n == "hub_add_shop"]
+    check("업체 추가 → 서버에 PRO·월정액·아이디=코드", add and add[-1] == {"p_id": "dara", "p_name": "다라옷장", "p_login": "dara", "p_pin": "4321", "p_edition": "pro", "p_billing": "monthly"})
+    check("업체 추가 → 카톡 안내 문구(앱 주소·아이디·비밀번호)", all(x in pg2.inner_text("#addMsg") for x in ("orderhye.github.io/app/", "dara", "4321")))
+    pg2.click('.shop[data-id="gana"] [data-act="edit"]'); pg2.click('.shop[data-id="gana"] [data-seg="pause"] [data-v="true"]')
+    pg2.click('.shop[data-id="gana"] [data-act="save"]'); pg2.wait_for_timeout(800)
+    st = [b for n, b in ADMIN_CALLS if n == "hub_set_shop"]
+    check("정지 저장 → 서버에 정지", st and st[-1]["p_id"] == "gana" and st[-1]["p_paused"] is True)
+    check("목록에 「정지」 표시", "정지" in pg2.inner_text('.shop[data-id="gana"]'))
+    check("관리자 화면 폰 넘침 없음", (pg2.set_viewport_size({"width": 390, "height": 800}), pg2.wait_for_timeout(200), pg2.evaluate("document.documentElement.scrollWidth") <= 391)[2])
+    pg2.close()
+    HUBME["v"] = {"shop": "gana", "name": "가나상회", "edition": "pro", "hub": True, "paused": False, "admin": False}
+    pg.click("#hbOut"); pg.wait_for_selector("#hbForm")
+    pg.click("a.hm-link"); pg.wait_for_selector("#hmCode")
+    check("「업체 코드로 들어가기」 → 기존 업체 코드 화면", pg.is_visible("#hmCode"))
+
     print("[업체 코드 넣기]")
-    pg = page(ctx); pg.goto(APP); pg.wait_for_selector("#hmCode")
-    check("코드 없으면 업체 코드 화면", pg.title() == "오더혜")
+    check("코드 화면", pg.title() == "오더혜")
     pg.fill("#hmCode", "NO SUCH"); pg.click(".hm-btn"); pg.wait_for_timeout(200)
     check("모양이 틀린 코드 거절", "영문 소문자" in pg.inner_text(".hm-err"))
     pg.fill("#hmCode", "nosuchshop"); pg.click(".hm-btn"); pg.wait_for_selector(".hm-err")
@@ -130,6 +214,7 @@ with sync_playwright() as p:
     pg.fill("#hmCode", "Tomato "); pg.click(".hm-btn")
 
     print("[basics 업체: tomato]")
+    n0 = len(REQ)
     pg.wait_for_selector("#lgForm", state="visible", timeout=15000)
     check("basics 화면·업체명", "토마토" in pg.title())
     check("주소에 ?s=tomato", pg.url.endswith("/app/?s=tomato"))
@@ -138,7 +223,7 @@ with sync_playwright() as p:
     login(pg); pg.wait_for_selector("#fName", state="visible", timeout=15000)
     pg.fill("#fName", "김손님"); pg.fill("#fProd", "니트"); pg.fill("#fPrice", "15000"); pg.click("#fSubmit"); pg.wait_for_timeout(800)
     check("주문이 토마토 서버에 저장", any(r.get("customer_name") == "김손님" for r in DB.get((T["ref"], "orders"), [])))
-    check("다른 업체 서버로는 요청 없음", not any(x.split()[0] not in (T["ref"],) and "/rest/" in x for x in REQ if re.match(r"[a-z0-9]{20} ", x)))
+    check("다른 업체 서버로는 요청 없음", not any(x.split()[0] not in (T["ref"],) and "/rest/" in x for x in REQ[n0:] if re.match(r"[a-z0-9]{20} ", x)))
     check("로그인 보관 이름 = 예전 주소와 같음", pg.evaluate(f"!!localStorage.getItem('sb-{T['ref']}-auth-token')"))
     check("PRO 안내 창에 가격", (pg.click("#bUpg"), pg.wait_for_timeout(300), "월 9,900원" in pg.inner_text(".modal"))[2])
     pg.keyboard.press("Escape")
@@ -171,7 +256,7 @@ with sync_playwright() as p:
     pg3 = page(ctx); pg3.goto(BASE + "index.html"); pg3.wait_for_timeout(300); pg3.close()
     n = len(REQ); pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); pg.wait_for_timeout(9500)
     check("새 버전 확인 = 실제 PRO 틀과 비교", any("/vendor-order-pro/release/pro/index.html" in x for x in REQ[n - 50:]))
-    check("PRO 사용법에 「앱 주소·업체 코드」", "앱 주소·업체 코드" in pg.content())
+    check("PRO 사용법에 「앱 주소·로그인」", "앱 주소·로그인" in pg.content())
 
     print("[정지 · 업체 바꾸기]")
     pg.goto(APP + "?s=paused-test"); pg.wait_for_selector(".hm-h")
@@ -201,7 +286,9 @@ with sync_playwright() as p:
 
     print("[폰]")
     ctx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True); ctx.route("**/*", handler)
-    pg = page(ctx); pg.goto(APP); pg.wait_for_selector("#hmCode")
+    pg = page(ctx); pg.goto(APP); pg.wait_for_selector("#hbForm")
+    check("폰 로그인 화면 가로 넘침 없음", pg.evaluate("document.documentElement.scrollWidth") <= 391)
+    pg.goto(APP + "?code=1"); pg.wait_for_selector("#hmCode")
     check("폰 코드 화면 가로 넘침 없음", pg.evaluate("document.documentElement.scrollWidth") <= 391)
     pg.goto(APP + "?s=jjinune"); login(pg); pg.wait_for_selector("#fName", state="visible", timeout=15000)
     check("폰 basics(찌누네) 열림", "찌누네" in pg.title() and pg.evaluate("document.documentElement.scrollWidth") <= 391)

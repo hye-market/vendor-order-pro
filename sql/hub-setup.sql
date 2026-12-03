@@ -1,0 +1,237 @@
+-- 오더혜 셀러헬퍼식 (서버 하나에 여러 업체) — live-order 서버에 「추가만」 하는 설정
+-- 앱 하나(orderhye.github.io/app/)에 아이디로 로그인 → 그 아이디의 업체·판(basics/PRO)으로 자동 연결
+-- 혜(관리자)는 app/admin.html 에서 업체 추가·PRO 전환·정지·비밀번호·사용량·보안 점검·백업 내려받기
+-- 칸 지우기·이름 바꾸기 없음 (CLAUDE.md 5번). 다시 실행해도 안전해요.
+
+-- 1) 업체 목록에 칸 추가
+alter table public.shops add column if not exists hub boolean not null default false;      -- 앱 로그인으로 들어오는 업체
+alter table public.shops add column if not exists edition text;                              -- basics / pro
+alter table public.shops add column if not exists billing text not null default 'monthly';  -- monthly / free
+alter table public.shops add column if not exists paused boolean not null default false;    -- 이용료 미납 등으로 정지
+alter table public.shops add column if not exists note text;                                 -- 혜 메모 (입금일 등)
+alter table public.shops add column if not exists paid_until date;                           -- 이용료 낸 기간 (기록용)
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'shops_edition_chk') then
+    alter table public.shops add constraint shops_edition_chk check (edition is null or edition in ('basics','pro'));
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'shops_billing_chk') then
+    alter table public.shops add constraint shops_billing_chk check (billing in ('monthly','free'));
+  end if;
+end $$;
+
+-- 체험상점 20개는 앱 로그인으로도 들어올 수 있게
+update public.shops set hub = true, billing = 'free', note = coalesce(note, '체험'),
+  edition = case when id like 'demo-p%' then 'pro' else 'basics' end
+ where id ~ '^demo-[bp][0-9]{2}$';
+
+-- 2) 관리자(혜)
+create table if not exists public.hub_admins (user_id uuid primary key references auth.users(id) on delete cascade);
+alter table public.hub_admins enable row level security;
+revoke all on public.hub_admins from anon, authenticated;
+insert into public.hub_admins(user_id) select id from auth.users where email = 'hye-market@naver.com' on conflict do nothing;
+
+create or replace function public.is_hub_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.hub_admins where user_id = auth.uid())
+$$;
+
+-- 3) 정지된 업체는 서버가 데이터를 내주지 않아요 (화면을 우회해도 막힘)
+create or replace function public.my_shop() returns text
+language sql stable security definer set search_path to 'public' as $$
+  select m.shop_id from public.members m
+   where m.user_id = auth.uid()
+     and not exists (select 1 from public.shops s where s.id = m.shop_id and s.paused)
+$$;
+
+-- 4) 잠금 규칙을 「한 번만 계산」으로 (같은 뜻, 주문이 많아도 빠르게)
+do $$ declare p record; q text; w text; begin
+  for p in select tablename, policyname, qual, with_check from pg_policies
+            where schemaname = 'public'
+              and (coalesce(qual,'') ~ 'my_shop\(\)|my_role\(\)' or coalesce(with_check,'') ~ 'my_shop\(\)|my_role\(\)')
+              and coalesce(qual,'') || coalesce(with_check,'') !~* 'select my_(shop|role)\(\)' loop
+    q := regexp_replace(regexp_replace(p.qual, 'my_shop\(\)', '(select my_shop())', 'g'), 'my_role\(\)', '(select my_role())', 'g');
+    w := regexp_replace(regexp_replace(p.with_check, 'my_shop\(\)', '(select my_shop())', 'g'), 'my_role\(\)', '(select my_role())', 'g');
+    if p.qual is not null and p.with_check is not null then
+      execute format('alter policy %I on public.%I using (%s) with check (%s)', p.policyname, p.tablename, q, w);
+    elsif p.qual is not null then
+      execute format('alter policy %I on public.%I using (%s)', p.policyname, p.tablename, q);
+    else
+      execute format('alter policy %I on public.%I with check (%s)', p.policyname, p.tablename, w);
+    end if;
+  end loop;
+end $$;
+
+-- 5) 로그인한 사람의 업체 (앱 입구가 씀)
+create or replace function public.hub_me() returns json
+language sql stable security definer set search_path = public as $$
+  select json_build_object(
+    'shop', m.shop_id, 'name', s.name, 'edition', s.edition, 'hub', coalesce(s.hub, false),
+    'paused', coalesce(s.paused, false), 'admin', public.is_hub_admin())
+  from public.members m left join public.shops s on s.id = m.shop_id
+  where m.user_id = auth.uid()
+$$;
+
+-- 6) 관리자 함수 (혜만)
+create or replace function public._hub_guard() returns void
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_hub_admin() then raise exception '관리자만 쓸 수 있어요' using errcode = '42501'; end if;
+end $$;
+
+create or replace function public.hub_shops() returns json
+language plpgsql stable security definer set search_path = public, auth as $$
+declare r json; now_ms bigint := (extract(epoch from now()) * 1000)::bigint;
+begin
+  perform public._hub_guard();
+  select coalesce(json_agg(x order by x.demo, x.created_at desc), '[]'::json) into r from (
+    select s.id, s.name, s.edition, s.billing, s.paused, s.note, s.paid_until, s.created_at,
+           (s.id ~ '^demo-') as demo,
+           (select string_agg(m.login_id, ', ') from public.members m where m.shop_id = s.id) as logins,
+           (select max(u.last_sign_in_at) from public.members m join auth.users u on u.id = m.user_id where m.shop_id = s.id) as last_login,
+           (select count(*) from public.orders o where o.shop_id = s.id) as orders,
+           (select count(*) from public.orders o where o.shop_id = s.id and o.created_at > now_ms - 30::bigint*86400000) as orders_30d,
+           (select max(o.created_at) from public.orders o where o.shop_id = s.id) as last_order_ms
+      from public.shops s where s.hub) x;
+  return r;
+end $$;
+
+create or replace function public.hub_usage() returns json
+language plpgsql stable security definer set search_path = public as $$
+begin
+  perform public._hub_guard();
+  return json_build_object(
+    'db_bytes', pg_database_size(current_database()),
+    'limit_bytes', 500 * 1024 * 1024,
+    'orders_all', (select count(*) from public.orders),
+    'orders_hub', (select count(*) from public.orders o join public.shops s on s.id = o.shop_id and s.hub and s.id !~ '^demo-'),
+    'shops_hub', (select count(*) from public.shops where hub and id !~ '^demo-'),
+    'shops_paused', (select count(*) from public.shops where hub and paused and id !~ '^demo-'),
+    'monthly_due', (select coalesce(sum(case edition when 'pro' then 9900 else 4900 end), 0)
+                      from public.shops where hub and not paused and billing = 'monthly' and id !~ '^demo-'),
+    'last_backup', (select max(created_at) from storage.objects where bucket_id = 'hub-backups'));
+end $$;
+
+-- 새 업체: 업체 코드·이름·아이디·숫자 4자리·판·요금
+create or replace function public.hub_add_shop(p_id text, p_name text, p_login text, p_pin text, p_edition text, p_billing text default 'monthly')
+returns json language plpgsql security definer set search_path = public, extensions, auth as $$
+declare uid uuid; em text;
+begin
+  perform public._hub_guard();
+  p_id := lower(trim(p_id)); p_login := lower(trim(coalesce(nullif(p_login, ''), p_id))); p_name := trim(p_name);
+  if p_id !~ '^[a-z][a-z0-9-]{1,29}$' then raise exception '업체 코드는 영문 소문자로 시작, 소문자·숫자·- 2~30자예요'; end if;
+  if p_id ~ '^demo' or p_id in ('basic','hyemarket','hub','admin','app','tomato','jjinune','loveyourlook') then raise exception '「%」는 쓸 수 없는 업체 코드예요', p_id; end if;
+  if p_login !~ '^[a-z][a-z0-9._-]{1,29}$' or p_login ~ '^(basic|pro)[0-9]{2}$' then raise exception '아이디는 영문 소문자로 시작, 2~30자예요'; end if;
+  if p_name = '' or length(p_name) > 30 or p_name ~ '[<>"&`$\\]' then raise exception '업체 이름을 확인해 주세요 (30자까지, 특수문자 < > " & 제외)'; end if;
+  if p_pin !~ '^[0-9]{4}$' then raise exception '비밀번호는 숫자 4자리예요'; end if;
+  if p_edition not in ('basics','pro') then raise exception 'basics 또는 pro'; end if;
+  if p_billing not in ('monthly','free') then raise exception '월정액 또는 무료'; end if;
+  if exists (select 1 from public.shops where id = p_id) then raise exception '「%」 업체 코드는 이미 있어요', p_id; end if;
+  em := p_login || '@liveorder.local';
+  if exists (select 1 from auth.users where email = em) then raise exception '「%」 아이디는 이미 있어요', p_login; end if;
+
+  insert into public.shops(id, name, hub, edition, billing) values (p_id, p_name, true, p_edition, p_billing);
+  uid := gen_random_uuid();
+  insert into auth.users(instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+                         raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+                         confirmation_token, email_change, email_change_token_new, recovery_token)
+  values ('00000000-0000-0000-0000-000000000000', uid, 'authenticated', 'authenticated', em,
+          crypt('lo-' || p_pin || '-pin', gen_salt('bf')), now(),
+          '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '');
+  insert into auth.identities(provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+  values (uid::text, uid, jsonb_build_object('sub', uid::text, 'email', em, 'email_verified', true), 'email', now(), now(), now());
+  insert into public.members(user_id, shop_id, role, login_id) values (uid, p_id, 'owner', p_login);
+  return json_build_object('shop', p_id, 'login', p_login);
+end $$;
+
+create or replace function public.hub_set_shop(p_id text, p_name text default null, p_edition text default null,
+  p_billing text default null, p_paused boolean default null, p_note text default null, p_paid_until date default null)
+returns json language plpgsql security definer set search_path = public as $$
+begin
+  perform public._hub_guard();
+  if not exists (select 1 from public.shops where id = p_id and hub) then raise exception '업체를 찾을 수 없어요'; end if;
+  if p_name is not null and (trim(p_name) = '' or length(p_name) > 30 or p_name ~ '[<>"&`$\\]') then raise exception '업체 이름을 확인해 주세요'; end if;
+  if p_edition is not null and p_edition not in ('basics','pro') then raise exception 'basics 또는 pro'; end if;
+  if p_billing is not null and p_billing not in ('monthly','free') then raise exception '월정액 또는 무료'; end if;
+  update public.shops set
+    name = coalesce(trim(p_name), name), edition = coalesce(p_edition, edition), billing = coalesce(p_billing, billing),
+    paused = coalesce(p_paused, paused), note = case when p_note is null then note else nullif(trim(p_note), '') end,
+    paid_until = coalesce(p_paid_until, paid_until)
+   where id = p_id;
+  return (select row_to_json(s) from public.shops s where id = p_id);
+end $$;
+
+create or replace function public.hub_set_pin(p_id text, p_pin text)
+returns text language plpgsql security definer set search_path = public, extensions, auth as $$
+declare uid uuid; lg text;
+begin
+  perform public._hub_guard();
+  if p_pin !~ '^[0-9]{4}$' then raise exception '비밀번호는 숫자 4자리예요'; end if;
+  select m.user_id, m.login_id into uid, lg from public.members m join public.shops s on s.id = m.shop_id and s.hub
+   where m.shop_id = p_id and m.role = 'owner' limit 1;
+  if uid is null then raise exception '업체 사장님 계정을 찾을 수 없어요'; end if;
+  update auth.users set encrypted_password = crypt('lo-' || p_pin || '-pin', gen_salt('bf')), updated_at = now() where id = uid;
+  delete from auth.sessions where user_id = uid;        -- 예전 기기는 다시 로그인
+  delete from auth.refresh_tokens where user_id = uid::text;
+  return lg;
+end $$;
+
+-- 보안 점검: 업체 칸(shop_id)이 있는 모든 표가 잠겨 있는지
+create or replace function public.hub_audit() returns json
+language plpgsql stable security definer set search_path = public as $$
+declare probs text[] := '{}'; t record; pub text[] := array['live_products','live_rooms','live_settings','live_chat'];
+begin
+  perform public._hub_guard();
+  for t in select c.relname, c.relrowsecurity, c.oid from pg_class c join pg_namespace n on n.oid = c.relnamespace
+            where n.nspname = 'public' and c.relkind = 'r'
+              and exists (select 1 from information_schema.columns k where k.table_schema = 'public' and k.table_name = c.relname and k.column_name = 'shop_id') loop
+    if not t.relrowsecurity then probs := probs || (t.relname || ': 잠금(RLS) 꺼짐'); end if;
+    if has_table_privilege('anon', t.oid, 'select') and not t.relname = any(pub) then probs := probs || (t.relname || ': 로그인 안 한 사람도 읽기 가능'); end if;
+    if has_table_privilege('authenticated', t.oid, 'select') and not exists (
+         select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = t.relname
+           and (coalesce(p.qual,'') || coalesce(p.with_check,'')) ~ 'my_shop|auth\.uid\(\)') then
+      probs := probs || (t.relname || ': 업체별 잠금 규칙 없음');
+    end if;
+    if exists (select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = t.relname
+                and 'authenticated' = any(p.roles) and p.cmd in ('ALL','SELECT') and coalesce(p.qual,'') in ('true','')
+                and not t.relname = any(pub)) then
+      probs := probs || (t.relname || ': 모든 업체에 열린 규칙 있음');
+    end if;
+  end loop;
+  return json_build_object('ok', cardinality(probs) = 0, 'problems', probs, 'checked_at', now());
+end $$;
+
+-- 백업 내려받기 (한 업체 또는 전체 앱 업체) — 표마다 모아서 돌려줘요
+create or replace function public.hub_export(p_id text default null) returns json
+language plpgsql stable security definer set search_path = public as $$
+declare ids text[]; res jsonb := jsonb_build_object('exported_at', now()); part jsonb; t text;
+  tabs text[] := array['shops','members','shop_config','orders','trash','customers','customer_totals','memos','product_costs',
+                       'sales_archive','parcel_customers','ledger','ledger_fixed','ledger_docs','ledger_archive'];
+begin
+  perform public._hub_guard();
+  select array_agg(id) into ids from public.shops where hub and id !~ '^demo-' and (p_id is null or id = p_id);
+  ids := coalesce(ids, '{}');
+  foreach t in array tabs loop
+    execute format('select coalesce(jsonb_agg(to_jsonb(x)), ''[]''::jsonb) from public.%I x where %I = any($1)',
+                   t, case t when 'shops' then 'id' else 'shop_id' end) into part using ids;
+    res := res || jsonb_build_object(t, part);
+  end loop;
+  return res;
+end $$;
+
+revoke all on function public.is_hub_admin(), public._hub_guard(), public.hub_me(), public.hub_shops(), public.hub_usage(),
+  public.hub_add_shop(text,text,text,text,text,text), public.hub_set_shop(text,text,text,text,boolean,text,date),
+  public.hub_set_pin(text,text), public.hub_audit(), public.hub_export(text) from public, anon;
+grant execute on function public.hub_me(), public.hub_shops(), public.hub_usage(),
+  public.hub_add_shop(text,text,text,text,text,text), public.hub_set_shop(text,text,text,text,boolean,text,date),
+  public.hub_set_pin(text,text), public.hub_audit(), public.hub_export(text) to authenticated;
+grant execute on function public.is_hub_admin() to authenticated;
+
+-- 7) 매일 자동 백업 (supabase/functions/hub-backup) — 비공개 저장소, 14일 보관
+insert into storage.buckets (id, name, public, file_size_limit) values ('hub-backups', 'hub-backups', false, 52428800) on conflict (id) do nothing;
+grant select on public.shops, public.members, public.shop_config, public.orders, public.trash, public.customers, public.customer_totals,
+  public.memos, public.product_costs, public.sales_archive, public.parcel_customers, public.ledger, public.ledger_fixed, public.ledger_docs,
+  public.ledger_archive, public.live_settings, public.live_rooms, public.live_products, public.live_customers, public.live_orders,
+  public.live_order_items to service_role;
+-- select cron.schedule('hub-backup-daily', '17 18 * * *', $$select public.ai_fn_call('hub-backup')$$);   -- 03:17 한국 (한 번만)
+
+notify pgrst, 'reload schema';

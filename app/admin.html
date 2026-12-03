@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://pderfthftwkemhyxwrzx.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#faf7f5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="오더혜 관리">
+<title>오더혜 관리</title>
+<style>
+:root{--ink:#1d2026;--muted:#6b7180;--line:#ece3df;--bg:#faf7f5;--card:#fff;--pink:#e9789a;--pink-soft:#fdeef3;--teal:#2fae9a;--green:#2b8a57;--green-soft:#e8f4ed;--amber:#a36a00;--amber-soft:#fff4d6;--red:#c83a3a;--red-soft:#fdecec;--violet:#6d5dfc;--violet-soft:#efedff}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;font-size:15px;line-height:1.55;word-break:keep-all}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 60px}
+header{display:flex;align-items:center;gap:10px;padding:16px 0 10px;position:sticky;top:0;background:var(--bg);z-index:5}
+.logo{display:inline-flex;align-items:center;font-weight:900;letter-spacing:-.03em;padding:4px 9px;border:2px solid var(--ink);border-radius:10px;line-height:1;font-size:16px}.logo b{color:var(--pink)}
+header h1{font-size:17px;margin:0;font-weight:800}
+header .sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.pri{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.sm{min-height:32px;padding:0 10px;font-size:13px;border-radius:9px}
+.btn.warn{color:var(--red);border-color:#f1c9c9}
+.btn:disabled{opacity:.55;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat .k{font-size:12.5px;color:var(--muted)}
+.stat .v{font-size:21px;font-weight:800;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+.stat .s{font-size:12px;color:var(--muted)}
+.bar{height:7px;border-radius:9px;background:#f1ebe8;margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal);border-radius:9px}
+.bar i.hi{background:#e3a008}.bar i.over{background:var(--red)}
+.row-h{display:flex;align-items:center;gap:8px;margin:22px 0 8px}
+.row-h h2{font-size:16px;margin:0;font-weight:800}
+.row-h .sp{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:8px}
+.shop{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.shop.off{opacity:.8;background:#fcfbfa}
+.shop .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.shop .nm{font-weight:800;font-size:15.5px}
+.shop .meta{font-size:12.5px;color:var(--muted);margin-top:3px}
+.shop .nums{display:flex;gap:14px;font-size:13px;margin-top:6px;flex-wrap:wrap}
+.shop .nums b{font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;line-height:1.5}
+.t-pro{background:var(--violet-soft);color:var(--violet)}.t-basics{background:var(--green-soft);color:var(--green)}
+.t-on{background:var(--green-soft);color:var(--green)}.t-paused{background:var(--red-soft);color:var(--red)}
+.t-free{background:#f1efe8;color:#5f5e5a}.t-due{background:var(--amber-soft);color:var(--amber)}
+.shop .acts{margin-left:auto;display:flex;gap:6px}
+.edit{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;display:none}
+.edit.on{display:block}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.f label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted);font-weight:600}
+.f .full{grid-column:1/-1}
+input[type=text],input[type=password],input[type=date],select{height:42px;border:1.5px solid #e2d8d4;border-radius:10px;padding:0 11px;font-size:15px;background:#fff;color:var(--ink);width:100%;outline:none}
+input:focus,select:focus{border-color:var(--pink)}
+.seg{display:flex;border:1.5px solid #e2d8d4;border-radius:10px;overflow:hidden;height:42px}
+.seg button{flex:1;border:0;background:#fff;font-weight:700;font-size:14px;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--ink);color:#fff}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.err{color:var(--red);font-size:13.5px;margin:8px 0 0;min-height:1px}
+.ok{background:var(--green-soft);border-radius:12px;padding:12px;margin-top:10px;font-size:14px}
+.ok pre{white-space:pre-wrap;font-family:inherit;margin:8px 0;background:#fff;border-radius:10px;padding:10px;border:1px solid #d6ead9}
+.audit{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.audit .dot{width:9px;height:9px;border-radius:50%;background:var(--teal)}.audit.bad .dot{background:var(--red)}
+.audit ul{margin:6px 0 0;padding-left:18px;color:var(--red)}
+.empty{color:var(--muted);font-size:14px;text-align:center;padding:18px}
+.login{max-width:380px;margin:12vh auto 0;background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 22px;text-align:center}
+.login .logo{font-size:22px}
+.login p{color:var(--muted);font-size:14px}
+.login input{margin-top:8px;text-align:center}
+.login .btn{width:100%;margin-top:10px;min-height:46px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+.help{font-size:13px;color:var(--muted);line-height:1.6}
+.help b{color:var(--ink)}
+@media(max-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.f{grid-template-columns:1fr}.shop .acts{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<div id="root"><div class="login"><p>불러오는 중…</p></div></div>
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+  "use strict";
+  var REF = "pderfthftwkemhyxwrzx", KEY = "sb_publishable_fhfbUFfz6MUVbF2yGutuIw_mPk9eSlu", AUTH = "orderhye-hub-auth";
+  var URL0 = "https://" + REF + ".supabase.co", APP = "https://orderhye.github.io/app/", KAKAO = "https://pf.kakao.com/_xnwteX";
+  var PRICE = { basics: 4900, pro: 9900 };
+  var root = document.getElementById("root");
+  var S = { shops: [], usage: null, audit: null, showDemo: false, open: null, added: null };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function won(n) { return Number(n || 0).toLocaleString("ko-KR") + "원"; }
+  function num(n) { return Number(n || 0).toLocaleString("ko-KR"); }
+  function mb(b) { return (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + "MB"; }
+  function ago(t) {
+    if (!t) return "없음";
+    var ms = typeof t === "number" ? t : Date.parse(t); if (!ms) return "없음";
+    var d = Math.floor((Date.now() - ms) / 86400000);
+    return d <= 0 ? "오늘" : d === 1 ? "어제" : d < 31 ? d + "일 전" : Math.floor(d / 30) + "달 전";
+  }
+  var tt; function toast(m) { var t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove("on"); }, 1800); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  /* ── 서버 ── */
+  function call(path, opt) {
+    opt = opt || {};
+    opt.headers = Object.assign({ apikey: KEY, "content-type": "application/json" }, opt.headers || {});
+    return fetch(URL0 + path, opt).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+        if (!r.ok) { var e = new Error((j && (j.message || j.msg || j.error_description)) || ("HTTP " + r.status)); e.status = r.status; throw e; }
+        return j;
+      });
+    });
+  }
+  function session() { try { var s = JSON.parse(lsGet(AUTH) || "null"); return s && s.access_token ? s : null; } catch (e) { return null; } }
+  function keep(s) { if (!s.expires_at) s.expires_at = Math.floor(Date.now() / 1000) + (s.expires_in || 3600); lsSet(AUTH, JSON.stringify(s)); return s; }
+  function token() {
+    var s = session(); if (!s) return Promise.reject(Object.assign(new Error("로그인이 필요해요"), { status: 401 }));
+    if (s.expires_at * 1000 > Date.now() + 60000) return Promise.resolve(s.access_token);
+    return call("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: JSON.stringify({ refresh_token: s.refresh_token }) })
+      .then(function (n) { return keep(n).access_token; });
+  }
+  function rpc(fn, args) {
+    return token().then(function (tk) { return call("/rest/v1/rpc/" + fn, { method: "POST", body: JSON.stringify(args || {}), headers: { authorization: "Bearer " + tk } }); });
+  }
+
+  /* ── 로그인 ── */
+  function loginView(msg) {
+    root.innerHTML = '<div class="login"><span class="logo">오더<b>혜</b></span><h1 style="font-size:18px;margin:14px 0 4px">관리자 로그인</h1>'
+      + '<p>혜마켓 관리자 계정으로 들어가요.</p><form id="lf"><input id="lid" type="text" placeholder="아이디(이메일)" autocomplete="username" autocapitalize="none" spellcheck="false">'
+      + '<input id="lpw" type="password" placeholder="비밀번호" autocomplete="current-password"><button class="btn pri" id="lbtn">로그인</button></form>'
+      + '<p class="err" id="lerr">' + esc(msg || "") + '</p><p><a href="./" style="color:inherit">← 앱으로</a></p></div>';
+    $("lid").focus();
+    $("lf").onsubmit = function (e) {
+      e.preventDefault();
+      var u = $("lid").value.trim().toLowerCase(), p = $("lpw").value;
+      if (!u || !p) { $("lerr").textContent = "아이디와 비밀번호를 입력해 주세요."; return; }
+      $("lbtn").disabled = true;
+      call("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email: u.indexOf("@") > -1 ? u : u + "@liveorder.local", password: p.length < 6 ? "lo-" + p + "-pin" : p }) })
+        .then(function (s) { keep(s); load(); })
+        .catch(function (er) { $("lbtn").disabled = false; $("lerr").textContent = er.status === 400 ? "아이디 또는 비밀번호가 맞지 않아요." : "인터넷 연결을 확인해 주세요."; });
+    };
+  }
+  function logout() {
+    var s = session();
+    if (s) call("/auth/v1/logout", { method: "POST", headers: { authorization: "Bearer " + s.access_token } }).catch(function () {});
+    lsDel(AUTH); lsDel("hm-shop"); loginView("");
+  }
+
+  /* ── 불러오기 ── */
+  function load() {
+    return rpc("hub_me").then(function (me) {
+      if (!me || !me.admin) { lsDel(AUTH); loginView("관리자 계정이 아니에요."); return; }
+      return Promise.all([rpc("hub_shops"), rpc("hub_usage"), rpc("hub_audit")]).then(function (r) {
+        S.shops = r[0] || []; S.usage = r[1]; S.audit = r[2]; render();
+      });
+    }).catch(function (e) {
+      if (e.status === 401 || e.status === 400 || /로그인/.test(e.message)) { lsDel(AUTH); loginView(session() ? "다시 로그인해 주세요." : ""); return; }
+      root.innerHTML = '<div class="login"><p>불러오지 못했어요.<br><small>' + esc(e.message) + '</small></p><button class="btn" id="re">다시 시도</button></div>';
+      $("re").onclick = load;
+    });
+  }
+
+  /* ── 화면 ── */
+  function render() {
+    var u = S.usage || {}, pct = u.limit_bytes ? Math.min(100, u.db_bytes / u.limit_bytes * 100) : 0;
+    var real = S.shops.filter(function (s) { return !s.demo; }), demo = S.shops.filter(function (s) { return s.demo; });
+    var a = S.audit || { ok: true, problems: [] };
+    var h = '<header><span class="logo">오더<b>혜</b></span><h1>관리</h1><span class="sp"></span>'
+      + '<button class="btn sm" id="bRef">새로고침</button><button class="btn sm" id="bOut">로그아웃</button></header>';
+    h += '<div class="grid">'
+      + stat("사용 중 업체", num(u.shops_hub - u.shops_paused) + "곳", u.shops_paused ? "정지 " + u.shops_paused + "곳" : "정지 없음")
+      + stat("이번 달 받을 이용료", won(u.monthly_due), "월정액 업체 합계")
+      + stat("앱 업체 주문", num(u.orders_hub) + "건", "서버 전체 " + num(u.orders_all) + "건")
+      + '<div class="stat"><div class="k">서버 공간 (무료 500MB)</div><div class="v">' + pct.toFixed(1) + '%</div>'
+      + '<div class="bar"><i class="' + (pct >= 85 ? "over" : pct >= 70 ? "hi" : "") + '" style="width:' + Math.max(pct, 1.5) + '%"></i></div>'
+      + '<div class="s">' + mb(u.db_bytes || 0) + ' 사용' + (pct >= 70 ? ' · 유료 전환 검토' : '') + '</div></div>'
+      + '</div>';
+    h += '<div class="card"><div class="audit' + (a.ok ? '' : ' bad') + '"><span class="dot"></span><b>' + (a.ok ? '보안 점검 통과' : '보안 점검: 확인 필요') + '</b>'
+      + '<span style="color:var(--muted)">· 다른 업체 데이터는 서로 볼 수 없게 잠겨 있어요</span></div>'
+      + (a.ok ? '' : '<ul>' + (a.problems || []).map(function (p) { return '<li>' + esc(p) + '</li>'; }).join("") + '</ul><p class="help">Claude에게 「보안 점검 확인해 줘」라고 말해 주세요.</p>')
+      + '<div class="audit" style="margin-top:6px"><span class="dot" style="background:' + (u.last_backup && Date.now() - Date.parse(u.last_backup) < 2 * 86400000 ? 'var(--teal)' : '#e3a008') + '"></span><b>자동 백업</b>'
+      + '<span style="color:var(--muted)">· 마지막 ' + esc(u.last_backup ? ago(u.last_backup) : '아직 없음') + '</span>'
+      + '<span class="sp" style="flex:1"></span><button class="btn sm" id="bExpAll">전체 내려받기</button></div></div>';
+
+    h += '<div class="row-h"><h2>업체 추가</h2></div><div class="card">' + addForm() + '</div>';
+
+    h += '<div class="row-h"><h2>업체 ' + real.length + '곳</h2><span class="sp"></span>'
+      + '<label class="chk"><input type="checkbox" id="cDemo"' + (S.showDemo ? ' checked' : '') + '> 체험상점 ' + demo.length + '개 보기</label></div>';
+    h += '<div class="list">' + (real.length ? real.map(shopRow).join("") : '<div class="empty">아직 업체가 없어요. 위에서 첫 업체를 추가해 보세요.</div>')
+      + (S.showDemo ? demo.map(shopRow).join("") : '') + '</div>';
+    h += '<div class="row-h"><h2>사용법</h2></div><div class="card help">'
+      + '<b>업체 추가</b> → 업체 이름·코드·아이디·비밀번호 4자리·basics/PRO를 넣으면 바로 쓸 수 있어요. 아래 나오는 안내 문구를 카톡으로 보내면 끝.<br>'
+      + '<b>업체는</b> ' + esc(APP) + ' 에서 아이디·비밀번호로 로그인하면 자기 가게 화면이 열려요 (업체 코드 없음).<br>'
+      + '<b>PRO 전환·basics로</b> → 업체 「관리」에서 바꾸면 업체가 다음에 앱을 열 때 바로 바뀌어요. 데이터는 그대로.<br>'
+      + '<b>정지</b> → 이용료 미납 시. 업체 화면이 「잠시 멈춰 있어요」로 바뀌고 서버도 데이터를 내주지 않아요. 다시 열면 그대로 이어져요.<br>'
+      + '<b>비밀번호 새로 만들기</b> → 업체가 비밀번호를 잊었을 때. 예전 기기는 다시 로그인해야 해요.<br>'
+      + '<b>서버 공간</b>이 70%를 넘거나 하루 100건 업체가 3곳 이상이면 유료(Pro) 서버로 옮길 때예요 — Claude에게 말해 주세요.<br>'
+      + '<b>기존 3업체</b>(토마토·찌누네·러브유어룩)는 각자 서버를 쓰고 있어서 이 목록에 없어요 (업체 코드 주소 그대로).</div>';
+    root.innerHTML = '<div class="wrap">' + h + '</div>';
+    bind();
+  }
+  function stat(k, v, s) { return '<div class="stat"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div><div class="s">' + esc(s) + '</div></div>'; }
+  function seg(name, opts, cur) {
+    return '<div class="seg" data-seg="' + name + '">' + opts.map(function (o) { return '<button type="button" data-v="' + o[0] + '"' + (o[0] === cur ? ' class="on"' : '') + '>' + esc(o[1]) + '</button>'; }).join("") + '</div>';
+  }
+  function pin4() { var a = new Uint32Array(1); crypto.getRandomValues(a); return String(1000 + a[0] % 9000); }
+  function addForm() {
+    if (S.added) {
+      var x = S.added, msg = x.name + " 사장님, 오더혜 준비 끝났어요 🎉\n\n📱 앱 주소: " + APP + "\n🔑 아이디: " + x.login + " / 비밀번호: " + x.pin
+        + "\n\n✔ 폰에서는 주소를 연 뒤 공유 버튼 → 「홈 화면에 추가」 하면 앱처럼 바로 열려요.\n✔ 컴퓨터·태블릿도 같은 주소예요. 한 번 로그인하면 계속 로그인돼 있어요.\n✔ 쓰는 법은 앱 위쪽 「사용법」에 다 있어요.";
+      return '<div class="ok"><b>「' + esc(x.name) + '」 추가했어요 (' + (x.edition === "pro" ? "PRO" : "basics") + ')</b><pre id="addMsg">' + esc(msg) + '</pre>'
+        + '<div class="btns"><button class="btn sm pri" id="bCopy">카톡 문구 복사</button><button class="btn sm" id="bMore">다른 업체 추가</button></div></div>';
+    }
+    return '<form id="af"><div class="f">'
+      + '<label>업체 이름<input type="text" id="aName" maxlength="30" placeholder="가나상회"></label>'
+      + '<label>업체 코드 (영문 소문자)<input type="text" id="aId" maxlength="30" placeholder="gana" autocapitalize="none" spellcheck="false"></label>'
+      + '<label>아이디 (비우면 업체 코드)<input type="text" id="aLogin" maxlength="30" placeholder="gana" autocapitalize="none" spellcheck="false"></label>'
+      + '<label>비밀번호 숫자 4자리<input type="text" id="aPin" maxlength="4" inputmode="numeric" value="' + pin4() + '"></label>'
+      + '<label>판' + seg("aEd", [["basics", "basics 4,900원"], ["pro", "PRO 9,900원"]], "basics") + '</label>'
+      + '<label>요금' + seg("aBill", [["monthly", "월정액"], ["free", "무료"]], "monthly") + '</label>'
+      + '</div><p class="err" id="aErr"></p><div class="btns"><button class="btn pri" id="aBtn">업체 추가</button></div></form>';
+  }
+  function shopRow(s) {
+    var due = s.billing === "monthly" && !s.paused;
+    var h = '<div class="shop' + (s.paused ? ' off' : '') + '" data-id="' + esc(s.id) + '"><div class="top">'
+      + '<span class="nm">' + esc(s.name) + '</span>'
+      + '<span class="tag t-' + (s.edition === "pro" ? "pro" : "basics") + '">' + (s.edition === "pro" ? "PRO" : "basics") + '</span>'
+      + '<span class="tag ' + (s.paused ? 't-paused">정지' : 't-on">사용') + '</span>'
+      + '<span class="tag ' + (s.billing === "free" ? 't-free">무료' : 't-due">월 ' + won(PRICE[s.edition] || 0)) + '</span>'
+      + '<span class="acts"><button class="btn sm" data-act="edit">관리</button></span></div>'
+      + '<div class="meta">코드 ' + esc(s.id) + ' · 아이디 ' + esc(s.logins || "-") + (s.note ? ' · ' + esc(s.note) : '') + (s.paid_until ? ' · ' + esc(s.paid_until) + '까지 입금' : '') + '</div>'
+      + '<div class="nums"><span>최근 30일 주문 <b>' + num(s.orders_30d) + '</b></span><span>전체 <b>' + num(s.orders) + '</b></span>'
+      + '<span>마지막 주문 <b>' + esc(ago(s.last_order_ms)) + '</b></span><span>마지막 로그인 <b>' + esc(ago(s.last_login)) + '</b></span></div>';
+    if (S.open === s.id) {
+      h += '<div class="edit on"><div class="f">'
+        + '<label>업체 이름<input type="text" data-f="name" maxlength="30" value="' + esc(s.name) + '"></label>'
+        + '<label>메모 (입금일 등)<input type="text" data-f="note" maxlength="60" value="' + esc(s.note || "") + '"></label>'
+        + '<label>판' + seg("ed", [["basics", "basics"], ["pro", "PRO"]], s.edition) + '</label>'
+        + '<label>요금' + seg("bill", [["monthly", "월정액"], ["free", "무료"]], s.billing) + '</label>'
+        + '<label>이용료 낸 기간 (~까지)<input type="date" data-f="paid" value="' + esc(s.paid_until || "") + '"></label>'
+        + '<label>상태' + seg("pause", [["false", "사용"], ["true", "정지"]], String(!!s.paused)) + '</label>'
+        + '</div><p class="err" data-err></p><div class="btns"><button class="btn sm pri" data-act="save">저장</button>'
+        + '<button class="btn sm" data-act="pin">비밀번호 새로 만들기</button><button class="btn sm" data-act="exp">이 업체 내려받기</button>'
+        + '<button class="btn sm" data-act="close">닫기</button></div></div>';
+    }
+    return h + '</div>';
+  }
+  function segVal(box, name) { var b = box.querySelector('[data-seg="' + name + '"] .on'); return b ? b.getAttribute("data-v") : null; }
+  function download(name, obj) {
+    var blob = new Blob([JSON.stringify(obj, null, 1)], { type: "application/json" }), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function today() { var d = new Date(); return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0"); }
+  function copy(t) {
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(function () { toast("복사했어요"); }, function () { toast("길게 눌러 복사해 주세요"); });
+    else toast("길게 눌러 복사해 주세요");
+  }
+  function bind() {
+    $("bRef").onclick = function () { load().then(function () { toast("새로고침했어요"); }); };
+    $("bOut").onclick = logout;
+    $("cDemo").onchange = function () { S.showDemo = this.checked; render(); };
+    $("bExpAll").onclick = function () { var b = this; b.disabled = true; rpc("hub_export", { p_id: null }).then(function (d) { download("orderhye-backup-" + today() + ".json", d); toast("내려받았어요"); }).catch(function (e) { toast(e.message); }).then(function () { b.disabled = false; }); };
+    Array.prototype.forEach.call(document.querySelectorAll(".seg button"), function (b) {
+      b.onclick = function () { Array.prototype.forEach.call(b.parentNode.children, function (x) { x.classList.toggle("on", x === b); }); };
+    });
+    if ($("bCopy")) { $("bCopy").onclick = function () { copy($("addMsg").textContent); }; $("bMore").onclick = function () { S.added = null; render(); }; }
+    if ($("af")) $("af").onsubmit = function (e) {
+      e.preventDefault();
+      var f = $("af"), name = $("aName").value.trim(), id = $("aId").value.trim().toLowerCase(), login = $("aLogin").value.trim().toLowerCase() || id, pin = $("aPin").value.trim();
+      var ed = segVal(f, "aEd"), bill = segVal(f, "aBill"), err = $("aErr");
+      if (!name) { err.textContent = "업체 이름을 넣어 주세요."; return; }
+      if (!/^[a-z][a-z0-9-]{1,29}$/.test(id)) { err.textContent = "업체 코드는 영문 소문자로 시작해서 소문자·숫자·- 2~30자예요."; return; }
+      if (!/^[0-9]{4}$/.test(pin)) { err.textContent = "비밀번호는 숫자 4자리예요."; return; }
+      $("aBtn").disabled = true; err.textContent = "";
+      rpc("hub_add_shop", { p_id: id, p_name: name, p_login: login, p_pin: pin, p_edition: ed, p_billing: bill })
+        .then(function (r) { S.added = { name: name, login: r.login, pin: pin, edition: ed }; return load(); })
+        .catch(function (e2) { $("aBtn").disabled = false; err.textContent = e2.message; });
+    };
+    Array.prototype.forEach.call(document.querySelectorAll(".shop"), function (box) {
+      var id = box.getAttribute("data-id");
+      box.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-act]"); if (!b) return;
+        var act = b.getAttribute("data-act"), err = box.querySelector("[data-err]");
+        if (act === "edit") { S.open = S.open === id ? null : id; render(); return; }
+        if (act === "close") { S.open = null; render(); return; }
+        if (act === "save") {
+          var v = function (k) { return box.querySelector('[data-f="' + k + '"]').value; };
+          b.disabled = true;
+          rpc("hub_set_shop", { p_id: id, p_name: v("name"), p_note: v("note"), p_edition: segVal(box, "ed"), p_billing: segVal(box, "bill"),
+                                p_paused: segVal(box, "pause") === "true", p_paid_until: v("paid") || null })
+            .then(function () { S.open = null; return load(); }).then(function () { toast("저장했어요. 업체가 다음에 열 때 바뀌어요"); })
+            .catch(function (e2) { b.disabled = false; err.textContent = e2.message; });
+          return;
+        }
+        if (act === "pin") {
+          var p = pin4();
+          if (!confirm("새 비밀번호 " + p + " 로 바꿀까요?\n업체의 예전 기기는 다시 로그인해야 해요.")) return;
+          rpc("hub_set_pin", { p_id: id, p_pin: p }).then(function (lg) {
+            err.style.color = "var(--green)"; err.textContent = "바꿨어요 → 아이디 " + lg + " / 새 비밀번호 " + p + " (업체에 알려 주세요)";
+          }).catch(function (e2) { err.textContent = e2.message; });
+          return;
+        }
+        if (act === "exp") { rpc("hub_export", { p_id: id }).then(function (d) { download("orderhye-" + id + "-" + today() + ".json", d); toast("내려받았어요"); }).catch(function (e2) { err.textContent = e2.message; }); }
+      });
+    });
+  }
+
+  if (session()) load(); else loginView("");
+})();
+</script>
+</body>
+</html>

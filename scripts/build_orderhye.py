@@ -7,7 +7,7 @@
 화면(release/)·업체 목록(app/s/)·loader.js 는 이 저장소(vendor-order-pro)에서 그대로 불러와요
 → 업체 등록·출시·되돌리기는 지금처럼 이 저장소에서 한 번만 하면 두 주소 모두 반영돼요
 """
-import os, re, sys
+import os, re, shutil, sys
 
 out = [a for a in sys.argv[1:] if not a.startswith("--")][0]
 base = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--base=")), "https://hye-market.github.io/vendor-order-pro/")
@@ -23,6 +23,9 @@ for f in ("index.html", "ledger.html", "privacy.html"):
     h = h.replace(old.group(0), f'<script src="{base}app/loader.js" data-page="{old.group(1)}" data-base="{base}"></script>')
     h = h.replace("<head>", '<head>\n<!-- 오더혜 새 주소 입구: 화면·업체 목록은 ' + base + ' 에서 불러와요 (자동 생성 — scripts/build_orderhye.py) -->', 1)
     open(os.path.join(out, "app", f), "w", encoding="utf-8").write(h)
+
+# 혜 관리자 화면: 혼자 서는 페이지라 그대로 복사 (공용 서버에 직접 연결)
+shutil.copy(os.path.join(src, "admin.html"), os.path.join(out, "app", "admin.html"))
 
 # 첫 화면 = 판매 안내 (sales/index.html 사본). 업체 코드가 붙어 오면(?s=) 앱으로 보내요
 sales = open(os.path.join(src, "..", "sales", "index.html"), encoding="utf-8").read()

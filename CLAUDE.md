@@ -8,8 +8,11 @@
 3. 문제가 생기면 즉시 `python3 scripts/release.py --rollback` → 커밋·푸시 (바로 전 출시본으로).
 3-1. `app/loader.js`·`app/*.html` 은 release 단계 없이 바로 나가요(두 주소 모두) → 고치면 반드시 `scripts/smoke_test_app.py` 통과 후 푸시.
    신규 업체 주소 orderhye.github.io 는 입구만 있음 (`scripts/build_orderhye.py` 로 생성, 화면·업체 목록은 이 저장소).
-4. 업체 등록·PRO 전환·정지·무료/월정액은 `scripts/add_shop.py` 로만 (`app/s/*.json`). 공개 키(sb_publishable_)만 넣어요.
-5. 데이터베이스는 업체마다 따로(C안). 스키마는 **추가만** (칸 지우기·이름 바꾸기 금지) — 두 판 모두 `sql/new-shop-setup-pro.sql` 기준.
+4. **새 업체(셀러헬퍼식, 기본)**: live-order 한 서버에 업체별 칸. 등록·PRO 전환·정지·비밀번호는 혜 관리자 화면(`app/admin.html`) = SQL 함수 `hub_add_shop`·`hub_set_shop`·`hub_set_pin` (sql/hub-setup.sql). 업체는 `orderhye.github.io/app/` 에서 아이디로 로그인 (loader.js HUB).
+   live-order에 업체 칸(shop_id)이 있는 **새 표를 만들면 반드시 RLS + `(select my_shop())` 규칙** → `hub_audit()` 이 ok 여야 해요. 실제 계정 섞임 시험은 README 「셀러헬퍼식」 참고.
+   기존 업체(업체마다 서버)의 등록·PRO 전환·정지·무료/월정액은 `scripts/add_shop.py` 로만 (`app/s/*.json`). 공개 키(sb_publishable_)만 넣어요.
+5. 새 업체는 live-order 한 서버(셀러헬퍼식), 기존 3업체는 업체마다 따로(C안). 스키마는 **추가만** (칸 지우기·이름 바꾸기 금지) — 업체별 서버는 `sql/new-shop-setup-pro.sql`, live-order 업체 관리는 `sql/hub-setup.sql` 기준.
+   live-order 매일 백업(edge function `hub-backup`, 원본 `supabase/functions/hub-backup/`)이 새 표도 담도록 표 목록을 함께 고쳐요.
 5-1. 브랜드는 오더혜: 로고·by 오더혜·문의(https://pf.kakao.com/_xnwteX)는 `scripts/brand_ohye.py`가 틀마다 입혀요 (빌드 스크립트가 자동 호출). 「혜랑이」·예전 오픈카톡 주소를 새로 넣지 않아요.
 6. 작업할 때마다 앱 안 사용법(PRO `build_template.py` · basics `build_basics.py`)과 `README.md` 운영 사용법을 함께 고쳐요.
 7. 혜(운영자)는 개발자가 아니에요. 설명은 쉬운 한국어로, 결과는 "업체 화면이 어떻게 바뀌는지" 기준으로.
