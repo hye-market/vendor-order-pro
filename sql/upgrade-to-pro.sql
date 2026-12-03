@@ -5,7 +5,7 @@
 --  · 업체 Supabase → SQL Editor 에 통째로 붙여넣고 Run
 -- ═══════════════════════════════════════════════════════════════
 
--- 1) 주문·휴지통: 판매채널(channel), 출고 방법(ship: 0 택배 · 1 위탁 · 2 바로출고)
+-- 1) 주문·휴지통: 판매채널(channel), 출고 방법(ship: 0 택배 · 1 위탁 · 2 바로출고 · 3 보관)
 alter table public.orders add column if not exists channel text not null default '';
 alter table public.orders add column if not exists ship smallint not null default 0;
 alter table public.trash  add column if not exists channel text not null default '';

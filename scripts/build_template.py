@@ -101,6 +101,9 @@ rep('group: $("#cuGroup").checked', 'group: FEAT_GROUP ? $("#cuGroup").checked :
 rep_re(r'<button type="button" class="pmb gg\$\{gg \? " on" : ""\}" data-act="ggroup"(.*?)</button>',
        r'${FEAT_GROUP ? `<button type="button" class="pmb gg${gg ? " on" : ""}" data-act="ggroup"\1</button>` : ""}')
 rep('const gdue = (S.config.groupNames || []).filter(', 'const gdue = (FEAT_GROUP ? S.config.groupNames || [] : []).filter(')
+# ⚙ 설정의 「공구 문구」 탭도 숨김 (입력칸은 저장 코드가 쓰니까 숨겨서 남겨 둠)
+rep('    ${sec("공구 출고일 안내 문구", "공구 문구")}\n', '    ${FEAT_GROUP ? sec("공구 출고일 안내 문구", "공구 문구") : `<div hidden>`}\n')
+rep_re(r'(    <div class="tplpv"><label>미리보기 <select class="inp sm" id="pvGroup">[^\n]*</div>\n)', r'\1    ${FEAT_GROUP ? "" : "</div>"}\n')
 
 # ───────── 5) 혜마켓 문구 정리 ─────────
 rep('CFG.title || "혜마켓"', 'CFG.title || "라이브"', count=h.count('CFG.title || "혜마켓"'))
@@ -235,7 +238,7 @@ rep('      <button class="btn" id="bHelp"',
     f'      <a class="btn ask always" id="bAsk" href="{SUPPORT_URL}" target="_blank" rel="noopener" title="혜랑이에게 문의하기 (오픈카톡)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.4.3.7.6.5l4.3-2.8c.5.1 1 .1 1.4.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg><span class="lbl">혜랑이 문의</span></a>\n'
     '      <button class="btn" id="bHelp"')
 rep('    ["모든 기기 공통", "한 번 로그인하면 계속 로그인돼 있어요.',
-    '    ["혜랑이 문의", "위쪽 노란 「혜랑이 문의」를 누르면 혜랑이 오픈카톡방이 열려요. 쓰다가 궁금한 점이나 오류가 있으면 편하게 물어봐요."],\n'
+    '    ["혜랑이 문의", "위쪽 노란 「혜랑이 문의」를 누르면 혜랑이 오픈카톡방이 열려요. 쓰다가 궁금한 점이나 오류가 있으면 편하게 물어봐요. 화면 맨 아래 「오더 PRO 1.1」 같은 버전 번호를 함께 알려 주면 더 빨리 도와드려요."],\n'
     '    ["모든 기기 공통", "한 번 로그인하면 계속 로그인돼 있어요.')
 
 # ───────── 9) 가계부 버튼 (같은 로그인으로 바로 열림) ─────────
@@ -246,6 +249,14 @@ rep('      <button class="btn" id="bTheme"',
     '      <button class="btn" id="bTheme"')
 rep('.hbtns .btn.ask{width:auto;padding:0 10px}\n', '.hbtns .btn.ask{width:auto;padding:0 10px}\n.hbtns a.btn{text-decoration:none}\n#bLedger{width:auto;padding:0 10px;color:var(--text)}\n')
 
+# ───────── 판매본 표시 + 새 버전 알림용 빌드 번호 ─────────
+import datetime as _dt
+VERSION = "1.1"
+stamp = _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=9))).strftime("%y%m%d%H%M")
+rep_re(r'<meta name="app-build" content="[^"]*">', f'<meta name="app-build" content="{stamp}">\n<meta name="app-version" content="PRO {VERSION}">')
+rep('<footer class="pvfoot"><span class="madeby">by 혜랑이</span>',
+    f'<footer class="pvfoot"><span class="madeby">by 혜랑이</span><span class="muted" style="display:block;font-size:11px;margin-bottom:4px">오더 PRO {VERSION} · {stamp}</span>')
+
 # ───────── 마지막 점검 ─────────
 left = [m for m in re.findall(r"[^\n]{0,40}혜마켓[^\n]{0,40}", h)]
 if left:
@@ -253,5 +264,7 @@ if left:
 for bad in ["pderfthftwkemhyxwrzx", "sb_publishable_fhfb", "hye-market.github.io/live"]:
     if bad in h:
         sys.exit(f"[실패] 혜마켓 서버 정보가 남아 있어요: {bad}")
+if re.search(r"체험|demo-vendor", h):
+    sys.exit("[실패] 판매본에 체험(데모) 흔적이 있어요")
 open(dst, "w", encoding="utf-8").write(h)
 print("완료:", dst, len(h.encode()), "bytes")

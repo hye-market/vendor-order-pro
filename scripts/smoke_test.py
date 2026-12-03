@@ -161,6 +161,9 @@ with sync_playwright() as p:
         check(f"[{label}] 묶음 줄에 공구 버튼 없음", page.locator("[data-act=ggroup]").count() == 0)
         check(f"[{label}] 킵 버튼 있음", page.locator("[data-act=gkeep], [data-act=keep]").count() > 0 or "킵" in body)
         check(f"[{label}] 공구 고객 칸 없음", page.locator(".fl-group").count() == 0)
+        check(f"[{label}] 출고 필터에 📦 보관 있음", page.locator("#payFilter option[value=hold]").count() == 1)
+        check(f"[{label}] 하단 버전 「오더 PRO」 표시", "오더 PRO" in page.locator("footer.pvfoot").inner_text())
+        check(f"[{label}] 체험(데모) 문구 없음", "체험" not in page.inner_text("body"))
         # 사용법
         page.click("#bHelp"); page.wait_for_timeout(300)
         txt = ""
@@ -168,11 +171,18 @@ with sync_playwright() as p:
             tab.click(); page.wait_for_timeout(80); txt += page.inner_text(".modal")
         check(f"[{label}] 사용법에 공구·혜마켓·세무 없음", not re.search("공구|혜마켓|러버블|판매허브|세무", txt), re.findall(".{0,20}(?:공구|혜마켓|러버블|판매허브|세무).{0,20}", txt)[:3])
         check(f"[{label}] 사용법에 비밀번호 안내", "8자 이상" in txt)
+        check(f"[{label}] 사용법에 보관 출고·버전 안내", "보관" in txt and "버전 번호" in txt)
         page.keyboard.press("Escape"); page.locator("#mOk").first.click() if page.locator("#mOk").count() else None; page.wait_for_timeout(200)
         if label == "PC":
             # 고객 창: 공구 체크 없음
             page.locator("[data-act=cust]").first.click(); page.wait_for_timeout(300)
             check("고객 창에 공구 체크 없음", page.locator("#cuGroup").count() == 0 and page.locator("#cuKeep").count() == 1)
+            page.locator("#mCancel, #mOk").first.click(); page.wait_for_timeout(200)
+            # ⚙ 설정: 「공구 문구」 탭 없음, 「킵 기한 문구」 미리보기 있음
+            page.click("#bSettings"); page.wait_for_timeout(400)
+            nav = page.inner_text(".setnav") if page.locator(".setnav").count() else ""
+            check("설정에 공구 문구 탭 없음·킵 문구 있음", "공구" not in nav and "킵 기한 문구" in nav, nav)
+            check("설정 공구 입력칸은 숨김", page.locator("#sTplGroup").count() == 1 and not page.is_visible("#sTplGroup"))
             page.locator("#mCancel, #mOk").first.click(); page.wait_for_timeout(200)
             # 택배센터
             page.evaluate("document.querySelector('#bParcel').classList.remove('hide')"); page.click("#bParcel"); page.wait_for_timeout(600)

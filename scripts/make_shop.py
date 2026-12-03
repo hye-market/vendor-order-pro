@@ -25,4 +25,21 @@ for f in ("index.html", "ledger.html", "privacy.html"):
     if "__" in re.sub(r"__proto__|__esModule", "", s) and re.search(r"__[A-Z_]+__", s):
         sys.exit(f"{f}: 바꾸지 못한 자리표시가 남았어요: {re.findall(r'__[A-Z_]+__', s)[:3]}")
     open(os.path.join(out, f), "w", encoding="utf-8").write(s)
-print(f"완료: {out}/index.html, ledger.html, privacy.html ({name})")
+# 수파베이스 무료 플랜 7일 정지 방지 (3일마다 DB 깨우기) — 업체 저장소에 그대로 올려요
+wf = os.path.join(out, ".github", "workflows"); os.makedirs(wf, exist_ok=True)
+open(os.path.join(wf, "keepalive.yml"), "w", encoding="utf-8").write(f"""# 수파베이스 무료 플랜 7일 정지 방지: 3일마다 DB에 짧은 신호를 보냅니다.
+name: keepalive
+on:
+  schedule:
+    - cron: "17 3 */3 * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ping supabase
+        run: |
+          curl -fsS "https://{ref}.supabase.co/rest/v1/shops?select=id&limit=1" \\
+            -H "apikey: {key}" -o /dev/null -w "%{{http_code}}\\n"
+""")
+print(f"완료: {out}/index.html, ledger.html, privacy.html, .github/workflows/keepalive.yml ({name})")
