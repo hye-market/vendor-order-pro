@@ -59,3 +59,10 @@ python3 scripts/smoke_test.py /tmp/shoptest <npm 자료 폴더>
 - https://hye-market.github.io/vendor-order-pro/demo/ — 혜마켓 live-order 서버의 `demo` 업체 칸 (혜마켓 데이터와 분리)
 - `make_shop.py 체험상점 pderfthftwkemhyxwrzx <키> demo --auth-key=demo-vendor-pro-auth` 로 만듦 (같은 주소의 혜마켓 오더 로그인과 섞이지 않게)
 - live-order에는 혜마켓 가계부 연동(ledger_archive)이 따로 있어서, 체험상점 가계부는 `vendor_ledger_for_demo` 마이그레이션으로 표·함수만 따로 추가함 (sql/ledger-addon.sql 을 live-order에 실행하지 말 것)
+
+## 체험상점 basics (demo-basics/)
+- https://hye-market.github.io/vendor-order-pro/demo-basics/ — 지금 3업체(토마토·찌누네·러브유어룩)가 쓰는 **기본(basics) 오더** 그대로, 업체명만 「체험상점」
+- 소스: `hye-market/loveyourlook-order` index.html·privacy.html에서 업체명·서버 주소·공개 키만 바꿈 + 로그인 보관 이름 `demo-vendor-basic-auth` (같은 주소의 혜마켓 오더·PRO 체험상점 로그인과 섞이지 않게)
+- 서버: live-order 프로젝트의 `basic` 업체 칸 (아이디 `basic` = basic@liveorder.local). 혜마켓·PRO 체험상점(`demo`) 데이터와 분리
+- 예시 데이터: PRO 체험상점 주문 73건·원가 8·고객 3·메모를 복사 (혜 시험 주문 노노·나나 제외)
+- 필요 없어지면 `basic` 계정·shop 삭제
