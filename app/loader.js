@@ -1,0 +1,136 @@
+/* 혜마켓오더 — 앱 하나, 업체는 코드로 (C안: 화면은 하나, 데이터베이스는 업체마다 따로)
+ *
+ * 주소: …/vendor-order-pro/app/?s=업체코드
+ *  1) 업체 코드 → ./s/<코드>.json (업체명·서버 주소·공개 키·basics/pro·정지 여부)
+ *  2) 판에 맞는 틀(../template/ 또는 ../template-basics/)을 받아 자리표시만 바꿔서 그대로 띄워요
+ *  → 틀을 고치면 모든 업체에 바로 반영, 업체 추가·PRO 전환·정지는 json 한 줄
+ *
+ * 빠르게: 지난번 업체 정보를 기억해 두었다가 업체 정보와 화면 틀을 동시에 받아요.
+ * 이 파일은 전역 이름을 하나도 만들지 않아요 (틀 안의 변수와 겹치지 않게).
+ */
+(function () {
+  "use strict";
+  var PAGE = (document.currentScript && document.currentScript.getAttribute("data-page")) || "main";
+  var KEY = "hm-shop", DATA = "hm-shop-data:";
+  var KAKAO = "https://open.kakao.com/o/sGXX5AWi";
+  var TPL = {
+    pro:    { main: "../template/index.html",        ledger: "../template/ledger.html", privacy: "../template/privacy.html" },
+    basics: { main: "../template-basics/index.html", ledger: null,                      privacy: "../template-basics/privacy.html" }
+  };
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function all(s, a, b) { return s.split(a).join(b); }   // $ 같은 특수문자도 그대로
+  var CODE_RE = /^[a-z0-9][a-z0-9-]{1,29}$/;
+
+  function valid(d) {
+    return d && typeof d === "object"
+      && typeof d.name === "string" && d.name.length > 0 && d.name.length <= 30 && !/[<>"&`$\\]/.test(d.name)
+      && /^[a-z0-9]{20}$/.test(d.ref || "")
+      && /^(sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9._-]+)$/.test(d.key || "")
+      && (d.edition === "pro" || d.edition === "basics")
+      && (d.authKey == null || /^[A-Za-z0-9_-]{3,80}$/.test(d.authKey));
+  }
+
+  /* ── 화면: 업체 코드 넣기 · 안내 ── */
+  function screen(inner) {
+    document.title = "혜마켓오더";
+    document.body.innerHTML = '<main class="hm">' + inner + '<p class="hm-foot">by 혜랑이 · <a href="' + KAKAO + '" target="_blank" rel="noopener">문의</a> · <a href="../sales/">안내</a></p></main>';
+  }
+  function askCode(msg, prefill) {
+    screen('<div class="hm-card"><div class="hm-logo">혜마켓<b>오더</b></div>'
+      + '<p class="hm-sub">혜랑이에게 받은 <b>업체 코드</b>를 넣어 주세요.<br>한 번 넣으면 이 기기가 기억해요.</p>'
+      + '<form id="hmForm"><input id="hmCode" class="hm-in" placeholder="업체 코드 (예: tomato)" autocapitalize="none" autocomplete="off" spellcheck="false" inputmode="url" value="' + esc(prefill || "") + '">'
+      + '<button class="hm-btn" type="submit">들어가기</button></form>'
+      + (msg ? '<p class="hm-err">' + esc(msg) + '</p>' : "")
+      + '<a class="hm-ask" href="' + KAKAO + '" target="_blank" rel="noopener">💬 코드를 모르면 혜랑이 문의</a></div>');
+    var f = document.getElementById("hmForm"), i = document.getElementById("hmCode");
+    i.focus();
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var c = i.value.trim().toLowerCase();
+      if (!CODE_RE.test(c)) { askCode("업체 코드는 영문 소문자·숫자로 2~30자예요.", c); return; }
+      location.replace(location.pathname + "?s=" + encodeURIComponent(c) + location.hash);
+    };
+  }
+  function note(title, body, withSwitch) {
+    screen('<div class="hm-card"><div class="hm-logo">혜마켓<b>오더</b></div><h1 class="hm-h">' + title + '</h1><p class="hm-sub">' + body + '</p>'
+      + '<a class="hm-btn" href="' + KAKAO + '" target="_blank" rel="noopener">💬 혜랑이 문의</a>'
+      + (withSwitch ? '<a class="hm-link" href="./?reset=1">다른 업체 코드로 들어가기</a>' : "") + '</div>');
+  }
+
+  /* ── 업체 정보 · 틀 받기 ── */
+  function getJSON(url) {
+    return fetch(url, { cache: "no-cache" }).then(function (r) {
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+  function getText(url) {
+    return fetch(url, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); });
+  }
+  function tplFor(d) { return TPL[d.edition][PAGE]; }
+
+  function fill(html, d, code, tplUrl) {
+    var authKey = d.authKey || ("sb-" + d.ref + "-auth-token");   // Supabase 기본값과 같음 → 예전 주소의 로그인 그대로
+    html = all(html, "__SHOP_NAME__", d.name);
+    html = all(html, "__SUPABASE_REF__", d.ref);
+    html = all(html, "__SUPABASE_KEY__", d.key);
+    html = all(html, "__AUTH_KEY__", authKey);
+    if (/__[A-Z_]+__/.test(html.replace(/__proto__|__esModule/g, ""))) throw new Error("틀에 바꾸지 못한 자리가 있어요");
+    if (PAGE === "main") {
+      // 🔄 새 버전 확인: 이 앱 주소 대신 실제 화면 틀을 비교 · 새로고침해도 업체 코드 유지
+      html = all(html, 'fetch(location.pathname + "?ver=" + Date.now()', 'fetch(' + JSON.stringify(new URL(tplUrl, location.href).pathname) + ' + "?ver=" + Date.now()');
+      html = all(html, 'location.replace(location.pathname + "?v=" + m[1] + location.hash)', 'location.replace(location.pathname + "?s=' + code + '&v=" + m[1] + location.hash)');
+      // 로그인 화면 아래 「업체 코드 바꾸기」
+      var sw = '<script>(function(){function a(){var f=document.getElementById("lgForm");if(!f||document.getElementById("hmSwitch"))return;'
+        + 'var l=document.createElement("a");l.id="hmSwitch";l.href="./?reset=1";l.textContent="업체 코드 바꾸기 (지금: ' + code + ')";'
+        + 'l.style.cssText="display:block;text-align:center;margin-top:12px;font-size:12.5px;color:inherit;opacity:.6;text-decoration:underline";f.appendChild(l);}'
+        + 'a();document.addEventListener("DOMContentLoaded",a);})();<\/script>';
+      var at = html.lastIndexOf("</body>");
+      html = at > -1 ? html.slice(0, at) + sw + html.slice(at) : html + sw;
+    }
+    return html;
+  }
+
+  function show(html) { document.open(); document.write(html); document.close(); }
+
+  /* ── 시작 ── */
+  var qs = new URLSearchParams(location.search);
+  if (qs.has("reset")) { lsDel(KEY); if (PAGE === "main") { askCode(""); return; } }
+  var code = (qs.get("s") || lsGet(KEY) || "").trim().toLowerCase();
+  if (!code) { if (PAGE === "main") askCode(""); else location.replace("./"); return; }
+  if (!CODE_RE.test(code)) { askCode("업체 코드 모양이 맞지 않아요.", code); return; }
+
+  // 주소에 업체 코드를 남겨 둬요 (폰 「홈 화면에 추가」 아이콘도 우리 가게로 바로 열리게)
+  if (qs.get("s") !== code && PAGE === "main") {
+    try { history.replaceState(null, "", location.pathname + "?s=" + encodeURIComponent(code) + location.hash); } catch (e) {}
+  }
+
+  var cached = null;
+  try { cached = JSON.parse(lsGet(DATA + code) || "null"); } catch (e) {}
+  if (!valid(cached)) cached = null;
+  var early = cached && tplFor(cached) ? getText(tplFor(cached)).catch(function () { return null; }) : null;   // 동시에 받기
+
+  getJSON("./s/" + code + ".json").then(function (d) {
+    if (d === null) { lsDel(KEY); lsDel(DATA + code); askCode("「" + code + "」 업체 코드가 없어요. 다시 확인해 주세요.", code); return; }
+    if (!valid(d)) throw new Error("업체 정보 형식이 맞지 않아요");
+    lsSet(KEY, code); lsSet(DATA + code, JSON.stringify(d));
+    if (d.paused) { note("잠시 멈춰 있어요", esc(d.name) + " 오더는 지금 이용이 멈춰 있어요.<br>이용료 확인이나 다시 열기는 혜랑이에게 문의해 주세요. 그동안 넣은 주문·고객 데이터는 그대로 보관돼요.", true); return; }
+    var tpl = tplFor(d);
+    if (!tpl) { note("PRO 기능이에요", "가계부는 오더 PRO에서 쓸 수 있어요.<br>업그레이드는 혜랑이에게 문의해 주세요.", false); return; }
+    var p = (early && cached.edition === d.edition) ? early.then(function (t) { return t || getText(tpl); }) : getText(tpl);
+    return p.then(function (html) { show(fill(html, d, code, tpl)); });
+  }).catch(function (e) {
+    // 인터넷이 잠깐 끊겨도 지난번 업체 정보로 열어 봐요
+    if (cached && early) {
+      early.then(function (t) { if (t) show(fill(t, cached, code, tplFor(cached))); else throw e; })
+        .catch(function () { note("연결이 안 돼요", "인터넷 연결을 확인하고 새로고침해 주세요.<br><small>" + esc(e.message || e) + "</small>", true); });
+      return;
+    }
+    note("연결이 안 돼요", "인터넷 연결을 확인하고 새로고침해 주세요.<br><small>" + esc(e.message || e) + "</small>", true);
+  });
+})();

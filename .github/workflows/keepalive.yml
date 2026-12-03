@@ -1,0 +1,19 @@
+# 수파베이스 무료 플랜 7일 정지 방지: 3일마다 app/s/ 에 등록된 모든 업체 서버에 짧은 신호를 보냅니다.
+# 업체를 등록(scripts/add_shop.py)하면 자동으로 포함돼요. 정지(paused)한 업체도 데이터 보관을 위해 계속 깨워요.
+name: keepalive-all
+on:
+  schedule:
+    - cron: "41 2 */3 * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ping every shop
+        run: |
+          for f in app/s/*.json; do
+            ref=$(jq -r .ref "$f"); key=$(jq -r .key "$f")
+            code=$(curl -s -o /dev/null -w "%{http_code}" "https://$ref.supabase.co/rest/v1/shops?select=id&limit=1" -H "apikey: $key" || echo ERR)
+            echo "$(basename "$f" .json) $ref → $code"
+          done | sort -u -k2,2

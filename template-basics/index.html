@@ -1338,6 +1338,7 @@ const HELP = [
     ["모든 기기 공통", "아이디·비밀번호로 한 번 로그인하면 계속 로그인돼 있어요. 폰에서는 공유 버튼 → 「홈 화면에 추가」를 하면 앱처럼 바로 열려요."],
   ] },
   { id: "ask", tab: "문의·PRO", steps: [
+    ["앱 주소·업체 코드", "모든 업체가 같은 앱 주소(hye-market.github.io/vendor-order-pro/app/)를 써요. 혜랑이가 보내 준 「?s=업체코드」가 붙은 주소로 열면 우리 가게로 바로 들어와요. 다른 기기에서는 처음 한 번 업체 코드를 넣으면 기억해요. 업체를 바꾸려면 로그인 화면 아래 「업체 코드 바꾸기」를 눌러요."],
     ["혜랑이 문의", "위쪽 노란 「혜랑이 문의」(폰은 「문의」)를 누르면 혜랑이 오픈카톡방이 열려요. 쓰다가 궁금한 점이나 오류가 있으면 편하게 물어봐요. 로그인 화면에도 같은 버튼이 있어요."],
     ["PRO 업그레이드", "위쪽 보라색 「PRO 업그레이드」(폰은 「PRO」)를 누르면 PRO에만 있는 기능 — 택배센터, 가계부, 킵·주의 고객, 할인/쿠폰, 택배비 자동, 출고 방법, 판매채널별 매출, TOP 10 — 을 한눈에 볼 수 있어요."],
     ["PRO 미리 써 보기", "안내 창의 「PRO 체험해 보기」를 누르면 PRO 체험상점이 새 창으로 열려요. 체험 아이디·비밀번호는 「혜랑이 문의」로 받아요."],
@@ -1359,7 +1360,7 @@ function openUpgrade() {
   modal({ title: "⭐ PRO로 업그레이드", okText: "닫기", cancelText: null,
     bodyHTML: `<p class="muted" style="margin:0 0 4px;font-size:13px;line-height:1.55">지금 쓰는 건 <b style="color:var(--text)">기본(basics) 오더</b>예요. <b style="color:var(--text)">오더 PRO</b>에는 아래 기능이 더 들어 있어요.</p>
       <div class="upgl">${PRO_FEATURES.map(([ic, t, d]) => `<div class="upgi"><div class="ic">${ic}</div><div><b>${t}</b><span>${d}</span></div></div>`).join("")}</div>
-      <div class="upgnote">✔ 바꿔도 지금까지 넣은 주문·고객·원가·누적 합계와 아이디·비밀번호는 그대로예요.<br>✔ PRO 체험 아이디·비밀번호는 「혜랑이 문의」로 받아요.</div>
+      <div class="upgnote">✔ 바꿔도 지금까지 넣은 주문·고객·원가·누적 합계와 아이디·비밀번호는 그대로예요.<br>✔ PRO 체험 아이디·비밀번호는 「혜랑이 문의」로 받아요.<br>✔ PRO 이용료: 설치 5,000원 · 월 10,000원 (「업그레이드 문의」로 신청 시)</div>
       <div class="upgbtns"><a class="btn upg always" href="${PRO_DEMO_URL}" target="_blank" rel="noopener">⭐ PRO 체험해 보기</a><a class="btn ask always" href="${KAKAO_URL}" target="_blank" rel="noopener">💬 업그레이드 문의</a></div>`,
     onMount: (r) => { r.querySelector(".modal").style.maxWidth = "520px"; } });
 }

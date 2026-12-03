@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""혜마켓오더 앱(app/) 시험 — 업체 코드로 basics·PRO 연결 (가짜 Supabase + npm 자료)
+사용: python3 smoke_test_app.py <npm 자료 폴더> [크롬 경로]
+저장소 전체를 https://hm.test/vendor-order-pro/ 로 띄우고 app/s/*.json 의 실제 등록 정보를 그대로 써요.
+"""
+import json, os, re, sys, time, uuid
+from urllib.parse import urlparse, parse_qs
+from playwright.sync_api import sync_playwright
+
+ASSETS = sys.argv[1]
+CHROME = sys.argv[2] if len(sys.argv) > 2 else None
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+BASE = "https://hm.test/vendor-order-pro/"
+APP = BASE + "app/"
+UID = str(uuid.uuid4())
+USER = {"id": UID, "email": "boss@liveorder.local", "user_metadata": {"pw_ok": True}, "aud": "authenticated", "role": "authenticated"}
+DB = {}          # (ref, 표) → 행
+REQ = []         # 요청 기록
+ERRS = []
+OK, FAIL = [], []
+SHOPS = {os.path.basename(f)[:-5]: json.load(open(os.path.join(ROOT, "app", "s", f), encoding="utf-8"))
+         for f in os.listdir(os.path.join(ROOT, "app", "s")) if f.endswith(".json")}
+EXTRA = {"paused-test": dict(SHOPS["tomato"], name="정지시험", paused=True)}
+
+
+def check(name, cond):
+    (OK if cond else FAIL).append(name); print(("  ✔ " if cond else "  ✘ ") + name)
+
+
+def jf(route, body, status=200):
+    route.fulfill(status=status, headers={"content-type": "application/json", "access-control-allow-origin": "*",
+                  "access-control-allow-headers": "*", "access-control-allow-methods": "*",
+                  "access-control-expose-headers": "content-range"}, body=json.dumps(body))
+
+
+def supa(route, req, ref):
+    u = urlparse(req.url); path = u.path; qs = parse_qs(u.query); m = req.method
+    if m == "OPTIONS": return jf(route, {})
+    REQ.append(f"{ref} {m} {path}")
+    if path.startswith("/auth/v1/token"):
+        pw = json.loads(req.post_data or "{}").get("password")
+        if pw in ("goodpass1", "lo-1234-pin"):
+            return jf(route, {"access_token": "tok", "token_type": "bearer", "expires_in": 3600, "expires_at": int(time.time()) + 3600, "refresh_token": "r", "user": USER})
+        return jf(route, {"error": "invalid_grant", "msg": "Invalid login credentials", "code": "invalid_credentials"}, 400)
+    if path.startswith("/auth/v1/user"): return jf(route, USER)
+    if path.startswith("/auth/v1/logout"): return route.fulfill(status=204, headers={"access-control-allow-origin": "*"})
+    if path.startswith("/rest/v1/rpc/"):
+        fn = path.rsplit("/", 1)[1]
+        if fn == "storage_usage": return jf(route, {"db_bytes": 9_000_000, "orders": 0, "trash": 0})
+        return jf(route, [] if fn not in ("my_shop", "my_role") else "shop1")
+    t = path.split("/rest/v1/")[1]
+    rows = DB.setdefault((ref, t), [{"user_id": UID, "shop_id": "shop1", "role": "owner", "login_id": "boss"}] if t == "members" else [])
+    single = "vnd.pgrst.object" in (req.headers.get("accept") or "")
+    if m in ("GET", "HEAD"):
+        out = [r for r in rows if all(str(r.get(k)) == v[0].split(".", 1)[1] for k, v in qs.items() if v[0].startswith("eq.") and k in r)]
+        if single: return jf(route, out[0]) if out else jf(route, {"code": "PGRST116"}, 406)
+        return jf(route, out)
+    if m == "POST":
+        b = json.loads(req.post_data or "[]"); b = b if isinstance(b, list) else [b]
+        for r in b: r.setdefault("id", str(uuid.uuid4())); rows.append(r)
+        return jf(route, b[0] if single else b, 201)
+    if m == "PATCH": return jf(route, rows)
+    return jf(route, [])
+
+
+def static(route, f, ctype):
+    route.fulfill(status=200, headers={"content-type": ctype, "access-control-allow-origin": "*", "cache-control": "no-cache"}, body=open(f, "rb").read())
+
+
+def handler(route, req):
+    url = req.url; u = urlparse(url)
+    m = re.match(r"https://([a-z0-9]{20})\.supabase\.co", url)
+    if m: return supa(route, req, m.group(1))
+    if url.startswith(BASE):
+        REQ.append("GET " + u.path)
+        p = u.path[len("/vendor-order-pro/"):] or "index.html"
+        if p.endswith("/"): p += "index.html"
+        code = re.fullmatch(r"app/s/([a-z0-9-]+)\.json", p)
+        if code and code.group(1) in EXTRA: return jf(route, EXTRA[code.group(1)])
+        f = os.path.join(ROOT, p)
+        if not os.path.isfile(f): return route.fulfill(status=404, body="not found")
+        ct = "application/json" if f.endswith(".json") else "application/javascript" if f.endswith(".js") else "text/html; charset=utf-8"
+        return static(route, f, ct)
+    if "supabase-js@2.119.2/dist/umd/supabase.js" in url:
+        return static(route, f"{ASSETS}/supabase-supabase-js-2.119.2/package/dist/umd/supabase.js", "application/javascript")
+    if "xlsx/0.18.5/xlsx.full.min.js" in url:
+        return static(route, f"{ASSETS}/xlsx-0.18.5/package/dist/xlsx.full.min.js", "application/javascript")
+    if "pretendard@1.3.9/dist/web/variable/" in url:
+        f = f"{ASSETS}/pretendard/package/dist/web/variable/" + url.split("/dist/web/variable/")[1]
+        return static(route, f, "text/css" if f.endswith(".css") else "font/woff2")
+    return route.fulfill(status=200, headers={"content-type": "text/css"}, body="")
+
+
+def page(ctx):
+    pg = ctx.new_page()
+    pg.on("pageerror", lambda e: ERRS.append(str(e)))
+    pg.on("console", lambda m: m.type == "error" and ERRS.append(m.text))
+    return pg
+
+
+def login(pg):
+    pg.wait_for_selector("#lgForm", state="visible", timeout=15000)
+    pg.fill("#lgId", "boss"); pg.fill("#lgPw", "goodpass1"); pg.click("#lgBtn")
+
+
+T = SHOPS["tomato"]; D = SHOPS["demo"]
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=CHROME) if CHROME else p.chromium.launch()
+    ctx = b.new_context(viewport={"width": 1280, "height": 900}); ctx.route("**/*", handler)
+
+    print("[업체 코드 넣기]")
+    pg = page(ctx); pg.goto(APP); pg.wait_for_selector("#hmCode")
+    check("코드 없으면 업체 코드 화면", pg.title() == "혜마켓오더")
+    pg.fill("#hmCode", "NO SUCH"); pg.click(".hm-btn"); pg.wait_for_timeout(200)
+    check("모양이 틀린 코드 거절", "영문 소문자" in pg.inner_text(".hm-err"))
+    pg.fill("#hmCode", "nosuchshop"); pg.click(".hm-btn"); pg.wait_for_selector(".hm-err")
+    check("없는 코드 안내", "없어요" in pg.inner_text(".hm-err"))
+    pg.fill("#hmCode", "Tomato "); pg.click(".hm-btn")
+
+    print("[basics 업체: tomato]")
+    pg.wait_for_selector("#lgForm", state="visible", timeout=15000)
+    check("basics 화면·업체명", "토마토" in pg.title())
+    check("주소에 ?s=tomato", pg.url.endswith("/app/?s=tomato"))
+    check("「업체 코드 바꾸기」(지금: tomato)", "tomato" in (pg.text_content("#hmSwitch") or ""))
+    check("CSP가 업체 서버만 허용", T["ref"] in (pg.get_attribute('meta[http-equiv="Content-Security-Policy"]', "content") or ""))
+    login(pg); pg.wait_for_selector("#fName", state="visible", timeout=15000)
+    pg.fill("#fName", "김손님"); pg.fill("#fProd", "니트"); pg.fill("#fPrice", "15000"); pg.click("#fSubmit"); pg.wait_for_timeout(800)
+    check("주문이 토마토 서버에 저장", any(r.get("customer_name") == "김손님" for r in DB.get((T["ref"], "orders"), [])))
+    check("다른 업체 서버로는 요청 없음", not any(x.split()[0] not in (T["ref"],) and "/rest/" in x for x in REQ if re.match(r"[a-z0-9]{20} ", x)))
+    check("로그인 보관 이름 = 예전 주소와 같음", pg.evaluate(f"!!localStorage.getItem('sb-{T['ref']}-auth-token')"))
+    check("PRO 안내 창에 가격", (pg.click("#bUpg"), pg.wait_for_timeout(300), "월 10,000원" in pg.inner_text(".modal"))[2])
+    pg.keyboard.press("Escape")
+    pg2 = page(ctx); pg2.goto(APP + "ledger.html"); pg2.wait_for_selector(".hm-h")
+    check("basics 가계부 → 「PRO 기능」 안내", "PRO" in pg2.inner_text(".hm-h")); pg2.close()
+    pg2 = page(ctx); pg2.goto(APP + "privacy.html"); pg2.wait_for_load_state("networkidle")
+    check("개인정보 안내 = 토마토", "토마토" in pg2.inner_text("body")); pg2.close()
+    pg.reload(); pg.wait_for_selector("#fName", state="visible", timeout=15000)
+    check("새로고침해도 로그인·업체 유지", "토마토" in pg.title())
+
+    print("[PRO 업체: demo]")
+    pg.goto(APP + "?s=demo"); login(pg)
+    pg.wait_for_selector("#app:not(.hide)", timeout=20000); pg.wait_for_timeout(800)
+    check("PRO 화면·업체명", "체험상점" in pg.title() and "PRO" in pg.title())
+    check("PRO 가계부 버튼", pg.is_visible("#bLedger"))
+    check("PRO 로그인 보관 이름(체험 전용)", pg.evaluate("!!localStorage.getItem('demo-vendor-pro-auth')"))
+    pg2 = page(ctx); pg2.goto(APP + "ledger.html"); pg2.wait_for_timeout(2500)
+    check("가계부가 같은 로그인으로 열림", "가계부" in pg2.title() and "체험상점" in pg2.title() and not pg2.is_visible("#hmCode")); pg2.close()
+    n = len(REQ); pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); pg.wait_for_timeout(9500)
+    check("새 버전 확인 = 실제 PRO 틀과 비교", any("/vendor-order-pro/template/index.html" in x for x in REQ[n - 50:]))
+    check("PRO 사용법에 「앱 주소·업체 코드」", "앱 주소·업체 코드" in pg.content())
+
+    print("[정지 · 업체 바꾸기]")
+    pg.goto(APP + "?s=paused-test"); pg.wait_for_selector(".hm-h")
+    check("정지 업체 → 「잠시 멈춰 있어요」", "멈춰" in pg.inner_text(".hm-h"))
+    pg.click(".hm-link"); pg.wait_for_selector("#hmCode")
+    check("업체 코드 바꾸기 → 코드 화면", pg.is_visible("#hmCode"))
+    ctx.close()
+
+    print("[폰]")
+    ctx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True); ctx.route("**/*", handler)
+    pg = page(ctx); pg.goto(APP); pg.wait_for_selector("#hmCode")
+    check("폰 코드 화면 가로 넘침 없음", pg.evaluate("document.documentElement.scrollWidth") <= 391)
+    pg.goto(APP + "?s=jjinune"); login(pg); pg.wait_for_selector("#fName", state="visible", timeout=15000)
+    check("폰 basics(찌누네) 열림", "찌누네" in pg.title() and pg.evaluate("document.documentElement.scrollWidth") <= 391)
+    ctx.close(); b.close()
+
+errs = [e for e in ERRS if "status of 400" not in e and "/realtime/v1/websocket" not in e and "favicon" not in e and "status of 404" not in e]
+check("콘솔 오류 없음", not errs)
+for e in errs[:6]: print("    오류:", e[:220])
+print(f"\n결과: 통과 {len(OK)} · 실패 {len(FAIL)}")
+sys.exit(1 if FAIL else 0)
