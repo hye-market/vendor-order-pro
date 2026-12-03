@@ -1,0 +1,50 @@
+# 타업체 오더 PRO 틀
+
+혜마켓 **오더 PRO**(`hye-market/order`)를 바탕으로 만든, 다른 업체용 오더 앱의 기본 틀입니다.
+업체마다 이 틀에 **업체명·Supabase 주소·공개 키**만 넣어서 씁니다. (화면 코드는 하나, 데이터베이스는 업체별로 따로)
+
+- 기준 소스: `hye-market/order` 커밋 `dee01e5` (킵 보관 기한·보관 없음 일괄 정리 포함)
+- 앱 이름: `「업체명」 오더 PRO`, 하단 서명 `by 혜랑이`
+
+## 오더 PRO에서 바꾼 것
+
+| 구분 | 내용 |
+|---|---|
+| 뺀 기능 | 공구 고객 (칸·버튼·필터·고객 창 체크·출고 알림·사용법) — 코드 안 `FEAT_GROUP = false` |
+| 끊은 연동 | 가계부·세무 메뉴와 혜마켓 가계부 자동 전송 (업체 매출이 혜마켓 장부로 가지 않게) |
+| 보안 | CSP·SRI(외부 파일 3개 고정)·클릭재킹 차단·referrer 숨김, 로그인 5번 틀리면 잠금, 4자리 PIN 지원(`lo-<PIN>-pin`), 🔑 비밀번호 변경·8자 안내 띠 |
+| 그대로 | 자동 로그아웃 **없음**, 택배센터(LoIS 엑셀·송장·주소록), 킵 기한, 거파·주의 고객, 할인/쿠폰, 택배비 자동, 출고 방법(택배·위탁·바로출고), 판매채널, TOP 10 |
+| 문구 | 혜마켓·러버블 문구 → 업체명/「예전 프로그램」, 개인정보 링크는 업체 자기 `privacy.html` |
+
+## 파일
+
+```
+template/index.html      틀 (자리표시 __SHOP_NAME__ · __SUPABASE_REF__ · __SUPABASE_KEY__)
+template/privacy.html    업체 개인정보 처리 안내 틀
+sql/new-shop-setup-pro.sql  새 업체 DB 설치 (테이블 11 · 정책 14 · 함수 7 · 실시간)
+sql/upgrade-to-pro.sql      기존 업체 DB(토마토·찌누네·러브유어룩) → PRO 구조로 (데이터 유지, 여러 번 실행해도 안전)
+scripts/build_template.py   오더 PRO index.html → 틀 다시 만들기 (PRO가 바뀌면 이걸로 다시 뽑음)
+scripts/make_shop.py        틀 → 업체 폴더 (index.html + privacy.html)
+scripts/smoke_test.py       가짜 서버로 화면 시험 (42개 항목)
+```
+
+## 새 업체 만들기
+
+1. 업체 이메일 Supabase 계정 → 서울 프로젝트 → **Authentication → Users → Add user** (사장 계정, 4자리면 `lo-1234-pin`)
+2. SQL Editor에 `sql/new-shop-setup-pro.sql` 붙여넣고 `SHOP_ID`·`SHOP_NAME`·`OWNER_EMAIL`만 바꿔 Run
+3. `python3 scripts/make_shop.py 업체명 <프로젝트ref> <sb_publishable_키> out/<업체ID>`
+4. 나온 `index.html`·`privacy.html`을 `hye-market/<업체ID>-order` 저장소에 올리고 GitHub Pages 켜기 (+ keepalive 워크플로)
+
+## 기존 3업체를 PRO로 바꿀 때 (혜 확인 후)
+
+1. 업체 Supabase SQL Editor에서 `sql/upgrade-to-pro.sql` 실행 (주문·고객 데이터는 그대로)
+2. `make_shop.py`로 만든 `index.html`·`privacy.html`로 교체
+
+## 오더 PRO가 바뀌었을 때 틀 다시 만들기
+
+```bash
+python3 scripts/build_template.py ../order/index.html template/index.html
+python3 scripts/make_shop.py 테스트상점 abcdefghijklmnopqrst sb_publishable_TEST /tmp/shoptest
+python3 scripts/smoke_test.py /tmp/shoptest <npm 자료 폴더>
+```
+`build_template.py`는 바꿀 자리를 정확히 찾지 못하면 멈추고 어느 부분인지 알려 줍니다.
