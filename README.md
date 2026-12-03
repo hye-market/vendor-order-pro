@@ -45,7 +45,7 @@ npm 자료 폴더: `npm pack @supabase/supabase-js@2.119.2 xlsx@0.18.5 pretendar
 
 혜마켓 **오더 PRO**(`hye-market/order`)를 바탕으로 만든 업체용 틀입니다.
 
-- 기준 소스: `hye-market/order` 커밋 `723ba59` (📦 보관 출고·「보관」 킵 안내 문구·보관 ○일째·기한 지남 알림 포함)
+- 기준 소스: `hye-market/order` 커밋 `bee6f6b` (📦 보관 출고·킵 안내·보관 ○일째 + 전문가형 주문 입력칸·연속 입력·단가 쉼표·빠른 금액·주문 리스트 정돈 포함)
 - **정식 판매본 PRO 1.1** — 체험 계정·예시 데이터·혜마켓 서버 정보 없이 (틀에 `체험`·`demo-vendor` 글자가 있으면 `build_template.py`가 멈춤)
 - 앱 이름: `「업체명」 오더 PRO`, 하단 서명 `by 혜랑이`
 - 사용법에 「앱 주소·업체 코드」 안내 (PRO는 `build_template.py`, basics는 `build_basics.py` 가 넣어요 — 틀을 다시 뽑아도 유지)

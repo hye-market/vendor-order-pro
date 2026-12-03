@@ -102,6 +102,8 @@ rep_re(r'<button type="button" class="pmb gg\$\{gg \? " on" : ""\}" data-act="gg
        r'${FEAT_GROUP ? `<button type="button" class="pmb gg${gg ? " on" : ""}" data-act="ggroup"\1</button>` : ""}')
 rep('const gdue = (S.config.groupNames || []).filter(', 'const gdue = (FEAT_GROUP ? S.config.groupNames || [] : []).filter(')
 # ⚙ 설정의 「공구 문구」 탭도 숨김 (입력칸은 저장 코드가 쓰니까 숨겨서 남겨 둠)
+# 사용법 「주문 리스트 보기」의 묶음 버튼 안내에서 공구 빼기
+rep('[고객: 킵|공구|거파]', '[고객: 킵|거파]')
 rep('    ${sec("공구 출고일 안내 문구", "공구 문구")}\n', '    ${FEAT_GROUP ? sec("공구 출고일 안내 문구", "공구 문구") : `<div hidden>`}\n')
 rep_re(r'(    <div class="tplpv"><label>미리보기 <select class="inp sm" id="pvGroup">[^\n]*</div>\n)', r'\1    ${FEAT_GROUP ? "" : "</div>"}\n')
 
