@@ -203,8 +203,8 @@ function renderOrd(){
   const ca=$("#ca");if(ca)ca.textContent="금액 복사 ("+fmt(grand())+"원)";
 }
 // 선택 항목 (체크로 고르기): 베이직 · 프로 · 추가(금액은 고객이 직접 입력)
-const PLANS=[["b","오더혜 베이직",4900],["p","오더혜 프로",9900]]; // 금액을 바꾸려면 여기서 고치세요
-let sel={b:0,p:0,e:0},xAmt=0;
+const PLANS=[["b","오더혜 베이직",4900,""],["p","오더혜 프로",9900,""],["s","오더혜 프로 설치비",5000,"(처음 1회)"]]; // 금액을 바꾸려면 여기서 고치세요
+let sel={b:0,p:0,s:0,e:0},xAmt=0;
 const build=()=>{cur.i=[];PLANS.forEach(([k,n,pr])=>{if(sel[k])cur.i.push({n,q:1,p:pr})});if(sel.e&&xAmt>0)cur.i.push({n:"추가",q:1,p:xAmt})};
 function sumUI(){
   const sub=total(cur.i);
@@ -212,7 +212,7 @@ function sumUI(){
 }
 function drawItems(){
   const row=(k,txt,sm)=>`<label class="chk opt"><input type="checkbox" data-k="${k}" ${sel[k]?"checked":""}><span>${txt}${sm?` <small>${sm}</small>`:""}</span></label>`;
-  $("#its").innerHTML=PLANS.map(([k,n,pr])=>row(k,`${n} <b>${fmt(pr)}원</b>`,"")).join("")+row("e","추가","(금액은 직접 입력해 주세요)")+(sel.e?`<input id="xa" inputmode="numeric" placeholder="추가 금액 입력 (원)" value="${xAmt||""}" maxlength="10" style="margin:0 0 8px">`:"");
+  $("#its").innerHTML=PLANS.map(([k,n,pr,nt])=>row(k,`${n} <b>${fmt(pr)}원</b>`,nt)).join("")+row("e","추가","(금액은 직접 입력해 주세요)")+(sel.e?`<input id="xa" inputmode="numeric" placeholder="추가 금액 입력 (원)" value="${xAmt||""}" maxlength="10" style="margin:0 0 8px">`:"");
   sumUI();
 }
 // 1단계: QR 스캔 후 나오는 선택·합계 화면
@@ -228,7 +228,7 @@ function calc(){
   $("#its").oninput=e=>{if(e.target.id!=="xa")return;xAmt=Math.min(parseInt(e.target.value.replace(/\D/g,""))||0,99999999);build();sumUI();saveCart()};
   $("#nx").onclick=()=>{build();saveCart();if(sel.e&&!(xAmt>0))return toast("추가 금액을 입력해 주세요");if(!cur.i.length)return toast("항목을 하나 이상 체크해 주세요");pay()};
   $("#sk").onclick=()=>{cur.i=[];pay()};
-  $("#rs").onclick=()=>{clearCart();sel={b:0,p:0,e:0};xAmt=0;cur.i=[];restored=false;calc()};
+  $("#rs").onclick=()=>{clearCart();sel={b:0,p:0,s:0,e:0};xAmt=0;cur.i=[];restored=false;calc()};
 }
 function maskAcc(){
   const d=cur.a.replace(/-/g,"");
@@ -238,7 +238,7 @@ function maskAcc(){
 }
 const ck=()=>"cart:"+cur.b+":"+cur.a.replace(/-/g,"");
 function saveCart(){try{localStorage.setItem(ck(),JSON.stringify({v:2,s:sel,x:xAmt}))}catch(e){}}
-function loadCart(){try{const c=JSON.parse(localStorage.getItem(ck())||"null");if(c&&c.v===2&&c.s){sel={b:c.s.b?1:0,p:c.s.p?1:0,e:c.s.e?1:0};xAmt=Math.max(0,parseInt(c.x)||0);build();return !!(sel.b||sel.p||(sel.e&&xAmt>0))}}catch(e){}return false}
+function loadCart(){try{const c=JSON.parse(localStorage.getItem(ck())||"null");if(c&&c.v===2&&c.s){sel={b:c.s.b?1:0,p:c.s.p?1:0,s:c.s.s?1:0,e:c.s.e?1:0};xAmt=Math.max(0,parseInt(c.x)||0);build();return !!(sel.b||sel.p||sel.s||(sel.e&&xAmt>0))}}catch(e){}return false}
 function clearCart(){try{localStorage.removeItem(ck())}catch(e){}}
 let restored=false;
 function syncCopy(t){let ok=false;try{const i=document.createElement("input");i.value=t;i.setAttribute("readonly","");i.style.cssText="position:fixed;opacity:0";document.body.appendChild(i);i.select();i.setSelectionRange(0,99);ok=document.execCommand("copy");i.remove()}catch(e){}try{navigator.clipboard&&navigator.clipboard.writeText(t)}catch(e){}return ok}
