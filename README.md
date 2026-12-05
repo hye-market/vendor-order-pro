@@ -83,6 +83,14 @@
 - 시간을 없애려면(혜가 직접 보여 줄 때 등) live-order SQL `update shops set demo_hours = null where id = 'demo';` · 다시 걸기 `= 24`
 - 예전 데모 주소 `…/vendor-order-pro/demo/`·`demo-basics/` 는 새 데모(`app/?s=…`)로 자동 이동 (demo-basics 원본의 이동 줄은 `build_basics.py`가 판매본에서 빼요)
 - 화면 쪽 원본: `app/loader.js` 「데모(홍보용)·체험용」 (화면 틀 release/ 는 그대로). 시험: `smoke_test_app.py` (데모 표시·기기 번호·24시간 끝 화면·다시 로그인해도 막힘·체험용 띠·관리자 칸)
+- **보낼 링크** (관리자 화면 「데모용 · 체험용」 칸 아래 「복사」):
+  - 베이직 데모(홍보용) `https://orderhye.github.io/app/?s=demo-basics` · 프로 데모(홍보용) `https://orderhye.github.io/app/?s=demo`
+  - 베이직 체험용 로그인 `https://orderhye.github.io/app/?trial=basics` · 프로 체험용 로그인 `https://orderhye.github.io/app/?trial=pro` (「오더 ○○ 체험 로그인」 제목, `&id=pro03` 붙이면 아이디 미리 채움)
+  - 판매 페이지 신청서 바로: `https://orderhye.github.io/#apply-trial` (`-basics`·`-pro`도 가능)
+- **체험용 기간 (2026-12-05)**: 관리자 화면 → 「체험용 계정 보기」 → 체험 계정 「관리」 → 「체험 끝나는 날」(또는 오늘+7/14/30일, 기간 없음) → 「저장」. 그날(한국 날짜)까지 쓰고 다음 날부터 서버가 막고 화면은 「체험 기간이 끝났어요」 + **정식 신청서**(정식 PRO/basics, 데이터 그대로). 날짜를 늦추면 바로 다시 열려요. 체험 띠에 「○월 ○일까지 (D-n)」. `demo_reset`(초기화)하면 날짜도 비워져요. 서버: `shops.trial_until`, `hub_set_trial`, `my_shop()`·`hub_me()`
+- **혜 기기 (데모 제한 없음)**: 관리자 화면 「이 기기 제한 없이」 → 그 브라우저의 기기 번호가 `demo_exempt`에 등록돼 데모를 시간 제한 없이 써요(띠에 「관리자 기기 · 시간 제한 없음」). 폰·PC, hye-market·orderhye 주소마다 각각. 「빼기」로 해제. 서버: `hub_demo_exempt`
+- **끝 화면·데모 띠에서 바로 신청**: 데모가 끝나면 그 화면 안에 신청서(무료체험/바로 정식), 데모 중에도 띠의 「무료체험 신청」으로 열림. 보내면 판매 페이지 신청서와 같은 `crm_apply`(앱주문관리 자동 등록, 쪽 이름 `app-demo-end:pro` 등)
+- live-order 마이그레이션: `demo_limit_24h` · `trial_until_and_demo_exempt` · `demo_reset_clears_trial_until` (원본 `sql/demo-limit.sql`)
 
 ### 체험 계정 (basics 10 · PRO 10)
 - 아이디 `basic01`~`basic10`(basics 체험) · `pro01`~`pro10`(PRO 체험), 비밀번호는 숫자 4자리 — **목록은 혜에게만 따로 전달 (이 공개 저장소에 적지 않아요)**

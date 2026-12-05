@@ -299,6 +299,8 @@ const RPC='https://qiftxoamhjptmxrhnqnd.supabase.co/rest/v1/rpc/crm_apply',KEY='
 const f=document.getElementById('af'),err=document.getElementById('aErr'),btn=document.getElementById('aBtn');
 const pick=v=>{const r=f.querySelector('input[name=plan][value="'+v+'"]');if(r)r.checked=true};
 document.querySelectorAll('a[data-plan]').forEach(a=>a.addEventListener('click',()=>pick(a.dataset.plan)));
+// 링크로 바로 신청서: #apply-trial · #apply-basics · #apply-pro (앱 데모·체험 화면에서 씀)
+const hp=()=>{const m=location.hash.match(/^#apply-(trial|basics|pro|consult)$/);if(m){pick(m[1]);document.getElementById('apply').scrollIntoView({block:'start'})}};hp();addEventListener('hashchange',hp);
 const ph=document.getElementById('aPhone');
 ph.addEventListener('input',()=>{const d=ph.value.replace(/[^0-9]/g,'').slice(0,11);ph.value=d.length<4?d:d.length<8?d.slice(0,3)+'-'+d.slice(3):d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4)});
 const MSG={shop:'업체 이름을 넣어 주세요',name:'성함을 넣어 주세요',phone:'연락처를 다시 확인해 주세요 (010으로 시작하는 번호)',plan:'신청할 것을 골라 주세요',busy:'지금 신청이 많아요. 잠시 뒤 다시 보내거나 카카오톡으로 문의해 주세요'};

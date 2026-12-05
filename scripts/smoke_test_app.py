@@ -55,11 +55,20 @@ ADMIN_FN = {
     "hub_set_pin": _adm("hub_set_pin", lambda b: "gana"),
     "hub_export": _adm("hub_export", lambda b: {"orders": []}),
 }
-DEMO = {"ok": True, "calls": 0, "dev_hdr": set(), "no_hdr": 0}   # 데모(홍보용) 24시간: 서버 흉내
+DEMO = {"ok": True, "exempt": False, "calls": 0, "dev_hdr": set(), "no_hdr": 0}
+CRM_CALLS = []
+EXEMPT = []   # 데모(홍보용) 24시간: 서버 흉내
 DEMO_STATS = [{"id": "basic", "name": "체험상점", "hours": 24, "devices": 5, "active": 3, "today": 2, "last_at": "2026-12-05T08:00:00Z"},
               {"id": "demo", "name": "체험상점", "hours": 24, "devices": 9, "active": 4, "today": 1, "last_at": "2026-12-05T08:00:00Z"}]
 ADMIN_FN["hub_demo_stats"] = _adm("hub_demo_stats", lambda b: DEMO_STATS)
 ADMIN_FN["hub_demo_set"] = _adm("hub_demo_set", lambda b: DEMO_STATS)
+def _ex(b):
+    if b.get("p_device"):
+        EXEMPT[:] = [x for x in EXEMPT if x["device"] != b["p_device"]]
+        if b.get("p_on"): EXEMPT.append({"device": b["p_device"], "label": b.get("p_label") or "", "created_at": "2026-12-05T10:00:00Z"})
+    return EXEMPT
+ADMIN_FN["hub_demo_exempt"] = _adm("hub_demo_exempt", _ex)
+ADMIN_FN["hub_set_trial"] = _adm("hub_set_trial", lambda b: {"id": b["p_id"], "trial_until": b["p_until"]})
 HUBME = {"v": {"shop": "gana", "name": "가나상회", "edition": "pro", "hub": True, "paused": False, "admin": False}}
 
 
@@ -91,7 +100,10 @@ def supa(route, req, ref):
         if fn == "demo_enter":
             DEMO["calls"] += 1; dv = req.headers.get("x-ohye-device")
             if dv: DEMO["dev_hdr"].add(dv)
+            if DEMO["exempt"]: return jf(route, {"demo": True, "ok": True, "exempt": True, "hours": 24})
             return jf(route, {"demo": True, "ok": DEMO["ok"], "hours": 24, "left_min": 1385 if DEMO["ok"] else 0})
+        if fn == "crm_apply":
+            CRM_CALLS.append((ref, json.loads(req.post_data or "{}"))); return jf(route, {"ok": True})
         if fn in ADMIN_FN: return ADMIN_FN[fn](route, json.loads(req.post_data or "{}"))
         return jf(route, [] if fn not in ("my_shop", "my_role") else "shop1")
     if ref == HUB_REF and "/rest/v1/" in path and not req.headers.get("x-ohye-device"): DEMO["no_hdr"] += 1
@@ -173,6 +185,9 @@ with sync_playwright() as p:
     check("로그인 화면 「사용법」 펼치기", "홈 화면에 추가" in pg.inner_text(".hm-help"))
     kd = pg.inner_text(".hm-kind")
     check("로그인 화면: 체험용·데모용 구분 표시", "체험용" in kd and "데모용" in kd and "24시간" in kd)
+    pg.goto(APP + "?trial=pro&id=pro03"); pg.wait_for_selector("#hbForm")
+    check("체험용 링크(?trial=pro) → 「오더 PRO 체험 로그인」 + 아이디 미리 채움", "체험 로그인" in pg.inner_text(".hm-h") and "PRO" in pg.inner_text(".hm-h") and pg.input_value("#hbId") == "pro03")
+    pg.goto(APP); pg.wait_for_selector("#hbForm")
     check("로그인 화면: 데모 PRO·basics 바로가기", pg.get_attribute(".hm-demo a:nth-child(1)", "href") == "./?s=demo" and pg.get_attribute(".hm-demo a:nth-child(2)", "href") == "./?s=demo-basics")
     pg.fill("#hbId", "gana"); pg.fill("#hbPw", "9999"); pg.click("#hbBtn"); pg.wait_for_timeout(600)
     check("틀린 비밀번호 안내", "맞지 않아요" in pg.inner_text("#hbErr"))
@@ -189,7 +204,20 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_selector("#app:not(.hide)", timeout=20000); pg.wait_for_timeout(1800)
     shot(pg, "trial")
     check("체험용 계정(pro01) → 「체험용」 띠, 24시간 제한 없음", "체험용" in (pg.text_content("#ohTrial") or "") and pg.locator("#ohDemo, #ohEnd").count() == 0)
-    HUBME["v"] = dict(HUBME["v"], shop="gana", name="가나상회")
+    import datetime as _dt
+    _u = (_dt.date.today() + _dt.timedelta(days=9)).isoformat()
+    HUBME["v"] = dict(HUBME["v"], trial=True, trial_until=_u, trial_over=False)
+    pg.reload(); pg.wait_for_selector("#app:not(.hide)", timeout=20000); pg.wait_for_timeout(1800)
+    check("체험용: 끝나는 날·D-day 표시", f"{int(_u[5:7])}월 {int(_u[8:])}일까지" in (pg.text_content("#ohTrial") or "") and "D-9" in (pg.text_content("#ohTrial") or ""))
+    HUBME["v"] = dict(HUBME["v"], trial_until="2026-12-01", trial_over=True)
+    pg.reload(); pg.wait_for_selector(".hm-h", timeout=15000)
+    shot(pg, "trial_over")
+    check("체험 기간 끝 → 「체험 기간이 끝났어요」 + 정식 신청서(데이터 그대로)", "체험 기간이 끝났어요" in pg.inner_text(".hm-h") and "그대로" in pg.inner_text(".hm-card") and pg.is_visible("#hmApply form"))
+    pg.fill("#hmApply [name=shop]", "가나상회"); pg.fill("#hmApply [name=name]", "김사장"); pg.fill("#hmApply [name=phone]", "01012345678"); pg.check("#hmApply [name=ok]")
+    pg.click("#hmApply button[type=submit]"); pg.wait_for_selector("#hmApply :text('접수됐어요')", timeout=8000)
+    c = CRM_CALLS[-1][1] if CRM_CALLS else {}
+    check("체험 끝 신청서 → 앱주문관리 신청(정식 PRO·체험 계정 표시)", c.get("p_plan") == "pro" and "demo-p01" in c.get("p_message", "") and c.get("p_phone") == "01012345678")
+    HUBME["v"] = dict(HUBME["v"], shop="gana", name="가나상회", trial=False, trial_until=None, trial_over=False)
     pg.reload(); pg.wait_for_selector("#app:not(.hide)", timeout=20000)
     pg2 = page(ctx); pg2.goto(APP + "ledger.html"); pg2.wait_for_timeout(2500)
     check("가계부 주소 직접 → 같은 업체·로그인 유지", "가계부" in pg2.title() and "가나상회" in pg2.title() and pg2.is_visible("#app")); pg2.close()
@@ -223,6 +251,18 @@ with sync_playwright() as p:
     check("관리자: 기기 기록 지우기 → 서버", any(n == "hub_demo_set" and b.get("p_clear") is True and b.get("p_id") == "demo" for n, b in ADMIN_CALLS))
     pg2.fill('[data-demo="basic"] [data-dh]', "48"); pg2.click('[data-demo="basic"] [data-dact="hours"]'); pg2.wait_for_timeout(600)
     check("관리자: 데모 시간 바꾸기 → 서버", any(n == "hub_demo_set" and b.get("p_hours") == 48 and b.get("p_id") == "basic" for n, b in ADMIN_CALLS))
+    pg2.evaluate("document.querySelector('[data-demo]').scrollIntoView()"); shot(pg2, "admin_demo")
+    check("관리자: 보낼 링크 4개(베이직·프로 데모/체험용)", all(x in dc for x in ("?s=demo-basics", "?s=demo", "?trial=basics", "?trial=pro")))
+    pg2.click("#bExOn"); pg2.wait_for_timeout(600)
+    ex = [b for n, b in ADMIN_CALLS if n == "hub_demo_exempt" and b.get("p_on")]
+    check("관리자: 「이 기기 제한 없이」 → 서버에 이 기기 등록", ex and ex[-1]["p_device"] == pg2.evaluate("localStorage.getItem('ohye-dv')") and "(이 기기)" in pg2.inner_text("#root"))
+    pg2.click("#cDemo"); pg2.wait_for_timeout(200)
+    pg2.click('.shop[data-id="demo-p01"] [data-act="edit"]'); pg2.click('.shop[data-id="demo-p01"] [data-trial-add="14"]')
+    tv = pg2.input_value('.shop[data-id="demo-p01"] [data-f="trial"]')
+    pg2.click('.shop[data-id="demo-p01"] [data-act="save"]'); pg2.wait_for_timeout(800)
+    tr = [b for n, b in ADMIN_CALLS if n == "hub_set_trial"]
+    check("관리자: 체험 끝나는 날 「오늘+14일」 → 저장", tr and tr[-1] == {"p_id": "demo-p01", "p_until": tv} and len(tv) == 10)
+    pg2.click("#cDemo"); pg2.wait_for_timeout(200)
     pg2.fill("#aName", "다라옷장"); pg2.fill("#aId", "Dara!"); pg2.click("#aBtn"); pg2.wait_for_timeout(200)
     check("잘못된 업체 코드 거절", "영문 소문자" in pg2.inner_text("#aErr"))
     pg2.fill("#aId", "dara"); pg2.fill("#aPin", "4321"); pg2.click('[data-seg="aEd"] [data-v="pro"]'); pg2.click("#aBtn")
@@ -304,10 +344,22 @@ with sync_playwright() as p:
     DEMO["ok"] = False; pg.reload(); pg.wait_for_selector("#lgForm, #app", timeout=20000); pg.wait_for_timeout(2500)
     check("데모 24시간 끝 → 「데모 시간이 끝났어요」 + 무료체험 신청·문의", pg.is_visible("#ohEnd") and "끝났어요" in pg.inner_text("#ohEnd") and "무료체험 신청" in pg.inner_text("#ohEnd"))
     shot(pg, "demo_end")
+    check("데모 끝 화면 안에 바로 체험 신청서", pg.is_visible("#ohEnd form") and "무료체험" in pg.inner_text("#ohEnd"))
+    pg.fill("#ohEnd [name=shop]", "다나옷장"); pg.fill("#ohEnd [name=name]", "이사장"); pg.fill("#ohEnd [name=phone]", "010-2222-3333"); pg.check("#ohEnd [name=ok]")
+    pg.click("#ohEnd button[type=submit]"); pg.wait_for_timeout(1500)
+    c = CRM_CALLS[-1] if CRM_CALLS else (None, {})
+    check("데모 끝 신청서 → 앱주문관리(무료체험, PRO 데모 끝 표시)", c[0] == "qiftxoamhjptmxrhnqnd" and c[1].get("p_plan") == "trial" and "app-demo-end:pro" == c[1].get("p_page") and "접수됐어요" in pg.inner_text("#ohEnd"))
     pg.click("#ohOut"); pg.wait_for_selector("#lgForm", state="visible", timeout=15000)
     login(pg); pg.wait_for_timeout(2500)
     check("다시 로그인해도 데모는 계속 막힘", pg.is_visible("#ohEnd") and len(DEMO["dev_hdr"]) == 1)
     DEMO["ok"] = True
+    DEMO["exempt"] = True; pg.reload(); pg.wait_for_timeout(2500)
+    if pg.is_visible("#lgForm"): login(pg)   # 데모가 끝난 동안 앱이 로그인을 풀어 둬요
+    pg.wait_for_selector("#app:not(.hide)", timeout=20000); pg.wait_for_timeout(1500)
+    check("혜 기기(제한 없음) → 「관리자 기기 · 시간 제한 없음」", "관리자 기기" in (pg.text_content("#ohDemo") or "") and not pg.is_visible("#ohEnd"))
+    DEMO["exempt"] = False
+    pg.click("#ohPillApply"); pg.wait_for_selector("#ohPf form")
+    check("데모 띠 「무료체험 신청」 → 그 자리에서 신청서", pg.is_visible("#ohPf form")); pg.click("#ohPfX")
 
     print("[basics 데모]")
     pg.goto(APP + "?s=demo-basics"); pg.wait_for_selector("#lgForm", state="visible", timeout=15000); pg.wait_for_timeout(400)

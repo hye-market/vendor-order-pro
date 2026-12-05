@@ -160,8 +160,8 @@ input:focus,select:focus{border-color:var(--pink)}
   function load() {
     return rpc("hub_me").then(function (me) {
       if (!me || !me.admin) { lsDel(AUTH); loginView("관리자 계정이 아니에요."); return; }
-      return Promise.all([rpc("hub_shops"), rpc("hub_usage"), rpc("hub_audit"), rpc("hub_demo_stats").catch(function () { return []; })]).then(function (r) {
-        S.shops = r[0] || []; S.usage = r[1]; S.audit = r[2]; S.demos = r[3] || []; render();
+      return Promise.all([rpc("hub_shops"), rpc("hub_usage"), rpc("hub_audit"), rpc("hub_demo_stats").catch(function () { return []; }), rpc("hub_demo_exempt", {}).catch(function () { return []; })]).then(function (r) {
+        S.shops = r[0] || []; S.usage = r[1]; S.audit = r[2]; S.demos = r[3] || []; S.exempt = r[4] || []; render();
       });
     }).catch(function (e) {
       if (e.status === 401 || e.status === 400 || /로그인/.test(e.message)) { lsDel(AUTH); loginView(session() ? "다시 로그인해 주세요." : ""); return; }
@@ -203,6 +203,23 @@ input:focus,select:focus{border-color:var(--pink)}
     root.innerHTML = '<div class="wrap">' + h + '</div>';
     bind();
   }
+  var LINKS = [["베이직 데모 (홍보용)", "https://orderhye.github.io/app/?s=demo-basics"], ["프로 데모 (홍보용)", "https://orderhye.github.io/app/?s=demo"],
+               ["베이직 체험용 로그인", "https://orderhye.github.io/app/?trial=basics"], ["프로 체험용 로그인", "https://orderhye.github.io/app/?trial=pro"]];
+  function myDev() { var d = null; try { d = localStorage.getItem("ohye-dv"); } catch (e) {} if (!d) { var m = document.cookie.match(/(?:^|; )ohye-dv=([A-Za-z0-9-]{16,64})/); if (m) d = m[1]; } return /^[A-Za-z0-9-]{16,64}$/.test(d || "") ? d : null; }
+  function ensureDev() {
+    var d = myDev();
+    if (!d) { var a = new Uint8Array(16); crypto.getRandomValues(a); d = "dv-" + Array.prototype.map.call(a, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }
+    try { localStorage.setItem("ohye-dv", d); } catch (e) {} try { document.cookie = "ohye-dv=" + d + "; max-age=31536000; path=/; samesite=lax; secure"; } catch (e) {}
+    return d;
+  }
+  function devName() { var u = navigator.userAgent; return (/iPhone/.test(u) ? "아이폰" : /iPad/.test(u) ? "아이패드" : /Android/.test(u) ? (/Mobile/.test(u) ? "안드로이드 폰" : "안드로이드 태블릿") : /Mac/.test(u) ? "맥" : /Windows/.test(u) ? "윈도우 PC" : "기기") + " · " + location.hostname.split(".")[0]; }
+  function kst(off) { var d = new Date(Date.now() + 9 * 3600000 + (off || 0) * 86400000); return d.toISOString().slice(0, 10); }
+  function trialInfo(s) {
+    if (!s.demo) return "";
+    if (!s.trial_until) return '<span class="tag t-free">체험 기간 없음</span>';
+    var left = Math.round((Date.parse(s.trial_until) - Date.parse(kst(0))) / 86400000);
+    return '<span class="tag ' + (left < 0 ? 't-paused">체험 끝 (' + esc(s.trial_until.slice(5).replace("-", "/")) + ')' : 't-on">체험 ~' + esc(s.trial_until.slice(5).replace("-", "/")) + ' (' + (left === 0 ? "오늘까지" : "D-" + left) + ')') + '</span>';
+  }
   function demoCard(nTrial) {
     var d = S.demos || [];
     if (!d.length) return '';
@@ -217,7 +234,13 @@ input:focus,select:focus{border-color:var(--pink)}
             + '<span class="sp" style="flex:1"></span>'
             + '<input type="number" min="1" max="720" value="' + (x.hours || 24) + '" style="width:64px" data-dh> <span>시간</span>'
             + '<button class="btn sm" data-dact="hours">시간 저장</button><button class="btn sm" data-dact="clear">기기 기록 지우기</button></div>';
-        }).join("") + '<p class="err" id="dErr"></p></div>';
+        }).join("")
+      + '<div style="padding:10px 0 2px;border-top:1px solid var(--line,#eee)"><b>혜 기기 (데모 시간 제한 없음)</b> <span style="color:var(--muted)">· 혜가 직접 보여 줄 때 쓰는 기기</span>'
+      + '<div style="margin-top:6px">' + ((S.exempt || []).length ? S.exempt.map(function (x) { return '<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span>' + esc(x.label || "이름 없음") + (x.device === myDev() ? ' <b style="color:var(--teal,#2fae9a)">(이 기기)</b>' : '') + ' <small style="color:var(--muted)">' + esc(String(x.created_at || "").slice(0, 10)) + '</small></span><button class="btn sm" data-ex-off="' + esc(x.device) + '">빼기</button></div>'; }).join("") : '<span style="color:var(--muted)">아직 없음</span>')
+      + '</div>' + ((S.exempt || []).some(function (x) { return x.device === myDev(); }) ? '' : '<div style="display:flex;gap:6px;margin-top:6px"><input type="text" id="exLabel" maxlength="30" placeholder="기기 이름 (예: 혜 아이폰)" value="' + esc(devName()) + '" style="flex:1;min-width:0"><button class="btn sm pri" id="bExOn">이 기기 제한 없이</button></div>')
+      + '<p class="help" style="margin:6px 0 0">이 관리자 화면을 연 기기(브라우저)가 등록돼요. 폰·PC 각각, hye-market·orderhye 주소마다 따로 등록해요.</p></div>'
+      + '<div style="padding:10px 0 2px;border-top:1px solid var(--line,#eee)"><b>보낼 링크</b>' + LINKS.map(function (l) { return '<div style="display:flex;align-items:center;gap:8px;padding:4px 0;flex-wrap:wrap"><span style="min-width:150px">' + esc(l[0]) + '</span><code style="font-size:12px;word-break:break-all;flex:1">' + esc(l[1]) + '</code><button class="btn sm" data-copy="' + esc(l[1]) + '">복사</button></div>'; }).join("") + '</div>'
+      + '<p class="err" id="dErr"></p></div>';
   }
   function helpHTML() {
     return '<b style="font-size:15px">오더혜 관리 사용법</b><br>'
@@ -231,7 +254,10 @@ input:focus,select:focus{border-color:var(--pink)}
       + '<b>⑧ 보안 점검</b> → 초록이면 다른 업체 데이터를 서로 볼 수 없게 잠겨 있다는 뜻이에요. 빨강이면 Claude에게 「보안 점검 확인해 줘」.<br>'
       + '<b>⑨ 서버 공간</b> → 70%를 넘거나 하루 100건 업체가 3곳 이상이면 유료(Pro) 서버로 옮길 때예요. Claude에게 말해 주세요. (앱은 「바뀐 주문만」 받아서 데이터를 아껴 써요)<br>'
       + '<b>⑩ 데모용·체험용</b> → <b>데모용</b>(홍보용 체험판 PRO·basics, 누구나 같은 아이디)은 <b>기기마다 처음 연 때부터 24시간</b> 뒤 닫혀요. 다시 로그인해도, 같은 폰의 시크릿 창으로도 다시 열리지 않아요(서버가 막음). 「데모용·체험용」 칸에서 사용 중·끝난 기기 수를 보고, 시간을 바꾸거나 「기기 기록 지우기」로 모두 처음부터 다시 쓰게 할 수 있어요. <b>체험용</b>(basic01~10·pro01~10)은 앱주문관리에서 고객 한 명에게 지정하는 계정이라 24시간 제한이 없어요(14일 체험은 앱주문관리에서 관리).<br>'
-      + '<b>⑪ 기존 3업체</b>(토마토·찌누네·러브유어룩)는 각자 서버라 이 목록에 없어요. 예전 주소(?s=업체코드) 그대로예요.';
+      + '<b>⑪ 체험용 기간</b> → 업체 목록 「체험용 계정 보기」 → 체험 계정 「관리」 → 「체험 끝나는 날」을 고르거나 「오늘+14일」 → 「저장」. 그날까지 쓸 수 있고 다음 날부터 「체험 기간이 끝났어요」 + 정식 신청서가 떠요(데이터는 그대로, 날짜를 늦추면 바로 다시 열려요). 「기간 없음」은 제한 없이. 계정을 초기화(demo_reset)하면 날짜도 비워져요.<br>'
+      + '<b>⑫ 혜 기기</b> → 「데모용·체험용」 칸 「이 기기 제한 없이」를 누르면 그 기기(브라우저)는 데모를 시간 제한 없이 써요. 폰·PC, hye-market·orderhye 주소마다 각각 눌러요. 「빼기」로 해제.<br>'
+      + '<b>⑬ 보낼 링크</b> → 같은 칸 아래 베이직·프로 데모(홍보용)와 베이직·프로 체험용 로그인 링크를 「복사」해서 보내요. 데모가 끝나면 그 화면에서 바로 체험 신청서를 보낼 수 있고, 앱주문관리에 자동으로 들어가요.<br>'
+      + '<b>⑭ 기존 3업체</b>(토마토·찌누네·러브유어룩)는 각자 서버라 이 목록에 없어요. 예전 주소(?s=업체코드) 그대로예요.';
   }
   function stat(k, v, s) { return '<div class="stat"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div><div class="s">' + esc(s) + '</div></div>'; }
   function seg(name, opts, cur) {
@@ -260,7 +286,7 @@ input:focus,select:focus{border-color:var(--pink)}
       + '<span class="nm">' + esc(s.name) + '</span>'
       + '<span class="tag t-' + (s.edition === "pro" ? "pro" : "basics") + '">' + (s.edition === "pro" ? "PRO" : "basics") + '</span>'
       + '<span class="tag ' + (s.paused ? 't-paused">정지' : 't-on">사용') + '</span>'
-      + '<span class="tag ' + (s.billing === "free" ? 't-free">무료' : 't-due">월 ' + won(PRICE[s.edition] || 0)) + '</span>'
+      + '<span class="tag ' + (s.billing === "free" ? 't-free">무료' : 't-due">월 ' + won(PRICE[s.edition] || 0)) + '</span>' + trialInfo(s)
       + '<span class="acts"><button class="btn sm" data-act="edit">관리</button></span></div>'
       + '<div class="meta">코드 ' + esc(s.id) + ' · 아이디 ' + esc(s.logins || "-") + (s.note ? ' · ' + esc(s.note) : '') + (s.paid_until ? ' · ' + esc(s.paid_until) + '까지 입금' : '') + '</div>'
       + '<div class="nums"><span>최근 30일 주문 <b>' + num(s.orders_30d) + '</b></span><span>전체 <b>' + num(s.orders) + '</b></span>'
@@ -273,6 +299,7 @@ input:focus,select:focus{border-color:var(--pink)}
         + '<label>요금' + seg("bill", [["monthly", "월정액"], ["free", "무료"]], s.billing) + '</label>'
         + '<label>이용료 낸 기간 (~까지)<input type="date" data-f="paid" value="' + esc(s.paid_until || "") + '"></label>'
         + '<label>상태' + seg("pause", [["false", "사용"], ["true", "정지"]], String(!!s.paused)) + '</label>'
+        + (s.demo ? '<label>체험 끝나는 날 (이날까지 쓸 수 있어요)<input type="date" data-f="trial" value="' + esc(s.trial_until || "") + '"><span style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap">' + [[7, "오늘+7일"], [14, "오늘+14일"], [30, "오늘+30일"]].map(function (x) { return '<button type="button" class="btn sm" data-trial-add="' + x[0] + '">' + x[1] + '</button>'; }).join("") + '<button type="button" class="btn sm" data-trial-add="0">기간 없음</button></span></label>' : '')
         + '</div><p class="err" data-err></p><div class="btns"><button class="btn sm pri" data-act="save">저장</button>'
         + '<button class="btn sm" data-act="pin">비밀번호 새로 만들기</button><button class="btn sm" data-act="exp">이 업체 내려받기</button>'
         + '<button class="btn sm" data-act="close">닫기</button></div></div>';
@@ -296,6 +323,23 @@ input:focus,select:focus{border-color:var(--pink)}
     $("bRef").onclick = function () { load().then(function () { toast("새로고침했어요"); }); };
     $("bOut").onclick = logout;
     $("cDemo").onchange = function () { S.showDemo = this.checked; render(); };
+    document.querySelectorAll("[data-copy]").forEach(function (b) { b.onclick = function () { copy(b.getAttribute("data-copy")); }; });
+    if ($("bExOn")) $("bExOn").onclick = function () {
+      var b = this; b.disabled = true;
+      rpc("hub_demo_exempt", { p_device: ensureDev(), p_label: ($("exLabel").value || devName()).trim(), p_on: true })
+        .then(function (d) { S.exempt = d || []; render(); toast("이 기기는 데모를 시간 제한 없이 써요"); })
+        .catch(function (e) { b.disabled = false; $("dErr").textContent = e.message; });
+    };
+    document.querySelectorAll("[data-ex-off]").forEach(function (b) { b.onclick = function () {
+      b.disabled = true;
+      rpc("hub_demo_exempt", { p_device: b.getAttribute("data-ex-off"), p_on: false })
+        .then(function (d) { S.exempt = d || []; render(); toast("뺐어요 · 그 기기는 다시 24시간 제한"); })
+        .catch(function (e) { b.disabled = false; $("dErr").textContent = e.message; });
+    }; });
+    document.querySelectorAll("[data-trial-add]").forEach(function (b) { b.onclick = function () {
+      var n = +b.getAttribute("data-trial-add"), inp = b.closest(".edit").querySelector('[data-f="trial"]');
+      inp.value = n ? kst(n) : "";
+    }; });
     document.querySelectorAll("[data-dact]").forEach(function (b) {
       b.onclick = function () {
         var row = b.closest("[data-demo]"), id = row.getAttribute("data-demo"), err = $("dErr"), act = b.getAttribute("data-dact");
@@ -337,6 +381,7 @@ input:focus,select:focus{border-color:var(--pink)}
           b.disabled = true;
           rpc("hub_set_shop", { p_id: id, p_name: v("name"), p_note: v("note"), p_edition: segVal(box, "ed"), p_billing: segVal(box, "bill"),
                                 p_paused: segVal(box, "pause") === "true", p_paid_until: v("paid") || null })
+            .then(function () { var ti = box.querySelector('[data-f="trial"]'); return ti ? rpc("hub_set_trial", { p_id: id, p_until: ti.value || null }) : null; })
             .then(function () { S.open = null; return load(); }).then(function () { toast("저장했어요. 업체가 다음에 열 때 바뀌어요"); })
             .catch(function (e2) { b.disabled = false; err.textContent = e2.message; });
           return;

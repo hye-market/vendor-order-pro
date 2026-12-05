@@ -100,4 +100,113 @@ revoke all on function public._demo_dev(), public._demo_fp(), public.demo_enter(
 grant execute on function public._demo_dev(), public._demo_fp() to authenticated;
 grant execute on function public.demo_enter(), public.hub_demo_stats(), public.hub_demo_set(text,int,boolean) to authenticated;
 
+
+-- ═══ 2026-12-05 추가: 체험용 기간 · 혜 기기 제한 없음 ═══
+
+-- 6) 체험용(지정 계정) 끝나는 날 — 혜가 관리자 화면에서 정해요 (비어 있으면 기간 제한 없음)
+alter table public.shops add column if not exists trial_until date;
+
+-- 7) 혜(관리자) 기기 — 데모를 시간 제한 없이 (관리자 화면 「이 기기 제한 없이」)
+create table if not exists public.demo_exempt (
+  device text primary key, label text not null default '', created_at timestamptz not null default now());
+alter table public.demo_exempt enable row level security;
+revoke all on public.demo_exempt from anon, authenticated;
+
+-- 8) 내 업체: 정지 ✕ · 체험용은 끝나는 날까지 (한국 날짜) · 데모는 이 기기 24시간 안 또는 혜 기기
+create or replace function public.my_shop() returns text
+language sql stable security definer set search_path to 'public' as $$
+  select m.shop_id from public.members m join public.shops s on s.id = m.shop_id
+   where m.user_id = auth.uid()
+     and not s.paused
+     and (s.trial_until is null or s.trial_until >= (now() at time zone 'Asia/Seoul')::date)
+     and (s.demo_hours is null
+          or exists (select 1 from public.demo_exempt e where e.device = public._demo_dev())
+          or exists (select 1 from public.demo_devices d
+                      where d.shop_id = s.id and d.device = public._demo_dev()
+                        and d.first_at > now() - make_interval(hours => s.demo_hours)))
+$$;
+
+create or replace function public.demo_enter() returns json
+language plpgsql volatile security definer set search_path = public as $$
+declare sid text; hrs int; dev text := public._demo_dev(); f text := public._demo_fp(); st timestamptz; ends timestamptz;
+begin
+  select s.id, s.demo_hours into sid, hrs from public.members m join public.shops s on s.id = m.shop_id
+   where m.user_id = auth.uid() and not s.paused;
+  if sid is null then return json_build_object('demo', false, 'ok', false); end if;
+  if hrs is null then return json_build_object('demo', false, 'ok', true); end if;
+  if dev is null then return json_build_object('demo', true, 'ok', false, 'reason', 'device'); end if;
+  if exists (select 1 from public.demo_exempt where device = dev) then
+    return json_build_object('demo', true, 'ok', true, 'exempt', true, 'hours', hrs);
+  end if;
+  select first_at into st from public.demo_devices where shop_id = sid and device = dev;
+  if st is null then
+    select min(first_at) into st from public.demo_devices where shop_id = sid and fp = f and f <> '';
+    st := coalesce(st, now());
+    insert into public.demo_devices(shop_id, device, fp, first_at, last_at) values (sid, dev, f, st, now())
+      on conflict (shop_id, device) do nothing;
+  else
+    update public.demo_devices set last_at = now() where shop_id = sid and device = dev;
+  end if;
+  ends := st + make_interval(hours => hrs);
+  return json_build_object('demo', true, 'ok', ends > now(), 'hours', hrs, 'started_at', st, 'ends_at', ends,
+                           'left_min', greatest(0, floor(extract(epoch from (ends - now())) / 60))::int);
+end $$;
+
+-- 앱 입구가 쓰는 내 업체 정보 + 체험 끝나는 날
+create or replace function public.hub_me() returns json
+language sql stable security definer set search_path = public as $$
+  select json_build_object(
+    'shop', m.shop_id, 'name', s.name, 'edition', s.edition, 'hub', coalesce(s.hub, false),
+    'paused', coalesce(s.paused, false), 'admin', public.is_hub_admin(),
+    'trial', m.shop_id ~ '^demo-[bp][0-9]{2}$', 'trial_until', s.trial_until,
+    'trial_over', coalesce(s.trial_until < (now() at time zone 'Asia/Seoul')::date, false))
+  from public.members m left join public.shops s on s.id = m.shop_id
+  where m.user_id = auth.uid()
+$$;
+
+create or replace function public.hub_shops() returns json
+language plpgsql stable security definer set search_path = public, auth as $$
+declare r json; now_ms bigint := (extract(epoch from now()) * 1000)::bigint;
+begin
+  perform public._hub_guard();
+  select coalesce(json_agg(x order by x.demo, x.created_at desc), '[]'::json) into r from (
+    select s.id, s.name, s.edition, s.billing, s.paused, s.note, s.paid_until, s.created_at, s.trial_until,
+           (s.id ~ '^demo-') as demo,
+           (select string_agg(m.login_id, ', ') from public.members m where m.shop_id = s.id) as logins,
+           (select max(u.last_sign_in_at) from public.members m join auth.users u on u.id = m.user_id where m.shop_id = s.id) as last_login,
+           (select count(*) from public.orders o where o.shop_id = s.id) as orders,
+           (select count(*) from public.orders o where o.shop_id = s.id and o.created_at > now_ms - 30::bigint*86400000) as orders_30d,
+           (select max(o.created_at) from public.orders o where o.shop_id = s.id) as last_order_ms
+      from public.shops s where s.hub) x;
+  return r;
+end $$;
+
+-- 관리자: 체험용 끝나는 날 정하기 (null = 기간 없음)
+create or replace function public.hub_set_trial(p_id text, p_until date) returns json
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public._hub_guard();
+  if p_id !~ '^demo-[bp][0-9]{2}$' then raise exception '체험용 계정(basic01~·pro01~)만 기간을 정할 수 있어요'; end if;
+  if p_until is not null and p_until > (now() at time zone 'Asia/Seoul')::date + 365 then raise exception '1년 안의 날짜로 정해 주세요'; end if;
+  update public.shops set trial_until = p_until where id = p_id;
+  return json_build_object('id', p_id, 'trial_until', p_until);
+end $$;
+
+-- 관리자: 혜 기기 데모 제한 없음 켜기/끄기 + 목록
+create or replace function public.hub_demo_exempt(p_device text default null, p_label text default null, p_on boolean default null) returns json
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public._hub_guard();
+  if p_device is not null then
+    if p_device !~ '^[A-Za-z0-9-]{16,64}$' then raise exception '기기 번호 모양이 맞지 않아요'; end if;
+    if p_on then insert into public.demo_exempt(device, label) values (p_device, left(coalesce(p_label, ''), 60))
+                 on conflict (device) do update set label = excluded.label;
+    elsif p_on is false then delete from public.demo_exempt where device = p_device; end if;
+  end if;
+  return (select coalesce(json_agg(json_build_object('device', device, 'label', label, 'created_at', created_at) order by created_at), '[]'::json) from public.demo_exempt);
+end $$;
+
+revoke all on function public.hub_set_trial(text, date), public.hub_demo_exempt(text, text, boolean) from public, anon;
+grant execute on function public.hub_set_trial(text, date), public.hub_demo_exempt(text, text, boolean) to authenticated;
+
 notify pgrst, 'reload schema';

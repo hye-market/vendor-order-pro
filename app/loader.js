@@ -74,6 +74,18 @@
       + (withSwitch ? '<a class="hm-link" href="./?reset=1&code=1">다른 업체 코드로 들어가기</a>' : "") + '</div>');
   }
 
+  // 체험용 기간이 끝났을 때: 데이터는 그대로, 정식 신청서 바로
+  function trialOver(d, me) {
+    var ed = d.edition === "pro" ? "PRO" : "basics", u = String(me.trial_until || "").split("-");
+    screen('<div class="hm-card"><div class="hm-logo">오더<b>혜</b></div><h1 class="hm-h">체험 기간이 끝났어요</h1>'
+      + '<p class="hm-sub">' + (u.length === 3 ? (+u[1]) + "월 " + (+u[2]) + "일로 " : "") + '오더 ' + ed + ' <b>체험용</b> 기간이 끝났어요.<br>정식으로 이어 쓰시면 <b>넣어 둔 주문·고객 데이터가 그대로</b>예요.</p>'
+      + '<div id="hmApply"></div><a class="hm-btn" style="background:#FEE500;color:#191919" href="' + KAKAO + '" target="_blank" rel="noopener">💬 오더혜 문의</a>'
+      + '<a class="hm-link" href="./?reset=1" id="hbOut2">다른 아이디로 로그인</a></div>');
+    ohApplyForm({ box: document.getElementById("hmApply"), plan: d.edition === "pro" ? "pro" : "basics", plans: [[d.edition === "pro" ? "pro" : "basics", "정식 " + ed], [d.edition === "pro" ? "basics" : "pro", d.edition === "pro" ? "basics로" : "PRO로"]],
+      title: "정식 이용 신청", sub: "체험 계정(" + (me.shop || "") + ")의 데이터를 그대로 이어서 쓰게 해 드려요.", msg: "체험용 " + (me.shop || "") + " 기간 끝 → 정식 신청", page: "app-trial-end:" + (me.shop || ""), kakao: KAKAO, rpc: CRM.rpc, key: CRM.key });
+    document.getElementById("hbOut2").onclick = function (e) { e.preventDefault(); hubOut(""); };
+  }
+
   /* ── 셀러헬퍼식 로그인 (업체 코드 없이) ── */
   function hubSession() { try { var x = JSON.parse(lsGet(HUB.authKey) || "null"); return x && x.access_token && x.refresh_token ? x : null; } catch (e) { return null; } }
   function hubFetch(path, opt, ms) {
@@ -88,11 +100,15 @@
   }
   function hubMe(token, ms) { return hubFetch("/rest/v1/rpc/hub_me", { method: "POST", body: "{}", headers: { authorization: "Bearer " + token } }, ms); }
   function hubShop(me) {   // 서버가 알려 준 업체 → 화면에 넣을 정보
-    return { name: me.name || "오더", ref: HUB.ref, key: HUB.key, edition: me.edition, authKey: HUB.authKey, shop: me.shop, trial: /^demo-[bp][0-9]{2}$/.test(me.shop || "") };
+    return { name: me.name || "오더", ref: HUB.ref, key: HUB.key, edition: me.edition, authKey: HUB.authKey, shop: me.shop, trial: /^demo-[bp][0-9]{2}$/.test(me.shop || ""), trialUntil: me.trial_until || null };
   }
   function hubLogin(msg, prefill) {
     lsDel(DATA + HUB.code);
+    var tq = new URLSearchParams(location.search), tk = tq.get("trial");
+    tk = tk === "pro" ? "PRO" : tk === "basics" ? "basics" : "";
+    if (prefill == null || prefill === "") { var qid = (tq.get("id") || "").trim().toLowerCase(); if (/^[a-z0-9._-]{2,30}$/.test(qid)) prefill = qid; }
     screen('<div class="hm-card"><div class="hm-logo">오더<b>혜</b></div>'
+      + (tk ? '<h1 class="hm-h"><b class="hm-tag t" style="vertical-align:2px">체험용</b>오더 ' + tk + ' 체험 로그인</h1>' : '')
       + '<p class="hm-sub">오더혜에서 받은 <b>아이디·비밀번호</b>로 들어가요.<br>한 번 로그인하면 이 기기가 기억해요.</p>'
       + '<form id="hbForm" autocomplete="on"><input id="hbId" class="hm-in" placeholder="아이디" autocapitalize="none" autocomplete="username" spellcheck="false" value="' + esc(prefill || "") + '">'
       + '<input id="hbPw" class="hm-in" type="password" placeholder="비밀번호" autocomplete="current-password" style="margin-top:8px">'
@@ -153,6 +169,7 @@
     if (!valid(d)) { hubOut("업체 정보가 아직 다 준비되지 않았어요. 오더혜에 문의해 주세요."); return; }
     lsSet(KEY, HUB.code); lsSet(DATA + HUB.code, JSON.stringify(d));
     if (me.paused) { note("잠시 멈춰 있어요", esc(d.name) + " 오더는 지금 이용이 멈춰 있어요.<br>이용료 확인이나 다시 열기는 오더혜에 문의해 주세요. 그동안 넣은 주문·고객 데이터는 그대로 보관돼요.", false); return; }
+    if (me.trial_over) { trialOver(d, me); return; }
     var tpl = tplFor(d);
     if (!tpl) { note("PRO 기능이에요", "가계부는 오더 PRO에서 쓸 수 있어요.<br>업그레이드는 오더혜에 문의해 주세요.", false); return; }
     return (early || getText(tpl)).then(function (t) { return t || getText(tpl); })
@@ -221,8 +238,11 @@
     html = all(html, "__SUPABASE_KEY__", d.key);
     html = all(html, "__AUTH_KEY__", authKey);
     if (/__[A-Z_]+__/.test(html.replace(/__proto__|__esModule/g, ""))) throw new Error("틀에 바꾸지 못한 자리가 있어요");
-    if (d.kind === "demo") html = headInject(html, demoScript(d, PAGE === "main"));          // 데모(홍보용): 기기마다 24시간
-    else if (d.trial && PAGE === "main") html = headInject(html, trialScript(d.shop));           // 체험용(지정 계정)
+    if (d.kind === "demo") {   // 데모(홍보용): 기기마다 24시간 + 끝나면 그 자리에서 체험 신청 (신청서 서버만 더 허용)
+      html = headInject(html, demoScript(d, PAGE === "main"));
+      html = all(html, "connect-src 'self'", "connect-src 'self' https://qiftxoamhjptmxrhnqnd.supabase.co");
+    }          // 데모(홍보용): 기기마다 24시간
+    else if (d.trial && PAGE === "main") html = headInject(html, trialScript(d));           // 체험용(지정 계정)
     if (BASE) {   // 다른 주소에서는 화면 보안 규칙(CSP)에 화면 파일이 있는 곳을 더해요 (새 버전 확인용)
       html = all(html, "connect-src 'self'", "connect-src 'self' " + new URL(BASE).origin);
     }
@@ -250,25 +270,71 @@
    *          이 기기 번호를 서버 요청마다 같이 보내요(x-ohye-device). 끝나면 「데모 시간이 끝났어요」 화면.
    * 체험용 = 앱주문관리에서 고객에게 지정한 basic01~ · pro01~ (서버 업체 demo-b01~ · demo-p01~) → 24시간 제한 없음, 「체험용」 표시만 */
   var APPLY = "https://orderhye.github.io/#apply";
+  var CRM = { rpc: "https://qiftxoamhjptmxrhnqnd.supabase.co/rest/v1/rpc/crm_apply", key: "sb_publishable_eKlArOsIwfV7x49EjAV19A_KlU4blFi" };   // 판매 페이지 신청서와 같은 곳(앱주문관리로 자동 등록)
+  /* 체험·정식 신청서 (짧게) — 데모 끝 화면·체험 끝 화면·데모 띠에서 바로 열려요.
+   * 이 함수는 화면 틀 안에도 글자 그대로 넣어 써요(바깥 이름을 쓰지 않아요). o = {box, plan, plans, page, msg, title, sub, kakao, rpc, key} */
+  function ohApplyForm(o) {
+    function e(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+    var I = "width:100%;box-sizing:border-box;height:44px;border:1.5px solid #e2d8d4;border-radius:11px;padding:0 12px;font-size:16px;margin-top:6px;color:#1d2026;background:#fff";
+    var plans = o.plans || [[o.plan, ""]];
+    o.box.innerHTML = '<form style="text-align:left;margin-top:4px">'
+      + '<div style="font-weight:800;font-size:15px;margin-bottom:2px">' + e(o.title) + '</div>'
+      + (o.sub ? '<div style="font-size:12.5px;color:#667;line-height:1.5">' + e(o.sub) + '</div>' : '')
+      + (plans.length > 1 ? '<div style="display:flex;gap:6px;margin-top:8px">' + plans.map(function (p, i) { return '<label style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;height:40px;border:1.5px solid #e2d8d4;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer"><input type="radio" name="ohPl" value="' + e(p[0]) + '"' + (i === 0 ? " checked" : "") + '>' + e(p[1]) + '</label>'; }).join("") + '</div>' : '')
+      + '<input name="shop" maxlength="40" placeholder="가게 이름" autocomplete="organization" style="' + I + '">'
+      + '<input name="name" maxlength="20" placeholder="성함" autocomplete="name" style="' + I + '">'
+      + '<input name="phone" maxlength="13" inputmode="numeric" placeholder="연락처 010-0000-0000" autocomplete="tel" style="' + I + '">'
+      + '<input name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">'
+      + '<label style="display:flex;gap:7px;align-items:flex-start;margin-top:9px;font-size:12px;color:#556;line-height:1.45"><input type="checkbox" name="ok" style="margin-top:2px">개인정보(가게 이름·성함·연락처) 수집·이용에 동의해요. 신청 확인·안내 연락에만 쓰고 상담이 끝난 뒤 1년 보관해요.</label>'
+      + '<p data-err style="color:#d33;font-size:13px;margin:8px 0 0;min-height:1px"></p>'
+      + '<button type="submit" style="width:100%;height:48px;margin-top:8px;border:0;border-radius:12px;background:#2fae9a;color:#fff;font-weight:800;font-size:15px;cursor:pointer">신청서 보내기</button></form>';
+    var f = o.box.querySelector("form"), er = f.querySelector("[data-err]"), ph = f.phone;
+    ph.addEventListener("input", function () { var d = ph.value.replace(/[^0-9]/g, "").slice(0, 11); ph.value = d.length < 4 ? d : d.length < 8 ? d.slice(0, 3) + "-" + d.slice(3) : d.slice(0, 3) + "-" + d.slice(3, d.length - 4) + "-" + d.slice(-4); });
+    f.onsubmit = function (ev) {
+      ev.preventDefault(); er.textContent = "";
+      var shop = f.shop.value.trim(), nm = f.name.value.trim(), tel = ph.value.replace(/[^0-9]/g, ""), pr = f.querySelector('input[name="ohPl"]:checked');
+      var plan = pr ? pr.value : o.plan;
+      if (!shop) { er.textContent = "가게 이름을 넣어 주세요"; f.shop.focus(); return; }
+      if (!nm) { er.textContent = "성함을 넣어 주세요"; f.name.focus(); return; }
+      if (!/^0[0-9]{8,10}$/.test(tel)) { er.textContent = "연락처를 다시 확인해 주세요 (010으로 시작)"; ph.focus(); return; }
+      if (!f.ok.checked) { er.textContent = "개인정보 수집·이용에 동의해 주세요"; return; }
+      var bt = f.querySelector("button"); bt.disabled = true; bt.textContent = "보내는 중…";
+      var ff = window.__ohFetch || window.fetch;
+      ff(o.rpc, { method: "POST", headers: { apikey: o.key, "content-type": "application/json" },
+        body: JSON.stringify({ p_shop: shop, p_name: nm, p_phone: tel, p_plan: plan, p_source: "오더혜 앱", p_message: o.msg || "", p_page: o.page || "", p_hp: f.hp.value, p_platforms: "", p_orders: "" }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok || !d.ok) throw new Error(d.error || "x"); }); })
+        .then(function () {
+          o.box.innerHTML = '<div style="text-align:center;padding:10px 0"><div style="font-size:30px">🎉</div><b style="font-size:16px">신청서가 접수됐어요</b><p style="font-size:13.5px;color:#556;line-height:1.6;margin:8px 0 12px"></p>'
+            + '<a href="' + e(o.kakao) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:#FEE500;color:#191919;font-weight:800;text-decoration:none">💬 오더혜 카카오톡 채널 추가</a></div>';
+          o.box.querySelector("p").textContent = "오더혜가 확인하는 대로 " + ph.value + "(으)로 연락드릴게요.";
+        })
+        .catch(function (x) { bt.disabled = false; bt.textContent = "신청서 보내기"; er.textContent = x && x.message === "busy" ? "지금 신청이 많아요. 잠시 뒤 다시 보내거나 카카오톡으로 문의해 주세요" : x && /^(shop|name|phone)$/.test(x.message) ? "입력한 내용을 다시 확인해 주세요" : "보내지 못했어요. 인터넷을 확인하거나 카카오톡으로 문의해 주세요"; });
+    };
+  }
   function demoScript(d, main) {
     var host = "https://" + d.ref + ".supabase.co";
     var ed = d.edition === "pro" ? "PRO" : "basics";
-    return '<script>(function(){"use strict";'
-      + 'var H=' + JSON.stringify(host) + ',K=' + JSON.stringify(d.key) + ',KA=' + JSON.stringify(KAKAO) + ',AP=' + JSON.stringify(APPLY) + ',ED=' + JSON.stringify(ed) + ',AK=' + JSON.stringify(d.authKey || "") + ';'
-      // 기기 번호: 기기에 두 군데 보관 (하나가 지워져도 이어지게)
+    var cfg = { H: host, K: d.key, KA: KAKAO, ED: ed, AK: d.authKey || "", RPC: CRM.rpc, RK: CRM.key, MAIN: !!main };
+    return '<script>(function(){"use strict";var C=' + JSON.stringify(cfg) + ',H=C.H,K=C.K,KA=C.KA,ED=C.ED,AK=C.AK;'
+      + 'var ohApplyForm=' + ohApplyForm.toString() + ';'
+      // 기기 번호: 기기에 두 군데 보관 (하나가 지워져도 이어지게) — 관리자 화면(같은 주소)도 같은 번호를 써요
       + 'function rnd(){try{return crypto.randomUUID().replace(/-/g,"")}catch(e){return (Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,32)}}'
       + 'var DV=null;try{DV=localStorage.getItem("ohye-dv")}catch(e){}'
       + 'if(!DV){var m=document.cookie.match(/(?:^|; )ohye-dv=([A-Za-z0-9-]{16,64})/);if(m)DV=m[1]}'
       + 'if(!/^[A-Za-z0-9-]{16,64}$/.test(DV||""))DV="dv-"+rnd();'
       + 'try{localStorage.setItem("ohye-dv",DV)}catch(e){}try{document.cookie="ohye-dv="+DV+"; max-age=31536000; path=/; samesite=lax; secure"}catch(e){}'
-      + 'var of=window.fetch.bind(window),st={p:null,j:null,dead:false};'
+      + 'var of=window.fetch.bind(window);window.__ohFetch=of;var st={p:null,j:null,dead:false};'
       + 'function enter(a){return of(H+"/rest/v1/rpc/demo_enter",{method:"POST",headers:{apikey:K,authorization:a,"content-type":"application/json","x-ohye-device":DV},body:"{}"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}'
       + 'function fmt(n){var h=Math.floor(n/60),mm=n%60;return h?h+"시간 "+(mm?mm+"분":""):mm+"분"}'
-      + 'function pill(j){var b=document.getElementById("ohDemo");if(!document.body||!' + (main ? 'true' : 'false') + ')return;if(!b){b=document.createElement("div");b.id="ohDemo";b.style.cssText="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147483000;background:#2b2236;color:#fff;border-radius:999px;padding:7px 14px;font:600 12.5px/1.3 Pretendard,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis";document.body.appendChild(b)}'
-      + 'b.innerHTML="🎈 <b>데모용</b> · 이 기기에서 "+fmt(j.left_min)+" 남았어요 · <a href=\\""+AP+"\\" target=\\"_blank\\" rel=\\"noopener\\" style=\\"color:#ffd76a\\">무료체험 신청</a>"}'
-      + 'function over(){if(document.getElementById("ohEnd"))return;var o=document.createElement("div");o.id="ohEnd";o.style.cssText="position:fixed;inset:0;z-index:2147483646;background:rgba(20,16,26,.92);display:flex;align-items:center;justify-content:center;padding:20px;font-family:Pretendard,system-ui,sans-serif";'
-      + 'o.innerHTML="<div style=\\"max-width:380px;width:100%;background:#fff;color:#1d2026;border-radius:20px;padding:28px 22px;text-align:center\\"><div style=\\"font-size:26px;font-weight:900;color:#e9789a\\">오더<b style=\\"color:#2fae9a\\">혜</b></div><h2 style=\\"font-size:19px;margin:14px 0 6px\\">데모 시간이 끝났어요</h2><p style=\\"color:#556;font-size:14px;line-height:1.65;margin:0 0 16px\\">오더 "+ED+" <b>데모(홍보용)</b>는 기기마다 <b>24시간</b> 둘러볼 수 있어요.<br>내 가게 전용 <b>체험용 계정(14일)</b>이나 정식 이용은 아래에서 신청해 주세요.</p><a href=\\""+AP+"\\" target=\\"_blank\\" rel=\\"noopener\\" style=\\"display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;background:#e9789a;color:#fff;font-weight:800;text-decoration:none\\">무료체험 신청하기</a><a href=\\""+KA+"\\" target=\\"_blank\\" rel=\\"noopener\\" style=\\"display:flex;align-items:center;justify-content:center;height:46px;margin-top:8px;border-radius:12px;background:#FEE500;color:#191919;font-weight:800;text-decoration:none\\">💬 오더혜 문의</a><button id=\\"ohOut\\" style=\\"margin-top:12px;background:none;border:0;color:#889;font-size:13px;text-decoration:underline;cursor:pointer\\">로그아웃</button></div>";'
-      + '(document.body||document.documentElement).appendChild(o);var p=document.getElementById("ohDemo");if(p)p.remove();document.getElementById("ohOut").onclick=function(){try{if(AK)localStorage.removeItem(AK)}catch(e){}location.reload()}}'
+      + 'function card(inner){var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483646;background:rgba(20,16,26,.92);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;font-family:Pretendard,system-ui,sans-serif";'
+      + 'o.innerHTML="<div style=\\"max-width:390px;width:100%;max-height:96vh;overflow:auto;box-sizing:border-box;background:#fff;color:#1d2026;border-radius:20px;padding:24px 20px;text-align:center\\"><div style=\\"font-size:24px;font-weight:900;color:#e9789a\\">오더<b style=\\"color:#2fae9a\\">혜</b></div>"+inner+"</div>";(document.body||document.documentElement).appendChild(o);return o}'
+      + 'function form(box,end){ohApplyForm({box:box,plan:"trial",plans:[["trial","무료체험 (내 가게 전용)"],[ED==="PRO"?"pro":"basics","바로 정식 "+ED]],title:"무료체험 신청",sub:"내 가게 전용 체험용 계정을 보내 드려요. 체험 뒤 정식으로 이어 쓰면 데이터 그대로예요.",msg:"오더 "+ED+" 데모"+(end?" 24시간 사용 끝":" 사용 중")+" → 신청",page:"app-demo-"+(end?"end":"pill")+":"+ED.toLowerCase(),kakao:KA,rpc:C.RPC,key:C.RK})}'
+      + 'function pill(j){var b=document.getElementById("ohDemo");if(!document.body||!C.MAIN)return;if(!b){b=document.createElement("div");b.id="ohDemo";b.style.cssText="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147483000;background:#2b2236;color:#fff;border-radius:999px;padding:7px 14px;font:600 12.5px/1.3 Pretendard,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis";document.body.appendChild(b)}'
+      + 'b.innerHTML="🎈 <b>데모용</b> · "+(j.exempt?"관리자 기기 · 시간 제한 없음":"이 기기에서 "+fmt(j.left_min)+" 남았어요")+" · <a href=\\"#\\" id=\\"ohPillApply\\" style=\\"color:#ffd76a\\">무료체험 신청</a>";'
+      + 'document.getElementById("ohPillApply").onclick=function(ev){ev.preventDefault();var o=card("<div id=\\"ohPf\\"></div><button id=\\"ohPfX\\" style=\\"margin-top:10px;background:none;border:0;color:#889;font-size:13px;text-decoration:underline;cursor:pointer\\">닫기</button>");form(o.querySelector("#ohPf"),false);o.querySelector("#ohPfX").onclick=function(){o.remove()}}}'
+      + 'function over(){if(document.getElementById("ohEnd"))return;'
+      + 'var o=card("<h2 style=\\"font-size:19px;margin:12px 0 6px\\">데모 시간이 끝났어요</h2><p style=\\"color:#556;font-size:13.5px;line-height:1.65;margin:0 0 12px\\">오더 "+ED+" <b>데모(홍보용)</b>는 기기마다 <b>24시간</b> 둘러볼 수 있어요.<br>아래 신청서를 보내 주시면 <b>내 가게 전용 체험용 계정</b>을 보내 드려요.</p><div id=\\"ohEf\\"></div><a href=\\""+KA+"\\" target=\\"_blank\\" rel=\\"noopener\\" style=\\"display:flex;align-items:center;justify-content:center;height:44px;margin-top:10px;border-radius:12px;background:#FEE500;color:#191919;font-weight:800;text-decoration:none\\">💬 오더혜 문의</a><button id=\\"ohOut\\" style=\\"margin-top:10px;background:none;border:0;color:#889;font-size:13px;text-decoration:underline;cursor:pointer\\">로그아웃</button>");'
+      + 'o.id="ohEnd";form(o.querySelector("#ohEf"),true);var p=document.getElementById("ohDemo");if(p)p.remove();document.getElementById("ohOut").onclick=function(){try{if(AK)localStorage.removeItem(AK)}catch(e){}location.reload()}}'
       + 'function got(j){st.j=j;if(!j||!j.demo)return;if(!j.ok){st.dead=true;if(document.body)over();else document.addEventListener("DOMContentLoaded",over);return}if(document.body)pill(j);else document.addEventListener("DOMContentLoaded",function(){pill(j)})}'
       + 'function hdr(h){var x=new Headers(h||{});x.set("x-ohye-device",DV);return x}'
       + 'window.fetch=function(i,n){var u=typeof i==="string"?i:(i&&i.url)||"";if(u.indexOf(H)!==0)return of(i,n);'
@@ -280,15 +346,20 @@
       + 'setInterval(function(){var s=null;try{s=JSON.parse(localStorage.getItem(AK)||"null")}catch(e){}if(s&&s.access_token)enter("Bearer "+s.access_token).then(got)},600000);'
       // 로그인 화면: 「데모용」 표시
       + 'function lg(){var f=document.getElementById("lgForm");if(!f||document.getElementById("ohLgDemo"))return;var c=document.createElement("div");c.id="ohLgDemo";c.style.cssText="margin:0 0 14px;padding:10px 12px;border-radius:12px;background:#fff4d6;color:#5a4300;font-size:12.5px;line-height:1.55;border:1px solid #f1d58a";'
-      + 'c.innerHTML="<b style=\\"display:inline-block;background:#2b2236;color:#fff;border-radius:6px;padding:1px 7px;margin-right:6px\\">데모용</b><b>홍보용 체험판</b>이에요. 기기마다 <b>24시간</b> 둘러볼 수 있어요.<br>내 가게 전용 <b>체험용 계정(basic01·pro01…)</b>은 <a href=\\"./?reset=1\\" style=\\"color:inherit\\">오더혜 로그인</a>에서 들어가요.";f.insertBefore(c,f.firstChild)}'
+      + 'c.innerHTML="<b style=\\"display:inline-block;background:#2b2236;color:#fff;border-radius:6px;padding:1px 7px;margin-right:6px\\">데모용 "+ED+"</b><b>홍보용 체험판</b>이에요. 기기마다 <b>24시간</b> 둘러볼 수 있어요.<br>내 가게 전용 <b>체험용 계정(basic01·pro01…)</b>은 <a href=\\"./?trial="+(ED==="PRO"?"pro":"basics")+"\\" style=\\"color:inherit\\">체험용 로그인</a>에서 들어가요.";f.insertBefore(c,f.firstChild)}'
       + 'document.addEventListener("DOMContentLoaded",lg);var t=0,iv=setInterval(function(){lg();if(++t>40)clearInterval(iv)},250);'
       + '})();<\/script>';
   }
-  // 체험용(지정 계정): 로그인 뒤 위쪽에 「체험용」 띠
-  function trialScript(shop) {
-    return '<script>(function(){function a(){if(!document.body||document.getElementById("ohTrial"))return;var b=document.createElement("div");b.id="ohTrial";'
+  // 체험용(지정 계정): 로그인 뒤 아래쪽에 「체험용 · ○월 ○일까지」 띠
+  function trialScript(d) {
+    var until = d.trialUntil || "", txt = "내 가게 전용 체험 계정이에요";
+    if (until) {
+      var p = until.split("-"), dd = Math.round((new Date(+p[0], +p[1] - 1, +p[2]) - new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) / 86400000);
+      txt = (+p[1]) + "월 " + (+p[2]) + "일까지 체험 (" + (dd > 0 ? "D-" + dd : "오늘까지") + ")";
+    }
+    return '<script>(function(){var T=' + JSON.stringify(txt) + ',KA=' + JSON.stringify(KAKAO) + ';function a(){if(!document.body||document.getElementById("ohTrial"))return;var b=document.createElement("div");b.id="ohTrial";'
       + 'b.style.cssText="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147483000;background:#0f6e5f;color:#fff;border-radius:999px;padding:7px 14px;font:600 12.5px/1.3 Pretendard,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.22);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis";'
-      + 'b.innerHTML="🧪 <b>체험용</b> · 내 가게 전용 체험 계정이에요 · 계속 쓰시려면 <a href=' + JSON.stringify(KAKAO).replace(/"/g, '\\"') + ' target=_blank rel=noopener style=\\"color:#bff3e6\\">오더혜 문의</a>";document.body.appendChild(b)}'
+      + 'b.innerHTML="🧪 <b>체험용</b> · "+T+" · 계속 쓰시려면 <a href=\\""+KA+"\\" target=_blank rel=noopener style=\\"color:#bff3e6\\">오더혜 문의</a>";document.body.appendChild(b)}'
       + 'document.addEventListener("DOMContentLoaded",a);setTimeout(a,1500);})();<\/script>';
   }
   function headInject(html, js) {
@@ -304,6 +375,7 @@
   var qs = new URLSearchParams(location.search);
   if (qs.has("reset")) { lsDel(KEY); if (PAGE === "main") { if (qs.has("code")) askCode(""); else hubLogin(""); return; } }
   if (qs.has("code") && PAGE === "main") { askCode(""); return; }                       // 기존 업체: 업체 코드로
+  if (qs.has("trial") && PAGE === "main" && !qs.get("s")) { if (hubSession()) hubStart(); else hubLogin(""); return; }   // 체험용 링크 (?trial=pro|basics)
   var code = (qs.get("s") || lsGet(KEY) || "").trim().toLowerCase();
   if (code === HUB.code) { hubStart(); return; }                                          // 새 업체: 로그인으로 연결된 업체
   if (!code) { if (PAGE === "main") hubLogin(""); else location.replace("./"); return; }
