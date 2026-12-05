@@ -40,6 +40,9 @@ shutil.copy(os.path.join(src, "..", "sales", "promo.png"), os.path.join(out, "pr
 # 업체용 서버 만들기 5분 안내 → orderhye.github.io/setup/
 os.makedirs(os.path.join(out, "setup"), exist_ok=True)
 shutil.copy(os.path.join(src, "..", "sales", "setup", "index.html"), os.path.join(out, "setup", "index.html"))
+# 오더혜 전용 송금 페이지 → orderhye.github.io/pay/  (원본: pay/index.html — 대표 이미지 그라데이션, 좌 by 혜랑이 · 우 오더혜 문의)
+os.makedirs(os.path.join(out, "pay"), exist_ok=True)
+shutil.copy(os.path.join(src, "..", "pay", "index.html"), os.path.join(out, "pay", "index.html"))
 open(os.path.join(out, ".nojekyll"), "w").write("")
 open(os.path.join(out, "README.md"), "w", encoding="utf-8").write(
     "# 오더혜 (신규 업체 주소)\n\n"

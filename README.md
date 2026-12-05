@@ -76,6 +76,14 @@
 - 다음 사람에게 주기 전 초기화: live-order SQL `select public.demo_reset('demo-p01', true);` (basics는 `demo-b01`, false)
 - 비밀번호 바꾸기/계정 추가: `select public.demo_account('pro01','새4자리','demo-p01',true);` (함수는 로그인한 사람·외부에서 못 불러요)
 
+### 💸 오더혜 전용 송금 페이지 (2026-12-05)
+- **주소: https://orderhye.github.io/pay/** — 이 주소 하나가 곧 송금 링크예요 (뒤에 아무것도 안 붙여도 오더혜 계좌로 열려요)
+- 화면: 오더혜 대표 이미지가 위쪽에 그라데이션으로 흐려지며 들어가고(찌누네 송금과 같은 방식), 왼쪽 위 「by 혜랑이」 · 오른쪽 위 「오더혜 문의」(카톡 채널)
+- 받는 계좌: 카카오뱅크 · 혜마켓 (코드 `pay/index.html` 의 `DEF` 한 줄만 고치면 바뀜)
+- QR 만들기 화면: `https://orderhye.github.io/pay/?make=1` (기본 계좌면 짧은 링크, 다른 계좌면 `?b=&a=&n=` 긴 링크)
+- 원본은 `pay/index.html` → `scripts/build_orderhye.py` 가 orderhye.github.io/pay/ 로 복사해요 (예전 주소 hye-market.github.io/vendor-order-pro/pay/ 에서도 열림)
+- 왼쪽 라벨은 요청에 따라 「by 혜랑이」 (다른 오더혜 화면은 「by 오더혜」)
+
 ### 새 주소 orderhye (완료)
 - GitHub 조직 `orderhye` · 저장소 `orderhye/orderhye.github.io` (Claude 앱은 이 저장소에만 권한)
 - 새 주소에는 입구(`app/index.html`·`ledger.html`·`privacy.html`)만 있고, 화면·업체 목록·loader.js 는 이 저장소에서 불러와요
