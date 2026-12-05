@@ -109,9 +109,8 @@ const BANKS=[
 const total=a=>a.reduce((s,x)=>s+(x.q||0)*(x.p||0),0),fmt=n=>n.toLocaleString("ko-KR");
 // 오더혜 송금 받을 계좌 (주소 뒤에 아무것도 안 붙이면 이 계좌로 열려요. 바꾸려면 여기만 고치세요)
 const DEF={b:"카카오뱅크",a:"3333255210041",n:"혜마켓",m:0};
-const FEE=4000,FEE_ISLAND=7000; // 배송비 규칙 (여기서 금액 수정)
-let shipOpt="base",island=false; // paid=추가구매(이전 배송비 결제 완료) / base=기본 4천원
-const fee=()=>total(cur.i)>0?(shipOpt==="base"?FEE:0)+(island?FEE_ISLAND:0):0,grand=()=>total(cur.i)+fee();
+let shipOpt="base",island=false; // (배송비 기능은 제거됨 — 예전 저장값 호환용)
+const grand=()=>total(cur.i); // 배송비 없음: 합계 = 상품 합계
 const $=s=>document.querySelector(s),bank=n=>BANKS.find(b=>b[0]===n)||[n,n.slice(0,2),"#999",""];
 const dot=b=>`<span class="dot" style="background:${b[2]};${b[2]==="#f7cf3d"?"color:#3a2f00":""}">${b[1]}</span>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -198,20 +197,14 @@ function pay(){
   $("#cp").onclick=()=>toast(syncCopy(cur.a.replace(/-/g,""))?"계좌번호를 복사했어요":"복사에 실패했어요. 번호를 길게 눌러 복사해 주세요");
   $("#pk").onclick=()=>openSheet(n=>{saveRecent(n);launch(n)},true);
 }
-const feeRows=sub=>!sub?`<div class="r"><span>배송비</span><span>-</span></div>`:`<div class="r"><span>배송비</span><span>${shipOpt==="base"?fmt(FEE)+"원":shipOpt==="paid"?"0원 (이전 결제 완료)":"무료"}</span></div>${shipOpt==="paid"?`<div class="r"><span>구분</span><span>추가구매</span></div>`:""}${island?`<div class="r"><span>제주·산간 추가</span><span>${fmt(FEE_ISLAND)}원</span></div>`:""}`;
 function renderOrd(){
   const o=$("#ord");if(!o)return;
-  o.innerHTML=`<div class="r" style="font-weight:700"><span style="color:var(--ink)">주문 내역</span></div>${cur.i.map(x=>`<div class="r"><span>${esc(x.n||"상품")} × ${x.q}</span><span>${fmt(x.q*x.p)}원</span></div>`).join("")}${feeRows(1)}<div class="t"><span>합계</span><b>${fmt(grand())}원</b></div>`;
+  o.innerHTML=`<div class="r" style="font-weight:700"><span style="color:var(--ink)">주문 내역</span></div>${cur.i.map(x=>`<div class="r"><span>${esc(x.n||"상품")} × ${x.q}</span><span>${fmt(x.q*x.p)}원</span></div>`).join("")}<div class="t"><span>합계</span><b>${fmt(grand())}원</b></div>`;
   const ca=$("#ca");if(ca)ca.textContent="금액 복사 ("+fmt(grand())+"원)";
 }
-function drawShip(){
-  const row=(id,on,dis,txt,sm)=>`<label class="chk${dis?" off":""}"><input type="checkbox" id="${id}" ${on?"checked":""} ${dis?"disabled":""}><span>${txt}${sm?` <small>${sm}</small>`:""}</span></label>`;
-  $("#ships").innerHTML=row("s3",shipOpt==="base",false,`기본 배송비 ${fmt(FEE)}원`,"")+row("s4",island,shipOpt==="paid",`제주·산간 +${fmt(FEE_ISLAND)}원 추가`,"")+row("s5",shipOpt==="paid",false,"추가구매","(이전 배송비 결제 완료)");
-}
 function sumUI(){
-  drawShip();
   const sub=total(cur.i);
-  $("#sm").innerHTML=`<div class="r"><span>상품 합계</span><span>${fmt(sub)}원</span></div>${feeRows(sub)}<div class="t"><span>합계</span><b>${fmt(grand())}원</b></div>`;
+  $("#sm").innerHTML=`<div class="r"><span>상품 합계</span><span>${fmt(sub)}원</span></div><div class="t"><span>합계</span><b>${fmt(grand())}원</b></div>`;
 }
 function drawItems(){
   $("#its").innerHTML=cur.i.map((x,k)=>`<div class="it" data-k="${k}"><input class="f1" placeholder="상품명(선택)" value="${esc(x.n)}" maxlength="20"><input class="f2" inputmode="numeric" placeholder="수량" value="${x.q||""}"><input class="f3" inputmode="numeric" placeholder="단가(원)" value="${x.p||""}"><button class="x2" aria-label="삭제">✕</button></div>`).join("");
@@ -223,14 +216,12 @@ function calc(){
   $("#app").innerHTML=`<div class="pay">${brandHd()}
     <h1 style="margin-top:26px">주문 금액 계산</h1><p class="sub">${restored?"이전에 입력한 내용을 불러왔어요.":"구매하신 상품을 입력하면 합계를 계산해 드려요."}</p>
     <div style="text-align:left"><div id="its"></div><button class="btn line" id="ad" style="margin-top:6px">+ 상품 추가</button>
-    <div id="ships"></div>
     <div class="ord" id="sm" style="margin-top:12px"></div></div>
     <button class="btn" id="nx">다음 · 은행 선택</button><button class="btn line" id="sk">금액 없이 계좌만 보기</button><button class="btn line" id="rs" style="border:0;margin-top:4px">입력 초기화</button></div>`;
   drawItems();
   $("#its").oninput=e=>{const r=e.target.closest(".it");if(!r)return;const x=cur.i[+r.dataset.k],c=e.target.className,v=e.target.value;if(c==="f1")x.n=v;else if(c==="f2")x.q=parseInt(v.replace(/\D/g,""))||0;else if(c==="f3")x.p=parseInt(v.replace(/\D/g,""))||0;sumUI();saveCart()};
   $("#its").onclick=e=>{if(e.target.classList.contains("x2")){cur.i.splice(+e.target.closest(".it").dataset.k,1);if(!cur.i.length)cur.i.push({n:"",q:1,p:0});drawItems();saveCart()}};
   $("#ad").onclick=()=>{if(cur.i.length>=10)return toast("상품은 10개까지 추가할 수 있어요");cur.i.push({n:"",q:1,p:0});drawItems();saveCart()};
-  $("#ships").onchange=e=>{const id=e.target.id,on=e.target.checked;if(id==="s4")island=on;else if(id==="s5"){shipOpt=on?"paid":"base";if(on)island=false}else shipOpt="base";sumUI();saveCart()};
   $("#nx").onclick=()=>{cur.i=cur.i.filter(x=>x.q>0&&x.p>0);saveCart();if(!cur.i.length){cur.i.push({n:"",q:1,p:0});return toast("상품 단가를 입력해 주세요")}pay()};
   $("#sk").onclick=()=>{cur.i=[];pay()};
   $("#rs").onclick=()=>{clearCart();cur.i=[];shipOpt="base";island=false;restored=false;calc()};

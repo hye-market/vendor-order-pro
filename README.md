@@ -83,6 +83,7 @@
 - QR 만들기 화면: `https://orderhye.github.io/pay/?make=1` (기본 계좌면 짧은 링크, 다른 계좌면 `?b=&a=&n=` 긴 링크)
 - 원본은 `pay/index.html` → `scripts/build_orderhye.py` 가 orderhye.github.io/pay/ 로 복사해요 (예전 주소 hye-market.github.io/vendor-order-pro/pay/ 에서도 열림)
 - 왼쪽 라벨은 요청에 따라 「by 혜랑이」 (다른 오더혜 화면은 「by 오더혜」)
+- **배송비 없음 (2026-12-05)**: 배송비 체크칸 4개·배송비 줄을 모두 뺐어요. 합계 = 상품 합계
 
 ### 새 주소 orderhye (완료)
 - GitHub 조직 `orderhye` · 저장소 `orderhye/orderhye.github.io` (Claude 앱은 이 저장소에만 권한)
