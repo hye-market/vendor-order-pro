@@ -31,6 +31,7 @@ os.makedirs(dst, exist_ok=True)
 # ── index.html ──
 f = "index.html"
 h = open(os.path.join(src, f), encoding="utf-8").read()
+h = re.sub(r'<script>/\*ohye-demo-redirect\*/.*?</script>\n', '', h, count=1)   # 예전 데모 주소 → 새 데모(24시간) 이동 줄은 판매본에 넣지 않아요
 h = rep(h, "<title>체험상점 오더</title>", "<title>__SHOP_NAME__ 오더</title>", 1, f)
 h = rep(h, 'title: "체험상점",', 'title: "__SHOP_NAME__",', 1, f)
 h = rep(h, 'placeholder="예: 체험상점"', 'placeholder="예: 우리가게"', 1, f)

@@ -160,8 +160,8 @@ input:focus,select:focus{border-color:var(--pink)}
   function load() {
     return rpc("hub_me").then(function (me) {
       if (!me || !me.admin) { lsDel(AUTH); loginView("관리자 계정이 아니에요."); return; }
-      return Promise.all([rpc("hub_shops"), rpc("hub_usage"), rpc("hub_audit")]).then(function (r) {
-        S.shops = r[0] || []; S.usage = r[1]; S.audit = r[2]; render();
+      return Promise.all([rpc("hub_shops"), rpc("hub_usage"), rpc("hub_audit"), rpc("hub_demo_stats").catch(function () { return []; })]).then(function (r) {
+        S.shops = r[0] || []; S.usage = r[1]; S.audit = r[2]; S.demos = r[3] || []; render();
       });
     }).catch(function (e) {
       if (e.status === 401 || e.status === 400 || /로그인/.test(e.message)) { lsDel(AUTH); loginView(session() ? "다시 로그인해 주세요." : ""); return; }
@@ -193,14 +193,31 @@ input:focus,select:focus{border-color:var(--pink)}
       + '<span style="color:var(--muted)">· 마지막 ' + esc(u.last_backup ? ago(u.last_backup) : '아직 없음') + '</span>'
       + '<span class="sp" style="flex:1"></span><button class="btn sm" id="bExpAll">전체 내려받기</button></div></div>';
 
+    h += demoCard(demo.length);
     h += '<div class="row-h"><h2>업체 추가</h2></div><div class="card">' + addForm() + '</div>';
 
     h += '<div class="row-h"><h2>업체 ' + real.length + '곳</h2><span class="sp"></span>'
-      + '<label class="chk"><input type="checkbox" id="cDemo"' + (S.showDemo ? ' checked' : '') + '> 체험상점 ' + demo.length + '개 보기</label></div>';
+      + '<label class="chk"><input type="checkbox" id="cDemo"' + (S.showDemo ? ' checked' : '') + '> 체험용 계정 ' + demo.length + '개 보기</label></div>';
     h += '<div class="list">' + (real.length ? real.map(shopRow).join("") : '<div class="empty">아직 업체가 없어요. 위에서 첫 업체를 추가해 보세요.</div>')
       + (S.showDemo ? demo.map(shopRow).join("") : '') + '</div>';
     root.innerHTML = '<div class="wrap">' + h + '</div>';
     bind();
+  }
+  function demoCard(nTrial) {
+    var d = S.demos || [];
+    if (!d.length) return '';
+    return '<div class="row-h"><h2>데모용 · 체험용</h2></div><div class="card">'
+      + '<p class="help" style="margin:0 0 10px"><b>데모용</b> = 홍보용 체험판 (누구나 같은 아이디) · 기기마다 정해진 시간 뒤 닫혀요 &nbsp;|&nbsp; <b>체험용</b> = 고객에게 지정하는 basic01~·pro01~ ' + nTrial + '개 (시간 제한 없음, 아래 업체 목록 「체험용 계정 보기」)</p>'
+      + d.map(function (x) {
+          var ed = x.id === "demo" ? "PRO" : "basics", ended = (x.devices || 0) - (x.active || 0);
+          return '<div class="demo-row" data-demo="' + esc(x.id) + '" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line,#eee)">'
+            + '<b style="min-width:120px">데모용 ' + ed + ' <small style="color:var(--muted)">(' + esc(x.id) + ')</small></b>'
+            + '<span>' + (x.hours ? '기기마다 <b>' + x.hours + '시간</b>' : '<b>제한 없음</b>') + '</span>'
+            + '<span style="color:var(--muted)">· 사용 중 ' + num(x.active || 0) + '대 · 끝남 ' + num(Math.max(0, ended)) + '대 · 오늘 새로 ' + num(x.today || 0) + '대' + (x.last_at ? ' · 마지막 ' + esc(ago(x.last_at)) : '') + '</span>'
+            + '<span class="sp" style="flex:1"></span>'
+            + '<input type="number" min="1" max="720" value="' + (x.hours || 24) + '" style="width:64px" data-dh> <span>시간</span>'
+            + '<button class="btn sm" data-dact="hours">시간 저장</button><button class="btn sm" data-dact="clear">기기 기록 지우기</button></div>';
+        }).join("") + '<p class="err" id="dErr"></p></div>';
   }
   function helpHTML() {
     return '<b style="font-size:15px">오더혜 관리 사용법</b><br>'
@@ -213,7 +230,8 @@ input:focus,select:focus{border-color:var(--pink)}
       + '<b>⑦ 내려받기</b> → 「전체 내려받기」·「이 업체 내려받기」로 데이터 파일(.json)을 혜 기기에 보관해요. 서버는 매일 새벽 3시 17분에 자동 백업도 해요(14일).<br>'
       + '<b>⑧ 보안 점검</b> → 초록이면 다른 업체 데이터를 서로 볼 수 없게 잠겨 있다는 뜻이에요. 빨강이면 Claude에게 「보안 점검 확인해 줘」.<br>'
       + '<b>⑨ 서버 공간</b> → 70%를 넘거나 하루 100건 업체가 3곳 이상이면 유료(Pro) 서버로 옮길 때예요. Claude에게 말해 주세요. (앱은 「바뀐 주문만」 받아서 데이터를 아껴 써요)<br>'
-      + '<b>⑩ 기존 3업체</b>(토마토·찌누네·러브유어룩)는 각자 서버라 이 목록에 없어요. 예전 주소(?s=업체코드) 그대로예요.';
+      + '<b>⑩ 데모용·체험용</b> → <b>데모용</b>(홍보용 체험판 PRO·basics, 누구나 같은 아이디)은 <b>기기마다 처음 연 때부터 24시간</b> 뒤 닫혀요. 다시 로그인해도, 같은 폰의 시크릿 창으로도 다시 열리지 않아요(서버가 막음). 「데모용·체험용」 칸에서 사용 중·끝난 기기 수를 보고, 시간을 바꾸거나 「기기 기록 지우기」로 모두 처음부터 다시 쓰게 할 수 있어요. <b>체험용</b>(basic01~10·pro01~10)은 앱주문관리에서 고객 한 명에게 지정하는 계정이라 24시간 제한이 없어요(14일 체험은 앱주문관리에서 관리).<br>'
+      + '<b>⑪ 기존 3업체</b>(토마토·찌누네·러브유어룩)는 각자 서버라 이 목록에 없어요. 예전 주소(?s=업체코드) 그대로예요.';
   }
   function stat(k, v, s) { return '<div class="stat"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div><div class="s">' + esc(s) + '</div></div>'; }
   function seg(name, opts, cur) {
@@ -278,6 +296,18 @@ input:focus,select:focus{border-color:var(--pink)}
     $("bRef").onclick = function () { load().then(function () { toast("새로고침했어요"); }); };
     $("bOut").onclick = logout;
     $("cDemo").onchange = function () { S.showDemo = this.checked; render(); };
+    document.querySelectorAll("[data-dact]").forEach(function (b) {
+      b.onclick = function () {
+        var row = b.closest("[data-demo]"), id = row.getAttribute("data-demo"), err = $("dErr"), act = b.getAttribute("data-dact");
+        var hrs = parseInt(row.querySelector("[data-dh]").value, 10);
+        if (act === "hours" && !(hrs >= 1 && hrs <= 720)) { err.textContent = "시간은 1~720 사이로 넣어 주세요."; return; }
+        if (act === "clear" && b.getAttribute("data-armed") !== "1") { b.setAttribute("data-armed", "1"); b.textContent = "한 번 더 누르면 모든 기기가 처음부터"; setTimeout(function () { if (b.isConnected) { b.removeAttribute("data-armed"); b.textContent = "기기 기록 지우기"; } }, 4000); return; }
+        b.disabled = true;
+        rpc("hub_demo_set", act === "hours" ? { p_id: id, p_hours: hrs } : { p_id: id, p_clear: true })
+          .then(function (d) { S.demos = d || []; render(); toast(act === "hours" ? "데모 시간을 바꿨어요" : "기기 기록을 지웠어요 · 모든 기기가 처음부터 다시 써요"); })
+          .catch(function (e) { b.disabled = false; err.textContent = e.message; });
+      };
+    });
     $("bExpAll").onclick = function () { var b = this; b.disabled = true; rpc("hub_export", { p_id: null }).then(function (d) { download("orderhye-backup-" + today() + ".json", d); toast("내려받았어요"); }).catch(function (e) { toast(e.message); }).then(function () { b.disabled = false; }); };
     Array.prototype.forEach.call(document.querySelectorAll(".seg button"), function (b) {
       b.onclick = function () { Array.prototype.forEach.call(b.parentNode.children, function (x) { x.classList.toggle("on", x === b); }); };

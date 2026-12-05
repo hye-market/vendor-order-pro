@@ -88,7 +88,7 @@
   }
   function hubMe(token, ms) { return hubFetch("/rest/v1/rpc/hub_me", { method: "POST", body: "{}", headers: { authorization: "Bearer " + token } }, ms); }
   function hubShop(me) {   // 서버가 알려 준 업체 → 화면에 넣을 정보
-    return { name: me.name || "오더", ref: HUB.ref, key: HUB.key, edition: me.edition, authKey: HUB.authKey, shop: me.shop };
+    return { name: me.name || "오더", ref: HUB.ref, key: HUB.key, edition: me.edition, authKey: HUB.authKey, shop: me.shop, trial: /^demo-[bp][0-9]{2}$/.test(me.shop || "") };
   }
   function hubLogin(msg, prefill) {
     lsDel(DATA + HUB.code);
@@ -100,12 +100,15 @@
       + '<p class="hm-err" id="hbErr">' + (msg ? esc(msg) : "") + '</p>'
       + '<a class="hm-ask" href="' + KAKAO + '" target="_blank" rel="noopener">💬 아이디를 모르면 오더혜 문의</a>'
       + '<a class="hm-link" href="./?code=1">업체 코드로 들어가기 (기존 업체)</a>'
+      + '<div class="hm-kind"><p><b class="hm-tag t">체험용</b>오더혜가 보내 준 <b>내 가게 전용 체험 아이디</b>(basic01·pro01…)는 위에서 로그인해요. 체험 기간 뒤 정식으로 이어 쓰면 데이터 그대로예요.</p>'
+      + '<p><b class="hm-tag d">데모용</b>누구나 둘러보는 <b>홍보용 체험판</b> · 기기마다 24시간</p><div class="hm-demo"><a href="./?s=demo">오더 PRO 데모</a><a href="./?s=demo-basics">오더 basics 데모</a></div></div>'
       + '<details class="hm-help"><summary>사용법</summary><ol>'
       + '<li>오더혜가 카톡으로 보내 준 <b>아이디·비밀번호</b>를 넣고 로그인해요. 우리 가게 화면이 바로 열려요.</li>'
       + '<li>폰은 이 주소를 연 뒤 공유 버튼 → 「홈 화면에 추가」 하면 앱처럼 열려요. 컴퓨터·태블릿도 같은 주소예요.</li>'
       + '<li>한 번 로그인하면 계속 로그인돼 있어요. 주문 입력·입금 체크 등 자세한 사용법은 로그인 후 위쪽 「사용법」에 있어요.</li>'
       + '<li>비밀번호를 잊었거나 아이디가 없으면 「오더혜 문의」(카카오톡)로 알려 주세요.</li>'
       + '<li>예전부터 「?s=업체코드」 주소로 쓰던 업체는 그 주소 그대로 쓰거나 「업체 코드로 들어가기」를 눌러요.</li>'
+      + '<li><b>체험용</b>(내 가게 전용 체험 아이디)은 24시간 제한 없이 체험 기간 동안 써요. <b>데모용</b>(홍보용 체험판)은 기기마다 처음 연 때부터 24시간 뒤 닫혀요 — 다시 로그인해도 다시 열리지 않아요.</li>'
       + '</ol></details></div>');
     var f = document.getElementById("hbForm"), id = document.getElementById("hbId"), pw = document.getElementById("hbPw"), btn = document.getElementById("hbBtn"), err = document.getElementById("hbErr");
     (prefill ? pw : id).focus();
@@ -218,6 +221,8 @@
     html = all(html, "__SUPABASE_KEY__", d.key);
     html = all(html, "__AUTH_KEY__", authKey);
     if (/__[A-Z_]+__/.test(html.replace(/__proto__|__esModule/g, ""))) throw new Error("틀에 바꾸지 못한 자리가 있어요");
+    if (d.kind === "demo") html = headInject(html, demoScript(d, PAGE === "main"));          // 데모(홍보용): 기기마다 24시간
+    else if (d.trial && PAGE === "main") html = headInject(html, trialScript(d.shop));           // 체험용(지정 계정)
     if (BASE) {   // 다른 주소에서는 화면 보안 규칙(CSP)에 화면 파일이 있는 곳을 더해요 (새 버전 확인용)
       html = all(html, "connect-src 'self'", "connect-src 'self' " + new URL(BASE).origin);
     }
@@ -237,6 +242,60 @@
       html = at > -1 ? html.slice(0, at) + sw + html.slice(at) : html + sw;
     }
     return html;
+  }
+
+  /* ── 데모(홍보용)·체험용 ──
+   * 데모 = 누구나 같은 아이디로 보는 체험상점(?s=demo · ?s=demo-basics, 업체 정보 "kind":"demo")
+   *        → 기기마다 처음 들어온 때부터 24시간. 서버(demo_enter·my_shop)가 막아서 다시 로그인·시크릿 창으로도 새로 시작 못 해요.
+   *          이 기기 번호를 서버 요청마다 같이 보내요(x-ohye-device). 끝나면 「데모 시간이 끝났어요」 화면.
+   * 체험용 = 앱주문관리에서 고객에게 지정한 basic01~ · pro01~ (서버 업체 demo-b01~ · demo-p01~) → 24시간 제한 없음, 「체험용」 표시만 */
+  var APPLY = "https://orderhye.github.io/#apply";
+  function demoScript(d, main) {
+    var host = "https://" + d.ref + ".supabase.co";
+    var ed = d.edition === "pro" ? "PRO" : "basics";
+    return '<script>(function(){"use strict";'
+      + 'var H=' + JSON.stringify(host) + ',K=' + JSON.stringify(d.key) + ',KA=' + JSON.stringify(KAKAO) + ',AP=' + JSON.stringify(APPLY) + ',ED=' + JSON.stringify(ed) + ',AK=' + JSON.stringify(d.authKey || "") + ';'
+      // 기기 번호: 기기에 두 군데 보관 (하나가 지워져도 이어지게)
+      + 'function rnd(){try{return crypto.randomUUID().replace(/-/g,"")}catch(e){return (Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,32)}}'
+      + 'var DV=null;try{DV=localStorage.getItem("ohye-dv")}catch(e){}'
+      + 'if(!DV){var m=document.cookie.match(/(?:^|; )ohye-dv=([A-Za-z0-9-]{16,64})/);if(m)DV=m[1]}'
+      + 'if(!/^[A-Za-z0-9-]{16,64}$/.test(DV||""))DV="dv-"+rnd();'
+      + 'try{localStorage.setItem("ohye-dv",DV)}catch(e){}try{document.cookie="ohye-dv="+DV+"; max-age=31536000; path=/; samesite=lax; secure"}catch(e){}'
+      + 'var of=window.fetch.bind(window),st={p:null,j:null,dead:false};'
+      + 'function enter(a){return of(H+"/rest/v1/rpc/demo_enter",{method:"POST",headers:{apikey:K,authorization:a,"content-type":"application/json","x-ohye-device":DV},body:"{}"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}'
+      + 'function fmt(n){var h=Math.floor(n/60),mm=n%60;return h?h+"시간 "+(mm?mm+"분":""):mm+"분"}'
+      + 'function pill(j){var b=document.getElementById("ohDemo");if(!document.body||!' + (main ? 'true' : 'false') + ')return;if(!b){b=document.createElement("div");b.id="ohDemo";b.style.cssText="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147483000;background:#2b2236;color:#fff;border-radius:999px;padding:7px 14px;font:600 12.5px/1.3 Pretendard,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis";document.body.appendChild(b)}'
+      + 'b.innerHTML="🎈 <b>데모용</b> · 이 기기에서 "+fmt(j.left_min)+" 남았어요 · <a href=\\""+AP+"\\" target=\\"_blank\\" rel=\\"noopener\\" style=\\"color:#ffd76a\\">무료체험 신청</a>"}'
+      + 'function over(){if(document.getElementById("ohEnd"))return;var o=document.createElement("div");o.id="ohEnd";o.style.cssText="position:fixed;inset:0;z-index:2147483646;background:rgba(20,16,26,.92);display:flex;align-items:center;justify-content:center;padding:20px;font-family:Pretendard,system-ui,sans-serif";'
+      + 'o.innerHTML="<div style=\\"max-width:380px;width:100%;background:#fff;color:#1d2026;border-radius:20px;padding:28px 22px;text-align:center\\"><div style=\\"font-size:26px;font-weight:900;color:#e9789a\\">오더<b style=\\"color:#2fae9a\\">혜</b></div><h2 style=\\"font-size:19px;margin:14px 0 6px\\">데모 시간이 끝났어요</h2><p style=\\"color:#556;font-size:14px;line-height:1.65;margin:0 0 16px\\">오더 "+ED+" <b>데모(홍보용)</b>는 기기마다 <b>24시간</b> 둘러볼 수 있어요.<br>내 가게 전용 <b>체험용 계정(14일)</b>이나 정식 이용은 아래에서 신청해 주세요.</p><a href=\\""+AP+"\\" target=\\"_blank\\" rel=\\"noopener\\" style=\\"display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;background:#e9789a;color:#fff;font-weight:800;text-decoration:none\\">무료체험 신청하기</a><a href=\\""+KA+"\\" target=\\"_blank\\" rel=\\"noopener\\" style=\\"display:flex;align-items:center;justify-content:center;height:46px;margin-top:8px;border-radius:12px;background:#FEE500;color:#191919;font-weight:800;text-decoration:none\\">💬 오더혜 문의</a><button id=\\"ohOut\\" style=\\"margin-top:12px;background:none;border:0;color:#889;font-size:13px;text-decoration:underline;cursor:pointer\\">로그아웃</button></div>";'
+      + '(document.body||document.documentElement).appendChild(o);var p=document.getElementById("ohDemo");if(p)p.remove();document.getElementById("ohOut").onclick=function(){try{if(AK)localStorage.removeItem(AK)}catch(e){}location.reload()}}'
+      + 'function got(j){st.j=j;if(!j||!j.demo)return;if(!j.ok){st.dead=true;if(document.body)over();else document.addEventListener("DOMContentLoaded",over);return}if(document.body)pill(j);else document.addEventListener("DOMContentLoaded",function(){pill(j)})}'
+      + 'function hdr(h){var x=new Headers(h||{});x.set("x-ohye-device",DV);return x}'
+      + 'window.fetch=function(i,n){var u=typeof i==="string"?i:(i&&i.url)||"";if(u.indexOf(H)!==0)return of(i,n);'
+      + 'n=n||{};var hh=hdr(n.headers||(typeof i!=="string"&&i.headers));var n2=Object.assign({},n,{headers:hh});'
+      + 'var a=hh.get("authorization")||"";if(u.indexOf("/rest/v1/")<0||!a||a==="Bearer "+K||/demo_enter/.test(u))return of(i,n2);'
+      + 'if(!st.p)st.p=enter(a).then(got);'
+      + 'return st.p.then(function(){if(st.dead){over();var g=!n2.method||/^(GET|HEAD)$/i.test(n2.method);return new Response(g?"[]":JSON.stringify({message:"데모 시간이 끝났어요"}),{status:g?200:403,headers:{"content-type":"application/json"}})}return of(i,n2)})};'
+      // 켜 둔 동안에도 10분마다 남은 시간 확인 (24시간이 지나면 바로 막힘)
+      + 'setInterval(function(){var s=null;try{s=JSON.parse(localStorage.getItem(AK)||"null")}catch(e){}if(s&&s.access_token)enter("Bearer "+s.access_token).then(got)},600000);'
+      // 로그인 화면: 「데모용」 표시
+      + 'function lg(){var f=document.getElementById("lgForm");if(!f||document.getElementById("ohLgDemo"))return;var c=document.createElement("div");c.id="ohLgDemo";c.style.cssText="margin:0 0 14px;padding:10px 12px;border-radius:12px;background:#fff4d6;color:#5a4300;font-size:12.5px;line-height:1.55;border:1px solid #f1d58a";'
+      + 'c.innerHTML="<b style=\\"display:inline-block;background:#2b2236;color:#fff;border-radius:6px;padding:1px 7px;margin-right:6px\\">데모용</b><b>홍보용 체험판</b>이에요. 기기마다 <b>24시간</b> 둘러볼 수 있어요.<br>내 가게 전용 <b>체험용 계정(basic01·pro01…)</b>은 <a href=\\"./?reset=1\\" style=\\"color:inherit\\">오더혜 로그인</a>에서 들어가요.";f.insertBefore(c,f.firstChild)}'
+      + 'document.addEventListener("DOMContentLoaded",lg);var t=0,iv=setInterval(function(){lg();if(++t>40)clearInterval(iv)},250);'
+      + '})();<\/script>';
+  }
+  // 체험용(지정 계정): 로그인 뒤 위쪽에 「체험용」 띠
+  function trialScript(shop) {
+    return '<script>(function(){function a(){if(!document.body||document.getElementById("ohTrial"))return;var b=document.createElement("div");b.id="ohTrial";'
+      + 'b.style.cssText="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147483000;background:#0f6e5f;color:#fff;border-radius:999px;padding:7px 14px;font:600 12.5px/1.3 Pretendard,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.22);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis";'
+      + 'b.innerHTML="🧪 <b>체험용</b> · 내 가게 전용 체험 계정이에요 · 계속 쓰시려면 <a href=' + JSON.stringify(KAKAO).replace(/"/g, '\\"') + ' target=_blank rel=noopener style=\\"color:#bff3e6\\">오더혜 문의</a>";document.body.appendChild(b)}'
+      + 'document.addEventListener("DOMContentLoaded",a);setTimeout(a,1500);})();<\/script>';
+  }
+  function headInject(html, js) {
+    var i = html.search(/<meta charset="utf-8">\s*/i);
+    if (i < 0) return js + html;
+    var j = html.indexOf(">", i) + 1;
+    return html.slice(0, j) + "\n" + js + html.slice(j);
   }
 
   function show(html) { document.open(); document.write(html); document.close(); }

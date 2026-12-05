@@ -4,5 +4,6 @@
   "key": "sb_publishable_fhfbUFfz6MUVbF2yGutuIw_mPk9eSlu",
   "edition": "basics",
   "billing": "free",
-  "authKey": "demo-vendor-basic-auth"
+  "authKey": "demo-vendor-basic-auth",
+  "kind": "demo"
 }

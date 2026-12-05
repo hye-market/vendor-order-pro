@@ -4,6 +4,9 @@
 저장소 전체를 https://hm.test/vendor-order-pro/ 로 띄우고 app/s/*.json 의 실제 등록 정보를 그대로 써요.
 """
 import json, os, re, sys, time, uuid
+SHOT = os.environ.get("SHOT_DIR")
+def shot(pg, name):
+    if SHOT: pg.screenshot(path=os.path.join(SHOT, name + ".png"))
 from urllib.parse import urlparse, parse_qs
 from playwright.sync_api import sync_playwright
 
@@ -52,6 +55,11 @@ ADMIN_FN = {
     "hub_set_pin": _adm("hub_set_pin", lambda b: "gana"),
     "hub_export": _adm("hub_export", lambda b: {"orders": []}),
 }
+DEMO = {"ok": True, "calls": 0, "dev_hdr": set(), "no_hdr": 0}   # 데모(홍보용) 24시간: 서버 흉내
+DEMO_STATS = [{"id": "basic", "name": "체험상점", "hours": 24, "devices": 5, "active": 3, "today": 2, "last_at": "2026-12-05T08:00:00Z"},
+              {"id": "demo", "name": "체험상점", "hours": 24, "devices": 9, "active": 4, "today": 1, "last_at": "2026-12-05T08:00:00Z"}]
+ADMIN_FN["hub_demo_stats"] = _adm("hub_demo_stats", lambda b: DEMO_STATS)
+ADMIN_FN["hub_demo_set"] = _adm("hub_demo_set", lambda b: DEMO_STATS)
 HUBME = {"v": {"shop": "gana", "name": "가나상회", "edition": "pro", "hub": True, "paused": False, "admin": False}}
 
 
@@ -80,8 +88,13 @@ def supa(route, req, ref):
         fn = path.rsplit("/", 1)[1]
         if fn == "storage_usage": return jf(route, {"db_bytes": 9_000_000, "orders": 0, "trash": 0})
         if fn == "hub_me": return jf(route, HUBME["v"])
+        if fn == "demo_enter":
+            DEMO["calls"] += 1; dv = req.headers.get("x-ohye-device")
+            if dv: DEMO["dev_hdr"].add(dv)
+            return jf(route, {"demo": True, "ok": DEMO["ok"], "hours": 24, "left_min": 1385 if DEMO["ok"] else 0})
         if fn in ADMIN_FN: return ADMIN_FN[fn](route, json.loads(req.post_data or "{}"))
         return jf(route, [] if fn not in ("my_shop", "my_role") else "shop1")
+    if ref == HUB_REF and "/rest/v1/" in path and not req.headers.get("x-ohye-device"): DEMO["no_hdr"] += 1
     t = path.split("/rest/v1/")[1]
     rows = DB.setdefault((ref, t), [{"user_id": UID, "shop_id": "shop1", "role": "owner", "login_id": "boss"}] if t == "members" else [])
     single = "vnd.pgrst.object" in (req.headers.get("accept") or "")
@@ -158,6 +171,9 @@ with sync_playwright() as p:
     check("코드 없으면 오더혜 로그인 화면", pg.title() == "오더혜" and pg.is_visible("#hbId"))
     pg.click(".hm-help summary"); pg.wait_for_timeout(150)
     check("로그인 화면 「사용법」 펼치기", "홈 화면에 추가" in pg.inner_text(".hm-help"))
+    kd = pg.inner_text(".hm-kind")
+    check("로그인 화면: 체험용·데모용 구분 표시", "체험용" in kd and "데모용" in kd and "24시간" in kd)
+    check("로그인 화면: 데모 PRO·basics 바로가기", pg.get_attribute(".hm-demo a:nth-child(1)", "href") == "./?s=demo" and pg.get_attribute(".hm-demo a:nth-child(2)", "href") == "./?s=demo-basics")
     pg.fill("#hbId", "gana"); pg.fill("#hbPw", "9999"); pg.click("#hbBtn"); pg.wait_for_timeout(600)
     check("틀린 비밀번호 안내", "맞지 않아요" in pg.inner_text("#hbErr"))
     pg.fill("#hbPw", "1234"); pg.click("#hbBtn")
@@ -168,6 +184,13 @@ with sync_playwright() as p:
     check("가계부 버튼 주소 그대로(코드 없음)", (pg.get_attribute("#bLedger", "href") or "").endswith("ledger.html"))
     pg.reload(); pg.wait_for_selector("#app:not(.hide)", timeout=20000)
     check("다시 열면 로그인 없이 바로 우리 가게", "가나상회" in pg.title() and not pg.is_visible("#hbForm"))
+    check("실제 업체에는 체험·데모 표시 없음", pg.locator("#ohTrial, #ohDemo").count() == 0)
+    HUBME["v"] = dict(HUBME["v"], shop="demo-p01", name="체험상점")
+    pg.reload(); pg.wait_for_selector("#app:not(.hide)", timeout=20000); pg.wait_for_timeout(1800)
+    shot(pg, "trial")
+    check("체험용 계정(pro01) → 「체험용」 띠, 24시간 제한 없음", "체험용" in (pg.text_content("#ohTrial") or "") and pg.locator("#ohDemo, #ohEnd").count() == 0)
+    HUBME["v"] = dict(HUBME["v"], shop="gana", name="가나상회")
+    pg.reload(); pg.wait_for_selector("#app:not(.hide)", timeout=20000)
     pg2 = page(ctx); pg2.goto(APP + "ledger.html"); pg2.wait_for_timeout(2500)
     check("가계부 주소 직접 → 같은 업체·로그인 유지", "가계부" in pg2.title() and "가나상회" in pg2.title() and pg2.is_visible("#app")); pg2.close()
     HUBME["v"] = dict(HUBME["v"], edition="basics", name="가나상회")
@@ -192,6 +215,14 @@ with sync_playwright() as p:
     check("관리자 화면 위쪽 「사용법」 버튼 → 사용법 열림", "업체 추가" in pg2.inner_text("#helpBox") and "정지" in pg2.inner_text("#helpBox"))
     pg2.click("#bHelpX"); pg2.wait_for_timeout(150)
     check("사용법 닫기", pg2.locator("#helpBox").count() == 0)
+    dc = pg2.inner_text("#root")
+    check("관리자: 데모용·체험용 칸(사용 중·끝난 기기)", "데모용 PRO" in dc and "데모용 basics" in dc and "사용 중 4대" in dc and "끝남 5대" in dc)
+    pg2.click('[data-demo="demo"] [data-dact="clear"]'); pg2.wait_for_timeout(150)
+    check("관리자: 기기 기록 지우기는 한 번 더 눌러야", not any(n == "hub_demo_set" for n, _ in ADMIN_CALLS))
+    pg2.click('[data-demo="demo"] [data-dact="clear"]'); pg2.wait_for_timeout(600)
+    check("관리자: 기기 기록 지우기 → 서버", any(n == "hub_demo_set" and b.get("p_clear") is True and b.get("p_id") == "demo" for n, b in ADMIN_CALLS))
+    pg2.fill('[data-demo="basic"] [data-dh]', "48"); pg2.click('[data-demo="basic"] [data-dact="hours"]'); pg2.wait_for_timeout(600)
+    check("관리자: 데모 시간 바꾸기 → 서버", any(n == "hub_demo_set" and b.get("p_hours") == 48 and b.get("p_id") == "basic" for n, b in ADMIN_CALLS))
     pg2.fill("#aName", "다라옷장"); pg2.fill("#aId", "Dara!"); pg2.click("#aBtn"); pg2.wait_for_timeout(200)
     check("잘못된 업체 코드 거절", "영문 소문자" in pg2.inner_text("#aErr"))
     pg2.fill("#aId", "dara"); pg2.fill("#aPin", "4321"); pg2.click('[data-seg="aEd"] [data-v="pro"]'); pg2.click("#aBtn")
@@ -244,8 +275,14 @@ with sync_playwright() as p:
     DOWN["on"] = False
 
     print("[PRO 업체: demo]")
-    pg.goto(APP + "?s=demo"); login(pg)
+    pg.goto(APP + "?s=demo"); pg.wait_for_selector("#lgForm", state="visible", timeout=15000); pg.wait_for_timeout(400)
+    shot(pg, "demo_login")
+    check("데모 로그인 화면: 「데모용」 표시(24시간)", "데모용" in (pg.text_content("#ohLgDemo") or "") and "24시간" in (pg.text_content("#ohLgDemo") or ""))
+    login(pg)
     pg.wait_for_selector("#app:not(.hide)", timeout=20000); pg.wait_for_timeout(800)
+    check("데모: 로그인 뒤 서버에 기기 등록(demo_enter, 기기 번호 함께)", DEMO["calls"] >= 1 and len(DEMO["dev_hdr"]) == 1)
+    check("데모: 남은 시간 띠 「데모용 · 23시간 5분」", "데모용" in (pg.text_content("#ohDemo") or "") and "23시간" in (pg.text_content("#ohDemo") or ""))
+    nh = DEMO["no_hdr"]; shot(pg, "demo_pill")
     check("PRO 화면·업체명", "체험상점" in pg.title() and "PRO" in pg.title())
     check("PRO 가계부 버튼", pg.is_visible("#bLedger"))
     check("PRO 로그인 보관 이름(체험 전용)", pg.evaluate("!!localStorage.getItem('demo-vendor-pro-auth')"))
@@ -263,6 +300,20 @@ with sync_playwright() as p:
     n = len(REQ); pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); pg.wait_for_timeout(9500)
     check("새 버전 확인 = 실제 PRO 틀과 비교", any("/vendor-order-pro/release/pro/index.html" in x for x in REQ[n - 50:]))
     check("PRO 사용법에 「앱 주소·로그인」", "앱 주소·로그인" in pg.content())
+    check("데모: 서버 요청마다 같은 기기 번호", DEMO["no_hdr"] == nh and len(DEMO["dev_hdr"]) == 1)
+    DEMO["ok"] = False; pg.reload(); pg.wait_for_selector("#lgForm, #app", timeout=20000); pg.wait_for_timeout(2500)
+    check("데모 24시간 끝 → 「데모 시간이 끝났어요」 + 무료체험 신청·문의", pg.is_visible("#ohEnd") and "끝났어요" in pg.inner_text("#ohEnd") and "무료체험 신청" in pg.inner_text("#ohEnd"))
+    shot(pg, "demo_end")
+    pg.click("#ohOut"); pg.wait_for_selector("#lgForm", state="visible", timeout=15000)
+    login(pg); pg.wait_for_timeout(2500)
+    check("다시 로그인해도 데모는 계속 막힘", pg.is_visible("#ohEnd") and len(DEMO["dev_hdr"]) == 1)
+    DEMO["ok"] = True
+
+    print("[basics 데모]")
+    pg.goto(APP + "?s=demo-basics"); pg.wait_for_selector("#lgForm", state="visible", timeout=15000); pg.wait_for_timeout(400)
+    check("basics 데모 로그인 화면: 「데모용」 표시", "데모용" in (pg.text_content("#ohLgDemo") or ""))
+    login(pg); pg.wait_for_selector("#fName", state="visible", timeout=15000); pg.wait_for_timeout(1200)
+    check("basics 데모: 남은 시간 띠", "데모용" in (pg.text_content("#ohDemo") or ""))
 
     print("[정지 · 업체 바꾸기]")
     pg.goto(APP + "?s=paused-test"); pg.wait_for_selector(".hm-h")
@@ -293,6 +344,7 @@ with sync_playwright() as p:
     print("[폰]")
     ctx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True); ctx.route("**/*", handler)
     pg = page(ctx); pg.goto(APP); pg.wait_for_selector("#hbForm")
+    shot(pg, "hub_login_phone")
     check("폰 로그인 화면 가로 넘침 없음", pg.evaluate("document.documentElement.scrollWidth") <= 391)
     pg.goto(APP + "?code=1"); pg.wait_for_selector("#hmCode")
     check("폰 코드 화면 가로 넘침 없음", pg.evaluate("document.documentElement.scrollWidth") <= 391)
