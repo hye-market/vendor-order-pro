@@ -84,6 +84,7 @@
 - 원본은 `pay/index.html` → `scripts/build_orderhye.py` 가 orderhye.github.io/pay/ 로 복사해요 (예전 주소 hye-market.github.io/vendor-order-pro/pay/ 에서도 열림)
 - 왼쪽 라벨은 요청에 따라 「by 혜랑이」 (다른 오더혜 화면은 「by 오더혜」)
 - **배송비 없음 (2026-12-05)**: 배송비 체크칸 4개·배송비 줄을 모두 뺐어요. 합계 = 상품 합계
+- **체크로 고르기 (2026-12-05)**: 상품 입력 대신 체크 3개 — 오더혜 베이직 4,900원 · 오더혜 프로 9,900원 · 추가(금액은 고객이 직접 입력). 고른 항목과 **총 합계**가 아래에 바로 나와요. 금액은 `pay/index.html` 의 `PLANS` 에서 바꿔요
 
 ### 새 주소 orderhye (완료)
 - GitHub 조직 `orderhye` · 저장소 `orderhye/orderhye.github.io` (Claude 앱은 이 저장소에만 권한)
