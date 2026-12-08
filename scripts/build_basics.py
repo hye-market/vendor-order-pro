@@ -51,6 +51,8 @@ if "demo-vendor" in h or DEMO_REF in h or DEMO_KEY in h:
     sys.exit(f"[실패] {f}: 체험 서버 정보가 남았어요")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from brand_ohye import brand   # 오더혜 로고·서명·문의(카카오톡 채널)
+import datetime as _dt   # 🏷 화면 맨 아래 「오더 basics 1.1 · 빌드 ○○」 빌드 번호
+h = rep(h, 'BASICS_BUILD = "__BUILD__"', 'BASICS_BUILD = "' + _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=9))).strftime("%y%m%d%H%M") + '"', 1, f)
 h = brand(h, True)
 open(os.path.join(dst, f), "w", encoding="utf-8").write(h)
 

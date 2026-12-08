@@ -47,7 +47,7 @@ CSP = ("default-src 'self'; "
        f"style-src 'self' 'unsafe-inline' {FONT_CSS}; "
        f"font-src 'self' {FONT_DIR} data:; "
        "img-src 'self' data: blob:; "
-       "connect-src 'self' https://__SUPABASE_REF__.supabase.co wss://__SUPABASE_REF__.supabase.co; "
+       "connect-src 'self' https://__SUPABASE_REF__.supabase.co wss://__SUPABASE_REF__.supabase.co https://open.er-api.com https://api.frankfurter.app; "
        "object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; worker-src 'self' blob:")
 rep('<meta charset="utf-8">\n',
     '<meta charset="utf-8">\n'
@@ -92,8 +92,8 @@ rep('.pvfoot{text-align:center;padding:14px 0 20px;font-size:12px}\n',
 rep('      <a class="lgpv" href="https://hye-market.github.io/live/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>\n',
     '      <a class="lgpv" href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a>\n'
     '      <div class="madeby">by 혜랑이</div>\n')
-rep('<footer class="pvfoot"><a href="https://hye-market.github.io/live/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></footer>',
-    '<footer class="pvfoot"><span class="madeby">by 혜랑이</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>')
+rep('<footer class="pvfoot"><span class="appver" id="appVer"></span><a href="https://hye-market.github.io/live/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></footer>',
+    '<footer class="pvfoot"><span class="madeby">by 혜랑이</span><span class="appver" id="appVer"></span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>')
 
 # ───────── 3) 가계부·세무 제거 (업체 매출이 혜마켓 가계부로 가지 않게) ─────────
 rep_re(r'      <button class="btn" id="bBooks"[^\n]*</button>\n', '')
@@ -255,7 +255,7 @@ rep('      <button class="btn" id="bHelp"',
     f'      <a class="btn ask always" id="bAsk" href="{SUPPORT_URL}" target="_blank" rel="noopener" title="혜랑이에게 문의하기 (오픈카톡)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.4.3.7.6.5l4.3-2.8c.5.1 1 .1 1.4.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg><span class="lbl">혜랑이 문의</span></a>\n'
     '      <button class="btn" id="bHelp"')
 rep('    ["모든 기기 공통", "한 번 로그인하면 계속 로그인돼 있어요.',
-    '    ["혜랑이 문의", "위쪽 노란 「혜랑이 문의」를 누르면 혜랑이 오픈카톡방이 열려요. 쓰다가 궁금한 점이나 오류가 있으면 편하게 물어봐요. 화면 맨 아래 「오더 PRO 1.1」 같은 버전 번호를 함께 알려 주면 더 빨리 도와드려요."],\n'
+    '    ["혜랑이 문의", "위쪽 노란 「혜랑이 문의」를 누르면 혜랑이 오픈카톡방이 열려요. 쓰다가 궁금한 점이나 오류가 있으면 편하게 물어봐요. 화면 맨 아래 「오더 PRO 1.2」 같은 버전 번호를 함께 알려 주면 더 빨리 도와드려요."],\n'
     '    ["앱 주소·로그인", "오더혜는 모든 업체가 같은 앱을 써요. 주소 orderhye.github.io/app/ 에서 오더혜가 보내 준 아이디·비밀번호로 로그인하면 우리 가게가 바로 열려요 (업체 코드 없어도 돼요). 폰은 주소를 연 뒤 공유 → 「홈 화면에 추가」 하면 앱처럼 열려요. 컴퓨터·태블릿도 같은 주소예요. 예전부터 「?s=업체코드」 주소로 쓰던 업체는 그 주소 그대로 쓰면 돼요."],\n'
     '    ["모든 기기 공통", "한 번 로그인하면 계속 로그인돼 있어요.')
 
@@ -269,12 +269,12 @@ rep('.hbtns .btn.ask{width:auto;padding:0 10px}\n', '.hbtns .btn.ask{width:auto;
 
 # ───────── 판매본 표시 + 새 버전 알림용 빌드 번호 ─────────
 import datetime as _dt
-VERSION = "1.1"
+VERSION = "1.2"
 stamp = _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=9))).strftime("%y%m%d%H%M")
 rep_re(r'<meta name="app-build" content="[^"]*">', f'<meta name="app-build" content="{stamp}">\n<meta name="app-version" content="PRO {VERSION}">')
-rep('<footer class="pvfoot"><span class="madeby">by 혜랑이</span>',
-    f'<footer class="pvfoot"><span class="madeby">by 혜랑이</span><span class="muted" style="display:block;font-size:11px;margin-bottom:4px">오더 PRO {VERSION} · {stamp}</span>')
+rep('<span class="appver" id="appVer"></span>', f'<span class="appver" id="appVer">오더 PRO {VERSION} · 빌드 {stamp}</span>')
 
+rep('화면 맨 아래 가운데에 「오더혜 PRO 1.2 · 빌드 ○○」처럼', '화면 맨 아래 가운데에 「오더 PRO 1.2 · 빌드 ○○」처럼')
 # ───────── 마지막 점검 ─────────
 left = [m for m in re.findall(r"[^\n]{0,40}혜마켓[^\n]{0,40}", h)]
 if left:
