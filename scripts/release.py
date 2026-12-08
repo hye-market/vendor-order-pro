@@ -85,7 +85,10 @@ py = sys.executable; S = os.path.join(ROOT, "scripts")
 tmp = tempfile.mkdtemp()
 def run(name, cmd):
     print(f"── 시험: {name}"); r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=900)
-    last = (r.stdout.strip().splitlines() or ["(출력 없음)"])[-1]; print("   ", last)
+    lines = r.stdout.strip().splitlines(); last = (lines or ["(출력 없음)"])[-1]; print("   ", last)
+    if r.returncode:   # 실패하면 어느 시험이 왜 떨어졌는지 같이 보여 줘요
+        for l in [l for l in lines if ("✘" in l or "❌" in l or "오류:" in l or "viewport:" in l)][:15]: print("   ", l.strip())
+        if r.stderr.strip(): print("   ", r.stderr.strip().splitlines()[-1])
     return r.returncode == 0
 mk = lambda out, *x: subprocess.run([py, f"{S}/make_shop.py", "테스트상점", "abcdefghijklmnopqrst", "sb_publishable_TEST", out, *x], cwd=ROOT, capture_output=True, check=True)
 mk(f"{tmp}/p"); mk(f"{tmp}/b", "--basics")
