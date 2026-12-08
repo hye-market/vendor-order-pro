@@ -7,7 +7,7 @@
 <script>/* 다른 사이트 안에 몰래 넣어 띄우는 것(클릭재킹) 막기 */if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location = window.self.location.href; } catch (e) {} }</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google" content="notranslate">
-<meta name="app-build" content="2612082213">
+<meta name="app-build" content="2612082225">
 <meta name="app-version" content="PRO 1.2">
 <title>__SHOP_NAME__ 오더 PRO</title>
 <script>try{if(/^#(parcel|택배)$/.test(decodeURIComponent(location.hash))){document.documentElement.classList.add("pc-only");document.title="__SHOP_NAME__ 택배센터 PRO";}}catch(e){}</script>
@@ -635,6 +635,9 @@ table thead th{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacin
 .fvadd:hover{color:var(--primary);border-color:var(--primary)}
 .ro .favbar .fvadd,.ro .favbar .fvx,.ro .favbar .fvm{display:none}
 .fl-dif.flash{outline:2px solid var(--danger);outline-offset:2px}
+.difst{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:999px;background:var(--bg2,rgba(127,127,127,.12));color:var(--muted);white-space:nowrap;vertical-align:middle}.difst.ok{color:#16a34a;background:rgba(22,163,74,.1)}.difst.re{color:#d97706;background:rgba(217,119,6,.14)}.difst small{font-weight:400}
+.fslist{display:flex;flex-direction:column;gap:6px;margin-top:12px;max-height:46vh;overflow:auto}.fsrow{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--border);border-radius:10px}.fsrow .l{flex:1;min-width:0;display:flex;flex-direction:column}.fsrow .l small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stab{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;cursor:pointer;white-space:nowrap}
 .lgask,.lgpay{display:flex;width:100%;height:40px;margin-top:2px;font-size:13.5px;justify-content:center;align-items:center;gap:6px}.lgpay svg,.lgask svg{width:16px;height:16px}.btn.pay.lgpay{background:transparent;color:#17b679;border-color:#17b679}.btn.pay.lgpay:hover{background:rgba(23,182,121,.1);filter:none}
 .btn.pay{background:#12a36b;border-color:#12a36b;color:#fff;font-weight:700;text-decoration:none}.btn.pay:hover{background:#12a36b;filter:brightness(1.07)}.hbtns .btn.pay{width:auto;padding:0 10px}.btn.pay .payS{display:none}@media(max-width:639px){.hbtns .btn.pay{padding:0 9px}.btn.pay .payL{display:none}.btn.pay .payS{display:inline}}
 </style>
@@ -807,7 +810,7 @@ table thead th{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacin
   </div>
 
 </main>
-<footer class="pvfoot"><span class="madeby">by 오더혜</span><span class="appver" id="appVer">오더 PRO 1.2 · 빌드 2612082213</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
+<footer class="pvfoot"><span class="madeby">by 오더혜</span><span class="appver" id="appVer">오더 PRO 1.2 · 빌드 2612082225</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
 </div>
 
 <div id="toasts"></div>
@@ -864,7 +867,7 @@ function fillNotice(tpl, v) {
   return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 const DEFAULT_YEAR_TEMPLATE = "{고객}님 안녕하세요.\n거파금액이 확인되어 앞으로 거래가 제한됨을 알려드립니다.\n\n{내역}\n\n거파금액 합계: {금액}\n{계좌}";
-const DEFAULT_CONFIG = { usdOn: false, fxRate: 0, fxAt: 0, fxAuto: true, usdIn: true, usdNotice: false, depOn: true, depAmt: {}, favProds: [], templateDiff: "", storeName: "", color: "gold", profitRate: 20, vipLine: 500000, vipAuto: true, vipNames: [], yearHide: {}, groupNames: [], groupInfo: {}, groupDone: [], keepInfo: {}, keepDays: 14, cautionNames: [], cautionMemo: {}, grandHide: {}, prodSince: 0, prodArc: {}, prodBase: {}, cardFee: 0, payLink: "", cardLink: "", payLinkOn: true, cardLinkOn: true, keepNames: [], avoidNames: [], shipMode: {}, payMethod: {}, consign: {}, channels: ["라방", "밴드", "인스타", "온라인", "오프라인"], jejuCharge: 7000, jejuFreeCharge: 0, shipFee: 0, packFee: 0, shipAuto: false, shipCharge: 4000, shipFreeLine: 100000, bank: "", account: "", holder: "", template: DEFAULT_TEMPLATE, templateYear: DEFAULT_YEAR_TEMPLATE, templateOrder: DEFAULT_ORDER_TEMPLATE };
+const DEFAULT_CONFIG = { usdOn: false, fxRate: 0, fxAt: 0, fxAuto: true, usdIn: true, usdNotice: false, depOn: true, depAmt: {}, favProds: [], favSets: [], difSent: {}, abroadNames: [], templateDiff: "", storeName: "", color: "gold", profitRate: 20, vipLine: 500000, vipAuto: true, vipNames: [], yearHide: {}, groupNames: [], groupInfo: {}, groupDone: [], keepInfo: {}, keepDays: 14, cautionNames: [], cautionMemo: {}, grandHide: {}, prodSince: 0, prodArc: {}, prodBase: {}, cardFee: 0, payLink: "", cardLink: "", payLinkOn: true, cardLinkOn: true, keepNames: [], avoidNames: [], shipMode: {}, payMethod: {}, consign: {}, channels: ["라방", "밴드", "인스타", "온라인", "오프라인"], jejuCharge: 7000, jejuFreeCharge: 0, shipFee: 0, packFee: 0, shipAuto: false, shipCharge: 4000, shipFreeLine: 100000, bank: "", account: "", holder: "", template: DEFAULT_TEMPLATE, templateYear: DEFAULT_YEAR_TEMPLATE, templateOrder: DEFAULT_ORDER_TEMPLATE };
 
 /* ───────── state ───────── */
 const S = {
@@ -1205,8 +1208,8 @@ async function saveWorkbook(wb, filename) {
   try { XLSX.writeFile(wb, filename.replace(/[\\/:*?"<>|]/g, "_")); toast("엑셀 저장 완료 ✅"); return true; }
   catch (e) { console.error(e); toast("엑셀 저장에 실패했어요", "err"); return false; }
 }
-function ordersWorkbook(list, sheet = "주문") {
-  const U = (w) => Math.round(usdOf(w) * 100) / 100; const fx = fxOn();
+function ordersWorkbook(list, sheet = "주문", usdForce = false) {
+  const U = (w) => Math.round(usdOf(w) * 100) / 100; const fx = fxOn() || (usdForce && Number(S.config.fxRate) > 0);
   const data = list.map((o) => ({ 날짜: o.date, 고객명: o.customerName, "상품/품목": o.productNumber, 사이즈: o.size || "", 수량: o.quantity, 단가: o.unitPrice, 합계: amt(o), ...(fx ? { "단가($)": U(o.unitPrice), "합계($)": U(amt(o)) } : {}), 입금여부: o.isPaid ? "✅" : "❌", 카드: o.isCard ? "✅" : "❌", 채널: chOf(o), 출고: isExtra(o) ? "" : OUT_LABEL[shipOf(o)] }));
   const total = list.reduce((s, o) => s + amt(o), 0);
   const paid = list.filter((o) => o.isPaid || o.isCard).reduce((s, o) => s + amt(o), 0);
@@ -1388,20 +1391,33 @@ function diffText(r, tplOver) {
   return fillNotice(tplOver || c.templateDiff || DEFAULT_DIFF_TEMPLATE, { 가게: c.storeName || CFG.title || "", 고객: r.customerName, 날짜: r.date, 금액: won(r.total), 입금액: won(r.dep), 차액: d,
     안내: short ? `남은 ${d} 입금 부탁드려요 🙏` : `${d} 더 보내 주셨어요. 돌려드리거나 다음 주문에서 빼 드릴게요 — 편하신 쪽을 알려 주세요 :)`, 계좌: short ? accountLine() : "" });
 }
+// 📨 차액 안내 보낸 때 기록 (shop_config.data.difSent 「날짜|고객」→시각) — 안내 후 이틀이 지나도 차액이 남으면 ⏰ 다시 안내
+const DIF_REMIND = 2 * 864e5;
+const difSentOf = (r) => Number((S.config.difSent || {})[depKey(r.date, r.customerName)]) || 0;
+const difDue = (r) => { const t = difSentOf(r); return !!t && Date.now() - t >= DIF_REMIND; };
+const mdTxt = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
+function difMarkSent(rows) {
+  if (!S.canWrite || !rows.length) return; const live = new Set(depDiffRows().map((r) => depKey(r.date, r.customerName))); const m = {};
+  for (const [k, v] of Object.entries(S.config.difSent || {})) if (live.has(k)) m[k] = v;
+  const now = Date.now(); rows.forEach((r) => { m[depKey(r.date, r.customerName)] = now; }); patchConfig({ difSent: m }).then(() => { invalidateHTML(); render(); });
+}
+const difStat = (r) => { const t = difSentOf(r); return !t ? `<span class="difst">안내 전</span>` : difDue(r) ? `<span class="difst re">⏰ 다시 안내 <small>(${mdTxt(t)} 보냄)</small></span>` : `<span class="difst ok">📨 ${mdTxt(t)} 안내함</span>`; };
 function difPanelHTML() {
   const R = depDiffRows(); if (!R.length) return "";
+  R.sort((a, b) => difDue(b) - difDue(a)); const due = R.filter(difDue).length;
+  if (due && !S._difDueTold) { S._difDueTold = true; setTimeout(() => toast(`⏰ 차액 안내 후 이틀이 지난 고객 ${due}명 — 다시 안내해 주세요`, "warn", 7000, { label: "보기", fn: () => { const el = document.querySelector(".fl-dif"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } }), 1200); }
   const lack = R.filter((r) => r.diff < 0).reduce((s, r) => s - r.diff, 0), over = R.filter((r) => r.diff > 0).reduce((s, r) => s + r.diff, 0);
-  return `<section class="card pad fl-dif"><div class="row between"><h2 class="ttl">₩ 입금 차액 고객 <span class="muted" style="font-size:12px;font-weight:400">${R.length}명${lack ? ` · 부족 <b class="c-danger">${won(lack)}</b>` : ""}${over ? ` · 더 받음 <b style="color:#3b82f6">${won(over)}</b>` : ""}</span></h2><button class="btn sm primary" data-act="difall"><span class="always" style="display:inline"><i class="ic ic-copy"></i>${R.length}명 한 번에</span></button></div>
-    <div class="list">${R.map((r) => `<div class="item"><div class="l"><span class="nm"><button type="button" class="linkbtn" data-act="cust" data-name="${esc(r.customerName)}">${esc(r.customerName)}</button></span><small class="muted">${esc(r.date)}</small></div><span class="row" style="gap:6px;flex-wrap:nowrap"><span style="text-align:right;line-height:1.3;font-size:12px">${won(r.total)} → 입금 ${won(r.dep)}<br>${depDiff(r.dep, r.total)}</span><button type="button" class="ib" data-act="difcopy" data-name="${esc(r.customerName)}" data-date="${esc(r.date)}" title="차액 안내 문구 복사"><i class="ic ic-copy"></i></button><button type="button" class="ib" data-act="difdone" data-name="${esc(r.customerName)}" data-date="${esc(r.date)}" title="해결 — 입금액을 상품액으로 맞춰 칸에서 빼요"><i class="ic ic-check"></i></button></span></div>`).join("")}</div></section>`;
+  return `<section class="card pad fl-dif"><div class="row between"><h2 class="ttl">₩ 입금 차액 고객 <span class="muted" style="font-size:12px;font-weight:400">${R.length}명${lack ? ` · 부족 <b class="c-danger">${won(lack)}</b>` : ""}${over ? ` · 더 받음 <b style="color:#3b82f6">${won(over)}</b>` : ""}${due ? ` · <span class="difst re">⏰ 다시 안내 ${due}명</span>` : ""}</span></h2><button class="btn sm primary" data-act="difall"><span class="always" style="display:inline"><i class="ic ic-copy"></i>${R.length}명 한 번에</span></button></div>
+    <div class="list">${R.map((r) => `<div class="item"><div class="l"><span class="nm"><button type="button" class="linkbtn" data-act="cust" data-name="${esc(r.customerName)}">${esc(r.customerName)}</button></span><small class="muted">${esc(r.date)}</small> ${difStat(r)}</div><span class="row" style="gap:6px;flex-wrap:nowrap"><span style="text-align:right;line-height:1.3;font-size:12px">${won(r.total)} → 입금 ${won(r.dep)}<br>${depDiff(r.dep, r.total)}</span><button type="button" class="ib" data-act="difcopy" data-name="${esc(r.customerName)}" data-date="${esc(r.date)}" title="차액 안내 문구 복사"><i class="ic ic-copy"></i></button><button type="button" class="ib" data-act="difdone" data-name="${esc(r.customerName)}" data-date="${esc(r.date)}" title="해결 — 입금액을 상품액으로 맞춰 칸에서 빼요"><i class="ic ic-check"></i></button></span></div>`).join("")}</div></section>`;
 }
 function openDiffAll() {
   const R = depDiffRows(); if (!R.length) { toast("입금 차액 고객이 없어요 🎉"); return; }
   const texts = R.map((r) => diffText(r));
   modal({ title: "₩ 차액 안내 한 번에", okText: "닫기", cancelText: null,
-    bodyHTML: `<div class="muted" style="font-size:12.5px;margin-bottom:10px">고객마다 「복사」를 눌러 카톡에 붙여넣어요. 문구는 ⚙ 설정 「입금 차액」에서 바꿔요.</div><div id="dfList" style="display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto">${R.map((r, i) => `<div class="card" style="padding:10px 12px;box-shadow:none"><div class="row between"><b>${esc(r.customerName)} <small class="muted">${esc(r.date)}</small> ${depDiff(r.dep, r.total)}</b><button type="button" class="btn sm primary" data-df="${i}"><span class="always" style="display:inline">📋 복사</span></button></div><details style="margin-top:6px"><summary class="muted" style="font-size:12px;cursor:pointer">문구 미리보기</summary><pre style="white-space:pre-wrap;font-family:inherit;font-size:12.5px;margin:6px 0 0;color:var(--muted)">${esc(texts[i])}</pre></details></div>`).join("")}</div><button type="button" class="btn sm" id="dfAll" style="margin-top:10px"><span class="always" style="display:inline"><i class="ic ic-file"></i>전체를 한 문서로 복사</span></button>`,
+    bodyHTML: `<div class="muted" style="font-size:12.5px;margin-bottom:10px">고객마다 「복사」를 눌러 카톡에 붙여넣어요. 문구는 ⚙ 설정 「입금 차액」에서 바꿔요.</div><div id="dfList" style="display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto">${R.map((r, i) => `<div class="card" style="padding:10px 12px;box-shadow:none"><div class="row between"><b>${esc(r.customerName)} <small class="muted">${esc(r.date)}</small> ${depDiff(r.dep, r.total)} ${difStat(r)}</b><button type="button" class="btn sm primary" data-df="${i}"><span class="always" style="display:inline">📋 복사</span></button></div><details style="margin-top:6px"><summary class="muted" style="font-size:12px;cursor:pointer">문구 미리보기</summary><pre style="white-space:pre-wrap;font-family:inherit;font-size:12.5px;margin:6px 0 0;color:var(--muted)">${esc(texts[i])}</pre></details></div>`).join("")}</div><button type="button" class="btn sm" id="dfAll" style="margin-top:10px"><span class="always" style="display:inline"><i class="ic ic-file"></i>전체를 한 문서로 복사</span></button>`,
     onMount: (r) => { r.querySelector(".modal").style.maxWidth = "560px";
-      r.querySelector("#dfList").addEventListener("click", (e) => { const b = e.target.closest("[data-df]"); if (!b) return; const i = Number(b.dataset.df); shareText(texts[i], `${R[i].customerName}님 차액 안내를 복사했어요`); b.classList.remove("primary"); b.innerHTML = `<span class="always" style="display:inline">✓ 다시 복사</span>`; });
-      r.querySelector("#dfAll").addEventListener("click", () => copyText(texts.join("\n\n────────────\n\n"), `${R.length}명 차액 안내를 한꺼번에 복사했어요`)); } });
+      r.querySelector("#dfList").addEventListener("click", (e) => { const b = e.target.closest("[data-df]"); if (!b) return; const i = Number(b.dataset.df); shareText(texts[i], `${R[i].customerName}님 차액 안내를 복사했어요`); difMarkSent([R[i]]); b.classList.remove("primary"); b.innerHTML = `<span class="always" style="display:inline">✓ 다시 복사</span>`; });
+      r.querySelector("#dfAll").addEventListener("click", () => { copyText(texts.join("\n\n────────────\n\n"), `${R.length}명 차액 안내를 한꺼번에 복사했어요`); difMarkSent(R); }); } });
 }
 const depDiff = (dep, total) => (dep == null ? "" : dep === total ? `<span class="dif ok">✓ 금액 일치</span>` : dep < total ? `<span class="dif neg">차액 ${won(total - dep)} 부족</span>` : `<span class="dif pos">차액 ${won(dep - total)} 더 받음</span>`);
 function fTotalUpd() { const el = $("#fTotal"); if (!el) return; const t = Math.max(1, Number($("#fQty").value) || 1) * priceVal(); el.textContent = won(t); el.classList.toggle("muted", !t); const u = $("#fTotalUsd"); if (u) u.textContent = fxOn() && t ? "≈ " + usd(t) : ""; }
@@ -1436,6 +1452,17 @@ const shipModeOf = (name) => (S.config.shipMode || {})[name] || "auto";
 const isJeju = (name) => { const m = shipModeOf(name); return m === "jeju" || (m === "auto" && PCL.isRemote(custAddr(name))); };
 const OIC = { box: '<i class="ic ic-box"></i>' };
 const tagsOf = (name) => `${isAvoid(name) ? ' <span class="ctag avoid" title="거파 고객"><i class="ic ic-avoid"></i>거파</span>' : ""}${isCaution(name) ? ` <span class="ctag caut" title="주의 고객${cmemo(name) ? " — " + esc(cmemo(name)) : ""}"><i class="ic ic-warn"></i>주의</span>` : ""}${isKeep(name) ? ' <span class="ctag keep" title="킵 고객"><i class="ic ic-keep"></i>킵</span>' : ""}${isGroup(name) ? ` <span class="ctag grp" title="공구 고객${ginfo(name).sd ? " — 출고일 " + ymd2(ginfo(name).sd) : ""}"><i class="ic ic-group"></i>공구</span>` : ""}`;
+const isAbroad = (n) => !!n && (S.config.abroadNames || []).includes(n);
+// 🌐 해외 고객용 정산서 (영어 + 달러, 원화 함께)
+function stInvoice(name) {
+  const list = S.orders.filter((o) => o.customerName === name).sort((a, b) => cmp(a.date, b.date));
+  const total = list.reduce((s, o) => s + amt(o), 0), paid = list.filter((o) => o.isPaid || o.isCard).reduce((s, o) => s + amt(o), 0);
+  const lines = [`[INVOICE] ${name}`, `${S.config.storeName || "LIVE"} · ${toFull(new Date())}`, `Exchange rate: 1 USD = ${(Number(S.config.fxRate) || 0).toLocaleString("en-US")} KRW`, "",
+    ...list.map((o) => `${o.date}  ${o.productNumber || "Item"}${o.size ? " / " + o.size : ""} x${o.quantity}  ${usd(amt(o))} (${won(amt(o))}) ${o.isPaid || o.isCard ? "PAID" : "DUE"}`), "",
+    `Total: ${usd(total)} (${won(total)})`, `Paid: ${usd(paid)} (${won(paid)})`, `Balance due: ${usd(total - paid)} (${won(total - paid)})`];
+  if (total - paid > 0 && accountLine()) lines.push("", `Bank transfer: ${accountLine()}`);
+  lines.push("", "Thank you! 감사합니다 :)"); return lines.join("\n");
+}
 async function setNameFlag(key, name, on) { const set = new Set(S.config[key] || []); on ? set.add(name) : set.delete(name); await patchConfig({ [key]: [...set].sort(cmp) }); invalidateHTML(); render(); }
 async function patchConfig(p) { const prev = S.config; const c = { ...S.config, ...p }; S.config = { ...DEFAULT_CONFIG, ...c }; render(); try { await api.setConfig(c); } catch (e) { console.error(e); S.config = prev; invalidateHTML(); render(); toast(errMsg(e), "err"); } }
 
@@ -2098,10 +2125,11 @@ function renderStatement() {
   if (S.statementCustomer && !customers.includes(S.statementCustomer)) S.statementCustomer = "";
   if (document.activeElement && document.activeElement.id === "stSel") return;
   setHTML(el, `<div class="row"><h2 class="ttl" style="margin-right:6px">고객 정산서</h2>
-    <select class="inp" id="stSel" style="width:auto;min-width:150px;height:32px"><option value="">고객 선택</option>${customers.map((c) => `<option ${c === S.statementCustomer ? "selected" : ""} value="${esc(c)}">${esc(c)}</option>`).join("")}</select>
+    <select class="inp" id="stSel" style="width:auto;min-width:150px;height:32px"><option value="">고객 선택</option>${customers.map((c) => `<option ${c === S.statementCustomer ? "selected" : ""} value="${esc(c)}">${isAbroad(c) ? "🌐 " : ""}${esc(c)}</option>`).join("")}</select>
+    ${S.statementCustomer ? `<label class="stab" title="해외 고객으로 표시하면 이 고객 정산서(카톡 복사·엑셀)가 자동으로 달러(영문)로 만들어져요"><input type="checkbox" data-act="abroad" ${isAbroad(S.statementCustomer) ? "checked" : ""}>🌐 해외 고객</label>` : ""}
     <button class="btn sm primary" data-act="stexcel" ${S.statementCustomer ? "" : "disabled"}><span class="always" style="display:inline"><i class="ic ic-down"></i>엑셀</span></button>
     <button class="btn sm" data-act="stcopy" ${S.statementCustomer ? "" : "disabled"}><span class="always" style="display:inline"><i class="ic ic-copy"></i>카톡용 복사</span></button>
-    ${fxOn() ? `<button class="btn sm" data-act="stusd" ${S.statementCustomer ? "" : "disabled"} title="해외 고객용 — 영어·달러 함께 (Invoice)"><span class="always" style="display:inline">🌐 달러 정산서</span></button>` : ""}
+    ${fxOn() || (isAbroad(S.statementCustomer) && Number(S.config.fxRate) > 0) ? `<button class="btn sm" data-act="stusd" ${S.statementCustomer ? "" : "disabled"} title="해외 고객용 — 영어·달러 함께 (Invoice)"><span class="always" style="display:inline">🌐 달러 정산서</span></button>` : ""}
     <button class="btn sm" data-act="cust" data-name="${esc(S.statementCustomer)}" ${S.statementCustomer ? "" : "disabled"}><span class="always" style="display:inline"><i class="ic ic-user"></i>고객 정보</span></button></div>`);
 }
 function renderChart() {
@@ -2635,6 +2663,9 @@ const HELP = [
     ["할인·쿠폰", "주문 입력칸 아래 「할인/쿠폰」을 누르고 고객·금액을 넣으면 마이너스 줄이 생겨 합계와 안내 문구에서 자동으로 빠져요."],
     ["📌 상품·가격 고정", "라방에서 한 상품을 여러 고객이 살 때 써요. 상품명·사이즈·단가를 넣고 「주문 입력」 제목 옆 「상품·가격 고정」을 켜면, 주문을 넣어도 상품·사이즈·단가가 그대로 남아요(칸에 초록 테두리 + 📌). 그다음부터는 고객명만 쓰고 엔터 → 바로 주문이 들어가요. 다른 상품으로 바꾸려면 칸을 고쳐 쓰면 그 상품으로 다시 고정돼요. 「연속 입력」과 같이 켜면 고객명·상품이 모두 남고 사이즈칸으로 가요. 고정은 기기마다 기억돼서 새로고침해도 그대로예요."],
     ["⭐ 상품 즐겨찾기", "라방에서 팔 상품을 미리 순서대로 저장해 두는 곳이에요. 입력칸에 상품·사이즈·단가를 넣고 아래 「⭐ 즐겨찾기」 줄의 「＋ 지금 상품 저장」을 누르면 버튼이 생겨요(같은 상품·사이즈면 가격만 바뀌어요). 방송 중엔 버튼(또는 Alt+1~9)을 누르면 그 상품·가격으로 바뀌고 「상품·가격 고정」이 켜져서 고객명만 쓰고 엔터 하면 돼요. 「‹」로 순서를 앞으로, 「×」로 빼요(되돌리기 가능). 가게 모든 기기에 같이 보여요(30개까지)."],
+    ["📂 방송별 즐겨찾기 세트", "방송마다 파는 상품이 다르면 세트로 묶어 두세요. 즐겨찾기 줄을 채운 뒤 「📂 방송 세트」 → 이름(예: 월요일 니트 방송)을 적고 「지금 즐겨찾기 ○개 저장」. 다음 방송 땐 「📂 방송 세트」 → 「불러오기」 한 번이면 즐겨찾기 줄이 그 세트로 통째로 바뀌어요(되돌리기 가능). 같은 이름으로 저장하면 지금 줄로 바뀌어요. 20세트까지, 가게 모든 기기 공통."],
+    ["📨 차액 안내 보냄 · ⏰ 다시 안내", "「₩ 입금 차액 고객」 칸에서 📋로 안내 문구를 복사하면(「한 번에」 창 포함) 「📨 날짜 안내함」으로 표시돼요. 안내하고 이틀이 지나도 차액이 그대로면 「⏰ 다시 안내」로 바뀌고 칸 맨 위로 올라오며, 앱을 열 때 「다시 안내해 주세요」 알림이 한 번 떠요. ✓ 해결을 누르면 표시도 같이 지워져요."],
+    ["🌐 해외 고객 자동 달러 정산서", "「고객 정산서」에서 고객을 고르고 「🌐 해외 고객」에 체크해 두세요. 그 고객은 「카톡용 복사」가 자동으로 영문 달러 정산서(INVOICE)로, 「엑셀」에 단가($)·합계($) 칸이 붙어요(설정의 「달러 함께 보기」를 꺼 둬도 그 고객만). 고객 목록에 🌐 표시. 환율은 ⚙ 설정 「달러·환율」 값을 써요."],
     ["₩ 입금액 차액", "고객이 상품액과 다른 금액을 보냈을 때 써요. 주문 리스트 고객 묶음 줄 「₩ 입금액」을 누르고 실제 들어온 금액을 적어요(−5,000·+1,000 버튼, 「상품액과 같게」). 덜 들어왔으면 「차액 ○원 부족」(빨강), 더 들어왔으면 「차액 ○원 더 받음」(파랑), 같으면 「✓ 금액 일치」가 보여요. 「입금 체크도 같이 하기」를 켜 두면 입금 체크까지 한 번에 돼요. 위쪽 출고 요약의 「입금 차액 ○명」을 누르면 그 고객으로 가요. 주문내역 안내(💬 안내) 문구에도 「입금해 주신 금액 · ○원 덜/더 들어왔어요」가 자동으로 붙어요. 차액이 남은 고객은 아래 「₩ 입금 차액 고객」 칸에 모여요 — 📋로 차액 안내 문구 복사(부족이면 남은 금액 입금 부탁, 더 받았으면 환불·차감 안내), 「○명 한 번에」, ✓로 해결 표시(되돌리기 가능). 문구는 ⚙ 설정 「입금 차액」에서 바꿔요. 끄려면 ⚙ 설정 「입금 차액」."],
     ["💵 달러(환율)", "⚙ 설정 「달러·환율」에서 「달러 금액 함께 보기」를 켜고 「오늘 환율 불러오기」(또는 직접 입력)를 누르면, 숫자 카드·주문 입력 합계·고객 묶음 줄에 「≈ $36.96」처럼 달러가 함께 보여요. 주문 입력칸 아래 「$ 달러 단가」에 달러를 쓰면 환율로 바꿔 원 단가칸에 넣어요. 저장·정산은 언제나 원(₩)이에요. 「고객 정산서」의 「카톡용 복사」에도 달러가 함께 들어가고, 「🌐 달러 정산서」는 해외 고객용 영어 정산서(Invoice, 달러+원)를 복사해요. 엑셀에도 「단가($)·합계($)」 칸과 달러 요약이 붙어요. 「금액 옆에 달러 같이 쓰기」를 켜면 고객 안내 문구에도 「(≈ $)」가 붙고, 문구에 {달러}를 넣어 원하는 자리에 쓸 수도 있어요. 환율은 앱을 열 때 하루 2번까지 자동으로 새로 받아요."],
     ["입금·카드 체크", "주문마다 「입금」 또는 「카드」 중 하나만 체크돼요(입력할 때는 아래 「미입금 | 입금 | 카드」로 골라요). 고객 묶음 줄의 「계좌」를 누르면 그 고객 주문이 모두 입금으로, 「카드」를 누르면 모두 카드로 체크되고, 다시 누르면 풀려요."],
@@ -2751,7 +2782,7 @@ async function openImport() {
 const favList = () => (Array.isArray(S.config.favProds) ? S.config.favProds : []);
 function renderFavs() {
   const el = $("#favBar"); if (!el) return; const L = favList(); const cp = $("#fProd").value.trim(), cs = $("#fSize").value.trim(), cr = priceVal();
-  const html = `<span class="fvl" title="라방에서 팔 상품을 순서대로 저장해 두고 눌러서 바로 바꿔요 (Alt+숫자)">⭐ 즐겨찾기</span>${L.map((x, i) => `<span class="fvc${x.p === cp && (x.s || "") === cs && Number(x.pr) === cr ? " on" : ""}"><button type="button" class="fvb" data-fav="${i}" title="${i < 9 ? `Alt+${i + 1} · ` : ""}눌러서 이 상품으로 바꾸고 고정">${i < 9 ? `<kbd>${i + 1}</kbd>` : ""}${esc(x.p)}${x.s ? ` <small>${esc(x.s)}</small>` : ""} <b>${won(x.pr)}</b></button>${i > 0 ? `<button type="button" class="fvm" data-favup="${i}" title="앞으로 옮기기" aria-label="앞으로">‹</button>` : ""}<button type="button" class="fvx" data-favdel="${i}" title="즐겨찾기에서 빼기" aria-label="빼기">×</button></span>`).join("")}<button type="button" class="fvadd" data-favadd title="지금 입력칸의 상품·사이즈·단가를 즐겨찾기에 저장">＋ 지금 상품 저장</button>`;
+  const html = `<span class="fvl" title="라방에서 팔 상품을 순서대로 저장해 두고 눌러서 바로 바꿔요 (Alt+숫자)">⭐ 즐겨찾기</span>${L.map((x, i) => `<span class="fvc${x.p === cp && (x.s || "") === cs && Number(x.pr) === cr ? " on" : ""}"><button type="button" class="fvb" data-fav="${i}" title="${i < 9 ? `Alt+${i + 1} · ` : ""}눌러서 이 상품으로 바꾸고 고정">${i < 9 ? `<kbd>${i + 1}</kbd>` : ""}${esc(x.p)}${x.s ? ` <small>${esc(x.s)}</small>` : ""} <b>${won(x.pr)}</b></button>${i > 0 ? `<button type="button" class="fvm" data-favup="${i}" title="앞으로 옮기기" aria-label="앞으로">‹</button>` : ""}<button type="button" class="fvx" data-favdel="${i}" title="즐겨찾기에서 빼기" aria-label="빼기">×</button></span>`).join("")}<button type="button" class="fvadd" data-favadd title="지금 입력칸의 상품·사이즈·단가를 즐겨찾기에 저장">＋ 지금 상품 저장</button><button type="button" class="fvadd fvset" data-favset title="방송마다 파는 상품 묶음을 저장해 두고 한 번에 불러와요">📂 방송 세트${favSets().length ? ` <b>${favSets().length}</b>` : ""}</button>`;
   if (el.__h !== html) { el.innerHTML = html; el.__h = html; }
 }
 function useFav(i) {
@@ -2762,6 +2793,7 @@ function useFav(i) {
 }
 async function favAction(b) {
   const L = favList().slice();
+  if (b.dataset.favset != null) { openFavSets(); return; }
   if (b.dataset.fav != null) { useFav(Number(b.dataset.fav)); return; }
   if (b.dataset.favadd != null) {
     const p = $("#fProd").value.trim(); if (!p) { toast("상품명을 먼저 넣고 「지금 상품 저장」을 눌러요", "warn"); $("#fProd").focus(); return; }
@@ -2771,6 +2803,26 @@ async function favAction(b) {
   }
   if (b.dataset.favup != null) { const i = Number(b.dataset.favup); [L[i - 1], L[i]] = [L[i], L[i - 1]]; await patchConfig({ favProds: L }); renderFavs(); return; }
   if (b.dataset.favdel != null) { const i = Number(b.dataset.favdel); const [gone] = L.splice(i, 1); await patchConfig({ favProds: L }); renderFavs(); toast(`${gone.p} 즐겨찾기에서 뺐어요`, "ok", 5000, { label: "되돌리기", fn: async () => { const M = favList().slice(); M.splice(i, 0, gone); await patchConfig({ favProds: M }); renderFavs(); } }); }
+}
+// 📂 방송별 즐겨찾기 세트: 지금 즐겨찾기 줄을 이름 붙여 저장 → 방송 시작 때 「불러오기」로 줄 통째로 바꾸기 (20세트, 가게 모든 기기 공통)
+const favSets = () => (Array.isArray(S.config.favSets) ? S.config.favSets : []);
+function openFavSets() {
+  const draw = (r) => { const FS = favSets(); r.querySelector("#fsList").innerHTML = FS.length ? FS.map((x, i) => `<div class="fsrow"><div class="l"><b>${esc(x.n)}</b><small class="muted">${x.L.length}개 · ${esc(x.L.slice(0, 3).map((y) => y.p).join(", "))}${x.L.length > 3 ? " …" : ""}</small></div><button type="button" class="btn sm primary" data-fsload="${i}"><span class="always" style="display:inline">불러오기</span></button><button type="button" class="btn sm" data-fsdel="${i}" title="세트 지우기"><span class="always" style="display:inline">지우기</span></button></div>`).join("") : `<div class="muted" style="font-size:12.5px;padding:6px 0">아직 저장한 세트가 없어요. 즐겨찾기 줄을 채운 뒤 이름을 적고 저장해요.</div>`; r.querySelector("#fsCnt").textContent = favList().length; };
+  modal({ title: "📂 방송별 즐겨찾기 세트", okText: "닫기", cancelText: null,
+    bodyHTML: `<div class="muted" style="font-size:12.5px;margin-bottom:10px;line-height:1.55">방송마다 파는 상품 묶음을 저장해 두고, 방송 시작할 때 「불러오기」 한 번으로 즐겨찾기 줄을 통째로 바꿔요.</div>
+    <div class="row" style="gap:6px;flex-wrap:nowrap"><input class="inp" id="fsName" maxlength="30" placeholder="예: 월요일 니트 방송" autocomplete="off" style="flex:1;min-width:0"><button type="button" class="btn sm primary" id="fsSave"><span class="always" style="display:inline">지금 즐겨찾기 <b id="fsCnt"></b>개 저장</span></button></div>
+    <div id="fsList" class="fslist"></div>`,
+    onMount: (r) => { r.querySelector(".modal").style.maxWidth = "520px"; draw(r);
+      const nm = r.querySelector("#fsName");
+      r.querySelector("#fsSave").addEventListener("click", async () => { const n = nm.value.trim(); const L = favList(); if (!n) { toast("세트 이름을 적어 주세요", "warn"); nm.focus(); return; } if (!L.length) { toast("즐겨찾기가 비어 있어요 — 상품을 먼저 저장해 주세요", "warn"); return; }
+        const FS = favSets().slice(); const k = FS.findIndex((x) => x.n === n); const x = { n, L: L.map((y) => ({ ...y })) };
+        if (k > -1) FS[k] = x; else { if (FS.length >= 20) { toast("세트는 20개까지예요 — 안 쓰는 세트를 지워 주세요", "warn"); return; } FS.push(x); }
+        await patchConfig({ favSets: FS }); nm.value = ""; draw(r); renderFavs(); toast(k > -1 ? `📂 「${n}」 세트를 지금 줄로 바꿔 저장했어요` : `📂 「${n}」 세트 저장 (${L.length}개)`); });
+      nm.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); r.querySelector("#fsSave").click(); } });
+      r.querySelector("#fsList").addEventListener("click", async (e) => { const b = e.target.closest("button"); if (!b) return; const FS = favSets().slice();
+        if (b.dataset.fsload != null) { const x = FS[Number(b.dataset.fsload)]; if (!x) return; const prev = favList(); r.querySelector("#mOk").click(); await patchConfig({ favProds: x.L.map((y) => ({ ...y })) }); renderFavs();
+          toast(`📂 「${x.n}」 세트를 불러왔어요 (${x.L.length}개) — 버튼이나 Alt+숫자로 바꿔요`, "ok", 6000, { label: "되돌리기", fn: async () => { await patchConfig({ favProds: prev }); renderFavs(); } }); }
+        else if (b.dataset.fsdel != null) { if (!confirmInline(b, "지울까요?")) return; const [gone] = FS.splice(Number(b.dataset.fsdel), 1); await patchConfig({ favSets: FS }); draw(r); renderFavs(); toast(`「${gone.n}」 세트를 지웠어요`); } }); } });
 }
 function pinSave() { const on = $("#fPin").checked; try { localStorage.setItem("ho-pin", JSON.stringify(on ? { on: 1, p: $("#fProd").value, s: $("#fSize").value, pr: $("#fPrice").value } : { on: 0 })); } catch (e) {} }
 function pinMark() { $("#orderForm").classList.toggle("pinned", $("#fPin").checked); }
@@ -3399,7 +3451,12 @@ function bind() {
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "상품별수량"); saveWorkbook(wb, `${fileTag()}_상품별_수량.xlsx`);
     } else if (act === "stexcel") {
       const list = S.orders.filter((o) => o.customerName === S.statementCustomer).sort((a, b) => cmp(a.date, b.date));
-      if (list.length) saveWorkbook(ordersWorkbook(list, S.statementCustomer), `${S.statementCustomer}_주문내역.xlsx`);
+      if (list.length) saveWorkbook(ordersWorkbook(list, S.statementCustomer, isAbroad(S.statementCustomer)), `${S.statementCustomer}_주문내역.xlsx`);
+    } else if (act === "abroad") {
+      const n = S.statementCustomer; if (!n || !S.canWrite) return; const on = b.checked;
+      setNameFlag("abroadNames", n, on).then(() => toast(on ? (Number(S.config.fxRate) > 0 ? `🌐 ${n}님은 해외 고객 — 정산서가 자동으로 달러(영문)로 만들어져요` : `🌐 ${n}님 해외 고객 표시 — ⚙ 설정 「달러·환율」에서 환율을 넣으면 달러 정산서가 돼요`) : `${n}님 해외 고객 표시를 풀었어요`, on && !(Number(S.config.fxRate) > 0) ? "warn" : "ok", 4500));
+    } else if (act === "stcopy" && isAbroad(S.statementCustomer) && Number(S.config.fxRate) > 0) {
+      copyText(stInvoice(S.statementCustomer), "🌐 해외 고객이라 달러 정산서(영문)로 복사했어요");
     } else if (act === "stcopy") {
       const list = S.orders.filter((o) => o.customerName === S.statementCustomer).sort((a, b) => cmp(a.date, b.date));
       const total = list.reduce((s, o) => s + amt(o), 0), paid = list.filter((o) => o.isPaid || o.isCard).reduce((s, o) => s + amt(o), 0);
@@ -3409,15 +3466,7 @@ function bind() {
       if (total - paid > 0 && accountLine()) lines.push("", accountLine());
       copyText(lines.join("\n"), "정산서를 복사했어요. 카톡에 붙여넣기 하세요");
     } else if (act === "stusd") {
-      // 🌐 해외 고객용 정산서 (영어 + 달러, 원화 함께)
-      const list = S.orders.filter((o) => o.customerName === S.statementCustomer).sort((a, b) => cmp(a.date, b.date));
-      const total = list.reduce((s, o) => s + amt(o), 0), paid = list.filter((o) => o.isPaid || o.isCard).reduce((s, o) => s + amt(o), 0);
-      const lines = [`[INVOICE] ${S.statementCustomer}`, `${S.config.storeName || "LIVE"} · ${toFull(new Date())}`, `Exchange rate: 1 USD = ${(Number(S.config.fxRate) || 0).toLocaleString("en-US")} KRW`, "",
-        ...list.map((o) => `${o.date}  ${o.productNumber || "Item"}${o.size ? " / " + o.size : ""} x${o.quantity}  ${usd(amt(o))} (${won(amt(o))}) ${o.isPaid || o.isCard ? "PAID" : "DUE"}`), "",
-        `Total: ${usd(total)} (${won(total)})`, `Paid: ${usd(paid)} (${won(paid)})`, `Balance due: ${usd(total - paid)} (${won(total - paid)})`];
-      if (total - paid > 0 && accountLine()) lines.push("", `Bank transfer: ${accountLine()}`);
-      lines.push("", "Thank you! 감사합니다 :)");
-      copyText(lines.join("\n"), "🌐 달러 정산서(영문)를 복사했어요");
+      copyText(stInvoice(S.statementCustomer), "🌐 달러 정산서(영문)를 복사했어요");
     } else if (act === "unpaidall") {
       openUnpaidAll();
     } else if (act === "cardlinktg") {
@@ -3439,10 +3488,10 @@ function bind() {
     } else if (act === "difjump") {
       const el = document.querySelector(".fl-dif"); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600); }
     } else if (act === "difall") { openDiffAll();
-    } else if (act === "difcopy") { const r = depDiffRows().find((x) => x.customerName === b.dataset.name && x.date === b.dataset.date); if (r) shareText(diffText(r), `${r.customerName}님 차액 안내를 복사했어요`);
+    } else if (act === "difcopy") { const r = depDiffRows().find((x) => x.customerName === b.dataset.name && x.date === b.dataset.date); if (r) { shareText(diffText(r), `${r.customerName}님 차액 안내를 복사했어요`); difMarkSent([r]); }
     } else if (act === "difdone") {
       const k = depKey(b.dataset.date, b.dataset.name); const m = { ...(S.config.depAmt || {}) }; const was = m[k]; const r = depDiffRows().find((x) => x.customerName === b.dataset.name && x.date === b.dataset.date); if (!r) return;
-      m[k] = r.total; patchConfig({ depAmt: m }).then(() => { invalidateHTML(); render(); });
+      const ds = { ...(S.config.difSent || {}) }; delete ds[k]; m[k] = r.total; patchConfig({ depAmt: m, difSent: ds }).then(() => { invalidateHTML(); render(); });
       toast(`${b.dataset.name}님 차액을 해결로 표시했어요`, "ok", 6000, { label: "되돌리기", fn: () => { const M = { ...(S.config.depAmt || {}) }; M[k] = was; patchConfig({ depAmt: M }).then(() => { invalidateHTML(); render(); }); } });
     } else if (act === "kjump") {
       const el = document.querySelector(".fl-keep"); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600); }
