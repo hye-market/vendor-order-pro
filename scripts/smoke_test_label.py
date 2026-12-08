@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""🖨 라벨기 연결 시험 (PRO): 라벨 버튼·닉네임 버튼·출력 화면(#printer)·인쇄 호출·자동 출력·라벨 모양 (가짜 Supabase 서버)
+"""🖨 라벨기 연결 + 💬 라방 댓글 시험 (PRO): 라벨 버튼·닉네임 버튼·출력 화면(#printer)·인쇄 호출·자동 출력·라벨 모양 (가짜 Supabase 서버)
 사용: python3 smoke_test_label.py <업체 폴더(index.html)> <npm 자료 폴더>
 """
 import json, os, re, sys, time, uuid
@@ -189,6 +189,56 @@ with sync_playwright() as p:
         page.goto(ORIGIN + "#printer"); page.wait_for_selector("#lpRoot:not(.hide)", timeout=15000)
         check(f"[{label}] #printer 주소로 열면 바로 출력 화면", page.locator("#lpRoot").is_visible() and not page.locator("header").is_visible())
         check(f"[{label}] 화면 오류 없음", not errs, errs)
+        ctx.close()
+    # 💬 라방 댓글
+    CM = []
+    def cmsrv(route):
+        req = route.request; path = urlparse(req.url).path; b = json.loads(req.post_data or "{}") if req.method == "POST" else {}
+        CM.append((path, b))
+        body = {"ok": True, "name": "오더혜 댓글 서버"} if path in ("/health", "/") else {"ok": True, "on": False, "state": "off"} if path == "/ping" else {"ok": True}
+        route.fulfill(status=200, headers={"content-type": "application/json", "access-control-allow-origin": "*"}, body=json.dumps(body))
+    for vp, label in [({"width": 1366, "height": 900}, "PC"), ({"width": 390, "height": 844}, "폰")]:
+        seed(); CM.clear()
+        ctx = b.new_context(viewport=vp, service_workers="block", device_scale_factor=2 if label == "폰" else 1); page = ctx.new_page(); page.add_init_script(STUB)
+        errs = []; page.on("pageerror", lambda e: errs.append(str(e)))
+        ctx.route("**/*", router); ctx.route("https://*.onrender.com/**", cmsrv)
+        page.goto(ORIGIN); page.fill("#lgId", "boss"); page.fill("#lgPw", "1234"); page.click("#lgBtn")
+        page.wait_for_selector("#app:not(.hide)"); page.wait_for_timeout(600)
+        check(f"[{label}] 💬 댓글 버튼 보임", page.locator("#bCmt").is_visible())
+        page.click("#bCmt"); page.wait_for_selector("#cmRoot:not(.hide)")
+        check(f"[{label}] 댓글 화면 + 안내", "「연결」" in page.locator("#cmList").inner_text())
+        page.fill("#cmId", "@hyemarket_live"); page.click("[data-cma=start]"); page.wait_for_timeout(800)
+        st = [x for x in CM if x[0] == "/start"]
+        check(f"[{label}] 연결 요청: 업체 서버·공개 키·로그인 토큰·비밀 방", len(st) == 1 and st[0][1].get("src") == "tiktok" and st[0][1].get("id") == "@hyemarket_live" and st[0][1].get("key", "").startswith("sb_publishable_") and st[0][1].get("token") and len(st[0][1].get("room", "")) >= 16, st)
+        cfgrow = (DB["shop_config"] or [{}])[0].get("data", {})
+        check(f"[{label}] 틱톡 아이디 기억·방 이름 저장", cfgrow.get("cmtTt", [None])[0] == "@hyemarket_live" and cfgrow.get("cmtKey") == st[0][1].get("room"), cfgrow)
+        check(f"[{label}] 연결됨 표시 + 끊기 버튼", "댓글 받는 중" in page.locator("#cmHead").inner_text() and page.locator("[data-cma=stop]").is_visible())
+        page.fill("#cmP", "꽈배기 니트"); page.fill("#cmS", "아이보리"); page.fill("#cmPr", "29000")
+        for n_, t_ in [("모모", "아이보리 주세요"), ("콘칩", "저도요!"), ("새손님", "1번")]: page.evaluate("([n,t]) => CMT._inject({n, t, u: n + '_id'})", [n_, t_])
+        page.wait_for_timeout(200)
+        check(f"[{label}] 댓글 닉네임 버튼 3개 (새 댓글 위)", page.locator(".cm-nick").count() == 3 and page.locator(".cm-nick").first.inner_text().startswith("새손님"))
+        before = len(DB["orders"])
+        page.locator(".cm-nick", has_text="모모").click(); page.wait_for_timeout(900)
+        new = [o for o in DB["orders"] if o.get("product_number") == "꽈배기 니트"]
+        check(f"[{label}] 닉네임 누르면 주문 들어감", len(DB["orders"]) >= before + 1 and new and new[-1]["customer_name"] == "모모" and new[-1]["unit_price"] == 29000 and new[-1]["size"] == "아이보리", new[-1:] )
+        check(f"[{label}] 누른 줄 ✓ 표시", "✓" in page.locator(".cm-row.done .cm-nick").first.inner_text())
+        page.click("#cmNameU"); page.wait_for_timeout(100)
+        check(f"[{label}] 틱톡 @아이디로 이름 바꾸기", page.locator(".cm-nick").first.inner_text().startswith("새손님_id"))
+        page.click("#cmNameU")
+        page.click("[data-cmm=label]"); page.evaluate("window.__prints=[]"); page.locator(".cm-nick", has_text="콘칩").click(); page.wait_for_timeout(300)
+        check(f"[{label}] 라벨만 모드 → 주문 안 늘고 출력 시도", len([o for o in DB["orders"] if o.get("product_number") == "꽈배기 니트"]) == len(new) and "출력 PC" in page.locator("#toasts").inner_text())
+        page.click("[data-cmm=order]"); page.fill("#cmP", ""); page.locator(".cm-nick", has_text="새손님").first.click(); page.wait_for_timeout(200)
+        check(f"[{label}] 상품 없으면 안내", "상품을 먼저" in page.locator("#toasts").inner_text())
+        if label == "폰": page.fill("#cmP", "꽈배기 니트"); page.screenshot(path=f"{OUT}/comments-phone.png")
+        else: page.screenshot(path=f"{OUT}/comments-pc.png")
+        check(f"[{label}] 댓글 화면 가로 넘침 없음", page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"))
+        page.click("[data-cma=stop]"); page.wait_for_timeout(400)
+        check(f"[{label}] 끊기", any(x[0] == "/stop" for x in CM) and page.locator("[data-cma=start]").is_visible())
+        page.click("[data-cma=close]"); page.wait_for_timeout(200)
+        check(f"[{label}] 주문 화면으로", page.locator("#app").is_visible() and not page.locator("#cmRoot").is_visible())
+        page.goto(ORIGIN + "#댓글"); page.wait_for_selector("#cmRoot:not(.hide)", timeout=15000)
+        check(f"[{label}] #댓글 주소로 바로 열림", page.locator("#cmRoot").is_visible())
+        check(f"[{label}] 댓글 화면 오류 없음", not errs, errs)
         ctx.close()
     # 라벨 모양 (긴 닉네임·여러 상품)
     ctx = b.new_context(device_scale_factor=3); page = ctx.new_page(); ctx.route("**/*", router)

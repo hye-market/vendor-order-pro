@@ -47,7 +47,7 @@ CSP = ("default-src 'self'; "
        f"style-src 'self' 'unsafe-inline' {FONT_CSS}; "
        f"font-src 'self' {FONT_DIR} data:; "
        "img-src 'self' data: blob:; "
-       "connect-src 'self' https://__SUPABASE_REF__.supabase.co wss://__SUPABASE_REF__.supabase.co https://open.er-api.com https://api.frankfurter.dev; "
+       "connect-src 'self' https://__SUPABASE_REF__.supabase.co wss://__SUPABASE_REF__.supabase.co https://*.onrender.com https://open.er-api.com https://api.frankfurter.dev; "
        "object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; worker-src 'self' blob:")
 rep('<meta charset="utf-8">\n',
     '<meta charset="utf-8">\n'

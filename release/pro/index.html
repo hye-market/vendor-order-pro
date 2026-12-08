@@ -2,12 +2,12 @@
 <html lang="ko" translate="no">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css; font-src 'self' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/woff2-dynamic-subset/ data:; img-src 'self' data: blob:; connect-src 'self' https://__SUPABASE_REF__.supabase.co wss://__SUPABASE_REF__.supabase.co https://open.er-api.com https://api.frankfurter.dev; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css; font-src 'self' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/woff2-dynamic-subset/ data:; img-src 'self' data: blob:; connect-src 'self' https://__SUPABASE_REF__.supabase.co wss://__SUPABASE_REF__.supabase.co https://*.onrender.com https://open.er-api.com https://api.frankfurter.dev; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:">
 <meta name="referrer" content="no-referrer">
 <script>/* 다른 사이트 안에 몰래 넣어 띄우는 것(클릭재킹) 막기 */if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location = window.self.location.href; } catch (e) {} }</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google" content="notranslate">
-<meta name="app-build" content="2612090331">
+<meta name="app-build" content="2612090352">
 <meta name="app-version" content="PRO 1.2">
 <title>__SHOP_NAME__ 오더 PRO</title>
 <script>try{if(/^#(parcel|택배)$/.test(decodeURIComponent(location.hash))){document.documentElement.classList.add("pc-only");document.title="__SHOP_NAME__ 택배센터 PRO";}if(/^#(printer|라벨)$/.test(decodeURIComponent(location.hash))){document.documentElement.classList.add("lp-only");document.title="오더혜 라벨 출력";}}catch(e){}</script>
@@ -378,6 +378,23 @@ html.pc-only header,html.pc-only #app{display:none!important}
 .lp-auto{margin-top:12px}.lp-help p{margin:0 0 10px;font-size:13.5px;line-height:1.55}.lp-code{font:12px/1.45 ui-monospace,Consolas,monospace;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px;word-break:break-all;margin-bottom:6px;user-select:all}
 #lpRoot{position:fixed;inset:0;z-index:85;background:var(--bg);display:flex;flex-direction:column;overflow:auto}#lpRoot.hide{display:none}
 html.lp-only header,html.lp-only #app{display:none!important}
+/* ───────── 💬 라방 댓글 ───────── */
+#cmRoot{position:fixed;inset:0;z-index:84;background:var(--bg);display:flex;flex-direction:column}#cmRoot.hide{display:none}
+.cm-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px 12px;background:var(--card);border-bottom:1px solid var(--border)}.cm-bar b{font-size:16px}
+.cm-top{padding:10px 12px 6px;background:var(--card);border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
+.cm-conn{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.cm-id{flex:1 1 160px;min-width:0;height:38px}.cm-src .pmb{height:38px}
+.cm-st{font-size:12.5px;color:var(--muted)}.cm-st.connected{color:var(--success);font-weight:700}.cm-st.error{color:var(--danger)}
+.cm-msg{font-size:12.5px;color:var(--warn)}.cm-recent{font-size:12px;color:var(--muted);display:flex;gap:5px;flex-wrap:wrap;align-items:center}.cm-rc{border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:999px;padding:3px 9px;font-size:12px;cursor:pointer}
+.cm-prod{display:grid;grid-template-columns:2fr 1.2fr 1fr;gap:6px}.cm-prod .inp{height:38px;min-width:0}
+.cm-favs{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px}.cm-fv{flex:none;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:10px;padding:5px 10px;font-size:13px;font-weight:650;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}.cm-fv small{font-weight:500;color:var(--muted);font-size:11px}.cm-fv.on{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary) inset}
+.cm-mode{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}.cm-mode .chk{font-size:12.5px}
+.cm-list{flex:1;overflow:auto;padding:6px 10px 30px;-webkit-overflow-scrolling:touch}
+.cm-row{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"n t" "n m";column-gap:10px;align-items:center;padding:7px 2px;border-bottom:1px solid var(--border)}
+.cm-nick{grid-area:n;min-height:46px;min-width:96px;max-width:44vw;border:1.5px solid var(--primary);background:color-mix(in srgb,var(--primary) 9%,var(--card));color:var(--text);border-radius:12px;padding:6px 12px;font-size:16px;font-weight:750;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px;justify-content:center}.cm-nick:active{transform:scale(.97)}
+.cm-nick b{color:var(--success);font-size:14px}.cm-nick.avoid{border-color:var(--danger);color:var(--danger)}.cm-nick.caution{border-color:var(--warn)}
+.cm-row.done .cm-nick{border-color:var(--success);background:color-mix(in srgb,var(--success) 10%,var(--card))}
+.cm-text{grid-area:t;font-size:14.5px;line-height:1.35;word-break:break-all}.cm-row small{grid-area:m;color:var(--muted);font-size:11px}
+@media(min-width:900px){.cm-list{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-content:start}}
 .lp-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--border)}.lp-bar b{font-size:16px;display:inline-flex;align-items:center;gap:6px}.lp-bar b .ic{color:var(--primary)}
 .lp-dot{font-size:13px;color:var(--muted)}.lp-dot.on{color:var(--success);font-weight:650}
 .lp-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;padding:14px;max-width:1000px;width:100%;margin:0 auto}
@@ -698,6 +715,7 @@ table thead th{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacin
       <button class="btn" id="bExcel" title="엑셀"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg><span class="lbl">엑셀</span></button>
       <button class="btn w desk-only" id="bReset" title="초기화 — 하루 정리 / 휴지통 / 당월초기화 / 전체 초기화 중에서 골라요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg><span class="lbl">초기화</span></button>
       <button class="btn mob-only" id="bMore" title="더보기"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+      <button class="btn hide" id="bCmt" title="라방 댓글 — 틱톡·유튜브 댓글이 자동으로 떠요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5a8 8 0 0 1-11.7 7.1L3.5 20l1.4-4.8a8 8 0 1 1 15.6-3.7z"/></svg><span class="lbl always" style="display:inline">댓글</span></button>
       <button class="btn hide" id="bLbl" title="라벨 출력"><i class="ic ic-print" style="margin:0"></i><span class="lbl">라벨</span></button>
       <button class="btn hide" id="bParcel" title="택배센터"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span class="lbl always" style="display:inline">택배</span></button>
       <a class="btn" id="bLedger" href="./ledger.html" target="_blank" rel="noopener" title="가계부 — 오더 화면 안에서 로그인 없이 바로 열려요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2 2 0 0 1 6 2.5h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 20.5a2 2 0 0 0 2 2h14v-4M9 7h7M9 11h5"/></svg><span class="lbl always" style="display:inline">가계부</span></a>
@@ -825,7 +843,7 @@ table thead th{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacin
   </div>
 
 </main>
-<footer class="pvfoot"><span class="madeby">by 오더혜</span><span class="appver" id="appVer">오더 PRO 1.2 · 빌드 2612090331</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
+<footer class="pvfoot"><span class="madeby">by 오더혜</span><span class="appver" id="appVer">오더 PRO 1.2 · 빌드 2612090352</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
 </div>
 
 <div id="toasts"></div>
@@ -2721,6 +2739,7 @@ const HELP = [
     ["출력 PC 켜기", "그 PC에서 위쪽 <b>🖨 라벨</b> → <b>「이 PC를 출력 PC로」</b>. 라벨 출력 화면이 뜨면 크기를 고르고 <b>테스트 출력</b>으로 한 장 찍어 봐요. 이 창은 방송 내내 켜 두세요."],
     ["인쇄창 없이 바로 찍기", "🖨 라벨 → 사용법에 있는 글자를 복사해 바탕화면 바로가기 「대상」에 넣어요. 그 바로가기로 연 창은 인쇄창 없이 바로 찍혀요 (처음 한 번 그 창에서 로그인)."],
     ["방송 중 닉네임 누르기", "폰·태블릿·다른 PC 어디서든 주문 목록 고객 이름 옆 <b>🖨</b> 또는 위쪽 🖨 라벨의 <b>닉네임 버튼</b>을 누르면 그 고객 상품·금액이 한 장에 찍혀요. 「주문을 넣으면 바로 출력」을 켜면 주문 한 줄마다 한 장씩 자동으로 나와요."],
+    ["💬 라방 댓글 → 누르면 주문", "위쪽 <b>💬 댓글</b> → 틱톡 아이디(계정 바뀌면 새 아이디만) 또는 유튜브 채널을 넣고 「연결」. 댓글이 자동으로 쌓이고, 상품을 정해 둔 뒤 <b>닉네임</b>을 누르면 주문이 들어가고 라벨이 바로 찍혀요. 폰에서 바로 열기: 주소 끝에 <b>#댓글</b>"],
     ["연결 확인", "위쪽 🖨 라벨 버튼에 <b>초록 점</b>이 있으면 출력 PC와 연결된 거예요. 꺼져 있을 때 누르면 알려 주고, 「이 기기로 인쇄」로 그 자리에서 찍을 수도 있어요."],
   ] },
   { id: "device", tab: "기기별 팁", steps: [
@@ -4224,6 +4243,153 @@ const LBP = (() => {
 })();
 window.LBP = LBP;
 
+/* ───────── 💬 라방 댓글 (유튜브·틱톡 댓글이 자동으로 뜨고, 닉네임을 누르면 주문 + 라벨) ─────────
+   댓글 서버(vendor-order-pro/comment-server)가 라방 댓글을 받아서 → 업체 실시간 방(cmt-<비밀 방 이름>)으로 보내요.
+   방 이름 = 업체 설정 shop_config.data.cmtKey (처음 연결할 때 자동 생성). 서버에는 아무것도 저장하지 않아요. */
+const CMT = (() => {
+  const URL0 = "https://orderhye-comments.onrender.com";
+  const srv = () => (S.config.cmtUrl || URL0).replace(/\/+$/, "");
+  const LS = "ho-cmt", DEF = { src: "tiktok", mode: "", nameBy: "n", p: "", s: "", pr: "" };
+  const cfg = () => { try { return { ...DEF, ...(JSON.parse(localStorage.getItem(LS)) || {}) }; } catch (e) { return { ...DEF }; } };
+  const setCfg = (p) => { try { localStorage.setItem(LS, JSON.stringify({ ...cfg(), ...p })); } catch (e) {} };
+  const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  const isHash = () => { try { return /^#(comments|댓글)$/.test(decodeURIComponent(location.hash)); } catch (e) { return false; } };
+  let ch = null, chKey = "", st = { state: "off", msg: "", src: "", id: "", n: 0 }, list = [], done = new Map(), open = false, pingT = null, busyC = false, lastI = 0;
+  const key = () => S.config.cmtKey || "";
+  try { const l = JSON.parse(sessionStorage.getItem("ho-cmt-log") || "null"); if (l && Array.isArray(l.list)) { list = l.list; done = new Map(l.done || []); } } catch (e) {}
+  const saveLog = () => { try { sessionStorage.setItem("ho-cmt-log", JSON.stringify({ list: list.slice(0, 300), done: [...done].slice(-500) })); } catch (e) {} };
+
+  function connectRT() {
+    const k = key(); if (!k || !SHOP) return; if (ch && chKey === k) return;
+    if (ch) { try { sb.removeChannel(ch); } catch (e) {} }
+    chKey = k; ch = sb.channel("cmt-" + k, { config: { broadcast: { self: false } } });
+    ch.on("broadcast", { event: "c" }, ({ payload: c }) => { if (!c || !c.n) return; list.unshift(c); if (list.length > 400) list.length = 400; saveLog(); paintList(); });
+    ch.on("broadcast", { event: "s" }, ({ payload }) => { if (!payload) return; st = { ...st, ...payload }; paintHead(); schedulePing(); if (payload.state === "ended") toast("라방이 끝나서 댓글 연결을 마쳤어요"); if (payload.state === "error" && payload.msg) toast(payload.msg, "warn", 6000); });
+    ch.subscribe();
+  }
+  async function call(path, extra = {}) {
+    const { data } = await sb.auth.getSession(); const token = data && data.session && data.session.access_token;
+    if (!token) throw new Error("다시 로그인해 주세요");
+    const ref = (CFG.supabaseUrl.match(/https:\/\/([a-z0-9]{20})\.supabase\.co/) || [])[1];
+    const r = await fetch(srv() + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ref, key: CFG.supabaseAnonKey, token, room: key(), ...extra }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || `댓글 서버 오류 (${r.status})`); return j;
+  }
+  function schedulePing() {
+    clearInterval(pingT); pingT = null;
+    if (!["connected", "connecting", "reconnecting"].includes(st.state)) return;
+    pingT = setInterval(async () => { try { const j = await call("/ping"); if (!j.on && st.state !== "off") { st = { ...st, state: j.state || "off" }; paintHead(); schedulePing(); } } catch (e) {} }, 120000);
+  }
+  async function start() {
+    const c = cfg(); const inp = $("#cmId"); const id = (inp ? inp.value : "").trim();
+    if (!id) { toast(c.src === "tiktok" ? "틱톡 아이디를 넣어 주세요" : "유튜브 채널(@아이디)이나 방송 주소를 넣어 주세요", "warn"); inp && inp.focus(); return; }
+    if (!key()) { if (!S.canWrite) { toast("사장님 계정에서 한 번 켜 주세요", "warn"); return; } await patchConfig({ cmtKey: rid() + rid() }); }
+    connectRT(); busyC = true; st = { ...st, state: "connecting", msg: "", src: c.src, id }; paintHead();
+    // 기억: 유튜브는 고정 채널, 틱톡은 최근 아이디 5개
+    if (c.src === "youtube") { if (S.config.cmtYt !== id) patchConfig({ cmtYt: id }); }
+    else { const r = [id, ...(S.config.cmtTt || []).filter((x) => x !== id)].slice(0, 5); if (JSON.stringify(r) !== JSON.stringify(S.config.cmtTt || [])) patchConfig({ cmtTt: r }); }
+    const slow = setTimeout(() => { if (busyC) { st = { ...st, msg: "댓글 서버를 깨우는 중이에요 (처음엔 30초쯤)" }; paintHead(); } }, 4000);
+    try { const j = await call("/start", { src: c.src, id }); if (j.ok) { st = { ...st, state: "connected", msg: "" }; toast(`💬 ${c.src === "tiktok" ? "틱톡" : "유튜브"} 댓글 연결됐어요`); } else { st = { ...st, state: "error", msg: j.error || "연결 실패" }; toast(st.msg, "warn", 6000); } }
+    catch (e) { st = { ...st, state: "error", msg: String(e.message || e) === "Failed to fetch" ? "댓글 서버에 닿지 못했어요 (인터넷 확인)" : String(e.message || e) }; toast(st.msg, "warn", 6000); }
+    finally { busyC = false; clearTimeout(slow); paintHead(); schedulePing(); }
+  }
+  async function stop() { try { await call("/stop"); } catch (e) {} st = { ...st, state: "off", msg: "" }; paintHead(); schedulePing(); }
+
+  // ── 닉네임 누르기 ──
+  const nameOf = (c) => (cfg().nameBy === "u" && c.u && c.src === "tiktok" ? c.u : c.n);
+  async function tap(i) {
+    const c = list.find((x) => x.i + "|" + x.ts === i); if (!c) return; const name = nameOf(c); const k = cfg();
+    const mode = k.mode || (S.config.printKey ? "both" : "order");
+    const p = ($("#cmP") || {}).value || "", s = ($("#cmS") || {}).value || "", pr = Number(String(($("#cmPr") || {}).value || "").replace(/[^\d.-]/g, "")) || 0;
+    if (mode !== "label") {
+      if (!S.canWrite) { toast("보기 전용 계정이에요", "warn"); return; }
+      if (!p.trim()) { toast("위에 상품을 먼저 정해 주세요 (⭐ 즐겨찾기 버튼도 돼요)", "warn"); const e = $("#cmP"); e && e.focus(); return; }
+      if (isAvoid(name) && !(await modal({ title: `🚫 ${name}님은 거파 고객이에요`, message: "그래도 주문을 넣을까요?", okText: "넣기", danger: true }))) return;
+      if (isCaution(name)) toast(`⚠ ${name}님은 주의 고객이에요`, "warn", 3000);
+      const o = { date: fullToShort(S.formDate), customerName: name, productNumber: p.trim(), size: s.trim(), quantity: 1, unitPrice: pr, isPaid: false, isCard: false, createdAt: Date.now(), channel: "" };
+      if (isKeep(o.customerName)) o.ship = 3;
+      done.set(i, (done.get(i) || 0) + 1); saveLog(); paintList();
+      try { await api.addOrder(o); syncExtras([[o.date, o.customerName]]); toast(`✓ ${name} · ${o.productNumber}${o.size ? " " + o.size : ""} ${pr ? won(pr) : ""}`, "ok", 1800); if (mode === "both" && window.LBP) LBP.order(o); }
+      catch (e) { done.set(i, Math.max(0, (done.get(i) || 1) - 1)); saveLog(); paintList(); toast(`주문 저장 못 했어요: ${errMsg(e)}`, "err", 5000); }
+    } else if (window.LBP) { LBP.send({ id: rid(), kind: "cmt", name, date: fullToShort(S.formDate), items: [{ p: c.t || "", s: "", q: 1, a: 0 }], total: 0, paid: false, at: Date.now() }); done.set(i, (done.get(i) || 0) + 1); saveLog(); paintList(); }
+  }
+
+  // ── 화면 ──
+  const SL = { off: "연결 안 됨", connecting: "연결 중…", connected: "● 댓글 받는 중", reconnecting: "다시 붙는 중…", ended: "방송 끝", stopped: "연결 끊음", error: "연결 실패", idle: "쉬는 중" };
+  function paintHead() {
+    const r = $("#cmRoot"); if (!r || !open) return; const c = cfg(); const on = ["connected", "connecting", "reconnecting"].includes(st.state);
+    const tt = S.config.cmtTt || [], yt = S.config.cmtYt || "";
+    const html = `<div class="cm-conn"><span class="oseg cm-src"><button type="button" class="pmb${c.src === "tiktok" ? " on" : ""}" data-cms="tiktok">틱톡</button><button type="button" class="pmb${c.src === "youtube" ? " on" : ""}" data-cms="youtube">유튜브</button></span>
+      <input class="inp cm-id" id="cmId" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${c.src === "tiktok" ? "@틱톡아이디" : "@유튜브채널 또는 방송 주소"}" value="${esc(on && st.src === c.src ? st.id : c.src === "tiktok" ? tt[0] || "" : yt)}">
+      ${on ? `<button type="button" class="btn sm danger always" data-cma="stop"><span class="lbl">끊기</span></button>` : `<button type="button" class="btn sm primary always" data-cma="start"><span class="lbl">연결</span></button>`}
+      <span class="cm-st ${st.state}">${esc(SL[st.state] || st.state)}${st.state === "connected" && st.id ? ` · ${esc(st.id)}` : ""}</span></div>
+      ${c.src === "tiktok" && tt.length > 1 ? `<div class="cm-recent">최근 아이디 ${tt.map((x) => `<button type="button" class="cm-rc" data-cmid="${esc(x)}">${esc(x)}</button>`).join("")}</div>` : ""}
+      ${st.msg ? `<div class="cm-msg">${esc(st.msg)}</div>` : ""}`;
+    const h = $("#cmHead"); if (h && h.__h !== html) { const f = document.activeElement && document.activeElement.id === "cmId"; const v = f ? $("#cmId").value : null; h.innerHTML = html; h.__h = html; if (f) { const e = $("#cmId"); e.value = v; e.focus(); } }
+  }
+  function paintProd() {
+    const c = cfg(); const mode = c.mode || (S.config.printKey ? "both" : "order"); const favs = (S.config.favProds || []).filter((x) => x && x.p);
+    const html = `<div class="cm-prod"><input class="inp" id="cmP" placeholder="상품" value="${esc(c.p)}"><input class="inp" id="cmS" placeholder="사이즈·색" value="${esc(c.s)}"><input class="inp" id="cmPr" inputmode="numeric" placeholder="가격" value="${esc(c.pr)}"></div>
+      ${favs.length ? `<div class="cm-favs">${favs.map((x, i) => `<button type="button" class="cm-fv${x.p === c.p && (x.s || "") === c.s && String(x.pr) === String(c.pr) ? " on" : ""}" data-cmf="${i}">${esc(x.p)}${x.s ? ` ${esc(x.s)}` : ""}<small>${won(x.pr)}</small></button>`).join("")}</div>` : ""}
+      <div class="cm-mode">닉네임 누르면 <span class="oseg">${[["both", "주문+라벨"], ["order", "주문만"], ["label", "라벨만"]].map(([m, t]) => `<button type="button" class="pmb${mode === m ? " on" : ""}" data-cmm="${m}">${t}</button>`).join("")}</span>
+      <label class="chk" title="틱톡: 화면 닉네임 대신 @아이디로 주문 넣기"><input type="checkbox" id="cmNameU" ${c.nameBy === "u" ? "checked" : ""}>틱톡 @아이디로</label></div>`;
+    const el = $("#cmProd"); if (el && el.__h !== html) { const f = document.activeElement && /^cm(P|S|Pr)$/.test(document.activeElement.id) ? document.activeElement.id : ""; el.innerHTML = html; el.__h = html; if (f) $("#" + f).focus(); }
+  }
+  function paintList() {
+    const el = $("#cmList"); if (!el || !open) return;
+    const rows = list.slice(0, 200).map((c) => { const k = c.i + "|" + c.ts, d = done.get(k) || 0, nm = nameOf(c); return `<div class="cm-row${d ? " done" : ""}"><button type="button" class="cm-nick${isAvoid(nm) ? " avoid" : isCaution(nm) ? " caution" : ""}" data-cmt="${esc(k)}">${esc(nm)}${d ? `<b>✓${d > 1 ? d : ""}</b>` : ""}</button><span class="cm-text">${esc(c.t)}</span><small>${c.src === "youtube" ? "유튜브" : "틱톡"} · ${new Date(c.ts).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}</small></div>`; });
+    const html = rows.length ? rows.join("") : `<div class="empty">${st.state === "connected" ? "댓글을 기다리는 중이에요…" : "위에서 틱톡 아이디나 유튜브 채널을 넣고 「연결」을 눌러 주세요"}</div>`;
+    if (el.__h !== html) { el.innerHTML = html; el.__h = html; }
+    const cnt = $("#cmCnt"); if (cnt) cnt.textContent = list.length ? `댓글 ${list.length}` : "";
+  }
+  function openView() {
+    open = true; let r = $("#cmRoot");
+    if (!r) {
+      r = document.createElement("div"); r.id = "cmRoot"; document.body.appendChild(r);
+      r.innerHTML = `<div class="cm-bar"><b>💬 라방 댓글</b><span class="muted" id="cmCnt"></span><span style="flex:1"></span><button type="button" class="btn sm" data-cma="clear" title="받은 댓글 목록 비우기">비우기</button><button type="button" class="btn sm" data-cma="help">사용법</button><button type="button" class="btn sm" data-cma="close"><i class="ic ic-back"></i>주문 화면</button></div>
+        <div class="cm-top"><div id="cmHead"></div><div id="cmProd"></div></div><div class="cm-list" id="cmList"></div>`;
+      r.addEventListener("click", onClick); r.addEventListener("input", onInput); r.addEventListener("change", onInput);
+    }
+    const c = cfg(); if (!c.p && $("#fProd") && $("#fProd").value) setCfg({ p: $("#fProd").value, s: $("#fSize").value, pr: $("#fPrice").value });
+    r.classList.remove("hide"); document.body.style.overflow = "hidden"; connectRT();
+    fetch(srv() + "/health").catch(() => {}); // 쉬는 서버 미리 깨우기
+    if (key() && st.state === "off") call("/ping").then((j) => { if (j.on) { st = { ...st, state: j.state, src: j.src, id: j.id, n: j.n }; paintHead(); schedulePing(); } }).catch(() => {});
+    paintHead(); paintProd(); paintList();
+  }
+  function closeView() { open = false; const r = $("#cmRoot"); if (r) r.classList.add("hide"); document.body.style.overflow = ""; if (isHash()) history.replaceState(null, "", location.pathname + location.search); }
+  function onClick(e) {
+    const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+    if (d.cmt) tap(d.cmt);
+    else if (d.cms) { setCfg({ src: d.cms }); paintHead(); }
+    else if (d.cmid) { const i = $("#cmId"); if (i) i.value = d.cmid; }
+    else if (d.cmm) { setCfg({ mode: d.cmm }); paintProd(); }
+    else if (d.cmf != null) { const x = (S.config.favProds || []).filter((y) => y && y.p)[+d.cmf]; if (x) { setCfg({ p: x.p, s: x.s || "", pr: String(x.pr || "") }); paintProd(); toast(`⭐ ${x.p}${x.s ? " " + x.s : ""} ${won(x.pr)}`, "ok", 1500); } }
+    else if (d.cma === "start") start();
+    else if (d.cma === "stop") stop();
+    else if (d.cma === "close") closeView();
+    else if (d.cma === "clear") { list = []; done = new Map(); saveLog(); paintList(); }
+    else if (d.cma === "help") help();
+  }
+  function onInput(e) {
+    const t = e.target; if (t.id === "cmP") setCfg({ p: t.value }); else if (t.id === "cmS") setCfg({ s: t.value }); else if (t.id === "cmPr") setCfg({ pr: t.value });
+    else if (t.id === "cmNameU") { setCfg({ nameBy: t.checked ? "u" : "n" }); paintList(); }
+  }
+  function help() {
+    modal({ title: "💬 라방 댓글 사용법", okText: "확인", cancelText: "", bodyHTML: `<div class="lp-help">
+      <p><b>1. 연결</b><br>위쪽 <b>💬 댓글</b> → 틱톡/유튜브 고르기 → <b>틱톡 아이디</b>(계정이 바뀌면 새 아이디만 넣기) 또는 <b>유튜브 채널(@아이디)·방송 주소</b> → 「연결」. 라이브가 켜져 있어야 연결돼요. 한 번 넣은 아이디는 기억해요.</p>
+      <p><b>2. 상품 정하기</b><br>위 칸에 지금 파는 상품·사이즈·가격을 넣거나 ⭐ 즐겨찾기 버튼을 눌러요.</p>
+      <p><b>3. 닉네임 누르기</b><br>댓글이 위에서부터 쌓여요. <b>닉네임</b>을 누르면 그 고객으로 주문이 들어가고(입금 전), 라벨 출력 PC가 켜져 있으면 스티커가 바로 나와요. 누른 줄은 ✓ 표시. 「라벨만」으로 바꾸면 주문 없이 닉네임+댓글만 찍어요.</p>
+      <p><b>4. 끝</b><br>라방이 끝나면 자동으로 끊겨요. 폰을 오래 꺼 두면(10분) 서버가 알아서 쉬어요.</p>
+      <p class="muted">틱톡은 공식 통로가 없어서 가끔 끊길 수 있어요. 그럴 땐 「연결」을 다시 누르거나 주문 화면에서 손으로 넣어요. 바로 열기 주소: 앱 주소 끝에 <b>#댓글</b></p></div>` });
+  }
+  function init() {
+    const b = $("#bCmt"); if (b) { b.classList.remove("hide"); b.onclick = openView; }
+    connectRT(); if (isHash()) openView();
+    window.addEventListener("hashchange", () => { if (isHash() && !open) openView(); });
+  }
+  return { init, open: openView, paint: () => { if (key()) connectRT(); }, _inject: (c) => { c = { i: ++lastI, ts: Date.now(), src: "tiktok", ...c }; list.unshift(c); paintList(); }, _st: (x) => { st = { ...st, ...x }; paintHead(); } };
+})();
+window.CMT = CMT;
+
 let started = false;
 const authPw = (pw) => (String(pw).length < 6 ? `lo-${pw}-pin` : String(pw));
 /* ───────── 보안 (업체 오더 PRO) ─────────
@@ -4317,6 +4483,7 @@ async function startApp(session) {
   S.mode = "db"; afterFirstOrders(); render();
   PCL.init(); showPwWarn(session);
   LBP.init();
+  CMT.init();
   // 30일 지난 휴지통 정리
   const old = S.trash.filter((t) => Date.now() - (t.deletedAt || 0) > TRASH_DAYS * 86400000);
   if (old.length) api.purgeTrash(old.map((t) => t.id)).catch(() => {});

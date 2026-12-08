@@ -1,0 +1,15 @@
+# 오더혜 라방 댓글 서버 (Render 무료) — 대시보드 New → Blueprint → 이 저장소 선택
+services:
+  - type: web
+    name: orderhye-comments
+    runtime: node
+    rootDir: comment-server
+    plan: free
+    region: singapore
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.mjs
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
