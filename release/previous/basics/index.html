@@ -533,11 +533,52 @@ async function ensureAllLoaded(reason) {
   finally { busy(null); }
 }
 const chunk = (arr, n) => { const o = []; for (let i = 0; i < arr.length; i += n) o.push(arr.slice(i, i + n)); return o; };
+/* ───────── 바뀐 주문만 받기 (전송량 아끼기) ─────────
+   서버가 주문마다 「바뀐 시각(updated_at)」을 적어 둬요 → 다시 맞출 때는 그 뒤에 바뀐 주문만 받아요.
+   지운 주문은 개수로 확인하고, 다를 때만 번호(id)만 받아서 맞춰요.
+   예전 서버(이 칸이 없는 곳)는 지금처럼 전체를 받아요. 처음 열 때·기간을 바꿀 때는 언제나 전체. */
+const DELTA = { at: 0, off: false, run: null };
+function syncMark(raw) {
+  if (raw.length && !("updated_at" in raw[0])) { DELTA.off = true; return; }
+  let m = 0; for (const r of raw) { const u = Number(r.updated_at) || 0; if (u > m) m = u; }
+  DELTA.at = m || 1;
+}
+function deltaOrders() {
+  if (DELTA.off || !DELTA.at) return loaders.orders();
+  if (DELTA.run) return DELTA.run;
+  DELTA.run = (async () => {
+    const cut = S.allLoaded ? null : S.cutoff;
+    const inRange = (qq) => (cut ? qq.gte("date", cut) : qq);
+    let rows;
+    try { rows = await selectAll("orders", "updated_at", (qq) => inRange(qq.gt("updated_at", DELTA.at - 30000))); }
+    catch (e) { if (e && (e.code === "42703" || /updated_at/.test(e.message || ""))) { DELTA.off = true; return loaders.orders(); } throw e; }
+    let m = DELTA.at, changed = false;
+    const idx = new Map(S.orders.map((o, i) => [o.id, i]));
+    for (const r of rows) {
+      const u = Number(r.updated_at) || 0; if (u > m) m = u;
+      const n = fromOrder(r); const i = idx.get(n.id);
+      if (i == null) { idx.set(n.id, S.orders.length); S.orders.push(n); changed = true; }
+      else { const c = S.orders[i]; if (JSON.stringify(c) !== JSON.stringify({ ...c, ...n })) { Object.assign(c, n); changed = true; } }
+    }
+    const { count, error } = await inRange(sb.from("orders").select("id", { count: "exact", head: true }));
+    if (error) throw error;
+    if (count !== S.orders.length) {
+      const ids = new Set();
+      for (let from = 0; ; from += 1000) { const d = await q(inRange(sb.from("orders").select("id")).order("id").range(from, from + 999)); (d || []).forEach((r) => ids.add(r.id)); if (!d || d.length < 1000) break; }
+      S.orders = S.orders.filter((o) => ids.has(o.id)); changed = true;
+      if (S.orders.length !== ids.size) return loaders.orders();   // 서버에만 있는 주문이 있으면 전체로 맞춰요
+    }
+    DELTA.at = m;
+    if (changed) { S.orders = S.orders.slice(); if (typeof loadYearUnpaid === "function") loadYearUnpaid(); if (typeof loadProdOlder === "function") loadProdOlder(); }
+  })().finally(() => { DELTA.run = null; });
+  return DELTA.run;
+}
 const loaders = {
   orders: async () => {
     const cut = S.allLoaded ? null : rangeCutoff();
     S.cutoff = cut;
-    S.orders = (await selectAll("orders", "created_at", cut ? (qq) => qq.gte("date", cut) : null)).map(fromOrder);
+    const raw = await selectAll("orders", "created_at", cut ? (qq) => qq.gte("date", cut) : null);
+    S.orders = raw.map(fromOrder); syncMark(raw);
     // 불러오지 않은 지난 주문은 서버에서 고객별 합계만 받아와요 (총 누적 합계가 정확하도록)
     const older = {}; let olderCount = 0;
     if (cut) {
@@ -559,7 +600,7 @@ const TABLES = Object.keys(loaders);
 const W = { dirty: new Set(), t: null };
 function touch(...tables) {
   tables.forEach((t) => W.dirty.add(t)); clearTimeout(W.t);
-  W.t = setTimeout(async () => { const ts = [...W.dirty]; W.dirty.clear(); try { await Promise.all(ts.map((t) => loaders[t]())); } catch (e) { console.error(e); } renderSoon(); }, 250);
+  W.t = setTimeout(async () => { const ts = [...W.dirty]; W.dirty.clear(); try { await Promise.all(ts.map((t) => (t === "orders" ? deltaOrders() : loaders[t]()))); } catch (e) { console.error(e); } renderSoon(); }, 250);
 }
 // 실시간: 다른 기기에서 바뀐 주문 한 건만 받아서 고쳐요 (전체 다시 받기 X)
 function patchOrderEvent(p) {
@@ -1394,6 +1435,7 @@ const HELP = [
     ["화면 읽는 법", "맨 위 숫자 칸은 판매총액(흰 글씨) · 입금(초록) · 미입금(빨강)이에요. 칸 제목 왼쪽 작은 막대와 버튼 색은 ⚙ 설정의 「브랜드 색」을 따라가요. 해·달 버튼으로 밝은 화면/어두운 화면을 바꿔요."],
     ["휴대폰", "주문 목록이 카드 모양으로 보여요. 주문마다 「입금 | 카드」 버튼을 눌러 켜고 꺼요 (켜지면 입금은 초록, 카드는 브랜드 색). 연필 버튼을 누르면 수정 창이 떠요. 사파리·크롬 같은 인터넷 창에서 열면 돼요."],
     ["모든 기기 공통", "아이디·비밀번호로 한 번 로그인하면 계속 로그인돼 있어요. 폰에서는 공유 버튼 → 「홈 화면에 추가」를 하면 앱처럼 바로 열려요."],
+    ["여러 기기 같이 쓰기", "폰·컴퓨터·태블릿에서 같이 써도 돼요. 다른 기기에서 넣은 주문은 실시간으로 바로 보이고, 잠깐 다른 앱을 보다 돌아오면 그사이 「바뀐 주문만」 받아서 맞춰요. 그래서 주문이 많아도 빠르고 데이터도 적게 써요. 1분 안에 돌아오면(카톡 보내고 오기 등) 다시 받지 않아요."],
   ] },
   { id: "ask", tab: "문의·PRO", steps: [
     ["앱 주소·로그인", "오더혜는 모든 업체가 같은 앱을 써요. 주소 orderhye.github.io/app/ 에서 오더혜가 보내 준 아이디·비밀번호로 로그인하면 우리 가게가 바로 열려요 (업체 코드 없어도 돼요). 폰은 주소를 연 뒤 공유 → 「홈 화면에 추가」 하면 앱처럼 열려요. 컴퓨터·태블릿도 같은 주소예요. 예전부터 「?s=업체코드」 주소로 쓰던 업체는 그 주소 그대로 쓰면 돼요."],
@@ -1923,7 +1965,12 @@ async function startApp(session) {
     else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") setLive("off");
   });
   // 화면으로 돌아오면 최신 내용으로
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && SHOP) TABLES.forEach((t) => touch(t)); });
+  // (카톡 보내고 잠깐 돌아온 경우엔 다시 받지 않아요 — 1분 넘게 떠나 있었거나 연결이 끊겼을 때만, 주문은 바뀐 것만)
+  let hiddenAt = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") { hiddenAt = Date.now(); return; }
+    if (SHOP && (S.live !== "on" || Date.now() - hiddenAt > 60000)) TABLES.forEach((t) => touch(t));
+  });
 }
 async function logout() {
   if (!(await modal({ title: "로그아웃할까요?", message: "다시 들어오려면 아이디와 비밀번호가 필요해요.", okText: "로그아웃" }))) return;

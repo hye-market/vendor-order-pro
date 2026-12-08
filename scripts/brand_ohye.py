@@ -7,11 +7,26 @@
 - 가계부 상단: 「오더혜」 로고 + 가게 가계부
 - 서명·문의: by 혜랑이 → by 오더혜, 「혜랑이 문의」 → 「오더혜 문의」
 - 문의 주소: 예전 오픈카톡 → 오더혜 카카오톡 채널 (https://pf.kakao.com/_xnwteX)
+- 상단 「오더혜 송금」 버튼(폰은 「송금」): 「오더혜 문의」 바로 옆 → 오더혜 송금링크 (https://orderhye.github.io/pay/) + 사용법 한 줄
 build_template.py · build_ledger.py · build_basics.py 가 끝날 때 자동으로 불러요 → 틀을 다시 뽑아도 유지
 """
 import re, sys
 
 KAKAO = "https://pf.kakao.com/_xnwteX"
+PAY = "https://orderhye.github.io/pay/"
+PAY_BTN = ('<a class="btn pay always" id="bPay" href="' + PAY + '" target="_blank" rel="noopener" title="오더혜 송금링크 — 이용료·설치비 송금">'
+           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+           '<rect x="2.5" y="5.5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>'
+           '<span class="lbl payL">오더혜 송금</span><span class="lbl payS">송금</span></a>')
+PAY_CSS = ('.btn.pay{background:#12a36b;border-color:#12a36b;color:#fff;font-weight:700;text-decoration:none}'
+           '.btn.pay:hover{background:#12a36b;filter:brightness(1.07)}'
+           '.hbtns .btn.pay{width:auto;padding:0 10px}'
+           '.btn.pay .payS{display:none}'
+           '@media(max-width:639px){.hbtns .btn.pay{padding:0 9px}.btn.pay .payL{display:none}.btn.pay .payS{display:inline}}')
+PAY_HELP = ('    ["오더혜 송금", "위쪽 초록 「오더혜 송금」(폰은 「송금」)을 누르면 오더혜 송금링크가 새 창으로 열려요. '
+            '베이직·프로 이용료와 설치비 중 낼 것을 체크하면 합계가 바로 나오고, 은행을 고르면 은행 앱이 열리면서 계좌번호가 자동으로 복사돼요."],\n')
+ASK_HEAD = re.compile(r'(<a class="btn ask[^"]*" id="bAsk"[^>]*>.*?</a>)', re.S)
+ASK_HELP = re.compile(r'^ *\["오더혜 문의", "위쪽 노란[^\n]*\n', re.M)
 LOGO = '<span class="ohlogo" aria-label="오더혜">오더<b>혜</b></span>'
 CSS = ('.ohlogo{display:inline-flex;align-items:center;flex:none;font-weight:900;letter-spacing:-.03em;font-size:14px;line-height:1;'
        'padding:5px 8px 5px 9px;border-radius:9px;border:1.5px solid currentColor;margin-right:8px;white-space:nowrap;vertical-align:middle}'
@@ -44,6 +59,13 @@ def brand(s, is_html):
     s = s.replace('<h1 id="lgTitle">오더<span class="pro">PRO</span></h1>', '<h1 id="lgTitle">오더혜<span class="pro">PRO</span></h1>')
     s = s.replace('<div class="brand">__SHOP_NAME__ 가계부</div>', f'<div class="brand">{LOGO}__SHOP_NAME__ 가계부</div>')
     s = s.replace('<div class="brand">체험상점 가계부</div>', f'<div class="brand">{LOGO}체험상점 가계부</div>')
+    if 'id="bAsk"' in s and 'id="bPay"' not in s:   # 상단 「오더혜 송금」 (문의 바로 옆)
+        s = ASK_HEAD.sub(lambda m: m.group(1) + "\n      " + PAY_BTN, s, count=1)
+        s = ASK_HELP.sub(lambda m: m.group(0) + PAY_HELP, s, count=1)
+    if 'id="bPay"' in s and ".btn.pay{" not in s:
+        i = s.find("</style>")
+        if i > -1:
+            s = s[:i] + PAY_CSS + "\n" + s[i:]
     if 'class="ohlogo"' in s and ".ohlogo{" not in s:
         i = s.find("</style>")
         if i > -1:

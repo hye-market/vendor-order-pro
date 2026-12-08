@@ -296,6 +296,7 @@ td.amt{color:var(--text);font-weight:650}
 .ic-receipt{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 2.5h14v19l-3-2-2 2-2-2-2 2-2-2-3 2z%22/%3E%3Cpath d=%22M8.5 8h7m-7 4h7m-7 4h4%22/%3E%3C/svg%3E")}
 .ic-box{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z%22/%3E%3Cpath d=%22m3 7.5 9 4.5 9-4.5M12 12v9%22/%3E%3C/svg%3E")}
 .ic-signal{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14M8.5 15.5a5 5 0 0 1 0-7m7 0a5 5 0 0 1 0 7%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%221.2%22/%3E%3C/svg%3E")}
+.btn.pay{background:#12a36b;border-color:#12a36b;color:#fff;font-weight:700;text-decoration:none}.btn.pay:hover{background:#12a36b;filter:brightness(1.07)}.hbtns .btn.pay{width:auto;padding:0 10px}.btn.pay .payS{display:none}@media(max-width:639px){.hbtns .btn.pay{padding:0 9px}.btn.pay .payL{display:none}.btn.pay .payS{display:inline}}
 </style>
 </head>
 <body class="notranslate" translate="no">
@@ -331,6 +332,7 @@ td.amt{color:var(--text);font-weight:650}
     </div>
     <div class="hbtns">
       <a class="btn ask" id="bAsk" href="https://pf.kakao.com/_xnwteX" target="_blank" rel="noopener" title="오더혜 문의하기 (카카오톡 채널)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.4.3.7.6.5l4.3-2.8c.5.1 1 .1 1.4.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg><span class="askL">오더혜 문의</span><span class="askS">문의</span></a>
+      <a class="btn pay always" id="bPay" href="https://orderhye.github.io/pay/" target="_blank" rel="noopener" title="오더혜 송금링크 — 이용료·설치비 송금"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg><span class="lbl payL">오더혜 송금</span><span class="lbl payS">송금</span></a>
       <button class="btn upg" id="bUpg" title="PRO 업그레이드 안내"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><b>PRO</b><span class="lbl">업그레이드</span></button>
       <button class="btn" id="bHelp" title="사용법"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg><span class="lbl">사용법</span></button>
       <button class="btn desk-only" id="bBackup" title="백업"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg><span class="lbl">백업</span></button>
@@ -1440,6 +1442,7 @@ const HELP = [
   { id: "ask", tab: "문의·PRO", steps: [
     ["앱 주소·로그인", "오더혜는 모든 업체가 같은 앱을 써요. 주소 orderhye.github.io/app/ 에서 오더혜가 보내 준 아이디·비밀번호로 로그인하면 우리 가게가 바로 열려요 (업체 코드 없어도 돼요). 폰은 주소를 연 뒤 공유 → 「홈 화면에 추가」 하면 앱처럼 열려요. 컴퓨터·태블릿도 같은 주소예요. 예전부터 「?s=업체코드」 주소로 쓰던 업체는 그 주소 그대로 쓰면 돼요."],
     ["오더혜 문의", "위쪽 노란 「오더혜 문의」(폰은 「문의」)를 누르면 오더혜 카카오톡 채널이 열려요. 쓰다가 궁금한 점이나 오류가 있으면 편하게 물어봐요. 로그인 화면에도 같은 버튼이 있어요."],
+    ["오더혜 송금", "위쪽 초록 「오더혜 송금」(폰은 「송금」)을 누르면 오더혜 송금링크가 새 창으로 열려요. 베이직·프로 이용료와 설치비 중 낼 것을 체크하면 합계가 바로 나오고, 은행을 고르면 은행 앱이 열리면서 계좌번호가 자동으로 복사돼요."],
     ["PRO 업그레이드", "위쪽 보라색 「PRO 업그레이드」(폰은 「PRO」)를 누르면 PRO에만 있는 기능 — 택배센터, 가계부, 킵·주의 고객, 할인/쿠폰, 택배비 자동, 출고 방법, 판매채널별 매출, TOP 10 — 을 한눈에 볼 수 있어요."],
     ["PRO 미리 써 보기", "안내 창의 「PRO 체험해 보기」를 누르면 PRO 체험상점이 새 창으로 열려요. 체험 아이디·비밀번호는 「오더혜 문의」로 받아요."],
     ["바꿔도 그대로", "PRO로 바꿔도 지금까지 넣은 주문·고객·원가·누적 합계와 아이디·비밀번호는 그대로 이어서 써요. 신청은 안내 창의 「업그레이드 문의」로 해요."],
