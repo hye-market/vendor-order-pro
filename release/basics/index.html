@@ -2,7 +2,7 @@
 <html lang="ko" translate="no">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css; font-src 'self' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/woff2-dynamic-subset/ data:; img-src 'self' data: blob:; connect-src 'self' https://__SUPABASE_REF__.supabase.co wss://__SUPABASE_REF__.supabase.co https://open.er-api.com https://api.frankfurter.app; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css; font-src 'self' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/woff2-dynamic-subset/ data:; img-src 'self' data: blob:; connect-src 'self' https://__SUPABASE_REF__.supabase.co wss://__SUPABASE_REF__.supabase.co https://open.er-api.com https://api.frankfurter.dev; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; worker-src 'self' blob:">
 <meta name="referrer" content="no-referrer">
 <script>/* 다른 사이트 안에 몰래 넣어 띄우는 것(클릭재킹) 막기 */if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location = window.self.location.href; } catch (e) {} }</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -337,8 +337,22 @@ table thead th{font-size:11.5px;font-weight:600;color:var(--muted)}
 .depq{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.depres{margin-top:10px;font-size:13px;min-height:22px}
 .appver{display:table;margin:8px auto 2px;padding:3px 11px;border:1px solid var(--border);border-radius:999px;font-size:11px;font-weight:600;color:var(--muted)}
 .appver:empty{display:none}
-.btn.pay{background:#12a36b;border-color:#12a36b;color:#fff;font-weight:700;text-decoration:none}.btn.pay:hover{background:#12a36b;filter:brightness(1.07)}.hbtns .btn.pay{width:auto;padding:0 10px}.btn.pay .payS{display:none}@media(max-width:639px){.hbtns .btn.pay{padding:0 9px}.btn.pay .payL{display:none}.btn.pay .payS{display:inline}}
+
+.favbar{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:10px;border-top:1px dashed var(--border)}
+.favbar .fvl{font-size:11.5px;font-weight:700;color:var(--muted);margin-right:2px}
+.fvc{display:inline-flex;align-items:stretch;border:1px solid var(--border);border-radius:999px;overflow:hidden;background:var(--card)}
+.fvc.on{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 12%,var(--card))}
+.fvb{border:0;background:transparent;padding:4px 8px 4px 6px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:var(--text)}
+.fvb kbd{font:inherit;font-size:10px;font-weight:800;min-width:16px;height:16px;line-height:16px;text-align:center;border-radius:50%;background:var(--card2);color:var(--muted)}
+.fvc.on .fvb kbd{background:var(--primary);color:#fff}
+.fvb small{color:var(--muted);font-size:11px}
+.fvm,.fvx{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:0 7px;font-size:13px;border-left:1px solid var(--border)}
+.fvx:hover{color:var(--danger)}
+.fvadd{border:1px dashed var(--border);background:transparent;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
+.fvadd:hover{color:var(--primary);border-color:var(--primary)}
+.bfoot{border-top:0;padding-top:4px}
 .lgask,.lgpay{display:flex;width:100%;height:40px;margin-top:2px;font-size:13.5px;justify-content:center;align-items:center;gap:6px}.lgpay svg,.lgask svg{width:16px;height:16px}.btn.pay.lgpay{background:transparent;color:#17b679;border-color:#17b679}.btn.pay.lgpay:hover{background:rgba(23,182,121,.1);filter:none}
+.btn.pay{background:#12a36b;border-color:#12a36b;color:#fff;font-weight:700;text-decoration:none}.btn.pay:hover{background:#12a36b;filter:brightness(1.07)}.hbtns .btn.pay{width:auto;padding:0 10px}.btn.pay .payS{display:none}@media(max-width:639px){.hbtns .btn.pay{padding:0 9px}.btn.pay .payL{display:none}.btn.pay .payS{display:inline}}
 </style>
 </head>
 <body class="notranslate" translate="no">
@@ -427,6 +441,7 @@ table thead th{font-size:11.5px;font-weight:600;color:var(--muted)}
         <div class="field"><label>사이즈</label><input class="inp" id="fSize" placeholder="FREE" enterkeyhint="next"></div>
         <div class="field"><label>수량</label><input class="inp" id="fQty" type="number" min="1" value="1" inputmode="numeric"></div>
         <div class="field"><label>단가</label><input class="inp num" id="fPrice" type="number" min="0" placeholder="0" inputmode="numeric" enterkeyhint="done"></div>
+        <div class="favbar" id="favBar"></div>
         <div class="bfoot">
           <div class="payseg" role="group" aria-label="결제 상태"><label class="pseg"><input type="checkbox" id="fPaid">입금</label><label class="pseg"><input type="checkbox" id="fCard">카드</label></div>
           <div class="usdin hide" id="usdIn" title="달러로 단가 입력 — 설정한 환율로 바꿔 원 단가칸에 넣어요"><span>$</span><input class="inp" id="fUsd" type="text" inputmode="decimal" placeholder="달러 단가" autocomplete="off" aria-label="달러 단가"></div>
@@ -523,8 +538,8 @@ const COLORS = { gold: "#b88a2a", pink: "#c9547e", mint: "#1f9483", blue: "#3563
 const INKS = { gold: "#ffffff", pink: "#ffffff", mint: "#ffffff", blue: "#ffffff", green: "#ffffff", purple: "#ffffff", coral: "#ffffff" };
 const DEFAULT_TEMPLATE = "{고객}님 안녕하세요 😊\n{날짜} 주문하신 내역이에요.\n{내역}\n\n총 {금액} 입금 부탁드려요 🙏\n{계좌}";
 const DEFAULT_YEAR_TEMPLATE = "{고객}님 안녕하세요.\n거파금액이 확인되어 앞으로 거래가 제한됨을 알려드립니다.\n\n{내역}\n\n거파금액 합계: {금액}\n{계좌}";
-const BASICS_VER = "1.1", BASICS_BUILD = "2612082152";   // 🏷 화면 맨 아래 버전 (빌드 번호는 build_basics.py 가 찍어요)
-const DEFAULT_CONFIG = { usdOn: false, fxRate: 0, fxAt: 0, fxAuto: true, usdIn: true, usdNotice: false, depOn: true, depAmt: {}, storeName: "", color: "gold", profitRate: 20, vipLine: 500000, cardFee: 0, shipFee: 0, packFee: 0, bank: "", account: "", holder: "", template: DEFAULT_TEMPLATE, templateYear: DEFAULT_YEAR_TEMPLATE };
+const BASICS_VER = "1.1", BASICS_BUILD = "2612082213";   // 🏷 화면 맨 아래 버전 (빌드 번호는 build_basics.py 가 찍어요)
+const DEFAULT_CONFIG = { usdOn: false, fxRate: 0, fxAt: 0, fxAuto: true, usdIn: true, usdNotice: false, depOn: true, depAmt: {}, favProds: [], storeName: "", color: "gold", profitRate: 20, vipLine: 500000, cardFee: 0, shipFee: 0, packFee: 0, bank: "", account: "", holder: "", template: DEFAULT_TEMPLATE, templateYear: DEFAULT_YEAR_TEMPLATE };
 
 /* ───────── state ───────── */
 const S = {
@@ -787,11 +802,12 @@ async function saveWorkbook(wb, filename) {
   catch (e) { console.error(e); toast("엑셀 저장에 실패했어요", "err"); return false; }
 }
 function ordersWorkbook(list, sheet = "주문") {
-  const data = list.map((o) => ({ 날짜: o.date, 고객명: o.customerName, "상품/품목": o.productNumber, 사이즈: o.size || "", 수량: o.quantity, 단가: o.unitPrice, 합계: amt(o), 입금여부: o.isPaid ? "✅" : "❌", 카드: o.isCard ? "✅" : "❌" }));
+  const U = (w) => Math.round(usdOf(w) * 100) / 100; const fx = fxOn();
+  const data = list.map((o) => ({ 날짜: o.date, 고객명: o.customerName, "상품/품목": o.productNumber, 사이즈: o.size || "", 수량: o.quantity, 단가: o.unitPrice, 합계: amt(o), ...(fx ? { "단가($)": U(o.unitPrice), "합계($)": U(amt(o)) } : {}), 입금여부: o.isPaid ? "✅" : "❌", 카드: o.isCard ? "✅" : "❌" }));
   const total = list.reduce((s, o) => s + amt(o), 0);
   const paid = list.filter((o) => o.isPaid || o.isCard).reduce((s, o) => s + amt(o), 0);
   const ws = XLSX.utils.json_to_sheet(data.length ? data : [{ 날짜: "", 고객명: "", "상품/품목": "", 사이즈: "", 수량: "", 단가: "", 합계: "", 입금여부: "", 카드: "" }]);
-  XLSX.utils.sheet_add_aoa(ws, [[""], ["정산 요약"], ["총합계", total], ["입금액", paid], ["미입금액", total - paid]], { origin: `A${data.length + 3}` });
+  XLSX.utils.sheet_add_aoa(ws, fx ? [[""], ["정산 요약", "원(₩)", "달러($)"], ["총합계", total, U(total)], ["입금액", paid, U(paid)], ["미입금액", total - paid, U(total - paid)], ["환율", `1달러 = ${fxRateTxt(S.config.fxRate)}`]] : [[""], ["정산 요약"], ["총합계", total], ["입금액", paid], ["미입금액", total - paid]], { origin: `A${data.length + 3}` });
   ws["!cols"] = [{ wch: 10 }, { wch: 12 }, { wch: 18 }, { wch: 8 }, { wch: 6 }, { wch: 10 }, { wch: 12 }, { wch: 8 }, { wch: 6 }];
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, sheet.slice(0, 30) || "주문"); return wb;
 }
@@ -900,6 +916,7 @@ function renderMetrics(D) {
     ${card("당일 판매총액", m.dTotal, "c-primary", "")}${card("당일 입금액", m.dPaid, "c-success", "")}${card("당일 미입금", m.dUnpaid, "c-danger", "")}${card("월 판매총액", m.mTotal, "c-primary", "", "", "", " mo")}${card("월 순매출(입금)", m.mPaid, "c-success", "", "", "", " mo")}${card("월 순이익(추정)", m.mProfit, "c-primary", "", pSub, pTip, " mo")}</div>`);
 }
 function renderFormMeta() {
+  renderFavs();
   { const ui = $("#usdIn"); if (ui) ui.classList.toggle("hide", !(fxOn() && S.config.usdIn !== false)); } autoFx(); fTotalUpd();
   $("#calLabel").textContent = S.formDate;
   const limit = (Number(CFG.dbLimitMB) || 500) * 1024 * 1024;
@@ -1049,6 +1066,7 @@ function renderPanels(D) {
   if (S.yearUnpaid && S.yearUnpaid.yy !== yy && !S.yearUnpaidLoading) { S.yearUnpaidLoading = true; loadYearUnpaid().finally(() => { S.yearUnpaidLoading = false; }); }
   setHTML($("#panels3"), panelBuyPaid(D) + `<div class="stack">`
     + panel("unpaid", `${S.showAll ? "전체" : "당일"} 고객별 미입금 <span class='muted' style='font-size:11px;font-weight:400'>복사 버튼 = 입금 안내 문구</span>`, D.unpaidCust, { copy: true })
+    + difPanelHTML()
     + panel("yearunpaid", `고객별 누적 미입금 <span class='muted' style='font-size:11px;font-weight:400'>20${yy}년 전체</span>`, yearUnpaidRows(), { excel: `누적_미입금_20${yy}년`, copyYear: true })
     + `</div>`);
   setHTML($("#panels2"), panel("monthly", "월 누적 합계", D.monthlyCust, { grade: true, excel: "월_누적_합계" }) + panel("grand", "고객별 총 누적 합계", D.grandCust, { grade: true, excel: "고객별_총_누적_합계" }));
@@ -1087,6 +1105,7 @@ function renderStatement() {
     <select class="inp" id="stSel" style="width:auto;min-width:150px;height:32px"><option value="">고객 선택</option>${customers.map((c) => `<option ${c === S.statementCustomer ? "selected" : ""} value="${esc(c)}">${esc(c)}</option>`).join("")}</select>
     <button class="btn sm primary" data-act="stexcel" ${S.statementCustomer ? "" : "disabled"}><span class="always" style="display:inline"><i class="ic ic-down"></i>엑셀</span></button>
     <button class="btn sm" data-act="stcopy" ${S.statementCustomer ? "" : "disabled"}><span class="always" style="display:inline"><i class="ic ic-copy"></i>카톡용 복사</span></button>
+    ${fxOn() ? `<button class="btn sm" data-act="stusd" ${S.statementCustomer ? "" : "disabled"} title="해외 고객용 — 영어·달러 함께 (Invoice)"><span class="always" style="display:inline">🌐 달러 정산서</span></button>` : ""}
     <button class="btn sm" data-act="cust" data-name="${esc(S.statementCustomer)}" ${S.statementCustomer ? "" : "disabled"}><span class="always" style="display:inline"><i class="ic ic-user"></i>고객 정보</span></button></div>`);
 }
 function renderChart() {
@@ -1472,8 +1491,9 @@ const HELP = [
     ["미입금 확인", "「고객별 미입금」에서 고객 옆 복사 버튼을 누르면 주문 내역 + 금액 + 계좌가 담긴 문구가 복사돼요. 카톡에 붙여넣어 보내요."],
     ["올해 누적 미입금", "「고객별 누적 미입금」에는 올해 전체 기간의 미입금이 고객별로 모여 있어요. 복사 버튼으로 한 명씩, 「○명 한 번에」로 모두에게 거파 안내 문구(앞으로 거래 제한 안내)를 복사할 수 있어요."],
     ["미입금 한 번에", "「○명 한 번에」를 누르면 미입금 고객 문구가 모두 나와요. 차례로 「복사」 → 카톡 붙여넣기 하면 보낸 고객에 ✓ 표시가 남아요."],
-    ["₩ 입금액 차액", "고객이 상품액과 다른 금액을 보냈을 때, 「당일 고객별 구매·입금」에서 고객 이름 옆 「₩ 입금액」을 눌러 실제 들어온 금액을 적어요. 덜 들어왔으면 「차액 ○원 부족」(빨강), 더 들어왔으면 「차액 ○원 더 받음」(파랑), 같으면 「✓ 금액 일치」가 보여요. 「입금 체크도 같이 하기」를 켜 두면 입금 체크까지 한 번에 돼요."],
-    ["💵 달러(환율)", "⚙ 설정 「달러·환율」에서 「달러 금액 함께 보기」를 켜고 「오늘 환율」(또는 직접 입력)을 누르면, 숫자 카드·입력 합계·고객별 금액에 「≈ $」가 함께 보여요. 입력칸 아래 「$ 달러 단가」에 쓰면 원 단가로 바꿔 넣어요. 저장은 언제나 원(₩)이에요."],
+    ["⭐ 상품 즐겨찾기", "라방에서 팔 상품을 순서대로 저장해 두는 곳이에요. 상품·사이즈·단가를 넣고 입력칸 아래 「＋ 지금 상품 저장」을 누르면 버튼이 생겨요. 방송 중엔 버튼(또는 Alt+1~9)을 누르면 그 상품으로 바뀌고 「상품·가격 고정」이 켜져서 고객명만 쓰고 엔터 하면 돼요. 「‹」로 순서 앞으로, 「×」로 빼요. 가게 모든 기기에 같이 보여요."],
+    ["₩ 입금액 차액", "고객이 상품액과 다른 금액을 보냈을 때, 「당일 고객별 구매·입금」에서 고객 이름 옆 「₩ 입금액」을 눌러 실제 들어온 금액을 적어요. 덜 들어왔으면 「차액 ○원 부족」(빨강), 더 들어왔으면 「차액 ○원 더 받음」(파랑), 같으면 「✓ 금액 일치」가 보여요. 「입금 체크도 같이 하기」를 켜 두면 입금 체크까지 한 번에 돼요. 차액이 남은 고객은 「₩ 입금 차액 고객」 칸에 모여요 — 복사 버튼으로 차액 안내 문구(부족이면 남은 금액 입금 부탁, 더 받았으면 환불·차감 안내), 「○명 한 번에」, ✓로 해결 표시."],
+    ["💵 달러(환율)", "⚙ 설정 「달러·환율」에서 「달러 금액 함께 보기」를 켜고 「오늘 환율」(또는 직접 입력)을 누르면, 숫자 카드·입력 합계·고객별 금액에 「≈ $」가 함께 보여요. 입력칸 아래 「$ 달러 단가」에 쓰면 원 단가로 바꿔 넣어요. 「고객 정산서」의 「카톡용 복사」·엑셀에도 달러가 함께 들어가고, 「🌐 달러 정산서」는 해외 고객용 영어 정산서(Invoice)를 복사해요. 저장은 언제나 원(₩)이에요."],
     ["입금 들어오면", "주문 목록에서 그 고객 「입금」 칸을 체크해요. 「고객 검색」에 이름을 쓰면 빨리 찾아요."],
     ["포장 준비", "「상품/품목별 수량」에서 오늘 나간 상품 개수를 보고, 「당일 고객별 구매·입금」에서 포장 끝난 고객을 체크해요. 고객마다 입금완료/남은 금액이 함께 보여요."],
     ["정산서 보내기", "「고객 정산서」에서 고객을 골라 「카톡용 복사」나 「엑셀」로 보내요."],
@@ -1586,6 +1606,31 @@ async function openImport() {
 }
 
 /* ───────── actions ───────── */
+// ⭐ 상품 즐겨찾기 (가게 모든 기기 공통, 30개까지) — 버튼 또는 Alt+1~9
+const favList = () => (Array.isArray(S.config.favProds) ? S.config.favProds : []);
+function renderFavs() {
+  const el = $("#favBar"); if (!el) return; const L = favList(); const cp = $("#fProd").value.trim(), cs = $("#fSize").value.trim(), cr = Number($("#fPrice").value) || 0;
+  const html = `<span class="fvl" title="라방에서 팔 상품을 순서대로 저장해 두고 눌러서 바로 바꿔요 (Alt+숫자)">⭐ 즐겨찾기</span>${L.map((x, i) => `<span class="fvc${x.p === cp && (x.s || "") === cs && Number(x.pr) === cr ? " on" : ""}"><button type="button" class="fvb" data-fav="${i}" title="${i < 9 ? `Alt+${i + 1} · ` : ""}눌러서 이 상품으로 바꾸고 고정">${i < 9 ? `<kbd>${i + 1}</kbd>` : ""}${esc(x.p)}${x.s ? ` <small>${esc(x.s)}</small>` : ""} <b>${won(x.pr)}</b></button>${i > 0 ? `<button type="button" class="fvm" data-favup="${i}" title="앞으로 옮기기" aria-label="앞으로">‹</button>` : ""}<button type="button" class="fvx" data-favdel="${i}" title="즐겨찾기에서 빼기" aria-label="빼기">×</button></span>`).join("")}<button type="button" class="fvadd" data-favadd title="지금 입력칸의 상품·사이즈·단가를 즐겨찾기에 저장">＋ 지금 상품 저장</button>`;
+  if (el.__h !== html) { el.innerHTML = html; el.__h = html; }
+}
+function useFav(i) {
+  const x = favList()[i]; if (!x) return;
+  $("#fProd").value = x.p; $("#fSize").value = x.s || ""; $("#fPrice").value = Number(x.pr) || ""; $("#fUsd").value = "";
+  $("#fPin").checked = true; pinSave(); pinMark(); fTotalUpd(); renderFavs(); $("#fName").focus();
+  toast(`⭐ ${x.p}${x.s ? " " + x.s : ""} ${won(x.pr)} — 고객명만 쓰고 엔터`, "ok", 2200);
+}
+async function favAction(b) {
+  const L = favList().slice();
+  if (b.dataset.fav != null) { useFav(Number(b.dataset.fav)); return; }
+  if (b.dataset.favadd != null) {
+    const p = $("#fProd").value.trim(); if (!p) { toast("상품명을 먼저 넣고 「지금 상품 저장」을 눌러요", "warn"); $("#fProd").focus(); return; }
+    const x = { p, s: $("#fSize").value.trim(), pr: Number($("#fPrice").value) || 0 }; const k = L.findIndex((y) => y.p === x.p && (y.s || "") === x.s);
+    if (k > -1) L[k] = x; else { if (L.length >= 30) { toast("즐겨찾기는 30개까지예요 — 안 쓰는 상품을 × 로 빼 주세요", "warn"); return; } L.push(x); }
+    await saveConfig({ favProds: L }); toast(k > -1 ? `⭐ ${p} 가격을 고쳤어요` : `⭐ ${p} 즐겨찾기에 저장 (${L.length}번)`); return;
+  }
+  if (b.dataset.favup != null) { const i = Number(b.dataset.favup); [L[i - 1], L[i]] = [L[i], L[i - 1]]; await saveConfig({ favProds: L }); return; }
+  if (b.dataset.favdel != null) { const i = Number(b.dataset.favdel); const [gone] = L.splice(i, 1); await saveConfig({ favProds: L }); toast(`${gone.p} 즐겨찾기에서 뺐어요`, "ok", 5000); }
+}
 function pinSave() { const on = $("#fPin").checked; try { localStorage.setItem("ho-pin", JSON.stringify(on ? { on: 1, p: $("#fProd").value, s: $("#fSize").value, pr: $("#fPrice").value } : { on: 0 })); } catch (e) {} }
 function pinMark() { $("#orderForm").classList.toggle("pinned", $("#fPin").checked); }
 function fTotalUpd() { const el = $("#fTotal"); if (!el) return; const t = Math.max(1, Number($("#fQty").value) || 1) * (Number($("#fPrice").value) || 0); el.textContent = won(t); el.classList.toggle("muted", !t); const u = $("#fTotalUsd"); if (u) u.textContent = fxOn() && t ? "≈ " + usd(t) : ""; }
@@ -1595,7 +1640,7 @@ const usdOf = (w) => (Number(w) || 0) / (Number(S.config.fxRate) || 1);
 const usd = (w) => (usdOf(w) < 0 ? "-$" : "$") + Math.abs(usdOf(w)).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fxRateTxt = (r) => (Number(r) || 0).toLocaleString("ko-KR", { maximumFractionDigits: 2 }) + "원";
 async function fetchFx() {
-  const tries = [["https://open.er-api.com/v6/latest/USD", (j) => j && j.rates && j.rates.KRW], ["https://api.frankfurter.app/latest?from=USD&to=KRW", (j) => j && j.rates && j.rates.KRW]];
+  const tries = [["https://open.er-api.com/v6/latest/USD", (j) => j && j.rates && j.rates.KRW], ["https://api.frankfurter.dev/v1/latest?base=USD&symbols=KRW", (j) => j && j.rates && j.rates.KRW]];
   let last;
   for (const [u, pick] of tries) {
     try { const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000); const r = await fetch(u, { cache: "no-store", signal: ctl.signal }); clearTimeout(t); if (!r.ok) throw new Error("응답 " + r.status); const v = Number(pick(await r.json())); if (v > 100 && v < 100000) return Math.round(v * 100) / 100; throw new Error("환율 값이 이상해요"); }
@@ -1611,6 +1656,22 @@ function autoFx() {
 // 💰 입금액 차액 (날짜+고객마다)
 const depKey = (d, n) => d + "|" + n;
 const depOf = (d, n) => { if (S.config.depOn === false) return null; const v = (S.config.depAmt || {})[depKey(d, n)]; return v == null || v === "" ? null : Number(v); };
+function depDiffRows() {
+  if (S.config.depOn === false) return [];
+  const out = []; const tot = new Map(); for (const o of S.orders) { const k = depKey(o.date, o.customerName); tot.set(k, (tot.get(k) || 0) + amt(o)); }
+  for (const [k, v] of Object.entries(S.config.depAmt || {})) { if (!tot.has(k)) continue; const t = tot.get(k), dep = Number(v); if (dep === t) continue; const [date, ...nm] = k.split("|"); out.push({ date, customerName: nm.join("|"), total: t, dep, diff: dep - t }); }
+  return out.sort((a, b) => cmp(b.date, a.date) || cmp(a.customerName, b.customerName));
+}
+function diffText(r) {
+  const d = won(Math.abs(r.diff)); const short = r.diff < 0;
+  return [`${r.customerName}님 안녕하세요 😊`, `${r.date} 주문 금액은 ${won(r.total)}인데 ${won(r.dep)}이 들어왔어요.`, short ? `남은 ${d} 입금 부탁드려요 🙏` : `${d} 더 보내 주셨어요. 돌려드리거나 다음 주문에서 빼 드릴게요 — 편하신 쪽을 알려 주세요 :)`, short ? accountLine() : ""].filter(Boolean).join("\n");
+}
+function difPanelHTML() {
+  const R = depDiffRows(); if (!R.length) return "";
+  const lack = R.filter((r) => r.diff < 0).reduce((s, r) => s - r.diff, 0), over = R.filter((r) => r.diff > 0).reduce((s, r) => s + r.diff, 0);
+  return `<section class="card pad fl-dif"><div class="row between"><h2 class="ttl">₩ 입금 차액 고객 <span class="muted" style="font-size:12px;font-weight:400">${R.length}명${lack ? ` · 부족 <b class="c-danger">${won(lack)}</b>` : ""}${over ? ` · 더 받음 <b style="color:#3b82f6">${won(over)}</b>` : ""}</span></h2><button class="btn sm primary" data-act="difall"><span class="always" style="display:inline"><i class="ic ic-copy"></i>${R.length}명 한 번에</span></button></div>
+    <div class="list">${R.map((r) => `<div class="item"><div class="l"><span class="nm"><button type="button" class="linkbtn" data-act="cust" data-name="${esc(r.customerName)}">${esc(r.customerName)}</button></span><small class="muted">${esc(r.date)}</small></div><span class="row" style="gap:6px;flex-wrap:nowrap"><span style="text-align:right;line-height:1.3;font-size:12px">${won(r.total)} → 입금 ${won(r.dep)}<br>${depDiff(r.dep, r.total)}</span><button type="button" class="ib" data-act="difcopy" data-name="${esc(r.customerName)}" data-date="${esc(r.date)}" title="차액 안내 문구 복사"><i class="ic ic-copy"></i></button><button type="button" class="ib" data-act="difdone" data-name="${esc(r.customerName)}" data-date="${esc(r.date)}" title="해결 — 입금액을 상품액으로 맞춰 칸에서 빼요"><i class="ic ic-check"></i></button></span></div>`).join("")}</div></section>`;
+}
 const depDiff = (dep, total) => (dep == null ? "" : dep === total ? `<span class="dif ok">✓ 금액 일치</span>` : dep < total ? `<span class="dif neg">차액 ${won(total - dep)} 부족</span>` : `<span class="dif pos">차액 ${won(dep - total)} 더 받음</span>`);
 async function openDeposit(d, n) {
   if (!S.canWrite) return;
@@ -1829,6 +1890,9 @@ function bind() {
     if (i < order.length - 1) { $(order[i + 1]).focus(); $(order[i + 1]).select && $(order[i + 1]).select(); } else addOrder();
   }));
   $("#orderForm").addEventListener("submit", (e) => { e.preventDefault(); addOrder(); });
+  $("#favBar").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || !S.canWrite) return; favAction(b).catch((er) => { console.error(er); toast(errMsg(er), "err"); }); });
+  ["#fProd", "#fSize", "#fPrice"].forEach((s) => $(s).addEventListener("input", () => { clearTimeout(renderFavs.t); renderFavs.t = setTimeout(renderFavs, 120); }));
+  $("#formCard").addEventListener("keydown", (e) => { if (e.altKey && !e.ctrlKey && !e.metaKey && /^Digit[1-9]$/.test(e.code)) { const i = Number(e.code.slice(5)) - 1; if (favList()[i]) { e.preventDefault(); useFav(i); } } });
   { const pv = lsGet("ho-pin", null); if (pv && pv.on) { $("#fPin").checked = true; $("#fProd").value = pv.p || ""; $("#fSize").value = pv.s || ""; $("#fPrice").value = pv.pr || ""; } pinMark(); }
   $("#fPin").addEventListener("change", (e) => { pinSave(); pinMark(); if (e.target.checked) { const p = $("#fProd").value.trim(); toast(p ? `📌 「${p}」 ${$("#fPrice").value ? won(Number($("#fPrice").value)) : ""} 고정 — 고객명만 쓰고 엔터` : "📌 상품·가격 고정 켬 — 상품과 단가를 넣으면 다음 주문에도 그대로 남아요"); $(p ? "#fName" : "#fProd").focus(); } else toast("상품·가격 고정 끔"); });
   ["#fProd", "#fSize", "#fPrice"].forEach((s) => $(s).addEventListener("change", () => { if ($("#fPin").checked) pinSave(); }));
@@ -1928,6 +1992,9 @@ function bind() {
     const act = b.dataset.act, key = b.dataset.key;
     if (act === "cust") { openCustomer(b.dataset.name); return; }
     if (act === "depamt") { openDeposit(S.dateFilter, b.dataset.name); return; }
+    if (act === "difall") { const R = depDiffRows(); if (!R.length) return; copyText(R.map(diffText).join("\n\n────────────\n\n"), `${R.length}명 차액 안내를 한꺼번에 복사했어요`); return; }
+    if (act === "difcopy") { const r = depDiffRows().find((x) => x.customerName === b.dataset.name && x.date === b.dataset.date); if (r) copyText(diffText(r), `${r.customerName}님 차액 안내를 복사했어요`); return; }
+    if (act === "difdone") { const r = depDiffRows().find((x) => x.customerName === b.dataset.name && x.date === b.dataset.date); if (!r) return; const m = { ...(S.config.depAmt || {}) }; m[depKey(r.date, r.customerName)] = r.total; saveConfig({ depAmt: m }).then(() => toast(`${r.customerName}님 차액을 해결로 표시했어요`)).catch((er) => toast(errMsg(er), "err")); return; }
     if (act === "more") { S.expanded[key] = !S.expanded[key]; render(); }
     else if (act === "pexcel") {
       const p = PANEL_DATA[key]; if (!p || !p.sorted.length) return;
@@ -1944,9 +2011,20 @@ function bind() {
     } else if (act === "stcopy") {
       const list = S.orders.filter((o) => o.customerName === S.statementCustomer).sort((a, b) => cmp(a.date, b.date));
       const total = list.reduce((s, o) => s + amt(o), 0), paid = list.filter((o) => o.isPaid || o.isCard).reduce((s, o) => s + amt(o), 0);
-      const lines = [`[${S.statementCustomer}] 정산서`, `${S.config.storeName || "LIVE"} LIVE ORDER`, "", ...list.map((o) => `${o.date} ${o.productNumber}${o.size ? " / " + o.size : ""} ×${o.quantity} = ${won(amt(o))} ${o.isPaid || o.isCard ? "✅" : "❌"}`), "", `총합계: ${won(total)}`, `입금액: ${won(paid)}`, `미입금액: ${won(total - paid)}`];
+      const ux = (w) => (fxOn() ? ` (≈ ${usd(w)})` : "");
+      const lines = [`[${S.statementCustomer}] 정산서`, `${S.config.storeName || "LIVE"} LIVE ORDER`, "", ...list.map((o) => `${o.date} ${o.productNumber}${o.size ? " / " + o.size : ""} ×${o.quantity} = ${won(amt(o))}${ux(amt(o))} ${o.isPaid || o.isCard ? "✅" : "❌"}`), "", `총합계: ${won(total)}${ux(total)}`, `입금액: ${won(paid)}${ux(paid)}`, `미입금액: ${won(total - paid)}${ux(total - paid)}`];
+      if (fxOn()) lines.push(`(환율 1달러 = ${fxRateTxt(S.config.fxRate)})`);
       if (total - paid > 0 && accountLine()) lines.push("", accountLine());
       copyText(lines.join("\n"), "정산서를 복사했어요. 카톡에 붙여넣기 하세요");
+    } else if (act === "stusd") {
+      const list = S.orders.filter((o) => o.customerName === S.statementCustomer).sort((a, b) => cmp(a.date, b.date));
+      const total = list.reduce((s, o) => s + amt(o), 0), paid = list.filter((o) => o.isPaid || o.isCard).reduce((s, o) => s + amt(o), 0);
+      const lines = [`[INVOICE] ${S.statementCustomer}`, `${S.config.storeName || "LIVE"} · ${toFull(new Date())}`, `Exchange rate: 1 USD = ${(Number(S.config.fxRate) || 0).toLocaleString("en-US")} KRW`, "",
+        ...list.map((o) => `${o.date}  ${o.productNumber || "Item"}${o.size ? " / " + o.size : ""} x${o.quantity}  ${usd(amt(o))} (${won(amt(o))}) ${o.isPaid || o.isCard ? "PAID" : "DUE"}`), "",
+        `Total: ${usd(total)} (${won(total)})`, `Paid: ${usd(paid)} (${won(paid)})`, `Balance due: ${usd(total - paid)} (${won(total - paid)})`];
+      if (total - paid > 0 && accountLine()) lines.push("", `Bank transfer: ${accountLine()}`);
+      lines.push("", "Thank you! 감사합니다 :)");
+      copyText(lines.join("\n"), "🌐 달러 정산서(영문)를 복사했어요");
     } else if (act === "unpaidall") {
       openUnpaidAll();
     } else if (act === "yearunpaidall") {
