@@ -477,7 +477,31 @@ with sync_playwright() as p:
     check("폰 코드 화면 가로 넘침 없음", pg.evaluate("document.documentElement.scrollWidth") <= 391)
     pg.goto(APP + "?s=jjinune"); login(pg); pg.wait_for_selector("#fName", state="visible", timeout=15000)
     check("폰 basics(찌누네) 열림", "찌누네" in pg.title() and pg.evaluate("document.documentElement.scrollWidth") <= 391)
-    ctx.close(); b.close()
+    ctx.close()
+
+    # 입력칸 누를 때 저절로 확대 막기: 아이폰·아이패드만 maximum-scale=1, 안드로이드는 손가락 확대 그대로
+    VP = "document.querySelector('meta[name=viewport]').content"
+    for kind, ua, touch, want in (
+            ("아이폰", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1", True, True),
+            ("아이패드", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15", True, True),
+            ("맥 컴퓨터", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15", False, False),
+            ("안드로이드", "Mozilla/5.0 (Linux; Android 14; SM-S921N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36", True, False)):
+        ctx = b.new_context(viewport={"width": 820 if kind == "아이패드" else 390, "height": 1000}, user_agent=ua, is_mobile=kind != "아이패드", has_touch=touch); ctx.route("**/*", handler)
+        if touch: ctx.add_init_script("Object.defineProperty(Navigator.prototype,'maxTouchPoints',{get:()=>5})")   # 실제 아이폰·아이패드 = 손가락 5개
+        pg = page(ctx); pg.goto(APP); pg.wait_for_selector("#hbForm")
+        a = pg.evaluate(VP)
+        pg.goto(APP + "?s=jjinune"); login(pg); pg.wait_for_selector("#fName", state="visible", timeout=15000)
+        c = pg.evaluate(VP)
+        if kind == "아이폰":   # 엑셀 도구는 화면 뒤에 받아도(defer) 업체 주소(loader)로 열면 잘 들어와야 해요
+            try: pg.wait_for_function("!!(window.XLSX && XLSX.utils)", timeout=8000); xl = True
+            except Exception: xl = False
+            check("엑셀 도구 나중에 받기(defer) → 업체 주소에서도 준비됨", xl)
+        got = ("maximum-scale=1" in a) and ("maximum-scale=1" in c)
+        none = ("maximum-scale" not in a) and ("maximum-scale" not in c)
+        check(f"{kind}: 입력칸 저절로 확대 {'막음' if want else '원래 없음(손가락 확대 그대로)'}", got if want else none)
+        if not (got if want else none): print("    viewport:", a, "/", c)
+        ctx.close()
+    b.close()
 
 errs = [e for e in ERRS if "status of 400" not in e and "/realtime/v1/websocket" not in e and "favicon" not in e and "status of 404" not in e and "ERR_INTERNET_DISCONNECTED" not in e]
 CSP = [e for e in ERRS if "Content Security Policy" in e]
