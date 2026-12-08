@@ -69,6 +69,18 @@ def _ex(b):
     return EXEMPT
 ADMIN_FN["hub_demo_exempt"] = _adm("hub_demo_exempt", _ex)
 ADMIN_FN["hub_set_trial"] = _adm("hub_set_trial", lambda b: {"id": b["p_id"], "trial_until": b["p_until"]})
+DEMO_GET = [{"id": "demo", "name": "체험상점", "kind": "demo", "edition": "pro", "hours": 24, "trial_until": None, "paused": False, "logins": "demo", "orders": 204,
+             "cfg": {"storeName": "체험상점", "bank": "토스뱅크", "holder": "누군가", "account": "1002-0000-0000", "shipFee": 0, "template": "{고객}님", "color": "mint"}},
+            {"id": "basic", "name": "체험상점", "kind": "demo", "edition": "basics", "hours": 24, "trial_until": None, "paused": False, "logins": "basic", "orders": 72,
+             "cfg": {"storeName": "체험상점", "bank": "체험은행", "holder": "체험상점", "account": "123-456-789012", "shipFee": 4000, "template": "{고객}님", "color": "green"}},
+            {"id": "demo-p01", "name": "체험상점", "kind": "trial", "edition": "pro", "hours": None, "trial_until": None, "paused": False, "logins": "pro01", "orders": 72, "cfg": {}},
+            {"id": "demo-b01", "name": "체험상점", "kind": "trial", "edition": "basics", "hours": None, "trial_until": None, "paused": False, "logins": "basic01", "orders": 75, "cfg": {}}]
+ADMIN_FN["hub_demo_get"] = _adm("hub_demo_get", lambda b: DEMO_GET)
+ADMIN_FN["hub_demo_cfg"] = _adm("hub_demo_cfg", lambda b: {"changed": len(b["p_ids"])})
+ADMIN_FN["hub_demo_reset"] = _adm("hub_demo_reset", lambda b: b["p_id"] + " 초기화 완료")
+def _del(b):
+    HUB_SHOPS[:] = [x for x in HUB_SHOPS if x["id"] != b["p_id"]]; return {"deleted": b["p_id"]}
+ADMIN_FN["hub_delete_shop"] = _adm("hub_delete_shop", _del)
 HUBME = {"v": {"shop": "gana", "name": "가나상회", "edition": "pro", "hub": True, "paused": False, "admin": False}}
 
 
@@ -234,49 +246,97 @@ with sync_playwright() as p:
     pg.fill("#hbId", "hye-market@naver.com"); pg.fill("#hbPw", "1234"); pg.click("#hbBtn"); pg.wait_for_selector(".hm-h")
     check("관리자 계정 → 「관리자 화면 열기」", "관리자" in pg.inner_text(".hm-h") and pg.get_attribute(".hm-btn", "href") == "./admin.html")
 
-    print("[혜 관리자 화면]")
-    pg2 = page(ctx); pg2.goto(APP + "admin.html"); pg2.wait_for_selector(".stat", timeout=15000)
-    check("관리자 화면: 같은 로그인으로 바로 열림", "가나상회" in pg2.inner_text("#root") and "보안 점검 통과" in pg2.inner_text("#root"))
-    check("관리자 화면: 서버 공간·이용료 표시", "3.8%" in pg2.inner_text("#root") and "9,900원" in pg2.inner_text("#root"))
-    check("체험상점은 기본으로 숨김", "pro01" not in pg2.inner_text(".list"))
-    pg2.click("#bHelp"); pg2.wait_for_selector("#helpBox")
-    check("관리자 화면 위쪽 「사용법」 버튼 → 사용법 열림", "업체 추가" in pg2.inner_text("#helpBox") and "정지" in pg2.inner_text("#helpBox"))
-    pg2.click("#bHelpX"); pg2.wait_for_timeout(150)
-    check("사용법 닫기", pg2.locator("#helpBox").count() == 0)
-    dc = pg2.inner_text("#root")
-    check("관리자: 데모용·체험용 칸(사용 중·끝난 기기)", "데모용 PRO" in dc and "데모용 basics" in dc and "사용 중 4대" in dc and "끝남 5대" in dc)
-    pg2.click('[data-demo="demo"] [data-dact="clear"]'); pg2.wait_for_timeout(150)
-    check("관리자: 기기 기록 지우기는 한 번 더 눌러야", not any(n == "hub_demo_set" for n, _ in ADMIN_CALLS))
-    pg2.click('[data-demo="demo"] [data-dact="clear"]'); pg2.wait_for_timeout(600)
-    check("관리자: 기기 기록 지우기 → 서버", any(n == "hub_demo_set" and b.get("p_clear") is True and b.get("p_id") == "demo" for n, b in ADMIN_CALLS))
-    pg2.fill('[data-demo="basic"] [data-dh]', "48"); pg2.click('[data-demo="basic"] [data-dact="hours"]'); pg2.wait_for_timeout(600)
-    check("관리자: 데모 시간 바꾸기 → 서버", any(n == "hub_demo_set" and b.get("p_hours") == 48 and b.get("p_id") == "basic" for n, b in ADMIN_CALLS))
-    pg2.evaluate("document.querySelector('[data-demo]').scrollIntoView()"); shot(pg2, "admin_demo")
-    check("관리자: 보낼 링크 4개(베이직·프로 데모/체험용)", all(x in dc for x in ("?s=demo-basics", "?s=demo", "?trial=basics", "?trial=pro")))
-    pg2.click("#bExOn"); pg2.wait_for_timeout(600)
-    ex = [b for n, b in ADMIN_CALLS if n == "hub_demo_exempt" and b.get("p_on")]
-    check("관리자: 「이 기기 제한 없이」 → 서버에 이 기기 등록", ex and ex[-1]["p_device"] == pg2.evaluate("localStorage.getItem('ohye-dv')") and "(이 기기)" in pg2.inner_text("#root"))
-    pg2.click("#cDemo"); pg2.wait_for_timeout(200)
-    pg2.click('.shop[data-id="demo-p01"] [data-act="edit"]'); pg2.click('.shop[data-id="demo-p01"] [data-trial-add="14"]')
-    tv = pg2.input_value('.shop[data-id="demo-p01"] [data-f="trial"]')
-    pg2.click('.shop[data-id="demo-p01"] [data-act="save"]'); pg2.wait_for_timeout(800)
-    tr = [b for n, b in ADMIN_CALLS if n == "hub_set_trial"]
-    check("관리자: 체험 끝나는 날 「오늘+14일」 → 저장", tr and tr[-1] == {"p_id": "demo-p01", "p_until": tv} and len(tv) == 10)
-    pg2.click("#cDemo"); pg2.wait_for_timeout(200)
+    print("[오더혜 관리 (주문관리 + 관리 한 프로그램)]")
+    def crm_rows(): return [r.get("data") or {} for r in DB.get(("qiftxoamhjptmxrhnqnd", "crm_customers"), [])]
+    def dlg(val=None, yes=True):
+        pg2.wait_for_selector("#dlg.on", timeout=5000)
+        if val is not None: pg2.fill("#dlgIn", val)
+        pg2.click("#dlgYes" if yes else "#dlgNo"); pg2.wait_for_timeout(500)
+    pg2 = page(ctx); pg2.goto(APP + "admin.html"); pg2.wait_for_selector("#side", timeout=15000); pg2.wait_for_selector("[data-shop]", timeout=15000)
+    check("관리: 앱 로그인 그대로 바로 열림 · 왼쪽 메뉴(주문관리·관리)", "가나상회" in pg2.inner_text("#main") and all(x in pg2.inner_text("#side") for x in ("대시보드", "고객", "앱 업체", "체험상점")))
+    check("관리: 서버 공간·이용료 표시", "3.8%" in pg2.inner_text("#main") and "9,900원" in pg2.inner_text("#main"))
+    check("관리: 체험용 계정은 앱 업체 목록에 안 나옴", "pro01" not in pg2.inner_text("#main"))
+    pg2.goto(APP + "admin.html#srv"); pg2.wait_for_timeout(400)
+    check("서버·백업: 보안 점검 통과", "보안 점검 통과" in pg2.inner_text("#main"))
+    pg2.goto(APP + "admin.html#dash"); pg2.wait_for_selector("#ilf")
+    check("주문관리는 따로 로그인 칸 (관리는 그대로)", "주문관리 로그인" in pg2.inner_text("#main"))
+    pg2.fill("#ilid", "hye-market"); pg2.fill("#ilpw", "goodpass1"); pg2.click("#ilf button"); pg2.wait_for_selector(".cards", timeout=15000); pg2.wait_for_timeout(1500)
+    dash = pg2.inner_text("#main")
+    check("사용현황: 앱 아이디 업체 + 예전 주소 업체 함께 (업체 목록 없음 ✕)", "가나상회" in dash and "토마토" in dash and "앱 아이디" in dash and "예전 주소" in dash and "없는 코드" not in dash and "불러오지 못했어요" not in dash)
+    pg2.click("#helpBtn"); pg2.wait_for_timeout(300)
+    check("위쪽 「사용법」 → 합친 사용법", all(x in pg2.inner_text("#main") for x in ("자동 맞추기", "업체 삭제", "체험상점")))
+    pg2.goto(APP + "admin.html#shops"); pg2.wait_for_selector("#af")
     pg2.fill("#aName", "다라옷장"); pg2.fill("#aId", "Dara!"); pg2.click("#aBtn"); pg2.wait_for_timeout(200)
     check("잘못된 업체 코드 거절", "영문 소문자" in pg2.inner_text("#aErr"))
-    pg2.fill("#aId", "dara"); pg2.fill("#aPin", "4321"); pg2.click('[data-seg="aEd"] [data-v="pro"]'); pg2.click("#aBtn")
-    pg2.wait_for_selector("#addMsg", timeout=8000)
+    pg2.fill("#aId", "dara"); pg2.fill("#aPin", "4321"); pg2.click('[data-seg="aEd"] [data-v="pro"]'); pg2.fill("#aPerson", "김다라"); pg2.fill("#aPhone", "01012345678")
+    pg2.click("#aBtn"); pg2.wait_for_selector("#addMsg", timeout=8000); pg2.wait_for_timeout(600)
     add = [b for n, b in ADMIN_CALLS if n == "hub_add_shop"]
     check("업체 추가 → 서버에 PRO·월정액·아이디=코드", add and add[-1] == {"p_id": "dara", "p_name": "다라옷장", "p_login": "dara", "p_pin": "4321", "p_edition": "pro", "p_billing": "monthly"})
     check("업체 추가 → 카톡 안내 문구(앱 주소·아이디·비밀번호)", all(x in pg2.inner_text("#addMsg") for x in ("orderhye.github.io/app/", "dara", "4321")))
-    pg2.click('.shop[data-id="gana"] [data-act="edit"]'); pg2.click('.shop[data-id="gana"] [data-seg="pause"] [data-v="true"]')
-    pg2.click('.shop[data-id="gana"] [data-act="save"]'); pg2.wait_for_timeout(800)
+    dr = [r for r in crm_rows() if r.get("shopCode") == "dara"]
+    check("업체 추가 → 주문관리 고객 자동 생성(담당자·전화·PRO 9,900원)", dr and dr[-1].get("name") == "김다라" and dr[-1].get("phone") == "010-1234-5678" and dr[-1]["billing"].get("amount") == 9900 and dr[-1].get("edition") == "pro")
+    pg2.click('[data-shop="gana"]'); pg2.wait_for_selector('[data-edit="gana"]'); pg2.click('[data-edit="gana"] [data-seg="pause"] [data-v="true"]')
+    pg2.click('[data-edit="gana"] [data-act="save"]'); pg2.wait_for_timeout(900)
     st = [b for n, b in ADMIN_CALLS if n == "hub_set_shop"]
-    check("정지 저장 → 서버에 정지", st and st[-1]["p_id"] == "gana" and st[-1]["p_paused"] is True)
-    check("목록에 「정지」 표시", "정지" in pg2.inner_text('.shop[data-id="gana"]'))
-    check("관리자 화면 폰 넘침 없음", (pg2.set_viewport_size({"width": 390, "height": 800}), pg2.wait_for_timeout(200), pg2.evaluate("document.documentElement.scrollWidth") <= 391)[2])
+    check("관리 저장 → 서버에 정지", st and st[-1]["p_id"] == "gana" and st[-1]["p_paused"] is True)
+    check("목록에 「정지」 표시", "정지" in pg2.inner_text('[data-shop="gana"]'))
+    pg2.click('[data-shop="dara"] [data-opencust]'); pg2.wait_for_selector("#mask.on")
+    check("고객 창: 앱 상태(관리)·앱 정지 버튼", "앱 정지" in pg2.inner_text("#modal") and "PRO" in pg2.inner_text("#modal"))
+    pg2.select_option('#modal [data-f="edition"]', "basics"); pg2.fill('#modal [data-f="company"]', "다라옷장2"); pg2.click("#msv"); pg2.wait_for_timeout(1200)
+    st = [b for n, b in ADMIN_CALLS if n == "hub_set_shop" and b.get("p_id") == "dara"]
+    check("주문관리에서 판·업체명 바꿈 → 관리(앱 업체)에 자동 반영", st and st[-1].get("p_edition") == "basics" and st[-1].get("p_name") == "다라옷장2")
+    pg2.goto(APP + "admin.html#trial"); pg2.wait_for_selector('[data-demo="demo"]')
+    dc = pg2.inner_text("#main")
+    check("체험상점: 데모용 사용 중·끝난 기기", "데모용 PRO" in dc and "데모용 basics" in dc and "사용 중 4대" in dc and "끝남 5대" in dc)
+    check("체험상점: 데모에 진짜 계좌 → 빨간 안내", "확인 필요" in dc)
+    pg2.click('[data-demo="demo"] [data-dact="clear"]'); pg2.wait_for_timeout(150)
+    check("기기 기록 지우기는 한 번 더 눌러야", not any(n == "hub_demo_set" for n, _ in ADMIN_CALLS))
+    pg2.click('[data-demo="demo"] [data-dact="clear"]'); pg2.wait_for_timeout(600)
+    check("기기 기록 지우기 → 서버", any(n == "hub_demo_set" and b.get("p_clear") is True and b.get("p_id") == "demo" for n, b in ADMIN_CALLS))
+    pg2.fill('[data-demo="basic"] [data-dh]', "48"); pg2.click('[data-demo="basic"] [data-dact="hours"]'); pg2.wait_for_timeout(600)
+    check("데모 시간 바꾸기 → 서버", any(n == "hub_demo_set" and b.get("p_hours") == 48 and b.get("p_id") == "basic" for n, b in ADMIN_CALLS))
+    pg2.click('[data-cfgfake="demo"]'); pg2.wait_for_timeout(600)
+    cf = [b for n, b in ADMIN_CALLS if n == "hub_demo_cfg"]
+    check("체험상점 설정: 「체험용 가짜 계좌로」 → 서버", cf and cf[-1] == {"p_ids": ["demo"], "p_patch": {"bank": "체험은행", "holder": "체험상점", "account": "123-456-789012"}})
+    pg2.evaluate("document.querySelector('[data-demo=basic] details').open=true"); pg2.fill('[data-cfg="basic"] [data-c="storeName"]', "봄날상점"); pg2.fill('[data-cfg="basic"] [data-c="shipFee"]', "3500")
+    pg2.click('[data-cfgsave="basic"]'); pg2.wait_for_timeout(600)
+    cf = [b for n, b in ADMIN_CALLS if n == "hub_demo_cfg"]
+    check("체험상점 설정: 상점 이름·택배비 저장", cf and cf[-1]["p_ids"] == ["basic"] and cf[-1]["p_patch"].get("storeName") == "봄날상점" and cf[-1]["p_patch"].get("shipFee") == 3500)
+    pg2.fill('#bulk [data-c="account"]', "111-222-333"); pg2.select_option("#bkT", "pro"); pg2.click("#bkGo"); dlg()
+    cf = [b for n, b in ADMIN_CALLS if n == "hub_demo_cfg"]
+    check("체험용 계정 한 번에 바꾸기(PRO만·계좌만)", cf and cf[-1] == {"p_ids": ["demo-p01"], "p_patch": {"account": "111-222-333"}})
+    pg2.click('[data-tr="demo-p01"] [data-tadd="14"]'); tv = pg2.input_value('[data-tr="demo-p01"] [data-tu]')
+    pg2.click('[data-tr="demo-p01"] [data-tsave]'); pg2.wait_for_timeout(700)
+    tr = [b for n, b in ADMIN_CALLS if n == "hub_set_trial"]
+    check("체험용 끝나는 날 「+14일」 → 저장", tr and tr[-1] == {"p_id": "demo-p01", "p_until": tv} and len(tv) == 10)
+    pg2.click('[data-tr="demo-b01"] [data-reset]'); dlg()
+    check("체험 계정 「초기화」 버튼 → 서버 (명령 복사 없이)", any(n == "hub_demo_reset" and b == {"p_id": "demo-b01"} for n, b in ADMIN_CALLS))
+    pg2.click("#bExOn"); pg2.wait_for_timeout(600)
+    ex = [b for n, b in ADMIN_CALLS if n == "hub_demo_exempt" and b.get("p_on")]
+    check("「이 기기 제한 없이」 → 서버에 이 기기 등록", ex and ex[-1]["p_device"] == pg2.evaluate("localStorage.getItem('ohye-dv')") and "(이 기기)" in pg2.inner_text("#main"))
+    check("보낼 링크 4개(베이직·프로 데모/체험용)", all(x in pg2.inner_text("#main") for x in ("?s=demo-basics", "?s=demo", "?trial=basics", "?trial=pro")))
+    shot(pg2, "admin_trial")
+    pg2.goto(APP + "admin.html#shops"); pg2.wait_for_selector('[data-shop="dara"]'); pg2.click('[data-shop="dara"]'); pg2.wait_for_selector('[data-edit="dara"]')
+    pg2.click('[data-edit="dara"] [data-act="del"]'); dlg("darx")
+    check("업체 삭제: 코드가 다르면 안 지움", not any(n == "hub_delete_shop" for n, _ in ADMIN_CALLS))
+    if not pg2.is_visible('[data-edit="dara"]'): pg2.click('[data-shop="dara"]')
+    pg2.wait_for_selector('[data-edit="dara"]'); pg2.click('[data-edit="dara"] [data-act="del"]')
+    with pg2.expect_download() as dl: dlg("dara")
+    check("업체 삭제: 지우기 전 데이터 파일 내려받기", "dara" in dl.value.suggested_filename)
+    dlg(yes=False); pg2.wait_for_timeout(800)
+    check("업체 삭제 → 서버 (코드 확인)", any(n == "hub_delete_shop" and b == {"p_id": "dara", "p_confirm": "dara"} for n, b in ADMIN_CALLS))
+    dr = [r for r in crm_rows() if r.get("shopCode") == "dara"]
+    check("업체 삭제 → 「남기기」면 주문관리 고객은 해지로", dr and dr[-1].get("status") == "해지" and "dara" not in pg2.inner_text("#main"))
+    pg2.set_viewport_size({"width": 390, "height": 800}); pg2.goto(APP + "admin.html#dash"); pg2.wait_for_selector(".cards"); pg2.wait_for_timeout(500)
+    check("폰: 메뉴 숨김 → ☰ 로 열림, 가로 넘침 없음", not pg2.is_visible("#side .grp") or pg2.evaluate("document.documentElement.scrollWidth") <= 391)
+    pg2.click("#menuB"); pg2.wait_for_timeout(350)
+    check("폰: ☰ 메뉴 열림", pg2.is_visible('#side a[data-r="trial"]') and pg2.evaluate("document.documentElement.scrollWidth") <= 391)
+    shot(pg2, "admin_phone_menu")
+    pg2.goto(APP + "admin.html#shops"); pg2.wait_for_timeout(500)
+    check("폰: 앱 업체 화면 넘침 없음", pg2.evaluate("document.documentElement.scrollWidth") <= 391)
     pg2.close()
+    pg3 = page(ctx); pg3.goto(BASE + "admin/#pay"); pg3.wait_for_timeout(1500)
+    check("예전 앱주문관리 주소 → 합친 관리로 넘어감(#pay 유지)", pg3.url.endswith("/app/admin.html#pay")); pg3.close()
     HUBME["v"] = {"shop": "gana", "name": "가나상회", "edition": "pro", "hub": True, "paused": False, "admin": False}
     pg.click("#hbOut"); pg.wait_for_selector("#hbForm")
     pg.click("a.hm-link"); pg.wait_for_selector("#hmCode")
