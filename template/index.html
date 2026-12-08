@@ -7,7 +7,7 @@
 <script>/* 다른 사이트 안에 몰래 넣어 띄우는 것(클릭재킹) 막기 */if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location = window.self.location.href; } catch (e) {} }</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google" content="notranslate">
-<meta name="app-build" content="2612040044">
+<meta name="app-build" content="2612082141">
 <meta name="app-version" content="PRO 1.1">
 <title>__SHOP_NAME__ 오더 PRO</title>
 <script>try{if(/^#(parcel|택배)$/.test(decodeURIComponent(location.hash))){document.documentElement.classList.add("pc-only");document.title="__SHOP_NAME__ 택배센터 PRO";}}catch(e){}</script>
@@ -440,7 +440,7 @@ html.pc-only header,html.pc-only #app{display:none!important}
 .pc-empty{color:var(--muted);font-size:12.5px;text-align:center;padding:14px 6px;line-height:1.6}
 .pc-card{border:1px solid color-mix(in srgb,var(--pcb) 55%,var(--border));border-radius:var(--r-lg);overflow:hidden;background:var(--card)}
 .pc-ctop{background:var(--pcb);color:var(--primary-ink);padding:8px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pc-ctop b{font-size:18px}.pc-ctop small{opacity:.8}
-.pc-acts{margin-left:auto;display:flex;gap:4px}.pc-acts button{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:7px;height:30px;padding:0 9px;cursor:pointer;font-size:12.5px}.pc-acts button.on{background:#fff;color:var(--pcb);font-weight:700}
+.pc-acts{margin-left:auto;display:flex;gap:4px}.pc-acts button{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:7px;height:30px;padding:0 9px;cursor:pointer;font-size:12.5px}.pc-acts button.on{background:#fff;color:var(--pcb);font-weight:700}.pc-acts .pc-del{display:inline-flex;align-items:center;gap:4px;background:rgba(220,53,69,.85)}.pc-acts .pc-del:hover{background:#dc3545}.pc-x:hover{color:var(--danger)}
 .pc-lines{display:grid;grid-template-columns:5.2em minmax(0,1fr)}.pc-lines div{padding:8px 12px;border-bottom:1px solid var(--border)}.pc-lines div:nth-child(odd){color:var(--muted);font-size:12.5px;border-right:1px solid var(--border)}.pc-lines .big{font-weight:700;font-size:16px}
 .pc-warns{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0}.pc-w{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:#fdeaea;color:#c0362c}.pc-w.info{background:color-mix(in srgb,var(--pcb) 15%,var(--card));color:var(--pcb)}
 .pc-copy{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px}.pc-copy .btn{height:50px;font-size:15px}
@@ -523,6 +523,24 @@ body:not(.light) .pc-tag.ok{background:rgba(52,165,111,.16);color:#6fd19f}
 .ssb.sg{border-color:color-mix(in srgb,#b5179e 45%,var(--border))}.ssb.sg .ic{color:#b5179e}
 .fl-group.flash{box-shadow:0 0 0 2px #b5179e}.fl-keep.flash{box-shadow:0 0 0 2px #127a66}
 .fl-keep .item{flex-wrap:wrap;row-gap:4px;column-gap:10px}.fl-keep .item>.l{flex:1 1 auto;min-width:0}.fl-keep .item>.row{order:3}
+/* 킵·공구 고객 줄은 늘 2줄: ① 이름·꼬리표 | 보관 건수·금액  ② 날짜 | 버튼 — 칸 너비 기준(폰·태블릿 옆 칸)으로 줄여서 3줄로 밀리지 않게 */
+.fl-keep,.fl-group{container-type:inline-size}
+.fl-keep .item,.fl-group .item{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l s" "d b";align-items:center;row-gap:6px;column-gap:8px}
+.fl-keep .item>.l,.fl-group .item>.l{grid-area:l;min-width:0}
+.fl-keep .item>.l .nm,.fl-group .item>.l .nm{display:flex;align-items:center;flex-wrap:nowrap;min-width:0;overflow:hidden}
+.fl-keep .item>.l .nm>*,.fl-group .item>.l .nm>*{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:6px}
+.fl-keep .item>.l .nm>.linkbtn,.fl-group .item>.l .nm>.linkbtn{margin-left:0;flex-shrink:0;max-width:9em}.fl-keep .item>.l .nm>.dd,.fl-group .item>.l .nm>.dd{flex-shrink:0}
+.fsum{grid-area:s;justify-self:end;text-align:right;font-size:12px;line-height:1.3;white-space:nowrap}.fsum b{font-variant-numeric:tabular-nums}
+.fl-keep .item>.fbtns,.fl-group .item>.fbtns{grid-area:b;justify-self:end;gap:6px;flex-wrap:nowrap}
+.fl-keep .item>.gdates,.fl-group .item>.gdates{grid-area:d;padding-left:28px;min-width:0;flex-wrap:nowrap}
+.fl-keep .item:not(:has(.gdates))>.fbtns,.fl-group .item:not(:has(.gdates))>.fbtns{grid-column:1/-1}
+@container (max-width:560px){
+  .fl-keep .item>.gdates,.fl-group .item>.gdates{padding-left:0;gap:4px}.fl-keep .item>.l .n,.fl-group .item>.l .n{display:none}
+  .fl-keep .item>.l .nm>small,.fl-group .item>.l .nm>small{display:none}
+  .fl-keep .gdk,.fl-group .gdk{display:none}.fl-keep .gdl+.gdl::before,.fl-group .gdl+.gdl::before{content:"→";color:var(--muted);font-size:12px;margin-right:4px}
+  .fl-keep .gdp,.fl-group .gdp{padding:0 7px;font-size:12.5px}.fl-keep .gdy,.fl-group .gdy{display:none}
+  .fbtns{gap:4px!important}.fbtns .btn.sm{padding:0 9px}.fbtns .btn .ic,.fbtns .kx{display:none}
+}
 .gdp.auto .gdv{color:var(--muted);font-weight:550}
 @media(max-width:520px){.fl-keep .nm small{display:none}}
 .btn.knot{color:var(--primary);border-color:color-mix(in srgb,var(--primary) 45%,var(--border))}.btn.knot.late{color:#fff;background:var(--danger);border-color:var(--danger)}
@@ -738,7 +756,7 @@ body:not(.light) .pc-tag.ok{background:rgba(52,165,111,.16);color:#6fd19f}
   </div>
 
 </main>
-<footer class="pvfoot"><span class="madeby">by 오더혜</span><span class="muted" style="display:block;font-size:11px;margin-bottom:4px">오더 PRO 1.1 · 2612040044</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
+<footer class="pvfoot"><span class="madeby">by 오더혜</span><span class="muted" style="display:block;font-size:11px;margin-bottom:4px">오더 PRO 1.1 · 2612082141</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
 </div>
 
 <div id="toasts"></div>
@@ -1705,16 +1723,18 @@ function openGroupProducts() {
     bodyHTML: rows.length ? `<div class="muted" style="font-size:12px;margin:-2px 0 8px">공구 고객 ${names.length}명의 주문일 주문 기준</div><div class="list" style="max-height:56vh;overflow:auto;margin-top:0">${rows.map((r, i) => `<div class="item" style="flex-wrap:wrap"><div class="l"><span class="n">${i + 1}</span><span class="nm">${esc(r.k)}</span></div><span class="v">${r.q}개</span><div class="muted" style="flex-basis:100%;font-size:12.5px;padding-left:28px">${[...r.c].map(([n, q]) => `${esc(n)} ${q}`).join(" · ")}</div></div>`).join("")}</div><button type="button" class="btn sm" id="gpCopy" style="margin-top:10px"><span class="always" style="display:inline"><i class="ic ic-copy"></i>목록 복사</span></button>` : `<p class="muted">공구 고객 주문이 아직 없어요.</p>`,
     onMount: (r) => { r.querySelector(".modal").style.maxWidth = "480px"; const c = r.querySelector("#gpCopy"); if (c) c.addEventListener("click", () => shareText(`[공구 상품별]\n${text}`, "공구 상품별 목록을 복사했어요")); } });
 }
+// 날짜 칩 「26-12-03」: 년도(26-)는 좁은 칸에서 숨겨요
+const gdyy = (v) => ymd2(v).replace(/^(\d{2}-)(?=\d{2}-\d{2}$)/, '<span class="gdy">$1</span>');
 // 🤝 공구 고객 주문일·출고일 (한 줄, 26-12-03 형식) — 누르면 달력이 열려요
 function groupDates(r) {
   const g = ginfo(r.n), od = g.od || (r.last ? shortToFull(r.last) : ""), dis = S.canWrite ? "" : "disabled";
-  const chip = (k, v, lab) => `<span class="gdl"><span class="gdk">${lab}</span><span class="gdp${v ? "" : " empty"}"><span class="gdv">${v ? ymd2(v) : "날짜"}</span><input type="date" data-gi="${k}" data-name="${esc(r.n)}" value="${esc(v)}" ${dis} aria-label="${esc(r.n)} ${lab}"></span></span>`;
+  const chip = (k, v, lab) => `<span class="gdl"><span class="gdk">${lab}</span><span class="gdp${v ? "" : " empty"}"><span class="gdv">${v ? gdyy(v) : "날짜"}</span><input type="date" data-gi="${k}" data-name="${esc(r.n)}" value="${esc(v)}" ${dis} aria-label="${esc(r.n)} ${lab}"></span></span>`;
   return `<span class="gdates">${chip("od", od, "주문일")}${chip("sd", g.sd || "", "출고일")}${ddTag(g.sd)}</span>`;
 }
 // 🔖 킵 보관 시작일·기한 (한 줄) — 누르면 달력
 function keepDatesHTML(r) {
   const { st, due } = keepDates(r), dis = S.canWrite ? "" : "disabled", own = !!kinfo(r.n).due;
-  const chip = (k, v, lab) => `<span class="gdl"><span class="gdk">${lab}</span><span class="gdp${v ? "" : " empty"}${k === "due" && !own ? " auto" : ""}"><span class="gdv">${v ? ymd2(v) : "날짜"}</span><input type="date" data-ki="${k}" data-name="${esc(r.n)}" value="${esc(v)}" ${dis} aria-label="${esc(r.n)} ${lab}"></span></span>`;
+  const chip = (k, v, lab) => `<span class="gdl"><span class="gdk">${lab}</span><span class="gdp${v ? "" : " empty"}${k === "due" && !own ? " auto" : ""}"><span class="gdv">${v ? gdyy(v) : "날짜"}</span><input type="date" data-ki="${k}" data-name="${esc(r.n)}" value="${esc(v)}" ${dis} aria-label="${esc(r.n)} ${lab}"></span></span>`;
   return `<span class="gdates">${chip("st", st, "보관 시작")}${chip("due", due, "기한")}</span>`;
 }
 // 📦 킵 고객 주문 중 아직 「택배」로 남은 보관 상품 — 미입금이거나, 보관 시작일을 정해 둔 경우 그날 이후 주문
@@ -1742,7 +1762,7 @@ function flagPanel(kind) {
   const rows = [...by.values()].sort(keep ? (a, b) => (b.cnt ? 1 : 0) - (a.cnt ? 1 : 0) || cmp(keepDates(a).due || "9", keepDates(b).due || "9") || cmp(a.n, b.n) : (a, b) => { const x = ginfo(a.n).sd || "9", y = ginfo(b.n).sd || "9"; return cmp(x, y) || cmp(a.n, b.n); });
   const idle = rows.filter((r) => !r.cnt && cfg.has(r.n)); const toHold = keep ? holdCandidates(inK) : [];
   let h = `<section class="card pad fl-${kind}"><div class="row between"><h2 class="ttl">${label} 고객 <span class="muted" style="font-size:12px;font-weight:400">${rows.length}명</span></h2><span class="row" style="gap:6px">${toHold.length && S.canWrite ? `<button class="btn sm" data-act="kholdall" title="킵 고객 주문 중 아직 「택배」인 보관 상품(미입금, 또는 보관 시작일 이후)을 한 번에 「보관」으로 바꿔요"><span class="always" style="display:inline"><i class="ic ic-keep"></i>보관으로 정리 ${toHold.length}건</span></button>` : ""}${idle.length && S.canWrite ? `<button class="btn sm" data-act="flagidle" data-kind="${kind}" title="${keep ? "보관 주문이 없는 킵 고객을 한 번에 풀어요" : "보관(미입금) 주문이 없는 공구 고객을 한 번에 출고 완료로 기록해요"}"><span class="always" style="display:inline"><i class="ic ic-checksq"></i>보관 없음 ${idle.length}명 ${keep ? "정리" : "출고 완료"}</span></button>` : ""}${!keep && (S.config.groupDone || []).length ? `<button class="btn sm" data-act="gdonelog" title="출고 완료한 공구 기록"><span class="always" style="display:inline"><i class="ic ic-file"></i>완료 기록 ${(S.config.groupDone || []).length}</span></button>` : ""}${rows.length ? `<span class="row" style="gap:6px">${keep ? "" : `<button class="btn sm" data-act="groupprod" title="공구 상품마다 누가 몇 개 주문했는지"><span class="always" style="display:inline"><i class="ic ic-list"></i>상품별 보기</span></button>`}<button class="btn sm" data-act="${keep ? "keepview" : "groupview"}"><span class="always" style="display:inline"><i class="ic ic-copy"></i>${label} 주문만 보기</span></button></span>` : ""}</span></div>`;
-  h += rows.length ? `<div class="list">${rows.map((r, i) => `<div class="item"><div class="l"><span class="n">${i + 1}</span><span class="nm"><button type="button" class="linkbtn" data-act="cust" data-name="${esc(r.n)}">${esc(r.n)}</button>${keep && r.last ? ` <small class="muted">마지막 ${esc(r.last)}</small>` : ""}${keep && r.cnt ? ddTag(keepDates(r).due, "기한") : ""}${keep && r.cnt && r.first ? ` <small class="hdays${daysSince(r.first) + 1 >= (Number(S.config.keepDays) || 14) ? " old" : ""}">📦 ${daysSince(r.first) + 1}일째</small>` : ""}</span></div><span class="row" style="gap:6px;flex-wrap:nowrap"><span style="text-align:right;line-height:1.3;font-size:12px">${r.cnt ? `보관 <b>${r.cnt}건</b><br>${r.sum > 0 ? `<b class="c-danger">${won(r.sum)}</b>` : keep ? `<b class="c-success">입금 완료</b>` : `<b class="c-danger">${won(r.sum)}</b>`}` : `<span class="muted">보관 주문 없음</span>`}</span>${keep && r.cnt && S.canWrite ? `<button class="btn sm" data-act="kship" data-name="${esc(r.n)}" title="이 고객의 보관 상품(모든 날짜)을 한 번에 「택배출고」로 — 택배 송장 목록에 들어가요"><span class="always" style="display:inline"><i class="ic ic-truck"></i>택배로 출고</span></button>` : ""}${!keep && cfg.has(r.n) ? `<button class="btn sm gdone" data-act="gdone" data-name="${esc(r.n)}" title="출고 완료 — 칸에서 빼고 기록으로 남겨요"><span class="always" style="display:inline"><i class="ic ic-check"></i>출고 완료</span></button>` : ""}${keep ? `<button class="btn sm knot${r.cnt && dday(keepDates(r).due) < 0 ? " late" : ""}" data-act="knotice" data-name="${esc(r.n)}" title="보관 기한 안내 문구 복사 (카톡용)"><span class="always" style="display:inline"><i class="ic ic-copy"></i>안내 복사</span></button>` : ""}${!keep ? `<button class="btn sm knot" data-act="gnotice" data-name="${esc(r.n)}" title="출고일 안내 문구 복사 (카톡용)"><span class="always" style="display:inline"><i class="ic ic-copy"></i>안내 복사</span></button>` : ""}${cfg.has(r.n) ? `<button class="btn sm" data-act="${keep ? "keepoff" : "groupoff"}" data-name="${esc(r.n)}" title="${label} 풀기"><span class="always" style="display:inline">풀기</span></button>` : ""}</span>${!keep ? groupDates(r) : r.cnt ? keepDatesHTML(r) : ""}</div>`).join("")}</div>`
+  h += rows.length ? `<div class="list">${rows.map((r, i) => `<div class="item"><div class="l"><span class="n">${i + 1}</span><span class="nm"><button type="button" class="linkbtn" data-act="cust" data-name="${esc(r.n)}">${esc(r.n)}</button>${keep && r.last ? ` <small class="muted">마지막 ${esc(r.last)}</small>` : ""}${keep && r.cnt ? ddTag(keepDates(r).due, "기한") : ""}${keep && r.cnt && r.first ? ` <small class="hdays${daysSince(r.first) + 1 >= (Number(S.config.keepDays) || 14) ? " old" : ""}">📦 ${daysSince(r.first) + 1}일째</small>` : ""}</span></div><span class="fsum">${r.cnt ? `보관 <b>${r.cnt}건</b> ${r.sum > 0 ? `<b class="c-danger">${won(r.sum)}</b>` : keep ? `<b class="c-success">입금 완료</b>` : `<b class="c-danger">${won(r.sum)}</b>`}` : `<span class="muted">보관 주문 없음</span>`}</span><span class="row fbtns">${keep && r.cnt && S.canWrite ? `<button class="btn sm" data-act="kship" data-name="${esc(r.n)}" title="이 고객의 보관 상품(모든 날짜)을 한 번에 「택배출고」로 — 택배 송장 목록에 들어가요"><span class="always" style="display:inline"><i class="ic ic-truck"></i>택배<span class="kx">로</span> 출고</span></button>` : ""}${!keep && cfg.has(r.n) ? `<button class="btn sm gdone" data-act="gdone" data-name="${esc(r.n)}" title="출고 완료 — 칸에서 빼고 기록으로 남겨요"><span class="always" style="display:inline"><i class="ic ic-check"></i>출고 완료</span></button>` : ""}${keep ? `<button class="btn sm knot${r.cnt && dday(keepDates(r).due) < 0 ? " late" : ""}" data-act="knotice" data-name="${esc(r.n)}" title="보관 기한 안내 문구 복사 (카톡용)"><span class="always" style="display:inline"><i class="ic ic-copy"></i>안내<span class="kx"> 복사</span></span></button>` : ""}${!keep ? `<button class="btn sm knot" data-act="gnotice" data-name="${esc(r.n)}" title="출고일 안내 문구 복사 (카톡용)"><span class="always" style="display:inline"><i class="ic ic-copy"></i>안내<span class="kx"> 복사</span></span></button>` : ""}${cfg.has(r.n) ? `<button class="btn sm" data-act="${keep ? "keepoff" : "groupoff"}" data-name="${esc(r.n)}" title="${label} 풀기"><span class="always" style="display:inline">풀기</span></button>` : ""}</span>${!keep ? groupDates(r) : r.cnt ? keepDatesHTML(r) : ""}</div>`).join("")}</div>`
     : `<p class="muted" style="font-size:12.5px;margin:10px 0 0">고객 이름을 누르거나 묶음 줄 「${label}」${keep ? "을" : "를"} 누르면 여기에 모여요.${keep ? " 택배 주소록에서 킵으로 한 고객도 함께 보여요." : ""}</p>`;
   return h + `</section>`;
 }
@@ -2475,6 +2495,7 @@ const PARCEL_HELP = [
   ["송장 일괄입력", "LoIS에서 받은 송장번호 목록을 붙여넣으면 고객과 맞춰서 한 번에 저장돼요. 저장된 고객은 주문 리스트에 「출고(송장✓)」로 보여요."],
   ["발송 안내", "「💬 오늘 발송 안내 전체 복사」로 송장번호가 담긴 발송 안내 문구를 복사해 카톡으로 보내요. 한 명만 보낼 때는 「발송 안내 복사」."],
   ["킵 · 단골", "고객 카드의 「킵」을 누르면 킵 고객이 되고 주문 화면의 「킵 고객」에도 같이 보여요."],
+  ["고객 삭제", "송장 목록·킵 고객·검색 결과 줄 오른쪽의 🗑(휴지통)이나, 송장 카드 위쪽 「삭제」를 누르면 그 고객을 택배 주소록에서 지워요. 오늘 목록에 없는 고객은 위 검색칸에서 이름·번호로 찾아 지워요. 주문은 그대로이고, 지운 바로 뒤 알림창의 「되돌리기」로 되살릴 수 있어요."],
   ["주소록 백업", "「주소록」(컴퓨터)으로 고객 주소록 전체를 엑셀로 받아 둘 수 있어요."],
 ];
 function openParcelHelp() {
@@ -3402,8 +3423,17 @@ async function put(c) {
   return row;
 }
 async function del(id) {
-  P.list = P.list.filter((c) => c.id !== id); if (P.selId === id) P.selId = null; paint();
-  try { await q(sb.from("parcel_customers").delete().eq("id", id)); } catch (e) { console.error(e); toast(errMsg(e), "err"); }
+  const old = byId(id);
+  P.list = P.list.filter((c) => c.id !== id); if (P.selId === id) { P.selId = null; P.editing = false; } paint(); renderCustHint();
+  try { await q(sb.from("parcel_customers").delete().eq("id", id)); }
+  catch (e) { console.error(e); toast(errMsg(e), "err"); if (old && !byId(id)) { P.list.push(old); paint(); renderCustHint(); } return; }
+  if (old) toast(`${old.name || "고객"}님을 택배 주소록에서 지웠어요`, "ok", 7000, { label: "되돌리기", fn: () => put({ ...old }).then(() => toast(`${old.name || "고객"}님을 되살렸어요`)) });
+}
+// 🗑 택배 고객 삭제 — 송장 목록·킵 고객·검색 결과 줄의 휴지통, 송장 카드의 「삭제」 (주문은 그대로, 알림창 「되돌리기」로 되살리기)
+async function askDel(id) {
+  const x = byId(id); if (!x) return;
+  const info = [x.phone, region(x.address)].filter(Boolean).join(" · ");
+  if (await modal({ title: "택배 주소록에서 삭제할까요?", message: `${x.name || "이름없음"}님${info ? " (" + info + ")" : ""}\n\n주소·전화번호·송장 기록이 주소록에서 지워져요. 주문은 그대로예요.\n지운 뒤 알림창의 「되돌리기」로 바로 되살릴 수 있어요.`, okText: "삭제", danger: true })) del(id);
 }
 let reloadT = null;
 function live() {
@@ -3519,7 +3549,7 @@ function parseBulk(text) {
 const H = (s) => esc(s);
 function rowItem(c, kind) {
   const w = warns(c).some((x) => !x[1]);
-  return `<div class="pc-row${c.id === P.selId ? " sel" : ""}"><button class="pc-pick" data-pid="${H(c.id)}"><b>${H(c.name || "이름없음")}</b> <small>${H(c.phone || "-")}</small>${c.is_regular ? ' <span class="pc-tag reg">단골</span>' : ""}${c.is_keep ? ' <span class="pc-tag keep">킵</span>' : ""}${shippedToday(c) ? ' <span class="pc-tag ok">송장✓</span>' : ""}${w ? ' <span class="pc-tag warn">⚠</span>' : ""}<span class="pc-sub">${H(region(c.address))}${c.nick && c.nick !== c.name ? " · 오더: " + H(c.nick) : ""}</span></button>${kind === "all" ? `<button class="pc-x" data-pdel="${H(c.id)}" title="삭제">🗑</button>` : ""}</div>`;
+  return `<div class="pc-row${c.id === P.selId ? " sel" : ""}"><button class="pc-pick" data-pid="${H(c.id)}"><b>${H(c.name || "이름없음")}</b> <small>${H(c.phone || "-")}</small>${c.is_regular ? ' <span class="pc-tag reg">단골</span>' : ""}${c.is_keep ? ' <span class="pc-tag keep">킵</span>' : ""}${shippedToday(c) ? ' <span class="pc-tag ok">송장✓</span>' : ""}${w ? ' <span class="pc-tag warn">⚠</span>' : ""}<span class="pc-sub">${H(region(c.address))}${c.nick && c.nick !== c.name ? " · 오더: " + H(c.nick) : ""}</span></button><button class="pc-x" data-pdel="${H(c.id)}" title="${H(c.name || "이 고객")} 주소록에서 삭제" aria-label="${H(c.name || "이 고객")} 삭제"><i class="ic ic-trash"></i></button></div>`;
 }
 function ordersHTML() {
   const ds = dates(); if (!P.date && ds.length) P.date = ds[0].date;
@@ -3555,7 +3585,7 @@ function cardHTML() {
   if (!c) return `<div class="pc-empty" style="padding:40px 10px">📦<br>고객을 고르면 송장 카드가 떠요</div>`;
   if (P.editing) return `<form id="pcEdit">${[["name", "받는분"], ["phone", "전화번호"], ["address", "주소"], ["address_detail", "상세주소"], ["memo", "기타 (킵 입력 시 킵고객)"], ["nick", "오더 닉네임 (자동 연결용)"]].map(([k, l]) => `<div class="field" style="margin-bottom:8px"><label>${l}</label><input class="inp" name="${k}" value="${H(c[k])}"></div>`).join("")}<div class="row"><button class="btn primary" type="submit" style="flex:1">저장</button><button class="btn" type="button" data-pact="cancel">취소</button></div></form>`;
   const ws = warns(c); const nx = nextId();
-  return `<div class="pc-card"><div class="pc-ctop"><b>${H(c.name || "이름없음")}</b> <small>주문 ${c.order_count || 1}회</small><span class="pc-acts"><button data-pact="edit">수정</button><button data-pact="keep" class="${c.is_keep ? "on" : ""}">킵</button><button data-pact="reg" class="${c.is_regular ? "on" : ""}">단골</button></span></div>
+  return `<div class="pc-card"><div class="pc-ctop"><b>${H(c.name || "이름없음")}</b> <small>주문 ${c.order_count || 1}회</small><span class="pc-acts"><button data-pact="edit">수정</button><button data-pact="keep" class="${c.is_keep ? "on" : ""}">킵</button><button data-pact="reg" class="${c.is_regular ? "on" : ""}">단골</button><button data-pact="del" class="pc-del" title="이 고객을 택배 주소록에서 삭제"><i class="ic ic-trash"></i>삭제</button></span></div>
     <div class="pc-lines"><div>받는분</div><div class="big">${H(c.name || "-")}</div><div>전화번호</div><div class="big">${H(c.phone || "-")}</div><div>주소</div><div>${H([c.zip ? "(" + c.zip + ")" : "", c.address, c.address_detail].filter(Boolean).join(" ") || "-")}</div><div>기타</div><div>${H(c.memo || "-")}</div></div>
     ${ws.length ? `<div class="pc-warns">${ws.map(([t, k]) => `<span class="pc-w ${k}">${k ? "📦" : "⚠"} ${H(t)}</span>`).join("")}</div>` : ""}
     <div class="pc-copy"><button class="btn pc-blue ${P.copied === "lois" ? "done" : ""}" data-pact="lois">${P.copied === "lois" ? "✓ 복사됨" : "① 받는분 복사"}</button><button class="btn pc-orange ${P.copied === "addr" ? "done" : ""}" data-pact="addr">${P.copied === "addr" ? "✓ 복사됨" : "② 주소 복사"}</button></div>
@@ -3634,7 +3664,7 @@ function bindCenter(root) {
     if (d.pview) { P.view = d.pview; paint(); return; }
     if (d.pday) { P.date = d.pday; paint(); return; }
     if (d.pid) { P.selId = d.pid; P.editing = false; P.copied = ""; P.view = "card"; paint(); return; }
-    if (d.pdel) { const x = byId(d.pdel); if (await modal({ title: "주소록에서 삭제할까요?", message: `${x ? x.name : ""}님 — 되돌릴 수 없어요. (주문은 그대로예요)`, okText: "삭제", danger: true })) del(d.pdel); return; }
+    if (d.pdel) { askDel(d.pdel); return; }
     if (d.padd) { const r = rowsOf(P.date).find((x) => x.name === d.padd); const cc = r && byNick(r.name); if (cc) { await applyOrder(r, cc); toast(`${cc.name}님 추가`); } return; }
     if (d.punlink) { const x = byId(d.punlink); if (x && await modal({ title: "연결을 끊을까요?", message: `${x.name}님과 오더 닉네임 연결을 끊어요.`, okText: "끊기" })) put({ ...x, nick: "" }); return; }
     if (d.pnew) { const r = rowsOf(P.date).find((x) => x.name === d.pnew); P.pend = { nick: r.name, date: P.date, items: r.items }; P.view = "input"; P.forceInput = true; paint(); setTimeout(() => $("#pcKakao") && $("#pcKakao").focus(), 30); return; }
@@ -3649,6 +3679,7 @@ function bindCenter(root) {
       case "pendx": P.pend = null; P.forceInput = true; paint(); break;
       case "edit": P.editing = true; paint(); break;
       case "cancel": P.editing = false; paint(); break;
+      case "del": if (c) askDel(c.id); break;
       case "keep": if (c) put({ ...c, is_keep: !c.is_keep }); break;
       case "reg": if (c) put({ ...c, is_regular: !c.is_regular }); break;
       case "next": { const n = nextId(); if (n) { P.selId = n; P.copied = ""; paint(); } break; }
