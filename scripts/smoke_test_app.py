@@ -492,10 +492,13 @@ with sync_playwright() as p:
         a = pg.evaluate(VP)
         pg.goto(APP + "?s=jjinune"); login(pg); pg.wait_for_selector("#fName", state="visible", timeout=15000)
         c = pg.evaluate(VP)
-        if kind == "아이폰":   # 엑셀 도구는 화면 뒤에 받아도(defer) 업체 주소(loader)로 열면 잘 들어와야 해요
-            try: pg.wait_for_function("!!(window.XLSX && XLSX.utils)", timeout=8000); xl = True
-            except Exception: xl = False
-            check("엑셀 도구 나중에 받기(defer) → 업체 주소에서도 준비됨", xl)
+        if kind == "아이폰":   # 엑셀 도구는 주문 화면이 뜬 뒤 받아도 업체 주소(loader)로 열면 잘 들어와야 해요
+            # (wait_for_function 은 화면 보안 규칙(CSP)에 막혀 바로 실패해요 → 0.25초마다 직접 확인, 최대 8초)
+            xl = False
+            for _ in range(32):
+                if pg.evaluate("!!(window.XLSX && window.XLSX.utils)"): xl = True; break
+                pg.wait_for_timeout(250)
+            check("엑셀 도구 나중에 받기(주문 화면 뜬 뒤) → 업체 주소에서도 준비됨", xl)
         got = ("maximum-scale=1" in a) and ("maximum-scale=1" in c)
         none = ("maximum-scale" not in a) and ("maximum-scale" not in c)
         check(f"{kind}: 입력칸 저절로 확대 {'막음' if want else '원래 없음(손가락 확대 그대로)'}", got if want else none)

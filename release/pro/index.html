@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script data-nozoom>(function(n,m){if(m&&/iPhone|iPad|iPod|Macintosh/.test(n.userAgent)&&(n.maxTouchPoints>1||!/Macintosh/.test(n.userAgent)))m.setAttribute("content",m.getAttribute("content").replace(/,\s*maximum-scale=[\d.]+/g,"")+",maximum-scale=1")})(navigator,document.querySelector('meta[name="viewport"]'))</script>
 <meta name="google" content="notranslate">
-<meta name="app-build" content="2612090820">
+<meta name="app-build" content="2612090845">
 <meta name="app-version" content="PRO 1.2">
 <title>__SHOP_NAME__ 오더 PRO</title>
 <script>try{if(/^#(parcel|택배)$/.test(decodeURIComponent(location.hash))){document.documentElement.classList.add("pc-only");document.title="__SHOP_NAME__ 택배센터 PRO";}}catch(e){}</script>
@@ -17,7 +17,7 @@
 <meta name="apple-mobile-web-app-title" content="오더 PRO">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" integrity="sha384-uR1wgObmx89ZQ4VVXHdzjbDJZ1PvBK01K+E3GebmaBKdZ87qRJvBWPoPbzWeEd5T" crossorigin="anonymous">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous" defer></script>
+<script data-xlsx>window.ohXLSX=function(){if(window.XLSX||window.__ohX)return;window.__ohX=1;var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw";s.crossOrigin="anonymous";s.onerror=function(){window.__ohX=0;s.remove()};document.head.appendChild(s)};addEventListener("load",function(){setTimeout(window.ohXLSX,10000)})</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script>
 /* ══════════════════ 설정 (여기만 바꾸면 돼요) ══════════════════
@@ -897,15 +897,18 @@ function toOrder(o) {
   return r;
 }
 async function q(p) { const { data, error } = await p; if (error) throw error; return data; }
-async function selectAll(table, order, filter) {
-  const out = []; let from = 0;
-  for (;;) {
-    let qq = sb.from(table).select("*").range(from, from + 999);
-    if (filter) qq = filter(qq);
-    if (order) qq = qq.order(order, { ascending: true });
-    const d = await q(qq); out.push(...(d || []));
-    if (!d || d.length < 1000) break; from += 1000;
-  }
+async function selectAll(table, order, filter) {   /*ohye-fast-start*/
+  // 첫 쪽에서 전체 개수를 같이 받고, 나머지 쪽(1,000건씩)은 한꺼번에 받아요 (예전: 한 쪽씩 차례로)
+  const page = (from, cnt) => { let qq = sb.from(table).select("*", cnt ? { count: "exact" } : undefined).range(from, from + 999); if (filter) qq = filter(qq); if (order) qq = qq.order(order, { ascending: true }); return qq; };
+  const first = await page(0, true); if (first.error) throw first.error;
+  const out = first.data || []; if (out.length < 1000) return out;
+  const total = Number(first.count) || 0, froms = [];
+  for (let f = 1000; f < total; f += 1000) froms.push(f);
+  const rest = await Promise.all(froms.map((f) => q(page(f))));
+  rest.forEach((d) => out.push(...(d || [])));
+  // 받는 사이에 늘어났거나 개수를 몰랐으면 끝까지 이어서
+  let from = 1000 + froms.length * 1000, last = rest.length ? rest[rest.length - 1] : out;
+  while (last && last.length >= 1000) { last = await q(page(from)); out.push(...(last || [])); from += 1000; }
   return out;
 }
 const RANGE_KEY = "lo-load-range";
@@ -971,16 +974,17 @@ const loaders = {
   orders: async () => {
     const cut = S.allLoaded ? null : rangeCutoff();
     S.cutoff = cut;
+    const olderP = cut ? q(sb.rpc("order_totals_before", { cutoff: cut })).catch((e) => { console.warn("order_totals_before 없음", e); return null; }) : null;   // 지난 합계도 동시에
     const raw = await selectAll("orders", "created_at", cut ? (qq) => qq.gte("date", cut) : null);
     S.orders = raw.map(fromOrder); syncMark(raw);
     // 불러오지 않은 지난 주문은 서버에서 고객별 합계만 받아와요 (총 누적 합계가 정확하도록)
     const older = {}; let olderCount = 0;
     if (cut) {
-      try { (await q(sb.rpc("order_totals_before", { cutoff: cut }))).forEach((r) => { older[r.customer_name] = Number(r.total) || 0; olderCount += Number(r.cnt) || 0; }); }
+      try { ((await olderP) || []).forEach((r) => { older[r.customer_name] = Number(r.total) || 0; olderCount += Number(r.cnt) || 0; }); }
       catch (e) { console.warn("order_totals_before 없음", e); }
     }
     S.olderTotals = older; S.olderCount = olderCount;
-    loadUsage(); loadYearUnpaid(); loadProdOlder(); loadChOlder(cut);
+    SHOP_READY.then(() => { loadUsage(); loadYearUnpaid(); loadProdOlder(); loadChOlder(cut); });
   },
   customer_totals: async () => { S.custArchive = (await selectAll("customer_totals")).map((r) => ({ customerName: r.customer_name, total: Number(r.total) || 0 })); },
   sales_archive: async () => { S.salesRaw = (await selectAll("sales_archive")).map((r) => ({ monthKey: r.month_key, day: Number(r.day), total: Number(r.total) || 0 })); },
@@ -1203,7 +1207,7 @@ const fileTag = () => (S.config.storeName || CFG.title || "LIVE").replace(/[\\/:
 
 /* ───────── excel ───────── */
 async function saveWorkbook(wb, filename) {
-  if (!window.XLSX) { toast("엑셀 도구를 불러오지 못했어요. 새로고침해 주세요", "err"); return false; }
+  if (!window.XLSX) { if (window.ohXLSX) ohXLSX(); toast("엑셀 도구를 준비하고 있어요. 2~3초 뒤 다시 눌러 주세요", "warn"); return false; }
   try { XLSX.writeFile(wb, filename.replace(/[\\/:*?"<>|]/g, "_")); toast("엑셀 저장 완료 ✅"); return true; }
   catch (e) { console.error(e); toast("엑셀 저장에 실패했어요", "err"); return false; }
 }
@@ -2364,7 +2368,7 @@ async function backupAll() {
   await saveWorkbook(wb, `${fileTag()}_전체백업_${toFull(new Date())}.xlsx`);
 }
 function openBackup() {
-  if (!window.XLSX) { toast("엑셀 도구를 불러오지 못했어요. 새로고침해 주세요", "err"); return; }
+  if (!window.XLSX) { if (window.ohXLSX) ohXLSX(); toast("엑셀 도구를 준비하고 있어요. 2~3초 뒤 다시 눌러 주세요", "warn"); return; }
   const dayCount = S.orders.filter((o) => o.date === S.dateFilter).length;
   modal({ title: "💾 백업", okText: "닫기", cancelText: null,
     bodyHTML: `<div style="display:flex;flex-direction:column;gap:10px">
@@ -2589,7 +2593,7 @@ async function importTotals(file, preRows) {
   finally { busy(null); api.flush(); }
 }
 async function exportCosts() {
-  if (!window.XLSX) { toast("엑셀 도구를 불러오지 못했어요", "err"); return; }
+  if (!window.XLSX) { if (window.ohXLSX) ohXLSX(); toast("엑셀 도구를 준비하고 있어요. 2~3초 뒤 다시 눌러 주세요", "warn"); return; }
   const names = Object.keys(S.costs).sort(cmp);
   const month = [...new Set(S.orders.map((o) => String(o.productNumber || "").trim()).filter(Boolean))].filter((p) => !(p in S.costs)).sort(cmp);
   const rows = [...names.map((p) => ({ "상품/품목": p, 원가: S.costs[p] })), ...month.map((p) => ({ "상품/품목": p, 원가: "" }))];
@@ -2648,7 +2652,7 @@ function openParcelHelp() {
 }
 const HELP = [
   { id: "before", tab: "라방 전", steps: [
-    ["앱 열기", "컴퓨터·태블릿·폰 중 쓸 기기에서 이 앱을 열고 아이디·비밀번호로 로그인해요. 위쪽에 「● 실시간 동기화」가 보이면 모든 기기가 같은 주문을 봐요."],
+    ["앱 열기", "컴퓨터·태블릿·폰 중 쓸 기기에서 이 앱을 열고 아이디·비밀번호로 로그인해요. 위쪽에 「● 실시간 동기화」가 보이면 모든 기기가 같은 주문을 봐요. 로그인하면 가게 확인과 주문·고객 불러오기를 한꺼번에 해서 바로 열려요(주문이 많거나 폰 신호가 약해도 빨라요). 엑셀 도구는 주문 화면이 뜬 뒤에 받아요 — 막 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."],
     ["날짜 확인", "「주문 입력」 옆 날짜가 오늘인지 봐요. 달력에서 굵은 날짜는 주문이 있는 날이에요."],
     ["거파·주의 고객 확인", "주문 입력 바로 위 「거파 고객」「주의 고객」 칸에서 오늘 조심할 고객을 한눈에 봐요. 주의 고객은 이름·메모를 쓰고 「추가」, 이름 옆 ×로 빼요. 제목 앞 ⌄를 누르면 칸을 접어 화면을 넓게 쓸 수 있어요(접어도 이름 입력 경고는 그대로, 기기마다 따로 기억). 태블릿처럼 칸이 좁으면 이름·메모 입력칸이 제목 아래 줄로 내려가요. 거파·주의 고객이 8명을 넘으면 칸 안에 검색칸이 생겨서 이름(주의 고객은 메모도)으로 바로 찾을 수 있어요."],
     ["오늘 메모", "오른쪽 「메모」에 오늘 라방 상품, 할인, 공지할 내용을 적어 두면 모든 기기에서 같이 보여요."],
@@ -2762,7 +2766,7 @@ async function importAuto(file) {
   toast("어떤 파일인지 알아보지 못했어요. 주문 엑셀·누적 합계 엑셀·예전 앱 CSV 중 하나를 골라 주세요", "err", 5000);
 }
 async function openImport() {
-  if (!window.XLSX) { toast("엑셀 도구를 불러오지 못했어요. 새로고침해 주세요", "err"); return; }
+  if (!window.XLSX) { if (window.ohXLSX) ohXLSX(); toast("엑셀 도구를 준비하고 있어요. 2~3초 뒤 다시 눌러 주세요", "warn"); return; }
   const body = `<div style="display:flex;flex-direction:column;gap:12px;font-size:13px;line-height:1.55">
     <div class="card" style="padding:12px;box-shadow:none"><b>📂 파일 고르기</b> <span class="muted" style="font-size:12px">(엑셀·CSV 모두 돼요, 어떤 파일인지 자동으로 알아봐요)</span>
       <div style="margin-top:8px"><input type="file" id="impAny" accept=".xlsx,.xls,.csv"></div></div>
@@ -3314,7 +3318,7 @@ function bind() {
   $("#bSettings").addEventListener("click", openSettings);
   $("#bImport").addEventListener("click", openImport);
   $("#bCostExport").addEventListener("click", exportCosts);
-  $("#bCostImport").addEventListener("click", () => { if (!window.XLSX) { toast("엑셀 도구를 불러오지 못했어요", "err"); return; } pickFile(".xlsx,.xls,.csv", importCosts); });
+  $("#bCostImport").addEventListener("click", () => { if (!window.XLSX) { if (window.ohXLSX) ohXLSX(); toast("엑셀 도구를 준비하고 있어요. 2~3초 뒤 다시 눌러 주세요", "warn"); return; } pickFile(".xlsx,.xls,.csv", importCosts); });
   $("#bHelp").addEventListener("click", openHelp);
   $("#bLogout").addEventListener("click", logout);
   $("#bPw").addEventListener("click", () => openPwChange());
@@ -4119,14 +4123,19 @@ function showLogin(msg = "") {
   setTimeout(() => $("#lgId").focus(), 50);
 }
 function setLive(state) { S.live = state; render(); }
+let SHOP_READY = Promise.resolve();   // 업체 확인이 끝나면 풀려요 (뒷정리용)
 async function startApp(session) {
   if (started) return; started = true;
   $("#login").classList.add("hide"); document.querySelector("header").classList.remove("hide"); $("#loading").classList.remove("hide");
   try {
+    // 업체 확인과 데이터 받기를 동시에 (로그인 빨라짐 · 다른 업체 데이터는 서버 규칙이 막아요)
+    let shopOK; SHOP_READY = new Promise((r) => { shopOK = r; });
+    const dataP = Promise.all(TABLES.map((t) => loaders[t]())); dataP.catch(() => {});
     const m = await q(sb.from("members").select("shop_id, role, login_id").eq("user_id", session.user.id).maybeSingle());
     if (!m) { started = false; await sb.auth.signOut(); showLogin("이 계정은 아직 업체에 연결되지 않았어요. 관리자에게 문의해 주세요."); return; }
-    SHOP = m.shop_id; S.role = m.role; S.isOwner = m.role === "owner"; S.loginId = m.login_id || session.user.email.split("@")[0];
-    await Promise.all(TABLES.map((t) => loaders[t]()));
+    SHOP = m.shop_id; S.role = m.role; S.isOwner = m.role === "owner"; S.loginId = m.login_id || session.user.email.split("@")[0]; shopOK();
+    await dataP;
+    setTimeout(() => { if (window.ohXLSX) ohXLSX(); }, 1500);   // 엑셀 도구는 주문 화면이 뜬 뒤
   } catch (e) { console.error(e); started = false; showLogin("데이터를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 로그인해 주세요."); return; }
   S.mode = "db"; afterFirstOrders(); render();
   PCL.init(); showPwWarn(session);

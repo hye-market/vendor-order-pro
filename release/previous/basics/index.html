@@ -540,7 +540,7 @@ const COLORS = { gold: "#b88a2a", pink: "#c9547e", mint: "#1f9483", blue: "#3563
 const INKS = { gold: "#ffffff", pink: "#ffffff", mint: "#ffffff", blue: "#ffffff", green: "#ffffff", purple: "#ffffff", coral: "#ffffff" };
 const DEFAULT_TEMPLATE = "{고객}님 안녕하세요 😊\n{날짜} 주문하신 내역이에요.\n{내역}\n\n총 {금액} 입금 부탁드려요 🙏\n{계좌}";
 const DEFAULT_YEAR_TEMPLATE = "{고객}님 안녕하세요.\n거파금액이 확인되어 앞으로 거래가 제한됨을 알려드립니다.\n\n{내역}\n\n거파금액 합계: {금액}\n{계좌}";
-const BASICS_VER = "1.1", BASICS_BUILD = "2612090417";   // 🏷 화면 맨 아래 버전 (빌드 번호는 build_basics.py 가 찍어요)
+const BASICS_VER = "1.1", BASICS_BUILD = "2612090817";   // 🏷 화면 맨 아래 버전 (빌드 번호는 build_basics.py 가 찍어요)
 const DEFAULT_CONFIG = { usdOn: false, fxRate: 0, fxAt: 0, fxAuto: true, usdIn: true, usdNotice: false, depOn: true, depAmt: {}, favProds: [], favSets: [], difSent: {}, abroadNames: [], storeName: "", color: "gold", profitRate: 20, vipLine: 500000, cardFee: 0, shipFee: 0, packFee: 0, bank: "", account: "", holder: "", template: DEFAULT_TEMPLATE, templateYear: DEFAULT_YEAR_TEMPLATE };
 
 /* ───────── state ───────── */
@@ -1510,7 +1510,7 @@ const HELP = [
     ["📂 방송별 즐겨찾기 세트", "방송마다 파는 상품이 다르면 세트로 묶어 두세요. 즐겨찾기 줄을 채운 뒤 「📂 방송 세트」 → 이름(예: 월요일 니트 방송)을 적고 「지금 즐겨찾기 ○개 저장」. 다음 방송 땐 「📂 방송 세트」 → 「불러오기」 한 번이면 즐겨찾기 줄이 그 세트로 통째로 바뀌어요. 같은 이름으로 저장하면 지금 줄로 바뀌어요. 20세트까지."],
     ["📨 차액 안내 보냄 · ⏰ 다시 안내", "「₩ 입금 차액 고객」 칸에서 복사 버튼(또는 「○명 한 번에」)으로 안내 문구를 복사하면 「📨 날짜 안내함」으로 표시돼요. 안내하고 이틀이 지나도 차액이 그대로면 「⏰ 다시 안내」로 바뀌고 칸 맨 위로 올라오며, 앱을 열 때 알림이 한 번 떠요. ✓ 해결을 누르면 표시도 같이 지워져요."],
     ["🌐 해외 고객 자동 달러 정산서", "「고객 정산서」에서 고객을 고르고 「🌐 해외 고객」에 체크해 두세요. 그 고객은 「카톡용 복사」가 자동으로 영문 달러 정산서(INVOICE)로, 「엑셀」에 단가($)·합계($) 칸이 붙어요(「달러 함께 보기」를 꺼 둬도 그 고객만). 고객 목록에 🌐 표시. 환율은 ⚙ 설정 「달러·환율」 값을 써요."],
-    ["₩ 입금액 차액", "고객이 상품액과 다른 금액을 보냈을 때, 「당일 고객별 구매·입금」에서 고객 이름 옆 「₩ 입금액」을 눌러 실제 들어온 금액을 적어요. 덜 들어왔으면 「차액 ○원 부족」(빨강), 더 들어왔으면 「차액 ○원 더 받음」(파랑), 같으면 「✓ 금액 일치」가 보여요. 「입금 체크도 같이 하기」를 켜 두면 입금 체크까지 한 번에 돼요. 차액이 남은 고객은 「₩ 입금 차액 고객」 칸에 모여요 — 복사 버튼으로 차액 안내 문구(부족이면 남은 금액 입금 부탁, 더 받았으면 환불·차감 안내), 「○명 한 번에」, ✓로 해결 표시."],
+    ["₩ 입금액 차액", "고객이 상품액과 다른 금액을 보냈을 때, 「당일 고객별 구매·입금」에서 고객 이름 옆 「₩ 입금액」을 눌러 실제 들어온 금액을 적어요. 덜 들어왔으면 「차액 ○원 부족」(빨강), 더 들어왔으면 「차액 ○원 더 받음」(파랑), 같으면 「✓ 금액 일치」가 보여요. 「입금 체크도 같이 하기」를 켜 두면 입금 체크까지 한 번에 돼요. 차액이 남은 고객은 「₩ 입금 차액 고객」 칸에 모여요 — 복사 버튼으로 차액 안내 문구(부족이면 남은 금액 입금 부탁, 더 받았으면 환불·차감 안내), 「○명 한 번에」, ✓로 해결 표시. 차액 고객이 없으면 다른 칸처럼 「데이터 없음」으로 보여요."],
     ["💵 달러(환율)", "⚙ 설정 「달러·환율」에서 「달러 금액 함께 보기」를 켜고 「오늘 환율」(또는 직접 입력)을 누르면, 숫자 카드·입력 합계·고객별 금액에 「≈ $」가 함께 보여요. 입력칸 아래 「$ 달러 단가」에 쓰면 원 단가로 바꿔 넣어요. 「고객 정산서」의 「카톡용 복사」·엑셀에도 달러가 함께 들어가고, 「🌐 달러 정산서」는 해외 고객용 영어 정산서(Invoice)를 복사해요. 저장은 언제나 원(₩)이에요."],
     ["입금 들어오면", "주문 목록에서 그 고객 「입금」 칸을 체크해요. 「고객 검색」에 이름을 쓰면 빨리 찾아요."],
     ["포장 준비", "「상품/품목별 수량」에서 오늘 나간 상품 개수를 보고, 「당일 고객별 구매·입금」에서 포장 끝난 고객을 체크해요. 고객마다 입금완료/남은 금액이 함께 보여요."],
@@ -1717,7 +1717,9 @@ function difMarkSent(rows) {
 }
 const difStat = (r) => { const t = difSentOf(r); return !t ? `<span class="difst">안내 전</span>` : difDue(r) ? `<span class="difst re">⏰ 다시 안내 <small>(${mdTxt(t)} 보냄)</small></span>` : `<span class="difst ok">📨 ${mdTxt(t)} 안내함</span>`; };
 function difPanelHTML() {
-  const R = depDiffRows(); if (!R.length) return "";
+  if (S.config.depOn === false) return "";   // ⚙ 설정에서 입금액 기능을 끄면 칸도 숨겨요
+  const R = depDiffRows();
+  if (!R.length) return `<section class="card pad fl-dif"><div class="row between"><h2 class="ttl">₩ 입금 차액 고객 <span class="muted" style="font-size:12px;font-weight:400">0명</span></h2></div><p class="muted" style="text-align:center;padding:14px 0;margin:0">데이터 없음</p></section>`;
   R.sort((a, b) => difDue(b) - difDue(a)); const due = R.filter(difDue).length;
   if (due && !S._difDueTold) { S._difDueTold = true; setTimeout(() => toast(`⏰ 차액 안내 후 이틀이 지난 고객 ${due}명 — 「₩ 입금 차액 고객」 칸에서 다시 안내해 주세요`, "warn", 7000), 1200); }
   const lack = R.filter((r) => r.diff < 0).reduce((s, r) => s - r.diff, 0), over = R.filter((r) => r.diff > 0).reduce((s, r) => s + r.diff, 0);
