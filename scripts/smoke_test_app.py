@@ -285,6 +285,21 @@ with sync_playwright() as p:
     pg2.select_option('#modal [data-f="edition"]', "basics"); pg2.fill('#modal [data-f="company"]', "다라옷장2"); pg2.click("#msv"); pg2.wait_for_timeout(1200)
     st = [b for n, b in ADMIN_CALLS if n == "hub_set_shop" and b.get("p_id") == "dara"]
     check("주문관리에서 판·업체명 바꿈 → 관리(앱 업체)에 자동 반영", st and st[-1].get("p_edition") == "basics" and st[-1].get("p_name") == "다라옷장2")
+    def crm_set(): return ((DB.get(("qiftxoamhjptmxrhnqnd", "crm_settings")) or [{}])[-1].get("data") or {})
+    pg2.goto(APP + "admin.html#cal"); pg2.wait_for_selector("#calAdd")
+    pg2.fill("#caD", "2026-12-20"); pg2.fill("#caT", "세무사 미팅"); pg2.click("#calAdd button"); pg2.wait_for_timeout(700)
+    check("캘린더: 내 일정 추가 → 서버(설정)", any(x.get("title") == "세무사 미팅" and x.get("date") == "2026-12-20" for x in crm_set().get("events", [])) and "세무사 미팅" in pg2.inner_text("#main"))
+    pg2.fill("#caT", "다라옷장 교육"); pg2.select_option("#caC", label="다라옷장2"); pg2.click("#calAdd button"); pg2.wait_for_timeout(700)
+    dr = [r for r in crm_rows() if r.get("shopCode") == "dara"]
+    check("캘린더: 고객 일정 추가 → 고객 일정에 저장", dr and any(x.get("title") == "다라옷장 교육" for x in dr[-1].get("schedules", [])))
+    pg2.click('tr:has-text("세무사 미팅") [data-evdel]'); dlg(yes=False)
+    check("캘린더: 삭제는 한 번 더 확인 (취소하면 그대로)", any(x.get("title") == "세무사 미팅" for x in crm_set().get("events", [])))
+    pg2.click('tr:has-text("세무사 미팅") [data-evdel]'); dlg(); pg2.wait_for_timeout(400)
+    check("캘린더: 내 일정 삭제", not any(x.get("title") == "세무사 미팅" for x in crm_set().get("events", [])) and "세무사 미팅" not in pg2.inner_text("#main"))
+    pg2.click('tr:has-text("다라옷장 교육") [data-evdone]'); pg2.wait_for_timeout(700)
+    dr = [r for r in crm_rows() if r.get("shopCode") == "dara"]
+    check("캘린더: 고객 일정 완료 표시", any(x.get("title") == "다라옷장 교육" and x.get("done") for x in dr[-1].get("schedules", [])) and "다라옷장 교육" not in pg2.inner_text("#main"))
+    shot(pg2, "admin_calendar")
     pg2.goto(APP + "admin.html#trial"); pg2.wait_for_selector('[data-demo="demo"]')
     dc = pg2.inner_text("#main")
     check("체험상점: 데모용 사용 중·끝난 기기", "데모용 PRO" in dc and "데모용 basics" in dc and "사용 중 4대" in dc and "끝남 5대" in dc)
