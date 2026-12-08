@@ -6,8 +6,9 @@
 <meta name="referrer" content="no-referrer">
 <script>/* 다른 사이트 안에 몰래 넣어 띄우는 것(클릭재킹) 막기 */if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location = window.self.location.href; } catch (e) {} }</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script data-nozoom>(function(n,m){if(m&&/iPhone|iPad|iPod|Macintosh/.test(n.userAgent)&&(n.maxTouchPoints>1||!/Macintosh/.test(n.userAgent)))m.setAttribute("content",m.getAttribute("content").replace(/,\s*maximum-scale=[\d.]+/g,"")+",maximum-scale=1")})(navigator,document.querySelector('meta[name="viewport"]'))</script>
 <meta name="google" content="notranslate">
-<meta name="app-build" content="2612090419">
+<meta name="app-build" content="2612090437">
 <meta name="app-version" content="PRO 1.2">
 <title>__SHOP_NAME__ 오더 PRO</title>
 <script>try{if(/^#(parcel|택배)$/.test(decodeURIComponent(location.hash))){document.documentElement.classList.add("pc-only");document.title="__SHOP_NAME__ 택배센터 PRO";}if(/^#(printer|라벨)$/.test(decodeURIComponent(location.hash))){document.documentElement.classList.add("lp-only");document.title="오더혜 라벨 출력";}}catch(e){}</script>
@@ -16,7 +17,7 @@
 <meta name="apple-mobile-web-app-title" content="오더 PRO">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" integrity="sha384-uR1wgObmx89ZQ4VVXHdzjbDJZ1PvBK01K+E3GebmaBKdZ87qRJvBWPoPbzWeEd5T" crossorigin="anonymous">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script>
 /* ══════════════════ 설정 (여기만 바꾸면 돼요) ══════════════════
@@ -845,7 +846,7 @@ table thead th{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacin
   </div>
 
 </main>
-<footer class="pvfoot"><span class="madeby">by 오더혜</span><span class="appver" id="appVer">오더 PRO 1.2 · 빌드 2612090419</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
+<footer class="pvfoot"><span class="madeby">by 오더혜</span><span class="appver" id="appVer">오더 PRO 1.2 · 빌드 2612090437</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
 </div>
 
 <div id="toasts"></div>
@@ -2737,13 +2738,26 @@ const HELP = [
     ["비용 점검", "⚙ 설정의 순이익 비율, 카드 수수료, 택배비, 포장비가 실제와 맞는지 한 번씩 확인해요."],
   ] },
   { id: "label", tab: "🖨 라벨기", steps: [
-    ["프린터 PC 준비 (처음 한 번)", "라벨 프린터를 PC에 USB로 꽂고 프린터 회사 드라이버를 설치해요. 윈도우 설정에서 그 프린터를 「기본 프린터」로 정하고, 드라이버 용지 크기를 라벨 크기(예: 40×30mm)로 맞춰요."],
-    ["출력 PC 켜기", "그 PC에서 위쪽 <b>🖨 라벨</b> → <b>「이 PC를 출력 PC로」</b>. 라벨 출력 화면이 뜨면 크기를 고르고 <b>테스트 출력</b>으로 한 장 찍어 봐요. 이 창은 방송 내내 켜 두세요."],
-    ["인쇄창 없이 바로 찍기", "🖨 라벨 → 사용법에 있는 글자를 복사해 바탕화면 바로가기 「대상」에 넣어요. 그 바로가기로 연 창은 인쇄창 없이 바로 찍혀요 (처음 한 번 그 창에서 로그인)."],
-    ["방송 중 닉네임 누르기", "폰·태블릿·다른 PC 어디서든 주문 목록 고객 이름 옆 <b>🖨</b> 또는 위쪽 🖨 라벨의 <b>닉네임 버튼</b>을 누르면 그 고객 상품·금액이 한 장에 찍혀요. 「주문을 넣으면 바로 출력」을 켜면 주문 한 줄마다 한 장씩 자동으로 나와요."],
-    ["💬 라방 댓글 → 누르면 주문", "위쪽 <b>💬 댓글</b> → 틱톡 아이디(계정 바뀌면 새 아이디만) 또는 유튜브 채널을 넣고 「연결」. 댓글이 자동으로 쌓이고, 상품을 정해 둔 뒤 <b>닉네임</b>을 누르면 주문이 들어가고 라벨이 바로 찍혀요. 댓글의 「L 2개」「2번」 같은 사이즈·수량·상품 번호도 알아서 읽어요. 폰에서 바로 열기: 주소 끝에 <b>#댓글</b>"],
-    ["라벨에 찍히는 것", "<b>닉네임 · 상품 · 사이즈 · 수량(1개도 표시) · 금액</b>, 아래 줄에 날짜·입금✓·<b>첫 주문 / N번째(몇 번째 방송) / VIP</b>. 고객 표시는 출력 화면 「고객 표시」 체크로 끄고 켜요."],
-    ["연결 확인", "위쪽 🖨 라벨 버튼에 <b>초록 점</b>이 있으면 출력 PC와 연결된 거예요. 꺼져 있을 때 누르면 알려 주고, 「이 기기로 인쇄」로 그 자리에서 찍을 수도 있어요."],
+    ["한눈에 보기", "폰(또는 태블릿·다른 PC)에서 <b>닉네임을 누르면</b> → 라벨 프린터가 꽂힌 <b>출력 PC</b>가 받아서 스티커를 바로 찍어요. 라방 중엔 폰만 만지면 되고, 출력 PC는 켜 두기만 하면 돼요."],
+    ["준비물", "<b>감열 라벨 프린터</b>(윈도우 드라이버가 있는 USB 제품, 예: Xprinter XP-DT108B · 빅솔론 SLP-TX400) + <b>감열 라벨지</b>(40×30mm 추천, 50×30·60×40도 돼요) + 윈도우 PC 1대. 폰 앱으로만 찍는 미니 블루투스 라벨기는 안 돼요."],
+    ["① 프린터 설치 (처음 한 번)", "프린터를 PC에 USB로 꽂고 프린터 회사 <b>드라이버</b>를 설치해요. 윈도우 「설정 → 프린터」에서 그 프린터를 <b>기본 프린터</b>로 정하고, 프린터 「인쇄 기본 설정」에서 <b>용지 크기를 라벨 크기(예: 40×30mm)</b>로 만들어 골라요. 라벨지를 끼운 뒤 프린터의 <b>용지 맞춤(캘리브레이션)</b> 버튼을 한 번 눌러요."],
+    ["② 출력 PC 정하기 (처음 한 번)", "그 PC에서 오더혜 PRO 로그인 → 위쪽 <b>🖨 라벨</b> → <b>「이 PC를 출력 PC로」</b>. 라벨 출력 화면이 뜨면 <b>라벨 크기</b>(40×30 등)를 고르고 <b>테스트 출력</b>으로 한 장 찍어 봐요. 글자가 작으면 「글자 크기」를 키워요."],
+    ["③ 인쇄창 없이 바로 찍기 (처음 한 번)", "라벨 출력 화면의 「사용법」에서 <b>바로가기 글자를 복사</b> → 바탕화면 빈 곳 오른쪽 클릭 → 새로 만들기 → 바로 가기 → 붙여넣기 → 이름 「오더혜 라벨」. 앞으로 <b>이 바로가기로 열면</b> 인쇄창 없이 바로 찍혀요(처음 한 번 그 창에서 로그인)."],
+    ["④ 방송 날", "출력 PC에서 바탕화면 <b>「오더혜 라벨」</b>을 켜 두기만 하면 끝. 폰 위쪽 🖨 라벨 버튼에 <b>초록 점</b>, 💬 댓글 화면 위 <b>라벨 PC●</b>가 초록이면 연결된 거예요."],
+    ["닉네임 누르는 곳 3가지", "① <b>💬 댓글</b> 화면의 닉네임 (주문+라벨 한 번에) ② 주문 목록 고객 이름 옆 <b>🖨</b> (그 고객 오늘 상품이 한 장에) ③ 위쪽 🖨 라벨의 <b>닉네임 버튼</b>. 「주문을 넣으면 바로 출력」을 켜면 손으로 주문을 넣을 때마다 한 장씩 자동으로 나와요."],
+    ["라벨에 찍히는 것", "<b>닉네임 · 상품 · 사이즈 · 수량 · 금액</b>, 아래 줄에 날짜 · 입금✓ · <b>첫 주문 / N번째(몇 번째 방송) / VIP</b>. 출력 화면에서 금액·고객 표시를 끄고 켤 수 있어요. 최근 출력 목록에서 「다시」로 다시 찍어요."],
+    ["안 나올 때", "• 「출력 PC가 꺼져 있어요」 → 출력 PC의 「오더혜 라벨」 창이 켜져 있는지, 인터넷이 되는지 확인. 급하면 알림의 「이 기기로 인쇄」.<br>• 인쇄창이 뜸 → 바로가기로 열지 않은 창이에요. 창을 닫고 바로가기로 다시 열기.<br>• 글자가 잘리거나 두 장에 나뉨 → 드라이버 용지 크기와 출력 화면 라벨 크기를 똑같이, 용지 맞춤 버튼 한 번.<br>• 하얗게 나옴 → 감열지 앞뒤가 바뀌었어요(손톱으로 긁어 검게 되는 면이 위)."],
+  ] },
+  { id: "comments", tab: "💬 라방 댓글", steps: [
+    ["한눈에 보기", "틱톡·유튜브 라방 댓글이 오더혜에 <b>자동으로 쌓이고</b>, <b>닉네임을 누르면</b> 주문이 들어가고 라벨이 바로 찍혀요. 폰 하나로 다 돼요."],
+    ["① 열기", "위쪽 <b>💬 댓글</b>. 폰 홈 화면에 따로 두려면 앱 주소 끝에 <b>#댓글</b>을 붙여 「홈 화면에 추가」."],
+    ["② 연결", "<b>틱톡</b> 또는 <b>유튜브</b>를 고르고 → 틱톡은 <b>오늘 방송하는 아이디</b>(계정이 바뀌면 새 아이디만 넣으면 돼요, 최근 5개는 버튼으로 남아요), 유튜브는 <b>채널(@아이디)이나 방송 주소</b>(한 번 넣으면 기억) → <b>「연결」</b>. 라이브가 켜져 있어야 연결돼요. 처음 연결은 서버가 깨어나느라 <b>30초쯤</b> 걸려요. 위 <b>댓글●</b>이 초록이면 받는 중."],
+    ["③ 상품 정하기", "위 칸에 지금 파는 <b>상품 · 사이즈(색) · 수량 · 가격</b>을 넣거나 <b>⭐ 즐겨찾기 버튼</b>을 눌러요. 상품이 바뀌면 버튼만 바꿔 누르면 돼요."],
+    ["④ 닉네임 누르기", "댓글이 위에서부터 쌓여요. <b>닉네임</b>을 누르면 그 고객으로 주문(입금 전)이 들어가고 라벨이 찍혀요. 누른 줄엔 ✓, 두 번 누르면 ✓2. 거파 고객은 빨간 테두리로 한 번 더 물어보고, 주의 고객은 알려 줘요."],
+    ["댓글을 알아서 읽어요", "댓글에 <b>「L 2개」「블랙 m 두 개」「66 x2」「프리요」</b>처럼 쓰면 사이즈·수량을 읽어 닉네임 옆 <b>파란 칸</b>에 보여 주고 그대로 넣어요. 위 칸이 「아이보리」면 「아이보리 L」로 합쳐져요. <b>「2번」</b>이라고 쓰면 ⭐ 즐겨찾기 2번 상품(가격 포함)으로 들어가요. 잘못 읽으면 「댓글 속 사이즈·수량 읽기」를 꺼요."],
+    ["누르면 무엇을 할지", "<b>주문+라벨</b>(출력 PC가 있으면 기본) · <b>주문만</b> · <b>라벨만</b>(주문 없이 스티커만). 틱톡에서 화면 이름 대신 <b>@아이디</b>로 넣고 싶으면 「틱톡 @아이디로」 체크."],
+    ["바쁠 때 도움", "<b>주문 댓글만</b>: 사이즈·수량·「주문」「살게요」「2번」 같은 말이 든 댓글만 보여요. <b>주문 댓글 알림음</b>: 그런 댓글이 오면 「띵」. <b>비우기</b>: 목록 정리."],
+    ["끝내기 · 안 될 때", "라방이 끝나면 자동으로 끊겨요(「끊기」로 직접도 가능). 「연결 실패」 → 라이브가 켜졌는지, 아이디 철자(@ 빼도 돼요) 확인 후 다시 「연결」. 틱톡은 공식 통로가 없어 가끔 끊길 수 있어요 → 「연결」 다시 누르기, 급하면 주문 화면에서 손으로 입력."],
   ] },
   { id: "device", tab: "기기별 팁", steps: [
     ["컴퓨터", "키보드 엔터로 빠르게 입력할 수 있어 라방 중 메인 입력용으로 좋아요. 1280px 이상 넓은 화면에서는 입력칸이 한 줄로 펼쳐져요."],
@@ -2759,8 +2773,8 @@ const HELP = [
     ["여러 기기 같이 쓰기", "폰·컴퓨터·태블릿에서 같이 써도 돼요. 다른 기기에서 넣은 주문은 실시간으로 바로 보이고, 잠깐 다른 앱을 보다 돌아오면 그사이 「바뀐 주문만」 받아서 맞춰요. 그래서 주문이 많아도 빠르고 데이터도 적게 써요. 1분 안에 돌아오면(카톡 보내고 오기 등) 다시 받지 않아요."],
   ] },
 ];
-function openHelp() {
-  let cur = "during";
+function openHelp(tab) {
+  let cur = typeof tab === "string" && HELP.some((h) => h.id === tab) ? tab : "during";
   const draw = (r) => {
     const sec = HELP.find((h) => h.id === cur);
     r.querySelector("#helpTabs").innerHTML = HELP.map((h) => `<button type="button" class="btn sm ${h.id === cur ? "primary" : ""}" data-help="${h.id}"><span class="always" style="display:inline">${h.tab}</span></button>`).join("");
@@ -4195,13 +4209,13 @@ const LBP = (() => {
   const SHORTCUT = () => `"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" --kiosk-printing --user-data-dir="C:\\ohye-printer" --app=${location.origin}${location.pathname}${location.search}#printer`;
   function help() {
     modal({ title: "🖨 라벨기 연결 사용법", okText: "확인", cancelText: "", bodyHTML: `<div class="lp-help">
-      <p><b>1. 프린터 PC 준비 (처음 한 번)</b><br>라벨 프린터를 PC에 USB로 꽂고, 프린터 회사 드라이버를 설치한 뒤 <b>윈도우 「기본 프린터」</b>로 정해요. 드라이버 설정에서 용지 크기를 라벨 크기(예: 40×30mm)로 맞춰요.</p>
+      <p><b>1. 프린터 PC 준비 (처음 한 번)</b><br>라벨 프린터를 PC에 USB로 꽂고, 프린터 회사 드라이버를 설치한 뒤 <b>윈도우 「기본 프린터」</b>로 정해요. 「인쇄 기본 설정」에서 용지 크기를 라벨 크기(예: 40×30mm)로 맞추고, 라벨지를 끼운 뒤 프린터의 <b>용지 맞춤</b> 버튼을 한 번 눌러요.</p>
       <p><b>2. 출력 PC 켜기</b><br>그 PC에서 오더혜에 로그인 → 상단 <b>🖨 라벨</b> → <b>「이 PC를 출력 PC로」</b>. 라벨 출력 화면이 뜨면 크기를 맞추고 <b>테스트 출력</b>을 눌러 봐요.</p>
-      <p><b>3. 인쇄창 없이 바로 찍기 (꼭 해 두세요)</b><br>바탕화면 바로가기를 만들어 대상에 아래 글자를 넣어요. 이 바로가기로 연 창은 인쇄창 없이 바로 찍혀요. 처음 한 번은 그 창에서 다시 로그인해요.</p>
+      <p><b>3. 인쇄창 없이 바로 찍기 (꼭 해 두세요)</b><br>아래 「복사」 → 바탕화면 빈 곳 오른쪽 클릭 → 새로 만들기 → <b>바로 가기</b> → 붙여넣기 → 이름 「오더혜 라벨」. 방송 날엔 <b>이 바로가기로만</b> 열면 인쇄창 없이 바로 찍혀요. 처음 한 번은 그 창에서 다시 로그인해요.</p>
       <div class="lp-code" id="lpCode">${esc(SHORTCUT())}</div><button type="button" class="btn sm" id="lpCopy">복사</button>
-      <p><b>4. 방송 중</b><br>폰·태블릿·PC 어디서든 주문 목록 고객 줄의 <b>🖨</b>, 또는 상단 🖨 라벨에서 <b>닉네임</b>을 누르면 출력 PC에서 바로 찍혀요. 「주문 넣으면 바로 출력」을 켜면 주문을 넣을 때마다 한 장씩 나와요.</p>
+      <p><b>4. 방송 중</b><br>폰·태블릿·PC 어디서든 주문 목록 고객 줄의 <b>🖨</b>, 또는 상단 🖨 라벨에서 <b>닉네임</b>을 누르면 출력 PC에서 바로 찍혀요. <b>💬 댓글</b> 화면에서 닉네임을 누르면 주문과 라벨이 한 번에 돼요. 「주문 넣으면 바로 출력」을 켜면 주문을 넣을 때마다 한 장씩 나와요.</p>>
       <p class="muted">출력 화면 창은 닫지 말고 켜 두세요. 상단 🖨 라벨 버튼에 <b style="color:var(--success)">초록 점</b>이 있으면 연결된 거예요.</p></div>`,
-      onMount: (root) => { root.querySelector("#lpCopy").onclick = () => copyText(SHORTCUT(), "바로가기 대상을 복사했어요"); } });
+      onMount: (root) => { root.querySelector("#lpCopy").onclick = () => copyText(SHORTCUT(), "바로가기 대상을 복사했어요"); const h = document.createElement("button"); h.type = "button"; h.className = "btn sm"; h.textContent = "전체 사용법 · 안 나올 때"; h.style.marginTop = "6px"; h.onclick = () => { const ok = root.querySelector("#mOk"); if (ok) ok.click(); setTimeout(() => openHelp("label"), 30); }; root.querySelector(".lp-help").appendChild(h); } });
   }
 
   // ── 라벨 출력 화면 (출력 PC) ──
@@ -4409,7 +4423,7 @@ const CMT = (() => {
     else if (d.cma === "stop") stop();
     else if (d.cma === "close") closeView();
     else if (d.cma === "clear") { list = []; done = new Map(); saveLog(); paintList(); }
-    else if (d.cma === "help") help();
+    else if (d.cma === "help") openHelp("comments");
   }
   function onInput(e) {
     const t = e.target; if (t.id === "cmP") setCfg({ p: t.value }); else if (t.id === "cmS") setCfg({ s: t.value }); else if (t.id === "cmQ") setCfg({ q: t.value }); else if (t.id === "cmPr") setCfg({ pr: t.value });

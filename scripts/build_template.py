@@ -15,6 +15,8 @@ import os, sys, re
 
 src, dst = sys.argv[1], sys.argv[2]
 h = open(src, encoding="utf-8").read()
+# 혜마켓 원본이 엑셀 도구에 defer 를 붙여도 같은 틀로 (defer 는 brand_ohye → no_zoom 이 다시 붙여요)
+h = h.replace('xlsx.full.min.js" defer></script>', 'xlsx.full.min.js"></script>', 1)
 
 
 def rep(old, new, count=1):
