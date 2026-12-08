@@ -7,7 +7,7 @@
 <script>/* 다른 사이트 안에 몰래 넣어 띄우는 것(클릭재킹) 막기 */if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location = window.self.location.href; } catch (e) {} }</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google" content="notranslate">
-<meta name="app-build" content="2612090352">
+<meta name="app-build" content="2612090419">
 <meta name="app-version" content="PRO 1.2">
 <title>__SHOP_NAME__ 오더 PRO</title>
 <script>try{if(/^#(parcel|택배)$/.test(decodeURIComponent(location.hash))){document.documentElement.classList.add("pc-only");document.title="__SHOP_NAME__ 택배센터 PRO";}if(/^#(printer|라벨)$/.test(decodeURIComponent(location.hash))){document.documentElement.classList.add("lp-only");document.title="오더혜 라벨 출력";}}catch(e){}</script>
@@ -385,13 +385,15 @@ html.lp-only header,html.lp-only #app{display:none!important}
 .cm-conn{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.cm-id{flex:1 1 160px;min-width:0;height:38px}.cm-src .pmb{height:38px}
 .cm-st{font-size:12.5px;color:var(--muted)}.cm-st.connected{color:var(--success);font-weight:700}.cm-st.error{color:var(--danger)}
 .cm-msg{font-size:12.5px;color:var(--warn)}.cm-recent{font-size:12px;color:var(--muted);display:flex;gap:5px;flex-wrap:wrap;align-items:center}.cm-rc{border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:999px;padding:3px 9px;font-size:12px;cursor:pointer}
-.cm-prod{display:grid;grid-template-columns:2fr 1.2fr 1fr;gap:6px}.cm-prod .inp{height:38px;min-width:0}
+.cm-prod{display:grid;grid-template-columns:2fr 1.15fr .62fr 1fr;gap:6px}.cm-prod .inp{height:38px;min-width:0}
 .cm-favs{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px}.cm-fv{flex:none;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:10px;padding:5px 10px;font-size:13px;font-weight:650;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}.cm-fv small{font-weight:500;color:var(--muted);font-size:11px}.cm-fv.on{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary) inset}
 .cm-mode{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}.cm-mode .chk{font-size:12.5px}
 .cm-list{flex:1;overflow:auto;padding:6px 10px 30px;-webkit-overflow-scrolling:touch}
 .cm-row{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"n t" "n m";column-gap:10px;align-items:center;padding:7px 2px;border-bottom:1px solid var(--border)}
 .cm-nick{grid-area:n;min-height:46px;min-width:96px;max-width:44vw;border:1.5px solid var(--primary);background:color-mix(in srgb,var(--primary) 9%,var(--card));color:var(--text);border-radius:12px;padding:6px 12px;font-size:16px;font-weight:750;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px;justify-content:center}.cm-nick:active{transform:scale(.97)}
 .cm-nick b{color:var(--success);font-size:14px}.cm-nick.avoid{border-color:var(--danger);color:var(--danger)}.cm-nick.caution{border-color:var(--warn)}
+.cm-det{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:6px;background:color-mix(in srgb,var(--primary) 14%,var(--card));color:var(--primary);font-size:12.5px;font-weight:800;vertical-align:1px}
+.cm-row.oy .cm-text{font-weight:650}.cm-lights{display:inline-flex;gap:5px}.cm-lt{font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:2px 8px 2px 6px}.cm-lt::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--danger);margin-right:4px;vertical-align:1px}.cm-lt.on{color:var(--success)}.cm-lt.on::before{background:var(--success)}.cm-lt.wk::before{background:var(--warn)}
 .cm-row.done .cm-nick{border-color:var(--success);background:color-mix(in srgb,var(--success) 10%,var(--card))}
 .cm-text{grid-area:t;font-size:14.5px;line-height:1.35;word-break:break-all}.cm-row small{grid-area:m;color:var(--muted);font-size:11px}
 @media(min-width:900px){.cm-list{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-content:start}}
@@ -843,7 +845,7 @@ table thead th{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacin
   </div>
 
 </main>
-<footer class="pvfoot"><span class="madeby">by 오더혜</span><span class="appver" id="appVer">오더 PRO 1.2 · 빌드 2612090352</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
+<footer class="pvfoot"><span class="madeby">by 오더혜</span><span class="appver" id="appVer">오더 PRO 1.2 · 빌드 2612090419</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
 </div>
 
 <div id="toasts"></div>
@@ -2739,7 +2741,8 @@ const HELP = [
     ["출력 PC 켜기", "그 PC에서 위쪽 <b>🖨 라벨</b> → <b>「이 PC를 출력 PC로」</b>. 라벨 출력 화면이 뜨면 크기를 고르고 <b>테스트 출력</b>으로 한 장 찍어 봐요. 이 창은 방송 내내 켜 두세요."],
     ["인쇄창 없이 바로 찍기", "🖨 라벨 → 사용법에 있는 글자를 복사해 바탕화면 바로가기 「대상」에 넣어요. 그 바로가기로 연 창은 인쇄창 없이 바로 찍혀요 (처음 한 번 그 창에서 로그인)."],
     ["방송 중 닉네임 누르기", "폰·태블릿·다른 PC 어디서든 주문 목록 고객 이름 옆 <b>🖨</b> 또는 위쪽 🖨 라벨의 <b>닉네임 버튼</b>을 누르면 그 고객 상품·금액이 한 장에 찍혀요. 「주문을 넣으면 바로 출력」을 켜면 주문 한 줄마다 한 장씩 자동으로 나와요."],
-    ["💬 라방 댓글 → 누르면 주문", "위쪽 <b>💬 댓글</b> → 틱톡 아이디(계정 바뀌면 새 아이디만) 또는 유튜브 채널을 넣고 「연결」. 댓글이 자동으로 쌓이고, 상품을 정해 둔 뒤 <b>닉네임</b>을 누르면 주문이 들어가고 라벨이 바로 찍혀요. 폰에서 바로 열기: 주소 끝에 <b>#댓글</b>"],
+    ["💬 라방 댓글 → 누르면 주문", "위쪽 <b>💬 댓글</b> → 틱톡 아이디(계정 바뀌면 새 아이디만) 또는 유튜브 채널을 넣고 「연결」. 댓글이 자동으로 쌓이고, 상품을 정해 둔 뒤 <b>닉네임</b>을 누르면 주문이 들어가고 라벨이 바로 찍혀요. 댓글의 「L 2개」「2번」 같은 사이즈·수량·상품 번호도 알아서 읽어요. 폰에서 바로 열기: 주소 끝에 <b>#댓글</b>"],
+    ["라벨에 찍히는 것", "<b>닉네임 · 상품 · 사이즈 · 수량(1개도 표시) · 금액</b>, 아래 줄에 날짜·입금✓·<b>첫 주문 / N번째(몇 번째 방송) / VIP</b>. 고객 표시는 출력 화면 「고객 표시」 체크로 끄고 켜요."],
     ["연결 확인", "위쪽 🖨 라벨 버튼에 <b>초록 점</b>이 있으면 출력 PC와 연결된 거예요. 꺼져 있을 때 누르면 알려 주고, 「이 기기로 인쇄」로 그 자리에서 찍을 수도 있어요."],
   ] },
   { id: "device", tab: "기기별 팁", steps: [
@@ -4085,7 +4088,7 @@ return { init, open: () => openCenter(), hint, ready: () => !!P.loaded, keepOf: 
    서버에 표를 새로 만들지 않아요: Supabase 실시간 방송으로 보내고, 출력 화면이 「찍었어요」 답을 돌려줘요.
    방 이름은 업체 설정(shop_config)에 저장된 비밀 열쇠(printKey) → 다른 업체·외부에서 엿볼 수 없어요. */
 const LBP = (() => {
-  const LS = "ho-lbp", DEF = { w: 40, h: 30, fs: 100, price: true, items: true, auto: false };
+  const LS = "ho-lbp", DEF = { w: 40, h: 30, fs: 100, price: true, items: true, tag: true, auto: false };
   const cfg = () => { try { return { ...DEF, ...(JSON.parse(localStorage.getItem(LS)) || {}) }; } catch (e) { return { ...DEF }; } };
   const setCfg = (p) => { try { localStorage.setItem(LS, JSON.stringify({ ...cfg(), ...p })); } catch (e) {} };
   const isStationHash = () => { try { return /^#(printer|라벨)$/.test(decodeURIComponent(location.hash)); } catch (e) { return false; } };
@@ -4112,12 +4115,19 @@ const LBP = (() => {
 
   // ── 라벨 내용 만들기 ──
   const itemOf = (o) => ({ p: o.productNumber || "", s: o.size || "", q: Number(o.quantity) || 1, a: amt(o) });
+  // 고객 표시: 처음 산 고객 = 「첫 주문」, 아니면 몇 번째 방송에서 샀는지 + VIP
+  function tagOf(name, date) {
+    if (!name) return ""; const ds = new Set([date]); let tot = 0;
+    S.orders.forEach((o) => { if (o.customerName !== name) return; tot += amt(o); if (!isExtra(o) && o.date && o.date <= date) ds.add(o.date); });
+    const v = isVipPick(name) || (S.config.vipAuto !== false && tot >= Number(S.config.vipLine || 500000));
+    return [v ? "VIP" : "", ds.size <= 1 ? "첫 주문" : `${ds.size}번째`].filter(Boolean).join(" · ");
+  }
   function custJob(name, date) {
     const all = S.orders.filter((o) => o.date === date && o.customerName === name);
     const os = all.filter((o) => !isExtra(o));
-    return { id: rid(), kind: "cust", name, date, items: os.map(itemOf), total: all.reduce((s, o) => s + amt(o), 0), paid: os.length > 0 && os.every((o) => o.isPaid || o.isCard), at: Date.now() };
+    return { id: rid(), kind: "cust", name, date, items: os.map(itemOf), total: all.reduce((s, o) => s + amt(o), 0), paid: os.length > 0 && os.every((o) => o.isPaid || o.isCard), tag: tagOf(name, date), at: Date.now() };
   }
-  const orderJob = (o) => ({ id: rid(), kind: "one", name: o.customerName, date: o.date, items: [itemOf(o)], total: amt(o), paid: !!(o.isPaid || o.isCard), at: Date.now() });
+  const orderJob = (o) => ({ id: rid(), kind: "one", name: o.customerName, date: o.date, items: [itemOf(o)], total: amt(o), paid: !!(o.isPaid || o.isCard), tag: tagOf(o.customerName, o.date), at: Date.now() });
 
   // ── 보내기 ──
   function send(job) {
@@ -4138,13 +4148,13 @@ const LBP = (() => {
     const nm = String(j.name || ""), len = [...nm].reduce((s, x) => s + (/[\u0000-\u00ff]/.test(x) ? 0.62 : 1.04), 0) || 1;
     const nfs = Math.max(3, Math.min(H * 0.34, (W - 4) / len) * k), ifs = Math.max(2.2, Math.min(3.4, H * 0.1) * k);
     const room = Math.max(1, Math.floor((H - nfs * 1.15 - ifs * 1.6 - 4) / (ifs * 1.25)));
-    const its = c.items === false ? [] : j.items || [], show = its.length > room ? its.slice(0, room - 1) : its, more = its.length - show.length;
-    const line = (i) => `<div class="i"><em>${esc(i.p || "상품")}${i.s ? ` · ${esc(i.s)}` : ""}</em>${i.q > 1 ? `<i>×${i.q}</i>` : ""}${c.price !== false && i.a ? `<span>${won(i.a)}</span>` : ""}</div>`;
+    const its = j.items || [], show = its.length > room ? its.slice(0, room - 1) : its, more = its.length - show.length;
+    const line = (i) => `<div class="i"><em>${esc(i.p || "상품")}</em>${i.s ? `<b>${esc(i.s)}</b>` : ""}<i>${Number(i.q) || 1}개</i>${c.price !== false && i.a && its.length > 1 && W >= 50 ? `<span>${won(i.a)}</span>` : ""}</div>`;
     const d = String(j.date || "").slice(3).replace("-", "/");
     return `<!doctype html><html><head><meta charset="utf-8"><style>@page{size:${W}mm ${H}mm;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}body{width:${W}mm;height:${H}mm;overflow:hidden;font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#000;-webkit-print-color-adjust:exact}
 .l{width:${W}mm;height:${H}mm;padding:1.6mm 2mm;display:flex;flex-direction:column;overflow:hidden}.n{font-size:${nfs.toFixed(2)}mm;font-weight:900;line-height:1.08;white-space:nowrap;overflow:hidden;letter-spacing:-.03em}
-.i{font-size:${ifs.toFixed(2)}mm;line-height:1.25;display:flex;gap:1mm;white-space:nowrap;overflow:hidden}.i em{font-style:normal;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.i i{font-style:normal;flex:none;font-weight:700}.i span{flex:none;margin-left:auto;font-weight:700}.f{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-size:${ifs.toFixed(2)}mm;border-top:.25mm solid #000;padding-top:.6mm;white-space:nowrap}.f b{font-size:${(ifs * 1.15).toFixed(2)}mm}</style></head>
-<body><div class="l"><div class="n">${esc(nm)}</div>${show.map(line).join("")}${more > 0 ? `<div class="i">외 ${more}개</div>` : ""}<div class="f"><span>${esc(d)}${j.paid ? " · 입금✓" : ""}</span>${c.price !== false && j.total ? `<b>${won(j.total)}</b>` : `<span>${its.length > 1 ? its.length + "개" : ""}</span>`}</div></div><script>(function(){var n=document.querySelector(".n"),f=parseFloat(getComputedStyle(n).fontSize),k=0;while(n.scrollWidth>n.clientWidth+1&&f>6&&k++<80){f-=.5;n.style.fontSize=f+"px"}})()<\/script></body></html>`;
+.i{font-size:${ifs.toFixed(2)}mm;line-height:1.25;display:flex;gap:1mm;white-space:nowrap;overflow:hidden}.i em{font-style:normal;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.i b{flex:none;max-width:60%;overflow:hidden;text-overflow:ellipsis;font-weight:800}.i i{font-style:normal;flex:none;font-weight:800}.i span{flex:none;margin-left:auto;font-weight:700}.f{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-size:${ifs.toFixed(2)}mm;border-top:.25mm solid #000;padding-top:.6mm;white-space:nowrap}.f b{font-size:${(ifs * 1.15).toFixed(2)}mm}</style></head>
+<body><div class="l"><div class="n">${esc(nm)}</div>${show.map(line).join("")}${more > 0 ? `<div class="i">외 ${more}개</div>` : ""}<div class="f"><span>${esc(d)}${j.paid ? " · 입금✓" : ""}${c.tag !== false && j.tag ? ` · <b style="font-size:inherit">${esc(j.tag)}</b>` : ""}</span>${c.price !== false && j.total ? `<b>${won(j.total)}</b>` : `<span>${its.length > 1 ? its.length + "개" : ""}</span>`}</div></div><script>(function(){var n=document.querySelector(".n"),f=parseFloat(getComputedStyle(n).fontSize),k=0;while(n.scrollWidth>n.clientWidth+1&&f>6&&k++<80){f-=.5;n.style.fontSize=f+"px"}})()<\/script></body></html>`;
   }
   function printJob(j, dialog) {
     return new Promise((res) => {
@@ -4159,7 +4169,7 @@ const LBP = (() => {
   function paint() {
     document.body.classList.toggle("lp-on", !!key());
     const b = $("#bLbl"); if (b) { const on = station || (live && stations > 0); b.classList.toggle("lp-live", on); b.title = !key() ? "라벨기 연결 — 처음이면 눌러서 출력 PC를 정해요" : on ? `라벨 출력 PC 연결됨${stations > 1 ? ` (${stations}대)` : ""}` : "라벨 출력 PC가 꺼져 있어요"; }
-    paintStation();
+    paintStation(); if (window.CMT && CMT.lights) CMT.lights();
   }
   async function makeStation() {
     if (!key()) { if (!S.canWrite) { toast("사장님 계정에서 한 번 켜 주세요", "warn"); return; } await patchConfig({ printKey: rid() + rid() }); }
@@ -4211,7 +4221,7 @@ const LBP = (() => {
       <div class="lp-body"><section class="lp-card"><h4>라벨 크기</h4>
         <div class="lp-sz">${[[40, 30], [50, 30], [60, 40], [70, 50], [100, 50]].map(([w, h]) => `<button type="button" class="btn sm ${+c.w === w && +c.h === h ? "primary" : ""}" data-lpsz="${w}x${h}">${w}×${h}</button>`).join("")}</div>
         <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><label>가로 <input class="inp sm" type="number" min="20" max="120" data-lpc="w" value="${c.w}" style="width:70px">mm</label><label>세로 <input class="inp sm" type="number" min="15" max="150" data-lpc="h" value="${c.h}" style="width:70px">mm</label><label>글자 <input class="inp sm" type="number" min="60" max="160" step="10" data-lpc="fs" value="${c.fs}" style="width:70px">%</label></div>
-        <div class="row" style="gap:14px;flex-wrap:wrap;margin-top:8px"><label class="chk"><input type="checkbox" data-lpb="items" ${c.items !== false ? "checked" : ""}>상품 줄 넣기</label><label class="chk"><input type="checkbox" data-lpb="price" ${c.price !== false ? "checked" : ""}>금액 넣기</label></div>
+        <div class="row" style="gap:14px;flex-wrap:wrap;margin-top:8px"><label class="chk" title="처음 산 고객은 「첫 주문」, 아니면 「3번째」처럼 몇 번째 방송인지 + VIP"><input type="checkbox" data-lpb="tag" ${c.tag !== false ? "checked" : ""}>고객 표시 (첫 주문·N번째·VIP)</label><label class="chk"><input type="checkbox" data-lpb="price" ${c.price !== false ? "checked" : ""}>금액 넣기</label></div>
         <div class="lp-prev"><iframe id="lpPrev" title="라벨 미리보기" style="width:${c.w}mm;height:${c.h}mm"></iframe></div>
         <button class="btn primary always" data-lps="test"><i class="ic ic-print"></i><span class="lbl">테스트 출력</span></button>
       </section>
@@ -4239,7 +4249,7 @@ const LBP = (() => {
     if (isStationHash()) makeStation(); else connect();
     window.addEventListener("hashchange", () => { if (isStationHash() && !station) makeStation(); });
   }
-  return { init, paint: () => { if (ch || key()) connect(); paint(); }, send, custJob, orderJob, auto: () => cfg().auto, order: (o) => send(orderJob(o)), cust: (n, d) => send(custJob(n, d)), labelHTML };
+  return { init, paint: () => { if (ch || key()) connect(); paint(); }, state: () => ({ key: !!key(), on: station || (live && stations > 0), n: stations }), tagOf, send, custJob, orderJob, auto: () => cfg().auto, order: (o) => send(orderJob(o)), cust: (n, d) => send(custJob(n, d)), labelHTML };
 })();
 window.LBP = LBP;
 
@@ -4249,7 +4259,7 @@ window.LBP = LBP;
 const CMT = (() => {
   const URL0 = "https://orderhye-comments.onrender.com";
   const srv = () => (S.config.cmtUrl || URL0).replace(/\/+$/, "");
-  const LS = "ho-cmt", DEF = { src: "tiktok", mode: "", nameBy: "n", p: "", s: "", pr: "" };
+  const LS = "ho-cmt", DEF = { src: "tiktok", mode: "", nameBy: "n", p: "", s: "", q: "1", pr: "", rd: true, only: false, beep: false };
   const cfg = () => { try { return { ...DEF, ...(JSON.parse(localStorage.getItem(LS)) || {}) }; } catch (e) { return { ...DEF }; } };
   const setCfg = (p) => { try { localStorage.setItem(LS, JSON.stringify({ ...cfg(), ...p })); } catch (e) {} };
   const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -4263,7 +4273,7 @@ const CMT = (() => {
     const k = key(); if (!k || !SHOP) return; if (ch && chKey === k) return;
     if (ch) { try { sb.removeChannel(ch); } catch (e) {} }
     chKey = k; ch = sb.channel("cmt-" + k, { config: { broadcast: { self: false } } });
-    ch.on("broadcast", { event: "c" }, ({ payload: c }) => { if (!c || !c.n) return; list.unshift(c); if (list.length > 400) list.length = 400; saveLog(); paintList(); });
+    ch.on("broadcast", { event: "c" }, ({ payload: c }) => { if (!c || !c.n) return; list.unshift(c); if (list.length > 400) list.length = 400; saveLog(); paintList(); if (open && cfg().beep && orderLike(c)) beep(); });
     ch.on("broadcast", { event: "s" }, ({ payload }) => { if (!payload) return; st = { ...st, ...payload }; paintHead(); schedulePing(); if (payload.state === "ended") toast("라방이 끝나서 댓글 연결을 마쳤어요"); if (payload.state === "error" && payload.msg) toast(payload.msg, "warn", 6000); });
     ch.subscribe();
   }
@@ -4294,23 +4304,48 @@ const CMT = (() => {
   }
   async function stop() { try { await call("/stop"); } catch (e) {} st = { ...st, state: "off", msg: "" }; paintHead(); schedulePing(); }
 
+  // ── 댓글 속 사이즈·수량 읽기 ──  예) "L 2개" "블랙 m 두개" "66 x2" "프리요" "250"
+  const NUMK = { 한: 1, 하나: 1, 두: 2, 둘: 2, 세: 3, 셋: 3, 네: 4, 넷: 4, 다섯: 5 };
+  const SZ = /(?:^|[^A-Za-z0-9])(XXXL|XXL|XL|XS|XXS|[2-4]XL|S|M|L|F|FREE|프리(?!미)|44|55|66|77|88|99|2[2-9][05]|300)(?![A-Za-z0-9])/i;
+  function readCmt(t) {
+    t = String(t || ""); let q = 0, m;
+    if ((m = t.match(/(\d{1,2})\s*(?:개|장|벌|세트|셋트|팩|켤레|박스|봉|ea|EA|pcs)/))) q = +m[1];
+    else if ((m = t.match(/(?:^|\s)[x×X*]\s*(\d{1,2})(?!\d)|(\d{1,2})\s*[x×X*](?![A-Za-z0-9])/))) q = +(m[1] || m[2]);
+    else if ((m = t.match(/(한|하나|두|둘|세|셋|네|넷|다섯)\s*(?:개|장|벌|세트|팩|켤레|박스|봉)/))) q = NUMK[m[1]];
+    const t2 = (m ? t.replace(m[0], " ") : t).replace(/[1-9]\s*번/g, " "); const z = t2.match(SZ);
+    let sz = z ? z[1].toUpperCase() : ""; if (sz === "프리" || sz === "F") sz = "FREE";
+    // 「2번」 = ⭐ 즐겨찾기 2번 상품
+    const fv = t.match(/(?:^|[^\d])([1-9])\s*번(?!\s*째)/), favs = (S.config.favProds || []).filter((x) => x && x.p), f = fv ? favs[+fv[1] - 1] : null;
+    return { q: q > 0 && q < 100 ? q : 0, s: sz, f: f ? { n: +fv[1], p: f.p, s: f.s || "", pr: Number(f.pr) || 0 } : null };
+  }
+  const ORDERY = /(주문|구매|살게|살께|사요|살래|할게|할께|주세요|줘요|예약|찜|픽|담아|콜|ㅈㅁ|^\s*\d{1,3}\s*번)/;
+  const orderLike = (c) => { const r = readCmt(c.t); return !!(r.q || r.s || r.f || ORDERY.test(c.t || "")); };
+  // 사장님이 정한 사이즈·색 + 댓글 사이즈 합치기 (정한 칸이 사이즈면 댓글 사이즈로 바꾸기)
+  function mergeSize(fixed, cs) {
+    fixed = String(fixed || "").trim(); if (!cs) return fixed; if (!fixed) return cs;
+    return SZ.test(fixed) ? fixed.replace(SZ, (a, b) => a.slice(0, a.length - b.length) + cs).trim() : `${fixed} ${cs}`;
+  }
+  function beep() { try { const A = beep.a || (beep.a = new (window.AudioContext || window.webkitAudioContext)()); const o = A.createOscillator(), g = A.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(0.12, A.currentTime); g.gain.exponentialRampToValueAtTime(0.001, A.currentTime + 0.18); o.connect(g); g.connect(A.destination); o.start(); o.stop(A.currentTime + 0.2); } catch (e) {} }
+
   // ── 닉네임 누르기 ──
   const nameOf = (c) => (cfg().nameBy === "u" && c.u && c.src === "tiktok" ? c.u : c.n);
   async function tap(i) {
     const c = list.find((x) => x.i + "|" + x.ts === i); if (!c) return; const name = nameOf(c); const k = cfg();
     const mode = k.mode || (S.config.printKey ? "both" : "order");
-    const p = ($("#cmP") || {}).value || "", s = ($("#cmS") || {}).value || "", pr = Number(String(($("#cmPr") || {}).value || "").replace(/[^\d.-]/g, "")) || 0;
+    const q0 = Math.max(1, Math.min(99, parseInt(($("#cmQ") || {}).value, 10) || 1)), r = k.rd !== false ? readCmt(c.t) : { q: 0, s: "", f: null };
+    const p = r.f ? r.f.p : ($("#cmP") || {}).value || "", s0 = r.f ? r.f.s : ($("#cmS") || {}).value || "", pr = r.f ? r.f.pr : Number(String(($("#cmPr") || {}).value || "").replace(/[^\d.-]/g, "")) || 0;
+    const s = mergeSize(s0, r.s), q = r.q || q0;
     if (mode !== "label") {
       if (!S.canWrite) { toast("보기 전용 계정이에요", "warn"); return; }
       if (!p.trim()) { toast("위에 상품을 먼저 정해 주세요 (⭐ 즐겨찾기 버튼도 돼요)", "warn"); const e = $("#cmP"); e && e.focus(); return; }
       if (isAvoid(name) && !(await modal({ title: `🚫 ${name}님은 거파 고객이에요`, message: "그래도 주문을 넣을까요?", okText: "넣기", danger: true }))) return;
       if (isCaution(name)) toast(`⚠ ${name}님은 주의 고객이에요`, "warn", 3000);
-      const o = { date: fullToShort(S.formDate), customerName: name, productNumber: p.trim(), size: s.trim(), quantity: 1, unitPrice: pr, isPaid: false, isCard: false, createdAt: Date.now(), channel: "" };
+      const o = { date: fullToShort(S.formDate), customerName: name, productNumber: p.trim(), size: s.trim(), quantity: q, unitPrice: pr, isPaid: false, isCard: false, createdAt: Date.now(), channel: "" };
       if (isKeep(o.customerName)) o.ship = 3;
       done.set(i, (done.get(i) || 0) + 1); saveLog(); paintList();
-      try { await api.addOrder(o); syncExtras([[o.date, o.customerName]]); toast(`✓ ${name} · ${o.productNumber}${o.size ? " " + o.size : ""} ${pr ? won(pr) : ""}`, "ok", 1800); if (mode === "both" && window.LBP) LBP.order(o); }
+      try { await api.addOrder(o); syncExtras([[o.date, o.customerName]]); toast(`✓ ${name} · ${o.productNumber}${o.size ? " " + o.size : ""} ${q}개 ${pr ? won(pr * q) : ""}`, "ok", 1800); if (mode === "both" && window.LBP) LBP.order(o); }
       catch (e) { done.set(i, Math.max(0, (done.get(i) || 1) - 1)); saveLog(); paintList(); toast(`주문 저장 못 했어요: ${errMsg(e)}`, "err", 5000); }
-    } else if (window.LBP) { LBP.send({ id: rid(), kind: "cmt", name, date: fullToShort(S.formDate), items: [{ p: c.t || "", s: "", q: 1, a: 0 }], total: 0, paid: false, at: Date.now() }); done.set(i, (done.get(i) || 0) + 1); saveLog(); paintList(); }
+    } else if (window.LBP) { const dt = fullToShort(S.formDate); LBP.send({ id: rid(), kind: "cmt", name, date: dt, items: [{ p: p.trim() || c.t || "", s: s.trim(), q, a: pr * q }], total: pr * q, paid: false, tag: LBP.tagOf ? LBP.tagOf(name, dt) : "", at: Date.now() }); done.set(i, (done.get(i) || 0) + 1); saveLog(); paintList(); }
   }
 
   // ── 화면 ──
@@ -4324,20 +4359,27 @@ const CMT = (() => {
       <span class="cm-st ${st.state}">${esc(SL[st.state] || st.state)}${st.state === "connected" && st.id ? ` · ${esc(st.id)}` : ""}</span></div>
       ${c.src === "tiktok" && tt.length > 1 ? `<div class="cm-recent">최근 아이디 ${tt.map((x) => `<button type="button" class="cm-rc" data-cmid="${esc(x)}">${esc(x)}</button>`).join("")}</div>` : ""}
       ${st.msg ? `<div class="cm-msg">${esc(st.msg)}</div>` : ""}`;
-    const h = $("#cmHead"); if (h && h.__h !== html) { const f = document.activeElement && document.activeElement.id === "cmId"; const v = f ? $("#cmId").value : null; h.innerHTML = html; h.__h = html; if (f) { const e = $("#cmId"); e.value = v; e.focus(); } }
+    lights(); const h = $("#cmHead"); if (h && h.__h !== html) { const f = document.activeElement && document.activeElement.id === "cmId"; const v = f ? $("#cmId").value : null; h.innerHTML = html; h.__h = html; if (f) { const e = $("#cmId"); e.value = v; e.focus(); } }
+  }
+  function lights() {
+    const el = $("#cmLights"); if (!el || !open) return; const on = st.state === "connected", wk = ["connecting", "reconnecting"].includes(st.state), L = window.LBP && LBP.state ? LBP.state() : { key: false, on: false };
+    const html = `<span class="cm-lt ${on ? "on" : wk ? "wk" : ""}" title="댓글 서버 연결">댓글</span>${L.key ? `<span class="cm-lt ${L.on ? "on" : ""}" title="${L.on ? "라벨 출력 PC 연결됨" : "라벨 출력 PC가 꺼져 있어요"}">라벨 PC</span>` : ""}`;
+    if (el.__h !== html) { el.innerHTML = html; el.__h = html; }
   }
   function paintProd() {
     const c = cfg(); const mode = c.mode || (S.config.printKey ? "both" : "order"); const favs = (S.config.favProds || []).filter((x) => x && x.p);
-    const html = `<div class="cm-prod"><input class="inp" id="cmP" placeholder="상품" value="${esc(c.p)}"><input class="inp" id="cmS" placeholder="사이즈·색" value="${esc(c.s)}"><input class="inp" id="cmPr" inputmode="numeric" placeholder="가격" value="${esc(c.pr)}"></div>
-      ${favs.length ? `<div class="cm-favs">${favs.map((x, i) => `<button type="button" class="cm-fv${x.p === c.p && (x.s || "") === c.s && String(x.pr) === String(c.pr) ? " on" : ""}" data-cmf="${i}">${esc(x.p)}${x.s ? ` ${esc(x.s)}` : ""}<small>${won(x.pr)}</small></button>`).join("")}</div>` : ""}
+    const html = `<div class="cm-prod"><input class="inp" id="cmP" placeholder="상품" value="${esc(c.p)}"><input class="inp" id="cmS" placeholder="사이즈·색" value="${esc(c.s)}"><input class="inp" id="cmQ" inputmode="numeric" placeholder="수량" title="기본 수량 (댓글에 「2개」처럼 있으면 그 수량)" value="${esc(c.q)}"><input class="inp" id="cmPr" inputmode="numeric" placeholder="가격" value="${esc(c.pr)}"></div>
+      ${favs.length ? `<div class="cm-favs">${favs.map((x, i) => `<button type="button" class="cm-fv${x.p === c.p && (x.s || "") === c.s && String(x.pr) === String(c.pr) ? " on" : ""}" data-cmf="${i}" title="댓글에 「${i + 1}번」이라고 쓰면 이 상품으로 들어가요">${i + 1}. ${esc(x.p)}${x.s ? ` ${esc(x.s)}` : ""}<small>${won(x.pr)}</small></button>`).join("")}</div>` : ""}
       <div class="cm-mode">닉네임 누르면 <span class="oseg">${[["both", "주문+라벨"], ["order", "주문만"], ["label", "라벨만"]].map(([m, t]) => `<button type="button" class="pmb${mode === m ? " on" : ""}" data-cmm="${m}">${t}</button>`).join("")}</span>
-      <label class="chk" title="틱톡: 화면 닉네임 대신 @아이디로 주문 넣기"><input type="checkbox" id="cmNameU" ${c.nameBy === "u" ? "checked" : ""}>틱톡 @아이디로</label></div>`;
-    const el = $("#cmProd"); if (el && el.__h !== html) { const f = document.activeElement && /^cm(P|S|Pr)$/.test(document.activeElement.id) ? document.activeElement.id : ""; el.innerHTML = html; el.__h = html; if (f) $("#" + f).focus(); }
+      <label class="chk" title="틱톡: 화면 닉네임 대신 @아이디로 주문 넣기"><input type="checkbox" id="cmNameU" ${c.nameBy === "u" ? "checked" : ""}>틱톡 @아이디로</label></div>
+      <div class="cm-mode"><label class="chk" title="댓글에 「L 2개」처럼 있으면 그 사이즈·수량으로 주문·라벨"><input type="checkbox" id="cmRd" ${c.rd !== false ? "checked" : ""}>댓글 속 사이즈·수량 읽기</label><label class="chk" title="사이즈·수량·「주문」「살게요」 같은 말이 든 댓글만 보기"><input type="checkbox" id="cmOnly" ${c.only ? "checked" : ""}>주문 댓글만</label><label class="chk" title="주문 같은 댓글이 오면 「띵」 소리"><input type="checkbox" id="cmBeep" ${c.beep ? "checked" : ""}>주문 댓글 알림음</label></div>`;
+    const el = $("#cmProd"); if (el && el.__h !== html) { const f = document.activeElement && /^cm(P|S|Q|Pr)$/.test(document.activeElement.id) ? document.activeElement.id : ""; el.innerHTML = html; el.__h = html; if (f) $("#" + f).focus(); }
   }
   function paintList() {
     const el = $("#cmList"); if (!el || !open) return;
-    const rows = list.slice(0, 200).map((c) => { const k = c.i + "|" + c.ts, d = done.get(k) || 0, nm = nameOf(c); return `<div class="cm-row${d ? " done" : ""}"><button type="button" class="cm-nick${isAvoid(nm) ? " avoid" : isCaution(nm) ? " caution" : ""}" data-cmt="${esc(k)}">${esc(nm)}${d ? `<b>✓${d > 1 ? d : ""}</b>` : ""}</button><span class="cm-text">${esc(c.t)}</span><small>${c.src === "youtube" ? "유튜브" : "틱톡"} · ${new Date(c.ts).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}</small></div>`; });
-    const html = rows.length ? rows.join("") : `<div class="empty">${st.state === "connected" ? "댓글을 기다리는 중이에요…" : "위에서 틱톡 아이디나 유튜브 채널을 넣고 「연결」을 눌러 주세요"}</div>`;
+    const cf = cfg(), src = cf.only ? list.filter(orderLike) : list;
+    const rows = src.slice(0, 200).map((c) => { const k = c.i + "|" + c.ts, d = done.get(k) || 0, nm = nameOf(c), r = cf.rd !== false ? readCmt(c.t) : { q: 0, s: "", f: null }; const det = [r.f ? `${r.f.n}번 ${r.f.p}` : "", r.s, r.q ? r.q + "개" : ""].filter(Boolean).join(" · "); return `<div class="cm-row${d ? " done" : ""}${orderLike(c) ? " oy" : ""}"><button type="button" class="cm-nick${isAvoid(nm) ? " avoid" : isCaution(nm) ? " caution" : ""}" data-cmt="${esc(k)}">${esc(nm)}${d ? `<b>✓${d > 1 ? d : ""}</b>` : ""}</button><span class="cm-text">${det ? `<b class="cm-det" title="누르면 이 사이즈·수량으로 들어가요">${esc(det)}</b>` : ""}${esc(c.t)}</span><small>${c.src === "youtube" ? "유튜브" : "틱톡"} · ${new Date(c.ts).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}</small></div>`; });
+    const html = rows.length ? rows.join("") : `<div class="empty">${cf.only && list.length ? "주문 같은 댓글이 아직 없어요 (「주문 댓글만」을 끄면 전체가 보여요)" : st.state === "connected" ? "댓글을 기다리는 중이에요…" : "위에서 틱톡 아이디나 유튜브 채널을 넣고 「연결」을 눌러 주세요"}</div>`;
     if (el.__h !== html) { el.innerHTML = html; el.__h = html; }
     const cnt = $("#cmCnt"); if (cnt) cnt.textContent = list.length ? `댓글 ${list.length}` : "";
   }
@@ -4345,7 +4387,7 @@ const CMT = (() => {
     open = true; let r = $("#cmRoot");
     if (!r) {
       r = document.createElement("div"); r.id = "cmRoot"; document.body.appendChild(r);
-      r.innerHTML = `<div class="cm-bar"><b>💬 라방 댓글</b><span class="muted" id="cmCnt"></span><span style="flex:1"></span><button type="button" class="btn sm" data-cma="clear" title="받은 댓글 목록 비우기">비우기</button><button type="button" class="btn sm" data-cma="help">사용법</button><button type="button" class="btn sm" data-cma="close"><i class="ic ic-back"></i>주문 화면</button></div>
+      r.innerHTML = `<div class="cm-bar"><b>💬 라방 댓글</b><span class="cm-lights" id="cmLights"></span><span class="muted" id="cmCnt"></span><span style="flex:1"></span><button type="button" class="btn sm" data-cma="clear" title="받은 댓글 목록 비우기">비우기</button><button type="button" class="btn sm" data-cma="help">사용법</button><button type="button" class="btn sm" data-cma="close"><i class="ic ic-back"></i>주문 화면</button></div>
         <div class="cm-top"><div id="cmHead"></div><div id="cmProd"></div></div><div class="cm-list" id="cmList"></div>`;
       r.addEventListener("click", onClick); r.addEventListener("input", onInput); r.addEventListener("change", onInput);
     }
@@ -4370,14 +4412,17 @@ const CMT = (() => {
     else if (d.cma === "help") help();
   }
   function onInput(e) {
-    const t = e.target; if (t.id === "cmP") setCfg({ p: t.value }); else if (t.id === "cmS") setCfg({ s: t.value }); else if (t.id === "cmPr") setCfg({ pr: t.value });
+    const t = e.target; if (t.id === "cmP") setCfg({ p: t.value }); else if (t.id === "cmS") setCfg({ s: t.value }); else if (t.id === "cmQ") setCfg({ q: t.value }); else if (t.id === "cmPr") setCfg({ pr: t.value });
+    else if (t.id === "cmRd") { setCfg({ rd: t.checked }); paintList(); } else if (t.id === "cmOnly") { setCfg({ only: t.checked }); paintList(); } else if (t.id === "cmBeep") { setCfg({ beep: t.checked }); if (t.checked) beep(); }
     else if (t.id === "cmNameU") { setCfg({ nameBy: t.checked ? "u" : "n" }); paintList(); }
   }
   function help() {
     modal({ title: "💬 라방 댓글 사용법", okText: "확인", cancelText: "", bodyHTML: `<div class="lp-help">
       <p><b>1. 연결</b><br>위쪽 <b>💬 댓글</b> → 틱톡/유튜브 고르기 → <b>틱톡 아이디</b>(계정이 바뀌면 새 아이디만 넣기) 또는 <b>유튜브 채널(@아이디)·방송 주소</b> → 「연결」. 라이브가 켜져 있어야 연결돼요. 한 번 넣은 아이디는 기억해요.</p>
-      <p><b>2. 상품 정하기</b><br>위 칸에 지금 파는 상품·사이즈·가격을 넣거나 ⭐ 즐겨찾기 버튼을 눌러요.</p>
-      <p><b>3. 닉네임 누르기</b><br>댓글이 위에서부터 쌓여요. <b>닉네임</b>을 누르면 그 고객으로 주문이 들어가고(입금 전), 라벨 출력 PC가 켜져 있으면 스티커가 바로 나와요. 누른 줄은 ✓ 표시. 「라벨만」으로 바꾸면 주문 없이 닉네임+댓글만 찍어요.</p>
+      <p><b>2. 상품 정하기</b><br>위 칸에 지금 파는 <b>상품·사이즈(색)·수량·가격</b>을 넣거나 ⭐ 즐겨찾기 버튼을 눌러요.</p>
+      <p><b>댓글 속 사이즈·수량 자동</b><br>댓글에 「L 2개」「블랙 m 두 개」「66 x2」「프리요」처럼 쓰면 그 <b>사이즈·수량</b>을 알아서 읽어 닉네임 옆 파란 칸에 보여 줘요. 누르면 그대로 주문·라벨에 들어가요. 「<b>2번</b>」이라고 쓰면 ⭐ 즐겨찾기 2번 상품(가격 포함)으로 들어가요. 정한 칸이 「아이보리」면 「아이보리 L」처럼 합쳐져요. 끄려면 「댓글 속 사이즈·수량 읽기」 체크 해제.</p>
+      <p><b>바쁠 때</b><br>「<b>주문 댓글만</b>」을 켜면 사이즈·수량·「주문」「살게요」 같은 말이 든 댓글만 보여요. 「주문 댓글 알림음」을 켜면 그런 댓글이 올 때 「띵」 소리가 나요. 위쪽 <b>댓글●·라벨 PC●</b> 불이 초록이면 둘 다 연결된 거예요.</p>
+      <p><b>3. 닉네임 누르기</b><br>댓글이 위에서부터 쌓여요. <b>닉네임</b>을 누르면 그 고객으로 주문이 들어가고(입금 전), 라벨 출력 PC가 켜져 있으면 스티커가 바로 나와요. 누른 줄은 ✓ 표시. 라벨에는 <b>닉네임 · 상품 · 사이즈 · 수량 · 금액</b>과 <b>첫 주문 / N번째 / VIP</b>가 찍혀요. 「라벨만」으로 바꾸면 주문 없이 라벨만 찍어요(상품 칸이 비면 댓글 글자).</p>
       <p><b>4. 끝</b><br>라방이 끝나면 자동으로 끊겨요. 폰을 오래 꺼 두면(10분) 서버가 알아서 쉬어요.</p>
       <p class="muted">틱톡은 공식 통로가 없어서 가끔 끊길 수 있어요. 그럴 땐 「연결」을 다시 누르거나 주문 화면에서 손으로 넣어요. 바로 열기 주소: 앱 주소 끝에 <b>#댓글</b></p></div>` });
   }
@@ -4386,7 +4431,7 @@ const CMT = (() => {
     connectRT(); if (isHash()) openView();
     window.addEventListener("hashchange", () => { if (isHash() && !open) openView(); });
   }
-  return { init, open: openView, paint: () => { if (key()) connectRT(); }, _inject: (c) => { c = { i: ++lastI, ts: Date.now(), src: "tiktok", ...c }; list.unshift(c); paintList(); }, _st: (x) => { st = { ...st, ...x }; paintHead(); } };
+  return { init, open: openView, lights, readCmt, paint: () => { if (key()) connectRT(); }, _inject: (c) => { c = { i: ++lastI, ts: Date.now(), src: "tiktok", ...c }; list.unshift(c); paintList(); }, _st: (x) => { st = { ...st, ...x }; paintHead(); } };
 })();
 window.CMT = CMT;
 
