@@ -92,7 +92,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#fafbfc}
 .cal .d.out{background:#fafbfc;color:#bbb}.cal .d.today{background:#fff5f8}.cal .d.sel{outline:2px solid var(--pink);outline-offset:-2px}
 .cal .dn{font-weight:700}
 .ev{display:block;border-radius:4px;padding:1px 5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:600}
-.k-sch{background:var(--blue2);color:var(--blue)}.k-del{background:var(--amber2);color:#8a5300}.k-bill{background:var(--pink2);color:#b8285a}.k-trial{background:var(--mint2);color:#0b7255}.k-con{background:#efe9ff;color:#6a4bc4}.k-feat{background:#f0f1f4;color:#555}
+.k-sch{background:var(--blue2);color:var(--blue)}.k-del{background:var(--amber2);color:#8a5300}.k-bill{background:var(--pink2);color:#b8285a}.k-trial{background:var(--mint2);color:#0b7255}.k-con{background:#efe9ff;color:#6a4bc4}.k-feat{background:#f0f1f4;color:#555}.k-my{background:#e6f4ff;color:#0a5aa8;border-left:3px solid #0a5aa8}
 @media(max-width:700px){.cal div.d{min-height:58px}.ev{font-size:0;height:6px;padding:0;margin-top:2px}}
 .board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(180px,1fr);gap:10px;overflow-x:auto;padding-bottom:6px}
 .col{background:#f0f1f4;border-radius:var(--r);padding:10px;min-height:120px}
@@ -162,14 +162,14 @@ const SB_KEY='sb_publishable_eKlArOsIwfV7x49EjAV19A_KlU4blFi';
 const ID_DOMAIN='@hyemarket.app';
 const CACHE='crm-cache-v2', OLD_KEY='hye_app_orders_v1';
 const REPO_API='https://api.github.com/repos/hye-market/vendor-order-pro/contents/app/s';
-const VERSION='오더혜 관리 3.0';
+const VERSION='오더혜 관리 3.1';
 
 const DEF_SETTINGS={
   products:[{name:'송금링크',price:0,monthly:0},{name:'오더 basics',price:0,monthly:4900},{name:'오더 PRO',price:5000,monthly:9900},{name:'세무',price:0,monthly:0},{name:'가계부',price:0,monthly:0}],
   statuses:['상담','체험','제작중','납품완료','운영중','보류','해지'],
   types:['상담','무료체험','유료','무료'],
   sources:['카톡채널','인스타그램','스레드','네이버밴드','지인소개','홈페이지','기타'],
-  trialSlots:5, trialDays:14, noticeDays:3, soonDays:3,
+  trialSlots:5, trialDays:14, noticeDays:3, soonDays:3, events:[],
   platforms:['밴드','인스타그램','유튜브','틱톡','카카오톡','그립','기타'], orderSizes:['20건 미만','20~50건','50~100건','100건 이상'],
   trialUrl:'https://orderhye.github.io/app/',
   trialAccounts:[...Array.from({length:10},(_,i)=>({id:'pro'+String(i+1).padStart(2,'0'),ed:'pro',pw:'',dirty:false})),...Array.from({length:10},(_,i)=>({id:'basic'+String(i+1).padStart(2,'0'),ed:'basics',pw:'',dirty:false}))],
@@ -223,11 +223,12 @@ let route='dash';
 
 function cacheSave(){try{localStorage.setItem(CACHE,JSON.stringify({customers:[...C.values()],settings:SET,pending:[...pending],mode,at:Date.now()}))}catch(e){}}
 function cacheLoad(){try{const d=JSON.parse(localStorage.getItem(CACHE)||'null');if(!d)return false;C=new Map((d.customers||[]).map(c=>[c.id,norm(c)]));SET=normSet(d.settings);pending=new Set(d.pending||[]);return true}catch(e){return false}}
-function normSet(s){const o=Object.assign(structuredClone(DEF_SETTINGS),s||{});if(!Array.isArray(o.trialAccounts)||!o.trialAccounts.length)o.trialAccounts=structuredClone(DEF_SETTINGS.trialAccounts);o.templates=Object.assign({},DEF_SETTINGS.templates,(s||{}).templates||{});return o}
+function normSet(s){const o=Object.assign(structuredClone(DEF_SETTINGS),s||{});if(!Array.isArray(o.trialAccounts)||!o.trialAccounts.length)o.trialAccounts=structuredClone(DEF_SETTINGS.trialAccounts);o.templates=Object.assign({},DEF_SETTINGS.templates,(s||{}).templates||{});if(!Array.isArray(o.events))o.events=[];return o}
 function norm(c){
   c=Object.assign({id:uid(),company:'',name:'',phone:'',regDate:today(),type:'상담',source:'',status:'상담',products:[],edition:'',shopCode:'',ver:'',deliverDate:'',memo:'',
     links:{},billing:{},trial:{},platforms:[],dailyOrders:'',trialAccount:'',charges:[],payments:[],deposits:[],schedules:[],versions:[],features:[],consults:[],notices:[]},c||{});
   for(const k of ['products','platforms','charges','payments','deposits','schedules','versions','features','consults','notices'])if(!Array.isArray(c[k]))c[k]=[];
+  c.schedules.forEach(x=>{if(x&&!x.id)x.id=sid()});
   c.links=Object.assign({github:'',supabase:'',url:''},c.links||{});
   c.billing=Object.assign({cycle:'none',amount:0,nextBill:'',auto:true,useDeposit:true,product:'',anchor:0},c.billing||{});
   c.trial=Object.assign({start:'',end:''},c.trial||{});
@@ -257,15 +258,17 @@ const edProd=c=>c.edition==='pro'?'오더 PRO':c.edition==='basics'?'오더 basi
 function events(){ // 캘린더·알림용 모든 일정
   const ev=[];
   for(const c of C.values()){
-    c.schedules.filter(s=>!s.done&&s.date).forEach(s=>ev.push({date:s.date,label:s.title||'일정',k:'sch',c}));
+    c.schedules.filter(s=>!s.done&&s.date).forEach(s=>ev.push({date:s.date,label:s.title||'일정',k:'sch',c,sid:s.id}));
     if(c.deliverDate&&['상담','체험','제작중'].includes(c.status))ev.push({date:c.deliverDate,label:'납기',k:'del',c});
     c.features.filter(f=>f.due&&!['완료','취소'].includes(f.status)).forEach(f=>ev.push({date:f.due,label:'기능: '+(f.title||''),k:'feat',c}));
     if(isMonthly(c)&&c.billing.nextBill)ev.push({date:c.billing.nextBill,label:'결제일 '+won(c.billing.amount),k:'bill',c});
     if(c.type==='무료체험'&&c.trial.end&&isActive(c))ev.push({date:c.trial.end,label:'체험 종료',k:'trial',c});
     c.consults.filter(x=>x.next&&!x.nextDone).forEach(x=>ev.push({date:x.next,label:'연락: '+(x.content||'').slice(0,20),k:'con',c}));
   }
+  (SET.events||[]).filter(x=>!x.done&&x.date).forEach(x=>ev.push({date:x.date,label:x.title||'일정',k:'my',c:null,sid:x.id}));
   return ev.sort((a,b)=>a.date.localeCompare(b.date));
 }
+const evWho=e=>e.c?who(e.c):'내 일정';
 
 /* ===== 정기결제 자동 연장 + 월정액 청구 자동 생성 + 예치금 자동 차감 ===== */
 function autoRenew(c){
@@ -984,23 +987,36 @@ function vCal(){
   const [y,m]=calM.split('-').map(Number);const first=new Date(y,m-1,1),start=new Date(first);start.setDate(1-first.getDay());
   const ev=events();const by={};ev.forEach(e=>(by[e.date]=by[e.date]||[]).push(e));
   let cells='';for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const s=fmt(d);const list=by[s]||[];
-    cells+=`<div class="d ${d.getMonth()!==m-1?'out':''} ${s===today()?'today':''} ${s===calSel?'sel':''}" data-day="${s}"><span class="dn">${d.getDate()}</span>${list.slice(0,4).map(e=>`<span class="ev k-${e.k}" title="${esc(who(e.c)+' · '+e.label)}">${esc(who(e.c))} ${esc(e.label)}</span>`).join('')}${list.length>4?`<span class="muted">+${list.length-4}</span>`:''}</div>`}
+    cells+=`<div class="d ${d.getMonth()!==m-1?'out':''} ${s===today()?'today':''} ${s===calSel?'sel':''}" data-day="${s}"><span class="dn">${d.getDate()}</span>${list.slice(0,4).map(e=>`<span class="ev k-${e.k}" title="${esc(evWho(e)+' · '+e.label)}">${e.c?esc(who(e.c))+' ':''}${esc(e.label)}</span>`).join('')}${list.length>4?`<span class="muted">+${list.length-4}</span>`:''}</div>`}
   const selList=by[calSel]||[];
   const upcoming=ev.filter(e=>dday(e.date)>=-30&&dday(e.date)<=30);
   $('#main').innerHTML=`
   <div class="row"><button class="btn gh" id="pm">◀</button><h2 style="margin:0">${y}년 ${m}월</h2><button class="btn gh" id="nm">▶</button><button class="btn ol" id="tm">오늘</button><span class="sp"></span>
-   <span class="ev k-sch">일정</span><span class="ev k-del">납기</span><span class="ev k-bill">결제일</span><span class="ev k-trial">체험종료</span><span class="ev k-con">상담 연락</span><span class="ev k-feat">기능</span></div>
+   <span class="ev k-my">내 일정</span><span class="ev k-sch">고객 일정</span><span class="ev k-del">납기</span><span class="ev k-bill">결제일</span><span class="ev k-trial">체험종료</span><span class="ev k-con">상담 연락</span><span class="ev k-feat">기능</span></div>
   <div class="box" style="padding:0;overflow:hidden"><div class="cal">${['일','월','화','수','목','금','토'].map(d=>`<div class="h">${d}</div>`).join('')}${cells}</div></div>
   <div class="grid g2">
-   <div class="box"><h3>${calSel} (${['일','월','화','수','목','금','토'][pd(calSel).getDay()]})</h3>${evList(selList)||'<div class="empty">이 날은 일정이 없어요</div>'}</div>
+   <div class="box"><h3>${calSel} (${['일','월','화','수','목','금','토'][pd(calSel).getDay()]})</h3>
+    <form id="calAdd" class="row" style="margin:0 0 10px;flex-wrap:wrap"><input type="date" id="caD" value="${calSel}" style="width:150px"><input id="caT" placeholder="일정 내용 (예: 토마토 사장님 통화)" maxlength="80" style="flex:1;min-width:160px">
+     <select id="caC" style="max-width:180px"><option value="">내 일정 (고객 없음)</option>${[...C.values()].filter(isActive).sort((a,b)=>who(a).localeCompare(who(b),'ko')).map(c=>`<option value="${c.id}">${esc(who(c))}</option>`).join('')}</select><button class="btn sm pk">일정 추가</button></form>
+    ${evList(selList,true)||'<div class="empty">이 날은 일정이 없어요. 위에서 바로 추가해요</div>'}</div>
    <div class="box"><h3>앞뒤 30일 일정</h3>${evList(upcoming)||'<div class="empty">일정이 없어요</div>'}</div>
   </div>`;
   const mv=n=>{const d=new Date(y,m-1+n,1);calM=ym(fmt(d));vCal()};
   $('#pm').onclick=()=>mv(-1);$('#nm').onclick=()=>mv(1);$('#tm').onclick=()=>{calM=ym(today());calSel=today();vCal()};
-  document.querySelectorAll('[data-day]').forEach(d=>d.onclick=()=>{calSel=d.dataset.day;vCal()});
+  document.querySelectorAll('[data-day]').forEach(d=>{d.onclick=()=>{calSel=d.dataset.day;vCal()};d.ondblclick=()=>{calSel=d.dataset.day;vCal();$('#caT').focus()}});
+  $('#calAdd').onsubmit=async e=>{e.preventDefault();const date=$('#caD').value,title=$('#caT').value.trim(),cid=$('#caC').value;
+    if(!date||!title){toast('날짜와 일정 내용을 넣어 주세요');$('#caT').focus();return}
+    const item={id:sid(),date,title,done:false};
+    if(cid){const c=C.get(cid);if(!c)return;c.schedules.push(item);await saveCustomer(c,true)}else{SET.events.push(item);await saveSettings(true)}
+    calSel=date;calM=ym(date);vCal();toast(`${date} 「${title}」 추가했어요`)};
+  const evOf=b=>{const [cid,id]=b.dataset.ev.split('|'),c=cid?C.get(cid):null,list=c?c.schedules:SET.events;return {c,list,item:list.find(x=>x.id===id)}};
+  const evSave=async c=>{if(c)await saveCustomer(c,true);else await saveSettings(true);vCal()};
+  document.querySelectorAll('[data-evdone]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const {c,item}=evOf(b);if(!item)return;item.done=true;await evSave(c);toast('완료로 표시했어요 (고객 창 일정에서 되돌릴 수 있어요)')});
+  document.querySelectorAll('[data-evdel]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const {c,list,item}=evOf(b);if(!item)return;
+    if(!await ask(`${item.date} 「${item.title||'일정'}」 일정을 지울까요?`,{ok:'지우기',danger:true}))return;list.splice(list.indexOf(item),1);await evSave(c);toast('일정을 지웠어요')});
   bindCommon();
 }
-function evList(ev){if(!ev.length)return '';return `<table>${ev.map(e=>`<tr class="click" data-open="${e.c.id}"><td class="nw">${e.date}</td><td class="nw">${ddTxt(e.date)}</td><td><span class="ev k-${e.k}" style="display:inline-block">${esc(e.label)}</span></td><td>${esc(who(e.c))}</td></tr>`).join('')}</table>`}
+function evList(ev,edit){if(!ev.length)return '';return `<table>${ev.map(e=>{const own=e.k==='sch'||e.k==='my',key=`${e.c?e.c.id:''}|${e.sid}`;return `<tr${e.c?` class="click" data-open="${e.c.id}"`:''}><td class="nw">${e.date}</td><td class="nw">${ddTxt(e.date)}</td><td><span class="ev k-${e.k}" style="display:inline-block;white-space:normal">${esc(e.label)}</span></td><td>${esc(evWho(e))}</td>${edit?`<td class="nw" style="text-align:right">${own?`<button class="btn sm gh" data-evdone data-ev="${esc(key)}" title="완료">완료</button><button class="btn sm rd" data-evdel data-ev="${esc(key)}" title="삭제">삭제</button>`:'<span class="muted" style="font-size:12px">고객 창에서 바꿔요</span>'}</td>`:''}</tr>`}).join('')}</table>`}
 
 /* ================= 상담·진행 ================= */
 function vCon(){
@@ -1238,7 +1254,10 @@ function vHelp(){
    <li>고객 창 탭: 기본 / 결제·예치금 / 일정·버전 / 상담 / 추가기능 / 문자. 정기결제를 켜면 결제일에 청구가 자동으로 생기고 다음 결제일이 한 달 뒤로 넘어가요. 예치금이 있으면 자동 차감돼요.</li>
    <li><b>고객 삭제</b>: 고객 창 왼쪽 아래 「고객 삭제」. 연결된 앱 업체는 남아요(지우려면 관리에서).</li></ul>
   <h3>5. 캘린더 · 상담·진행 · 결제 · 통계</h3><ul>
-   <li>캘린더: 일정·납기·결제일·체험 종료·상담 연락을 색깔별로. 상담·진행: 상태별 칸과 다음 연락 예정.</li>
+   <li>캘린더: 일정·납기·결제일·체험 종료·상담 연락을 색깔별로 보여줘요.</li>
+   <li><b>일정 추가</b>: 날짜를 누르면(두 번 누르면 바로 입력칸으로) 오른쪽 아래 칸에 「일정 내용」을 적고 고객을 고른 뒤 「일정 추가」를 눌러요. 고객을 안 고르면 「내 일정」(파란 줄)으로 들어가요. 고객을 고르면 그 고객 창 「일정」에도 같이 들어가요.</li>
+   <li><b>일정 삭제·완료</b>: 그 날짜 목록에서 「삭제」(한 번 더 확인) 또는 「완료」. 결제일·납기·체험 종료처럼 자동으로 생기는 일정은 고객 창에서 날짜를 바꿔요.</li>
+   <li>상담·진행: 상태별 칸과 다음 연락 예정.</li>
    <li>결제: 결제 지난 고객(미납 문자, 앱 업체는 「앱 정지」 버튼), 남은 청구, 입금 기록. 통계: 월별·상품별 매출, 유입경로·플랫폼·주문 수별 고객.</li>
    <li>월말 정산 엑셀: 결제·통계 맨 위에서 월을 고르고 「엑셀 받기」 (시트 7장).</li></ul>
   <h3>6. 관리 → 앱 업체</h3><ul>
