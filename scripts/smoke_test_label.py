@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""🖨 라벨기 연결 시험 (PRO): 라벨 버튼·닉네임 버튼·출력 화면(#printer)·인쇄 호출·자동 출력·라벨 모양 (가짜 Supabase 서버)
+사용: python3 smoke_test_label.py <업체 폴더(index.html)> <npm 자료 폴더>
+"""
+import json, os, re, sys, time, uuid
+from urllib.parse import urlparse, parse_qs, unquote
+from playwright.sync_api import sync_playwright
+
+SHOP_DIR, ASSETS = sys.argv[1], sys.argv[2]
+REF = re.search(r"https://([a-z0-9]{20})\.supabase\.co", open(f"{SHOP_DIR}/index.html", encoding="utf-8").read()).group(1)
+SUPA = f"https://{REF}.supabase.co"
+ORIGIN = "https://shop.test/"
+UID = str(uuid.uuid4())
+PW_OK = "lo-1234-pin"          # 사장님 4자리 PIN 1234 → 서버로는 이렇게 가야 함
+DB = {t: [] for t in ["orders", "trash", "customers", "customer_totals", "memos", "product_costs", "sales_archive", "shop_config", "parcel_customers"]}
+LOG = {"auth": [], "rest": [], "external": []}
+USER = {"id": UID, "email": "boss@liveorder.local", "user_metadata": {}, "aud": "authenticated", "role": "authenticated"}
+
+def session():
+    return {"access_token": "tok", "token_type": "bearer", "expires_in": 3600, "expires_at": int(time.time()) + 3600, "refresh_token": "r", "user": USER}
+
+def fulfill_json(route, body, status=200, headers=None):
+    h = {"content-type": "application/json", "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*", "access-control-expose-headers": "content-range"}
+    h.update(headers or {})
+    route.fulfill(status=status, headers=h, body=json.dumps(body))
+
+def match(row, qs):
+    for k, v in qs.items():
+        if k in ("select", "order", "limit", "offset", "on_conflict", "columns"): continue
+        v = v[0]; op, _, val = v.partition(".")
+        cell = row.get(k)
+        if op == "eq" and str(cell).lower() != val.lower() and str(cell) != val: return False
+        if op == "in" and str(cell) not in [x.strip('"') for x in val.strip("()").split(",")]: return False
+        if op == "neq" and str(cell) == val: return False
+        if op == "gte" and not (str(cell) >= val): return False
+        if op == "lt" and not (str(cell) < val): return False
+        if op == "lte" and not (str(cell) <= val): return False
+        if op == "gt" and not (float(cell or 0) > float(val)): return False
+    return True
+
+def supa(route, req):
+    u = urlparse(req.url); path = u.path; qs = parse_qs(u.query); m = req.method
+    if m == "OPTIONS": return fulfill_json(route, {})
+    if path.startswith("/auth/v1/token"):
+        b = json.loads(req.post_data or "{}"); LOG["auth"].append(b.get("password"))
+        if b.get("password") == PW_OK or b.get("password") == "NewPass99":
+            return fulfill_json(route, session())
+        return fulfill_json(route, {"error": "invalid_grant", "error_description": "Invalid login credentials", "msg": "Invalid login credentials", "code": "invalid_credentials"}, 400)
+    if path.startswith("/auth/v1/user"):
+        if m == "PUT":
+            b = json.loads(req.post_data or "{}"); USER["user_metadata"].update(b.get("data") or {}); LOG["auth"].append("UPDATE:" + str(b.get("password")))
+        return fulfill_json(route, USER)
+    if path.startswith("/auth/v1/logout"): return route.fulfill(status=204, headers={"access-control-allow-origin": "*"})
+    if path.startswith("/rest/v1/rpc/"):
+        fn = path.rsplit("/", 1)[1]; LOG["rest"].append("rpc:" + fn)
+        if fn in ("ledger_order_sales", "ledger_order_unpaid"):
+            b = json.loads(req.post_data or "{}"); agg = {}; unpaid = 0
+            for o in DB["orders"]:
+                d = "20" + o.get("date", ""); 
+                if not (b["p_from"] <= d <= b["p_to"]): continue
+                v = int(o.get("quantity") or 1) * int(o.get("unit_price") or 0)
+                if o.get("is_paid") or o.get("is_card"):
+                    k = (d, "카드" if o.get("is_card") else "계좌이체"); a = agg.setdefault(k, [0, 0]); a[0] += v; a[1] += 1
+                else: unpaid += v
+            if fn == "ledger_order_unpaid": return fulfill_json(route, unpaid)
+            return fulfill_json(route, [{"d": k[0], "pay": k[1], "amount": v[0], "n": v[1]} for k, v in sorted(agg.items())])
+        if fn == "storage_usage": return fulfill_json(route, {"db_bytes": 1000000, "orders": len(DB["orders"]), "trash": 0})
+        return fulfill_json(route, [])
+    t = path.rsplit("/", 1)[1]; LOG["rest"].append(f"{m}:{t}" + (":delta" if "updated_at" in qs else "") + (":ids" if qs.get("select") == ["id"] and m == "GET" else ""))
+    single = "vnd.pgrst.object" in (req.headers.get("accept") or "")
+    if t == "members":
+        row = {"shop_id": "ztest", "role": "owner", "login_id": "boss"}
+        return fulfill_json(route, row if single else [row])
+    if t == "shops":
+        return fulfill_json(route, [{"id": "ztest", "name": "테스트상점"}])
+    rows = DB.setdefault(t, [])
+    if m == "HEAD":   # 개수만 (바뀐 주문만 받기 — 지운 주문 확인)
+        n = len([r for r in rows if match(r, qs)])
+        return route.fulfill(status=200, headers={"content-range": f"*/{n}", "access-control-allow-origin": "*", "access-control-expose-headers": "content-range"}, body="")
+    if m == "GET":
+        res = [r for r in rows if match(r, qs)]
+        if single: return fulfill_json(route, res[0] if res else None) if res else fulfill_json(route, {"code": "PGRST116", "message": "0 rows"}, 406)
+        return fulfill_json(route, res, headers={"content-range": f"0-{max(len(res)-1,0)}/{len(res)}"})
+    if m == "POST":
+        b = json.loads(req.post_data or "[]"); b = b if isinstance(b, list) else [b]
+        pk = {"customers": "name", "customer_totals": "customer_name", "memos": "date", "product_costs": "product", "shop_config": "shop_id"}.get(t, "id")
+        out = []
+        for r in b:
+            r = dict(r); r.setdefault("shop_id", "ztest")
+            if t == "orders": r["updated_at"] = int(time.time() * 1000)
+            if pk == "id" and not r.get("id"): r["id"] = str(uuid.uuid4())
+            ex = next((x for x in rows if x.get(pk) == r.get(pk)), None)
+            if ex: ex.update(r); out.append(ex)
+            else: rows.append(r); out.append(r)
+        return fulfill_json(route, out, 201)
+    if m == "PATCH":
+        b = json.loads(req.post_data or "{}"); out = []
+        for r in rows:
+            if match(r, qs):
+                r.update(b); out.append(r)
+                if t == "orders": r["updated_at"] = int(time.time() * 1000)
+        return fulfill_json(route, out)
+    if m == "DELETE":
+        keep = [r for r in rows if not match(r, qs)]; gone = [r for r in rows if match(r, qs)]; DB[t] = keep
+        return fulfill_json(route, gone)
+    return fulfill_json(route, [])
+
+CT = {".html": "text/html; charset=utf-8", ".js": "application/javascript", ".css": "text/css", ".woff2": "font/woff2"}
+def static(route, path):
+    route.fulfill(status=200, headers={"content-type": CT.get(os.path.splitext(path)[1], "application/octet-stream"), "access-control-allow-origin": "*"}, body=open(path, "rb").read())
+
+def router(route):
+    req = route.request; url = req.url
+    if url.startswith(ORIGIN):
+        p = urlparse(url).path.lstrip("/") or "index.html"
+        f = os.path.join(SHOP_DIR, p)
+        return static(route, f) if os.path.exists(f) else route.fulfill(status=404)
+    if url.startswith(SUPA): return supa(route, req)
+    if "supabase-js@2.119.2/dist/umd/supabase.js" in url: return static(route, f"{ASSETS}/supabase-supabase-js-2.119.2/package/dist/umd/supabase.js")
+    if "xlsx/0.18.5/xlsx.full.min.js" in url: return static(route, f"{ASSETS}/xlsx-0.18.5/package/dist/xlsx.full.min.js")
+    if "pretendard@1.3.9/dist/web/variable/" in url:
+        return static(route, f"{ASSETS}/pretendard/package/dist/web/variable/" + url.split("/dist/web/variable/")[1])
+    LOG["external"].append(url); route.abort()
+
+results = []
+def check(name, ok, detail=""):
+    results.append((name, bool(ok))); print(("✅" if ok else "❌"), name, detail if not ok else "")
+
+import datetime
+TD = datetime.date.today().strftime("%y-%m-%d")
+def seed():
+    DB["orders"].clear(); DB["shop_config"].clear()
+    rows = [("모모", "꽈배기 니트", "아이보리", 1, 29000, True), ("모모", "기모 맨투맨", "L", 2, 19000, True), ("콘칩", "후드티", "", 1, 31000, False)]
+    for i, (n, p_, s_, q_, u_, pd) in enumerate(rows):
+        DB["orders"].append({"id": str(uuid.uuid4()), "shop_id": "s1", "date": TD, "customer_name": n, "product_number": p_, "size": s_, "quantity": q_, "unit_price": u_, "is_paid": pd, "is_card": False, "created_at": int(time.time()*1000) - (10-i)*1000, "channel": "", "ship": 0, "updated_at": int(time.time()*1000)})
+STUB = """(() => { const orig = Node.prototype.appendChild; Node.prototype.appendChild = function (c) { const r = orig.call(this, c); if (c && c.tagName === 'IFRAME') { try { c.contentWindow.print = () => { (window.__prints = window.__prints || []).push(c.contentDocument.body.innerText); }; } catch (e) {} } return r; }; })();"""
+OUT = os.environ.get("LBL_SHOTS", "/tmp/lbl-shots"); os.makedirs(OUT, exist_ok=True)
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    for vp, label in [({"width": 1366, "height": 900}, "PC"), ({"width": 390, "height": 844}, "폰")]:
+        seed()
+        ctx = b.new_context(viewport=vp, service_workers="block", device_scale_factor=2 if label == "PC" else 1); page = ctx.new_page(); page.add_init_script(STUB)
+        errs = []; page.on("pageerror", lambda e: errs.append(str(e)))
+        ctx.route("**/*", router)
+        page.goto(ORIGIN); page.fill("#lgId", "boss"); page.fill("#lgPw", "1234"); page.click("#lgBtn")
+        page.wait_for_selector("#app:not(.hide)"); page.wait_for_timeout(800)
+        check(f"[{label}] 🖨 라벨 버튼 보임", page.locator("#bLbl").is_visible())
+        check(f"[{label}] 열쇠 없으면 고객 줄 🖨 숨김", page.locator(".lp-gb").count() > 0 and not page.locator(".lp-gb").first.is_visible())
+        page.click("#bLbl"); page.wait_for_selector("#modalRoot .lp-chips")
+        chips = page.locator("[data-lpn]").all_inner_texts()
+        check(f"[{label}] 오늘 고객 닉네임 버튼 2명", len(chips) == 2 and any("모모" in c for c in chips), chips)
+        check(f"[{label}] 출력 PC 없음 안내", "아직 출력 PC가 없어요" in page.locator("#modalRoot").inner_text())
+        page.locator("[data-lpn='콘칩']").click(); page.wait_for_timeout(200)
+        check(f"[{label}] 출력 PC 없을 때 누르면 안내 토스트", "출력 PC가 없어요" in page.locator("#toasts").inner_text())
+        if label == "PC": page.screenshot(path=f"{OUT}/panel-pc.png")
+        page.click("#lpMake"); page.wait_for_selector("#lpRoot:not(.hide)"); page.wait_for_timeout(500)
+        cfgrow = (DB["shop_config"] or [{}])[0].get("data", {})
+        check(f"[{label}] 출력 PC 켜면 비밀 열쇠 저장", len(cfgrow.get("printKey", "")) >= 16, cfgrow)
+        check(f"[{label}] 출력 화면만 보이고 주문 화면 숨김", page.locator("#lpRoot").is_visible() and not page.locator("#app").is_visible() and "#printer" in page.url)
+        pv = page.frame_locator("#lpPrev").locator(".n").inner_text()
+        check(f"[{label}] 라벨 미리보기", pv == "단골고객님", pv)
+        page.click("[data-lps=test]"); page.wait_for_timeout(1500)
+        pr = page.evaluate("window.__prints || []")
+        check(f"[{label}] 테스트 출력 → 인쇄 호출", len(pr) == 1 and "단골고객님" in pr[0], pr)
+        check(f"[{label}] 최근 출력 기록", page.locator(".lp-log").count() == 1)
+        page.click("[data-lpsz='60x40']"); page.wait_for_timeout(200)
+        check(f"[{label}] 라벨 크기 바꾸기 저장", page.evaluate("JSON.parse(localStorage.getItem('ho-lbp')).w") == 60)
+        page.screenshot(path=f"{OUT}/station-{label}.png", full_page=True)
+        ow = page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        check(f"[{label}] 출력 화면 가로 넘침 없음", ow)
+        page.click("[data-lps=close]"); page.wait_for_timeout(500)
+        check(f"[{label}] 주문 화면으로 돌아옴", page.locator("#app").is_visible() and "#printer" not in page.url)
+        gb = page.locator(".lp-gb:visible")
+        check(f"[{label}] 열쇠 생기면 고객 줄 🖨 보임", gb.count() >= 2, gb.count())
+        page.evaluate("window.__prints = []")
+        gb.first.click(); page.wait_for_timeout(300)
+        t = page.locator("#toasts").inner_text()
+        check(f"[{label}] 출력 PC 꺼짐 안내 + 이 기기로 인쇄", "꺼져 있어요" in t and page.locator("#toasts .tact").count() > 0, t)
+        page.locator("#toasts .tact").first.click(); page.wait_for_timeout(1200)
+        pr = page.evaluate("window.__prints || []")
+        check(f"[{label}] 이 기기로 인쇄 → 고객 상품 모두", len(pr) == 1 and "기모 맨투맨" in pr[0] and "꽈배기 니트" in pr[0] and "×2" in pr[0], pr)
+        # 자동 출력 켜고 주문 넣기
+        page.evaluate("localStorage.setItem('ho-lbp', JSON.stringify({...JSON.parse(localStorage.getItem('ho-lbp')||'{}'), auto: true}))")
+        page.evaluate("document.querySelectorAll('#toasts .toast').forEach(t=>t.remove())")
+        page.fill("#fName", "새고객"); page.fill("#fProd", "니트 조끼"); page.fill("#fPrice", "15000"); page.press("#fPrice", "Enter"); page.wait_for_timeout(1200)
+        check(f"[{label}] 자동 출력 켜면 주문 넣을 때 출력 시도", "꺼져 있어요" in page.locator("#toasts").inner_text(), page.locator("#toasts").inner_text())
+        if label == "PC": page.screenshot(path=f"{OUT}/orders-pc.png")
+        # 주소로 바로 출력 화면
+        page.goto(ORIGIN + "#printer"); page.wait_for_selector("#lpRoot:not(.hide)", timeout=15000)
+        check(f"[{label}] #printer 주소로 열면 바로 출력 화면", page.locator("#lpRoot").is_visible() and not page.locator("header").is_visible())
+        check(f"[{label}] 화면 오류 없음", not errs, errs)
+        ctx.close()
+    # 라벨 모양 (긴 닉네임·여러 상품)
+    ctx = b.new_context(device_scale_factor=3); page = ctx.new_page(); ctx.route("**/*", router)
+    page.goto(ORIGIN); page.wait_for_function("window.LBP")
+    for (w, h) in [(40, 30), (60, 40)]:
+        html = page.evaluate("""([w,h]) => LBP.labelHTML({name:'아주아주긴닉네임고객님123', date:'26-12-08', paid:true, total:154000, items:[{p:'꽈배기 니트',s:'아이보리',q:1,a:29000},{p:'기모 맨투맨',s:'L',q:2,a:38000},{p:'후드티',s:'',q:1,a:31000},{p:'롱 패딩',s:'블랙',q:1,a:56000}]}, {w,h,fs:100,price:true,items:true})""", [w, h])
+        lp = ctx.new_page(); lp.set_viewport_size({"width": int(w*3.78)+2, "height": int(h*3.78)+2}); lp.set_content(html); lp.wait_for_timeout(300)
+        fit = lp.evaluate("(() => { const n = document.querySelector('.n'); return n.scrollWidth <= n.clientWidth + 1; })()")
+        check(f"라벨 {w}×{h} 긴 닉네임 한 줄에 들어감", fit)
+        lp.screenshot(path=f"{OUT}/label-{w}x{h}.png"); lp.close()
+    b.close()
+ok = sum(1 for _, x in results if x); print(f"\n통과 {ok}/{len(results)}"); sys.exit(0 if ok == len(results) else 1)
