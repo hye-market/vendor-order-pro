@@ -185,6 +185,8 @@ with sync_playwright() as p:
         check(f"[{label}] 묶음 줄에 공구 버튼 없음", page.locator("[data-act=ggroup]").count() == 0)
         check(f"[{label}] 킵 버튼 있음", page.locator("[data-act=gkeep], [data-act=keep]").count() > 0 or "킵" in body)
         check(f"[{label}] 공구 고객 칸 없음", page.locator(".fl-group").count() == 0)
+        dif = page.locator(".fl-dif")
+        check(f"[{label}] 입금 차액 고객 칸: 비어도 「데이터 없음」 표시", dif.count() == 1 and "데이터 없음" in dif.text_content(), dif.all_text_contents())
         check(f"[{label}] 출고 필터에 📦 보관 있음", page.locator("#payFilter option[value=hold]").count() == 1)
         check(f"[{label}] 하단 버전 「오더 PRO」 표시", "오더 PRO" in page.locator("footer.pvfoot").inner_text())
         check(f"[{label}] 체험(데모) 문구 없음", "체험" not in page.inner_text("body"))
