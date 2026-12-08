@@ -7,7 +7,7 @@
 <script>/* 다른 사이트 안에 몰래 넣어 띄우는 것(클릭재킹) 막기 */if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location = window.self.location.href; } catch (e) {} }</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google" content="notranslate">
-<meta name="app-build" content="2612082152">
+<meta name="app-build" content="2612082207">
 <meta name="app-version" content="PRO 1.2">
 <title>__SHOP_NAME__ 오더 PRO</title>
 <script>try{if(/^#(parcel|택배)$/.test(decodeURIComponent(location.hash))){document.documentElement.classList.add("pc-only");document.title="__SHOP_NAME__ 택배센터 PRO";}}catch(e){}</script>
@@ -437,6 +437,8 @@ html.pc-only header,html.pc-only #app{display:none!important}
 .pc-pick{flex:1;text-align:left;background:none;border:0;padding:8px 6px;cursor:pointer;min-height:44px;min-width:0}
 .pc-pick small{color:var(--muted)}.pc-sub{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pc-x{background:none;border:0;cursor:pointer;width:38px;height:38px;color:var(--muted)}
+.pc-selbar{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}.pc-selbar.on{position:sticky;top:0;z-index:2;padding:6px 8px;border:1px solid var(--danger);border-radius:var(--r-md);background:color-mix(in srgb,var(--danger) 8%,var(--card))}
+.pc-chk{display:flex;align-items:center;justify-content:center;width:40px;min-height:44px;flex:none;cursor:pointer}.pc-chk input{width:20px;height:20px;accent-color:var(--danger);cursor:pointer}.pc-row.picked{background:color-mix(in srgb,var(--danger) 9%,transparent)}
 .pc-empty{color:var(--muted);font-size:12.5px;text-align:center;padding:14px 6px;line-height:1.6}
 .pc-card{border:1px solid color-mix(in srgb,var(--pcb) 55%,var(--border));border-radius:var(--r-lg);overflow:hidden;background:var(--card)}
 .pc-ctop{background:var(--pcb);color:var(--primary-ink);padding:8px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pc-ctop b{font-size:18px}.pc-ctop small{opacity:.8}
@@ -786,7 +788,7 @@ table thead th{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacin
   </div>
 
 </main>
-<footer class="pvfoot"><span class="madeby">by 오더혜</span><span class="appver" id="appVer">오더 PRO 1.2 · 빌드 2612082152</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
+<footer class="pvfoot"><span class="madeby">by 오더혜</span><span class="appver" id="appVer">오더 PRO 1.2 · 빌드 2612082207</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
 </div>
 
 <div id="toasts"></div>
@@ -2556,7 +2558,7 @@ const PARCEL_HELP = [
   ["송장 일괄입력", "LoIS에서 받은 송장번호 목록을 붙여넣으면 고객과 맞춰서 한 번에 저장돼요. 저장된 고객은 주문 리스트에 「출고(송장✓)」로 보여요."],
   ["발송 안내", "「💬 오늘 발송 안내 전체 복사」로 송장번호가 담긴 발송 안내 문구를 복사해 카톡으로 보내요. 한 명만 보낼 때는 「발송 안내 복사」."],
   ["킵 · 단골", "고객 카드의 「킵」을 누르면 킵 고객이 되고 주문 화면의 「킵 고객」에도 같이 보여요."],
-  ["고객 삭제", "송장 목록·킵 고객·검색 결과 줄 오른쪽의 🗑(휴지통)이나, 송장 카드 위쪽 「삭제」를 누르면 그 고객을 택배 주소록에서 지워요. 오늘 목록에 없는 고객은 위 검색칸에서 이름·번호로 찾아 지워요. 주문은 그대로이고, 지운 바로 뒤 알림창의 「되돌리기」로 되살릴 수 있어요."],
+  ["고객 삭제", "송장 목록·킵 고객·검색 결과 줄 오른쪽의 🗑(휴지통)이나, 송장 카드 위쪽 「삭제」를 누르면 그 고객을 택배 주소록에서 지워요. 오늘 목록에 없는 고객은 위 검색칸에서 이름·번호로 찾아 지워요. 주문은 그대로이고, 지운 바로 뒤 알림창의 「되돌리기」로 되살릴 수 있어요. 여러 명은 「여러 명 선택 삭제」를 누르고 줄을 체크(「보이는 고객 모두」로 한 번에)한 뒤 「○명 삭제」 — 되돌리기도 한 번에 돼요."],
   ["주소록 백업", "「주소록」(컴퓨터)으로 고객 주소록 전체를 엑셀로 받아 둘 수 있어요."],
 ];
 function openParcelHelp() {
@@ -3511,7 +3513,7 @@ const REMOTE = /제주|울릉|옹진군|신안군|백령|연평|덕적|자월|�
 const region = (a) => (a || "").split(/\s+/).slice(0, 2).join(" ").slice(0, 14);
 const prettyD = (d) => { const [y, m, dd] = String(d).split("-"); const w = "일월화수목금토"[new Date(2000 + +y, m - 1, +dd).getDay()]; return `${+m}/${+dd}(${w})`; };
 
-const P = { list: [], loaded: false, open: false, date: "", selId: null, view: "orders", pend: null, copied: "", editing: false, q: "", bulk: [], chan: null };
+const P = { list: [], loaded: false, open: false, date: "", selId: null, view: "orders", pend: null, copied: "", editing: false, q: "", bulk: [], chan: null, pick: null };
 const byId = (id) => P.list.find((c) => c.id === id);
 const byNick = (n) => P.list.find((c) => c.nick === n) || P.list.find((c) => !c.nick && c.name === n);
 const byPhone = (p) => { const d = digits(p); return d.length >= 10 ? P.list.find((c) => digits(c.phone) === d) : null; };
@@ -3545,6 +3547,21 @@ async function del(id) {
   try { await q(sb.from("parcel_customers").delete().eq("id", id)); }
   catch (e) { console.error(e); toast(errMsg(e), "err"); if (old && !byId(id)) { P.list.push(old); paint(); renderCustHint(); } return; }
   if (old) toast(`${old.name || "고객"}님을 택배 주소록에서 지웠어요`, "ok", 7000, { label: "되돌리기", fn: () => put({ ...old }).then(() => toast(`${old.name || "고객"}님을 되살렸어요`)) });
+}
+async function delMany(ids) {
+  const olds = ids.map(byId).filter(Boolean); if (!olds.length) return; const set = new Set(olds.map((c) => c.id));
+  P.list = P.list.filter((c) => !set.has(c.id)); if (set.has(P.selId)) { P.selId = null; P.editing = false; } P.pick = null; paint(); renderCustHint();
+  try { for (let i = 0; i < olds.length; i += 100) await q(sb.from("parcel_customers").delete().in("id", olds.slice(i, i + 100).map((c) => c.id))); }
+  catch (e) { console.error(e); toast(errMsg(e), "err"); try { await load(); } catch {} paint(); renderCustHint(); return; }
+  toast(`${olds.length}명을 택배 주소록에서 지웠어요`, "ok", 9000, { label: "되돌리기", fn: async () => {
+    const back = olds.filter((c) => !byId(c.id)); P.list.push(...back); paint(); renderCustHint();
+    try { await q(sb.from("parcel_customers").upsert(back.map((c) => ({ ...c, shop_id: SHOP })), { onConflict: "id" })); toast(`${back.length}명을 되살렸어요`); } catch (e) { console.error(e); toast(errMsg(e), "err"); }
+  } });
+}
+async function askDelMany() {
+  const ids = [...(P.pick || [])].filter(byId); if (!ids.length) { toast("지울 고객을 체크해 주세요", "warn"); return; }
+  const names = ids.map((id) => byId(id).name || "이름없음");
+  if (await modal({ title: `택배 주소록에서 ${ids.length}명 삭제할까요?`, message: `${names.slice(0, 10).join(", ")}${names.length > 10 ? ` 외 ${names.length - 10}명` : ""}\n\n주소·전화번호·송장 기록이 주소록에서 지워져요. 주문은 그대로예요.\n지운 뒤 알림창의 「되돌리기」로 한 번에 되살릴 수 있어요.`, okText: `${ids.length}명 삭제`, danger: true })) delMany(ids);
 }
 // 🗑 택배 고객 삭제 — 송장 목록·킵 고객·검색 결과 줄의 휴지통, 송장 카드의 「삭제」 (주문은 그대로, 알림창 「되돌리기」로 되살리기)
 async function askDel(id) {
@@ -3666,7 +3683,8 @@ function parseBulk(text) {
 const H = (s) => esc(s);
 function rowItem(c, kind) {
   const w = warns(c).some((x) => !x[1]);
-  return `<div class="pc-row${c.id === P.selId ? " sel" : ""}"><button class="pc-pick" data-pid="${H(c.id)}"><b>${H(c.name || "이름없음")}</b> <small>${H(c.phone || "-")}</small>${c.is_regular ? ' <span class="pc-tag reg">단골</span>' : ""}${c.is_keep ? ' <span class="pc-tag keep">킵</span>' : ""}${shippedToday(c) ? ' <span class="pc-tag ok">송장✓</span>' : ""}${w ? ' <span class="pc-tag warn">⚠</span>' : ""}<span class="pc-sub">${H(region(c.address))}${c.nick && c.nick !== c.name ? " · 오더: " + H(c.nick) : ""}</span></button><button class="pc-x" data-pdel="${H(c.id)}" title="${H(c.name || "이 고객")} 주소록에서 삭제" aria-label="${H(c.name || "이 고객")} 삭제"><i class="ic ic-trash"></i></button></div>`;
+  const pk = P.pick; const on = !!(pk && pk.has(c.id));
+  return `<div class="pc-row${c.id === P.selId && !pk ? " sel" : ""}${on ? " picked" : ""}">${pk ? `<label class="pc-chk"><input type="checkbox" data-pchk="${H(c.id)}" ${on ? "checked" : ""} aria-label="${H(c.name || "이름없음")} 선택"></label>` : ""}<button class="pc-pick" data-pid="${H(c.id)}"><b>${H(c.name || "이름없음")}</b> <small>${H(c.phone || "-")}</small>${c.is_regular ? ' <span class="pc-tag reg">단골</span>' : ""}${c.is_keep ? ' <span class="pc-tag keep">킵</span>' : ""}${shippedToday(c) ? ' <span class="pc-tag ok">송장✓</span>' : ""}${w ? ' <span class="pc-tag warn">⚠</span>' : ""}<span class="pc-sub">${H(region(c.address))}${c.nick && c.nick !== c.name ? " · 오더: " + H(c.nick) : ""}</span></button>${pk ? "" : `<button class="pc-x" data-pdel="${H(c.id)}" title="${H(c.name || "이 고객")} 주소록에서 삭제" aria-label="${H(c.name || "이 고객")} 삭제"><i class="ic ic-trash"></i></button>`}</div>`;
 }
 function ordersHTML() {
   const ds = dates(); if (!P.date && ds.length) P.date = ds[0].date;
@@ -3688,11 +3706,18 @@ function ordersHTML() {
   };
   return h + [...need, ...ready, ...unpaid, ...done].map(one).join("");
 }
+// ☑ 여러 고객 골라 한 번에 삭제 — 보이는 줄(오늘 송장 목록·킵 고객·검색 결과)에서 체크
+function pickBar() {
+  if (!P.list.length) return "";
+  if (!P.pick) return `<div class="pc-selbar"><button class="btn sm" data-pact="pickon" title="여러 고객을 체크해서 한 번에 주소록에서 지워요"><i class="ic ic-checksq"></i>여러 명 선택 삭제</button></div>`;
+  const n = P.pick.size;
+  return `<div class="pc-selbar on"><b>${n}명 선택</b><span style="flex:1"></span><button class="btn sm" data-pact="pickall">보이는 고객 모두</button><button class="btn sm danger" data-pact="pickdel" ${n ? "" : "disabled"}><i class="ic ic-trash"></i>${n ? n + "명 " : ""}삭제</button><button class="btn sm" data-pact="pickx">취소</button></div>`;
+}
 function listHTML() {
   const tl = todayList(); const doneN = tl.filter(shippedToday).length;
   const qs = P.q.trim().toLowerCase(), qd = digits(P.q);
   const found = qs ? P.list.filter((c) => (c.name || "").toLowerCase().includes(qs) || (c.nick || "").toLowerCase().includes(qs) || (qd.length >= 3 && digits(c.phone).includes(qd))).sort((a, b) => cmp(a.name, b.name)).slice(0, 40) : null;
-  return `<input class="inp" id="pcQ" placeholder="🔍 주소록 검색 (이름·닉네임·번호) — 총 ${P.list.length}명" value="${H(P.q)}">
+  return `<input class="inp" id="pcQ" placeholder="🔍 주소록 검색 (이름·닉네임·번호) — 총 ${P.list.length}명" value="${H(P.q)}">${pickBar()}
     ${found ? `<div class="pc-lh">검색 결과 ${found.length}명</div>${found.map((c) => rowItem(c, "all")).join("") || '<div class="pc-empty">없어요</div>'}` :
     `<div class="pc-lh">🕘 오늘 송장 목록 <span class="muted">송장 ${doneN}/${tl.length}</span></div>${tl.map((c) => rowItem(c, "today")).join("") || '<div class="pc-empty">왼쪽에서 방송 주문을 추가하면 여기에 쌓여요</div>'}
      <div class="pc-lh">🔖 킵 고객</div>${P.list.filter((c) => c.is_keep).map((c) => rowItem(c, "keep")).join("") || '<div class="pc-empty">기타 칸에 ‘킵’이라고 쓰면 여기로 모여요</div>'}`}`;
@@ -3780,6 +3805,7 @@ function bindCenter(root) {
     if (d.pact === "help") { openParcelHelp(); return; }
     if (d.pview) { P.view = d.pview; paint(); return; }
     if (d.pday) { P.date = d.pday; paint(); return; }
+    if (d.pid && P.pick) { P.pick.has(d.pid) ? P.pick.delete(d.pid) : P.pick.add(d.pid); paint(); return; }
     if (d.pid) { P.selId = d.pid; P.editing = false; P.copied = ""; P.view = "card"; paint(); return; }
     if (d.pdel) { askDel(d.pdel); return; }
     if (d.padd) { const r = rowsOf(P.date).find((x) => x.name === d.padd); const cc = r && byNick(r.name); if (cc) { await applyOrder(r, cc); toast(`${cc.name}님 추가`); } return; }
@@ -3797,6 +3823,10 @@ function bindCenter(root) {
       case "edit": P.editing = true; paint(); break;
       case "cancel": P.editing = false; paint(); break;
       case "del": if (c) askDel(c.id); break;
+      case "pickon": P.pick = new Set(); paint(); break;
+      case "pickx": P.pick = null; paint(); break;
+      case "pickall": if (P.pick) { const ids = [...root.querySelectorAll("#pcList [data-pchk]")].map((x) => x.dataset.pchk); const all = ids.every((id) => P.pick.has(id)); ids.forEach((id) => all ? P.pick.delete(id) : P.pick.add(id)); paint(); } break;
+      case "pickdel": askDelMany(); break;
       case "keep": if (c) put({ ...c, is_keep: !c.is_keep }); break;
       case "reg": if (c) put({ ...c, is_regular: !c.is_regular }); break;
       case "next": { const n = nextId(); if (n) { P.selId = n; P.copied = ""; paint(); } break; }
@@ -3811,7 +3841,9 @@ function bindCenter(root) {
     if (e.target.id === "pcQ") { P.q = e.target.value; root.querySelector("#pcList").innerHTML = listHTML(); const el = $("#pcQ"); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
   });
   root.addEventListener("change", async (e) => {
-    const t = e.target; if (!t.dataset.plink) return;
+    const t = e.target;
+    if (t.dataset.pchk && P.pick) { t.checked ? P.pick.add(t.dataset.pchk) : P.pick.delete(t.dataset.pchk); paint(); return; }
+    if (!t.dataset.plink) return;
     const cc = byPhone(t.value.slice(-13)); if (!cc) { toast("목록에서 고객을 골라 주세요", "warn"); return; }
     t.blur(); await put({ ...cc, nick: t.dataset.plink }); toast(`${t.dataset.plink} → ${cc.name} 연결 완료. 다음부터 자동이에요`);
   });

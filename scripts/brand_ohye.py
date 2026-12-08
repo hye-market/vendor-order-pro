@@ -8,6 +8,7 @@
 - 서명·문의: by 혜랑이 → by 오더혜, 「혜랑이 문의」 → 「오더혜 문의」
 - 문의 주소: 예전 오픈카톡 → 오더혜 카카오톡 채널 (https://pf.kakao.com/_xnwteX)
 - 상단 「오더혜 송금」 버튼(폰은 「송금」): 「오더혜 문의」 바로 옆 → 오더혜 송금링크 (https://orderhye.github.io/pay/) + 사용법 한 줄
+- 로그인 화면 「이용료 송금 (오더혜 송금링크)」: basics는 「오더혜 문의」 아래, PRO는 「오더혜 문의」와 함께 개인정보 안내 위
 build_template.py · build_ledger.py · build_basics.py 가 끝날 때 자동으로 불러요 → 틀을 다시 뽑아도 유지
 """
 import re, sys
@@ -24,7 +25,19 @@ PAY_CSS = ('.btn.pay{background:#12a36b;border-color:#12a36b;color:#fff;font-wei
            '.btn.pay .payS{display:none}'
            '@media(max-width:639px){.hbtns .btn.pay{padding:0 9px}.btn.pay .payL{display:none}.btn.pay .payS{display:inline}}')
 PAY_HELP = ('    ["오더혜 송금", "위쪽 초록 「오더혜 송금」(폰은 「송금」)을 누르면 오더혜 송금링크가 새 창으로 열려요. '
-            '베이직·프로 이용료와 설치비 중 낼 것을 체크하면 합계가 바로 나오고, 은행을 고르면 은행 앱이 열리면서 계좌번호가 자동으로 복사돼요."],\n')
+            '베이직·프로 이용료와 설치비 중 낼 것을 체크하면 합계가 바로 나오고, 은행을 고르면 은행 앱이 열리면서 계좌번호가 자동으로 복사돼요. 로그인 화면의 「이용료 송금」 버튼도 같은 곳이 열려요."],\n')
+PAY_HELP_OLD = '계좌번호가 자동으로 복사돼요."],'
+CARD_SVG = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+            '<rect x="2.5" y="5.5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>')
+KAKAO_SVG = ('<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.4.3.7.6.5l4.3-2.8'
+             'c.5.1 1 .1 1.4.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>')
+LG_PAY = ('<a class="btn pay always lgpay" id="lgPay" href="' + PAY + '" target="_blank" rel="noopener" title="오더혜 송금링크 — 이용료·설치비 송금">'
+          + CARD_SVG + '<span class="lbl">이용료 송금 (오더혜 송금링크)</span></a>')
+LG_ASK = ('<a class="btn ask always lgask" href="' + KAKAO + '" target="_blank" rel="noopener">' + KAKAO_SVG
+          + '<span class="lbl">로그인이 안 되나요? 오더혜 문의</span></a>')
+LG_CSS = ('.lgask,.lgpay{display:flex;width:100%;height:40px;margin-top:2px;font-size:13.5px;justify-content:center;align-items:center;gap:6px}'
+          '.lgpay svg,.lgask svg{width:16px;height:16px}.btn.pay.lgpay{background:transparent;color:#17b679;border-color:#17b679}.btn.pay.lgpay:hover{background:rgba(23,182,121,.1);filter:none}')
+LG_ASK_RE = re.compile(r'(<a class="btn ask always lgask"[^>]*>.*?</a>)', re.S)
 ASK_HEAD = re.compile(r'(<a class="btn ask[^"]*" id="bAsk"[^>]*>.*?</a>)', re.S)
 ASK_HELP = re.compile(r'^ *\["오더혜 문의", "위쪽 노란[^\n]*\n', re.M)
 LOGO = '<span class="ohlogo" aria-label="오더혜">오더<b>혜</b></span>'
@@ -62,6 +75,17 @@ def brand(s, is_html):
     if 'id="bAsk"' in s and 'id="bPay"' not in s:   # 상단 「오더혜 송금」 (문의 바로 옆)
         s = ASK_HEAD.sub(lambda m: m.group(1) + "\n      " + PAY_BTN, s, count=1)
         s = ASK_HELP.sub(lambda m: m.group(0) + PAY_HELP, s, count=1)
+    if 'id="lgForm"' in s and 'id="lgPay"' not in s:   # 로그인 화면에도 「이용료 송금」 (basics: 문의 아래 · PRO: 문의+송금을 개인정보 안내 위에)
+        if 'class="btn ask always lgask"' in s:
+            s = LG_ASK_RE.sub(lambda m: m.group(1) + "\n    " + LG_PAY, s, count=1)
+        else:
+            s = re.sub(r'(<form id="lgForm".*?<div id="lgErr"[^>]*></div>\n)(\s*)', lambda m: m.group(1) + m.group(2) + LG_ASK + "\n" + m.group(2) + LG_PAY + "\n" + m.group(2), s, count=1, flags=re.S)
+    if 'id="lgPay"' in s and PAY_HELP_OLD in s:   # 예전 사용법 한 줄 → 로그인 화면 안내 덧붙이기
+        s = s.replace(PAY_HELP_OLD, "계좌번호가 자동으로 복사돼요. 로그인 화면의 「이용료 송금」 버튼도 같은 곳이 열려요.\"],", 1)
+    if 'id="lgPay"' in s and ".lgpay{" not in s and ",.lgpay{" not in s:
+        i = s.find("</style>")
+        if i > -1:
+            s = s[:i] + LG_CSS + "\n" + s[i:]
     if 'id="bPay"' in s and ".btn.pay{" not in s:
         i = s.find("</style>")
         if i > -1:

@@ -113,7 +113,7 @@
 - 화면: 오더혜 대표 이미지가 위쪽에 그라데이션으로 흐려지며 들어가고(찌누네 송금과 같은 방식), 왼쪽 위 「by 혜랑이」 · 오른쪽 위 「오더혜 문의」(카톡 채널)
 - 받는 계좌: 카카오뱅크 · 혜마켓 (코드 `pay/index.html` 의 `DEF` 한 줄만 고치면 바뀜)
 - QR 만들기 화면: `https://orderhye.github.io/pay/?make=1` (기본 계좌면 짧은 링크, 다른 계좌면 `?b=&a=&n=` 긴 링크)
-- **업체 앱 상단 「오더혜 송금」 버튼 (2026-12-08)**: PRO·basics(데모·체험 포함) 위쪽 노란 「오더혜 문의」 바로 옆 초록 버튼(폰은 「송금」) → https://orderhye.github.io/pay/ 새 창. 사용법 「오더혜 송금」 한 줄도 함께. `scripts/brand_ohye.py` 가 틀마다 넣어서 틀을 다시 뽑아도 유지
+- **업체 앱 상단 「오더혜 송금」 버튼 (2026-12-08)**: PRO·basics(데모·체험 포함) 위쪽 노란 「오더혜 문의」 바로 옆 초록 버튼(폰은 「송금」) → https://orderhye.github.io/pay/ 새 창. 사용법 「오더혜 송금」 한 줄도 함께. `scripts/brand_ohye.py` 가 틀마다 넣어서 틀을 다시 뽑아도 유지. 로그인 화면에도 초록 「이용료 송금 (오더혜 송금링크)」 (basics는 「오더혜 문의」 아래, PRO는 「오더혜 문의」와 함께)
 - 원본은 `pay/index.html` → `scripts/build_orderhye.py` 가 orderhye.github.io/pay/ 로 복사해요 (예전 주소 hye-market.github.io/vendor-order-pro/pay/ 에서도 열림)
 - 왼쪽 라벨은 요청에 따라 「by 혜랑이」 (다른 오더혜 화면은 「by 오더혜」)
 - **배송비 없음 (2026-12-05)**: 배송비 체크칸 4개·배송비 줄을 모두 뺐어요. 합계 = 상품 합계

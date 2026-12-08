@@ -621,6 +621,7 @@ table thead th{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacin
 .appver{display:table;margin:0 auto 8px;padding:3px 11px;border:1px solid var(--border);border-radius:999px;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.01em;background:var(--card)}
 .appver:empty{display:none}
 .btn.pay{background:#12a36b;border-color:#12a36b;color:#fff;font-weight:700;text-decoration:none}.btn.pay:hover{background:#12a36b;filter:brightness(1.07)}.hbtns .btn.pay{width:auto;padding:0 10px}.btn.pay .payS{display:none}@media(max-width:639px){.hbtns .btn.pay{padding:0 9px}.btn.pay .payL{display:none}.btn.pay .payS{display:inline}}
+.lgask,.lgpay{display:flex;width:100%;height:40px;margin-top:2px;font-size:13.5px;justify-content:center;align-items:center;gap:6px}.lgpay svg,.lgask svg{width:16px;height:16px}.btn.pay.lgpay{background:transparent;color:#17b679;border-color:#17b679}.btn.pay.lgpay:hover{background:rgba(23,182,121,.1);filter:none}
 </style>
 </head>
 <body class="notranslate" translate="no">
@@ -640,6 +641,8 @@ table thead th{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacin
       <label class="lgf"><span>비밀번호</span><input class="inp" id="lgPw" name="password" type="password" autocomplete="current-password"></label>
       <button class="btn primary always" id="lgBtn" type="submit">로그인</button>
       <div id="lgErr" class="lgerr" role="alert"></div>
+      <a class="btn ask always lgask" href="https://pf.kakao.com/_xnwteX" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.4.3.7.6.5l4.3-2.8c.5.1 1 .1 1.4.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg><span class="lbl">로그인이 안 되나요? 오더혜 문의</span></a>
+      <a class="btn pay always lgpay" id="lgPay" href="https://orderhye.github.io/pay/" target="_blank" rel="noopener" title="오더혜 송금링크 — 이용료·설치비 송금"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg><span class="lbl">이용료 송금 (오더혜 송금링크)</span></a>
       <a class="lgpv" href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a>
       <div class="madeby">by 오더혜</div>
     </form>
@@ -2625,7 +2628,7 @@ const HELP = [
     ["버전 확인", "화면 맨 아래 가운데에 「오더 PRO 1.2 · 빌드 ○○」처럼 버전이 보여요. 오류나 궁금한 점을 문의할 때 이 줄을 같이 알려 주면 더 빨리 도와드릴 수 있어요. 새 버전이 나오면 아래에 「새로고침」 알림이 떠요."],
     ["비밀번호", "위쪽 🔑(폰은 ⋯ 더보기 → 비밀번호 변경)으로 8자 이상, 영문+숫자 비밀번호로 바꿔요. 바꾸기 전까지는 위쪽에 빨간 안내 띠가 보여요. 로그인을 5번 틀리면 잠시(30초부터) 막혀요."],
     ["오더혜 문의", "위쪽 노란 「오더혜 문의」를 누르면 오더혜 카카오톡 채널이 열려요. 쓰다가 궁금한 점이나 오류가 있으면 편하게 물어봐요. 화면 맨 아래 「오더 PRO 1.2」 같은 버전 번호를 함께 알려 주면 더 빨리 도와드려요."],
-    ["오더혜 송금", "위쪽 초록 「오더혜 송금」(폰은 「송금」)을 누르면 오더혜 송금링크가 새 창으로 열려요. 베이직·프로 이용료와 설치비 중 낼 것을 체크하면 합계가 바로 나오고, 은행을 고르면 은행 앱이 열리면서 계좌번호가 자동으로 복사돼요."],
+    ["오더혜 송금", "위쪽 초록 「오더혜 송금」(폰은 「송금」)을 누르면 오더혜 송금링크가 새 창으로 열려요. 베이직·프로 이용료와 설치비 중 낼 것을 체크하면 합계가 바로 나오고, 은행을 고르면 은행 앱이 열리면서 계좌번호가 자동으로 복사돼요. 로그인 화면의 「이용료 송금」 버튼도 같은 곳이 열려요."],
     ["앱 주소·로그인", "오더혜는 모든 업체가 같은 앱을 써요. 주소 orderhye.github.io/app/ 에서 오더혜가 보내 준 아이디·비밀번호로 로그인하면 우리 가게가 바로 열려요 (업체 코드 없어도 돼요). 폰은 주소를 연 뒤 공유 → 「홈 화면에 추가」 하면 앱처럼 열려요. 컴퓨터·태블릿도 같은 주소예요. 예전부터 「?s=업체코드」 주소로 쓰던 업체는 그 주소 그대로 쓰면 돼요."],
     ["모든 기기 공통", "한 번 로그인하면 계속 로그인돼 있어요. 폰에서는 공유 버튼 → 「홈 화면에 추가」를 하면 「오더 PRO」 앱처럼 바로 열려요. 새 버전이 배포되면 화면 아래에 「새 버전이 나왔어요 · 새로고침」 알림이 떠요. 누르면 바로 최신 화면으로 바뀌어요."],
     ["여러 기기 같이 쓰기", "폰·컴퓨터·태블릿에서 같이 써도 돼요. 다른 기기에서 넣은 주문은 실시간으로 바로 보이고, 잠깐 다른 앱을 보다 돌아오면 그사이 「바뀐 주문만」 받아서 맞춰요. 그래서 주문이 많아도 빠르고 데이터도 적게 써요. 1분 안에 돌아오면(카톡 보내고 오기 등) 다시 받지 않아요."],
