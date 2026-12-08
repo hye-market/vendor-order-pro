@@ -116,6 +116,8 @@ with sync_playwright() as p:
             check("주문 추가 → 서버 저장", sum(1 for x in LOG["rest"] if x == "POST:orders") == n0 + 1
                   and any(o.get("customer_name") == "김손님" and o.get("shop_id") == "shop1" for o in DB["orders"]))
         check("상단 「오더혜 문의」 주소", pg.get_attribute("#bAsk", "href") == "https://pf.kakao.com/_xnwteX")
+        dif = pg.locator(".fl-dif")
+        check("입금 차액 고객 칸: 비어도 「데이터 없음」 표시", dif.count() == 1 and "데이터 없음" in dif.inner_text())
         pg.click("#bUpg"); pg.wait_for_timeout(300)
         body = pg.inner_text(".modal")
         check("PRO 업그레이드 창 (택배센터·가계부 안내)", "택배센터" in body and "가계부" in body)
