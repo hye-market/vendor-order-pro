@@ -247,3 +247,114 @@ create index if not exists orders_shop_updated_idx on public.orders (shop_id, up
 create index if not exists orders_shop_date_idx on public.orders (shop_id, date);
 
 notify pgrst, 'reload schema';
+
+
+-- ═══ 2026-12-08 추가: 오더혜 통합 관리(주문관리+관리) — 업체 삭제 · 체험상점 설정 · 체험 계정 초기화 버튼 ═══
+-- (추가만. 다시 실행해도 안전)
+
+-- 9) 지운 업체 보관함: 지우기 직전 데이터 전체를 30일 보관 (실수로 지웠을 때 Claude가 되살릴 수 있게)
+--    업체 칸(shop_id)이 없는 표라 hub_audit 대상 아님. 서버만 읽고 씀(관리자 함수로만).
+create table if not exists public.hub_deleted_shops (
+  id bigserial primary key,
+  deleted_id text not null,
+  name text,
+  snapshot jsonb not null,
+  deleted_at timestamptz not null default now());
+alter table public.hub_deleted_shops enable row level security;
+revoke all on public.hub_deleted_shops from anon, authenticated;
+grant select on public.hub_deleted_shops to service_role;
+
+-- 10) 업체 삭제 (혜만) — 업체 코드를 한 번 더 적어야 지워져요. 데모·체험 계정·기존 업체는 못 지움
+create or replace function public.hub_delete_shop(p_id text, p_confirm text) returns json
+language plpgsql security definer set search_path = public, auth as $$
+declare nm text; snap json; t text; uids uuid[];
+begin
+  perform public._hub_guard();
+  if p_id is null or p_confirm is distinct from p_id then raise exception '업체 코드를 똑같이 적어야 지워져요'; end if;
+  if p_id ~ '^demo' or p_id in ('basic','hyemarket') then raise exception '데모·체험 계정·혜마켓은 지울 수 없어요'; end if;
+  select name into nm from public.shops where id = p_id and hub;
+  if nm is null then raise exception '앱 업체 목록에 없는 코드예요'; end if;
+  snap := public.hub_export(p_id);
+  insert into public.hub_deleted_shops(deleted_id, name, snapshot) values (p_id, nm, snap::jsonb);
+  delete from public.hub_deleted_shops where deleted_at < now() - interval '30 days';
+  select array_agg(user_id) into uids from public.members where shop_id = p_id;
+  for t in select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+            where n.nspname = 'public' and c.relkind = 'r' and c.relname not in ('shops','members')
+              and exists (select 1 from information_schema.columns k where k.table_schema = 'public' and k.table_name = c.relname and k.column_name = 'shop_id') loop
+    execute format('delete from public.%I where shop_id = $1', t) using p_id;
+  end loop;
+  delete from public.members where shop_id = p_id;
+  -- 다른 업체에도 들어가 있는 계정은 남겨요
+  delete from auth.users u where u.id = any(coalesce(uids, '{}')) and not exists (select 1 from public.members m where m.user_id = u.id);
+  delete from public.shops where id = p_id;
+  return json_build_object('deleted', p_id, 'name', nm);
+end $$;
+
+-- 11) 체험상점(데모용 demo·basic + 체험용 demo-b01~·demo-p01~) 설정 보기·바꾸기
+create or replace function public._hub_demo_id(p_id text) returns boolean
+language sql immutable set search_path = public as $$ select p_id in ('demo','basic') or p_id ~ '^demo-[bp][0-9]{2}$' $$;
+
+create or replace function public.hub_demo_get() returns json
+language plpgsql stable security definer set search_path = public as $$
+begin
+  perform public._hub_guard();
+  return (select coalesce(json_agg(json_build_object(
+      'id', s.id, 'name', s.name, 'kind', case when s.id in ('demo','basic') then 'demo' else 'trial' end,
+      'edition', case when s.id = 'demo' or s.id like 'demo-p%' then 'pro' else 'basics' end,
+      'hours', s.demo_hours, 'trial_until', s.trial_until, 'paused', s.paused,
+      'logins', (select string_agg(m.login_id, ', ') from public.members m where m.shop_id = s.id),
+      'orders', (select count(*) from public.orders o where o.shop_id = s.id),
+      'cfg', (select jsonb_build_object('storeName', c.data->'storeName', 'bank', c.data->'bank', 'holder', c.data->'holder',
+                'account', c.data->'account', 'shipFee', c.data->'shipFee', 'template', c.data->'template', 'color', c.data->'color')
+                from public.shop_config c where c.shop_id = s.id))
+      order by (s.id in ('demo','basic')) desc, s.id), '[]'::json)
+    from public.shops s where public._hub_demo_id(s.id));
+end $$;
+
+-- p_ids 여러 개를 한 번에 (예: 체험 계정 20개 전부). 정해진 칸만 바꿀 수 있어요
+create or replace function public.hub_demo_cfg(p_ids text[], p_patch jsonb) returns json
+language plpgsql security definer set search_path = public as $$
+declare k text; v jsonb; clean jsonb := '{}'::jsonb; i text; n int := 0;
+begin
+  perform public._hub_guard();
+  if p_ids is null or cardinality(p_ids) = 0 then raise exception '바꿀 체험상점을 골라 주세요'; end if;
+  foreach i in array p_ids loop
+    if not public._hub_demo_id(i) then raise exception '체험상점만 바꿀 수 있어요 (%)', i; end if;
+  end loop;
+  for k, v in select * from jsonb_each(coalesce(p_patch, '{}'::jsonb)) loop
+    if k in ('storeName','bank','holder','account') then
+      if jsonb_typeof(v) <> 'string' or length(v #>> '{}') > 40 or (v #>> '{}') ~ '[<>"`\\]' then raise exception '「%」 글자를 확인해 주세요 (40자까지)', k; end if;
+      if k = 'storeName' and trim(v #>> '{}') = '' then raise exception '상점 이름을 넣어 주세요'; end if;
+    elsif k = 'shipFee' then
+      if jsonb_typeof(v) <> 'number' or (v::numeric) < 0 or (v::numeric) > 100000 then raise exception '택배비는 0~100,000원이에요'; end if;
+    elsif k = 'template' then
+      if jsonb_typeof(v) <> 'string' or length(v #>> '{}') > 2000 then raise exception '안내 문구는 2,000자까지예요'; end if;
+    elsif k = 'color' then
+      if jsonb_typeof(v) <> 'string' or (v #>> '{}') !~ '^[a-z]{2,12}$' then raise exception '색 이름을 확인해 주세요'; end if;
+    else raise exception '「%」는 여기서 바꿀 수 없는 설정이에요', k; end if;
+    clean := clean || jsonb_build_object(k, v);
+  end loop;
+  if clean = '{}'::jsonb then raise exception '바꿀 내용이 없어요'; end if;
+  foreach i in array p_ids loop
+    insert into public.shop_config(shop_id, data, updated_at) values (i, clean, (extract(epoch from clock_timestamp()) * 1000)::bigint)
+      on conflict (shop_id) do update set data = public.shop_config.data || excluded.data, updated_at = excluded.updated_at;
+    if clean ? 'storeName' then update public.shops set name = clean->>'storeName' where id = i; end if;
+    n := n + 1;
+  end loop;
+  return json_build_object('changed', n);
+end $$;
+
+-- 12) 체험 계정 초기화 버튼 (예시 주문으로 새로 채우고 끝나는 날 비움)
+create or replace function public.hub_demo_reset(p_id text) returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public._hub_guard();
+  if p_id !~ '^demo-[bp][0-9]{2}$' then raise exception '체험용 계정(basic01~·pro01~)만 초기화할 수 있어요'; end if;
+  return public.demo_reset(p_id, p_id like 'demo-p%');
+end $$;
+
+revoke all on function public.hub_delete_shop(text,text), public._hub_demo_id(text), public.hub_demo_get(), public.hub_demo_cfg(text[],jsonb), public.hub_demo_reset(text) from public, anon;
+grant execute on function public.hub_delete_shop(text,text), public.hub_demo_get(), public.hub_demo_cfg(text[],jsonb), public.hub_demo_reset(text) to authenticated;
+grant execute on function public._hub_demo_id(text) to authenticated;
+
+notify pgrst, 'reload schema';
