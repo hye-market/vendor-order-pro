@@ -540,7 +540,7 @@ const COLORS = { gold: "#b88a2a", pink: "#c9547e", mint: "#1f9483", blue: "#3563
 const INKS = { gold: "#ffffff", pink: "#ffffff", mint: "#ffffff", blue: "#ffffff", green: "#ffffff", purple: "#ffffff", coral: "#ffffff" };
 const DEFAULT_TEMPLATE = "{고객}님 안녕하세요 😊\n{날짜} 주문하신 내역이에요.\n{내역}\n\n총 {금액} 입금 부탁드려요 🙏\n{계좌}";
 const DEFAULT_YEAR_TEMPLATE = "{고객}님 안녕하세요.\n거파금액이 확인되어 앞으로 거래가 제한됨을 알려드립니다.\n\n{내역}\n\n거파금액 합계: {금액}\n{계좌}";
-const BASICS_VER = "1.1", BASICS_BUILD = "2612092016";   // 🏷 화면 맨 아래 버전 (빌드 번호는 build_basics.py 가 찍어요)
+const BASICS_VER = "1.1", BASICS_BUILD = "2612092033";   // 🏷 화면 맨 아래 버전 (빌드 번호는 build_basics.py 가 찍어요)
 const DEFAULT_CONFIG = { usdOn: false, fxRate: 0, fxAt: 0, fxAuto: true, usdIn: true, usdNotice: false, depOn: true, depAmt: {}, favProds: [], favSets: [], difSent: {}, abroadNames: [], storeName: "", color: "gold", profitRate: 20, vipLine: 500000, cardFee: 0, shipFee: 0, packFee: 0, bank: "", account: "", holder: "", template: DEFAULT_TEMPLATE, templateYear: DEFAULT_YEAR_TEMPLATE };
 
 /* ───────── state ───────── */
@@ -1561,7 +1561,7 @@ function openUpgrade() {
   modal({ title: "⭐ PRO로 업그레이드", okText: "닫기", cancelText: null,
     bodyHTML: `<p class="muted" style="margin:0 0 4px;font-size:13px;line-height:1.55">지금 쓰는 건 <b style="color:var(--text)">기본(basics) 오더</b>예요. <b style="color:var(--text)">오더 PRO</b>에는 아래 기능이 더 들어 있어요.</p>
       <div class="upgl">${PRO_FEATURES.map(([ic, t, d]) => `<div class="upgi"><div class="uic"><i class="ic ic-${ic}"></i></div><div><b>${t}</b><span>${d}</span></div></div>`).join("")}</div>
-      <div class="upgnote">✔ 바꿔도 지금까지 넣은 주문·고객·원가·누적 합계와 아이디·비밀번호는 그대로예요.<br>✔ PRO 체험 아이디·비밀번호는 「오더혜 문의」로 받아요.<br>✔ PRO 이용료: <b style="color:var(--text)">오픈 특가 월 9,900원</b> (정가 14,900원, 하루 330원) — 「업그레이드 문의」로 신청 시<br>✔ 업체별 맞춤 기능은 별도로 청구돼요.</div>
+      <div class="upgnote">✔ 바꿔도 지금까지 넣은 주문·고객·원가·누적 합계와 아이디·비밀번호는 그대로예요.<br>✔ PRO 체험 아이디·비밀번호는 「오더혜 문의」로 받아요.<br>✔ PRO 이용료: <b style="color:var(--text)">오픈 특가 월 9,900원</b> (정가 14,900원, 하루 330원) · 업그레이드 비용·설치비 추가 없음 — 「업그레이드 문의」로 신청 시<br>✔ 업체별 맞춤 기능은 별도로 청구돼요.</div>
       <div class="upgbtns"><a class="btn upg always" href="${PRO_DEMO_URL}" target="_blank" rel="noopener">⭐ PRO 체험해 보기</a><a class="btn ask always" href="${KAKAO_URL}" target="_blank" rel="noopener">💬 업그레이드 문의</a></div>`,
     onMount: (r) => { r.querySelector(".modal").style.maxWidth = "520px"; } });
 }

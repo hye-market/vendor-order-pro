@@ -171,7 +171,10 @@ with sync_playwright() as p:
               and "https://orderhye.github.io/app/?s=demo-basics" in hrefs and "https://orderhye.github.io/app/?s=demo" in hrefs)
         pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
         pg.click("#bHelp"); pg.wait_for_selector("#helpTabs")
-        ht = pg.inner_text("#helpTabs"); hb = pg.inner_text("#helpBody")
+        ht = pg.inner_text("#helpTabs")
+        check("새 업데이트 24시간 안 = 사용법이 🆕 업데이트 탭부터", "24시간" in pg.inner_text("#helpBody"))
+        pg.click('#helpTabs [data-help="during"]'); pg.wait_for_timeout(150)
+        hb = pg.inner_text("#helpBody")
         check("사용법 (라방 중·문의·업그레이드 탭)", "라방 중" in ht and "문의·업그레이드" in ht and "주문 받기" in hb and "월초기화" not in hb)
         pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
         if label == "폰":
