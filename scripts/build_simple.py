@@ -100,7 +100,7 @@ UPG = '''const UPG_PLANS = [
 ];
 function openUpgrade() {
   modal({ title: "⭐ 업그레이드 안내", okText: "닫기", cancelText: null,
-    bodyHTML: `<p class="muted" style="margin:0 0 8px;font-size:13px;line-height:1.55">지금 쓰는 건 <b style="color:var(--text)">오더 SIMPLE</b>(오픈 특가 월 2,900원)이에요. 더 필요하면 언제든 올릴 수 있어요.</p>
+    bodyHTML: `<p class="muted" style="margin:0 0 8px;font-size:13px;line-height:1.55">지금 쓰는 건 <b style="color:var(--text)">오더 SIMPLE</b>(오픈 특가 월 2,900원)이에요. 올려도 업그레이드 비용·설치비는 따로 없어요. 더 필요하면 언제든 올릴 수 있어요.</p>
       ${UPG_PLANS.map(([k, t, p, demo, fs]) => `<div class="upgi" style="display:block;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-top:8px"><div class="row between"><b style="font-size:15px">${t}</b><span class="muted" style="font-size:12.5px">${p}</span></div><ul style="margin:8px 0 8px;padding-left:18px;font-size:12.5px;line-height:1.6">${fs.map((x) => `<li>${x}</li>`).join("")}</ul><a class="btn sm always" href="${demo}" target="_blank" rel="noopener">${t} 데모 보기</a></div>`).join("")}
       <div class="upgnote" style="margin-top:10px">✔ 바꿔도 지금까지 넣은 주문·고객과 아이디·비밀번호는 그대로예요.<br>✔ 업체별 맞춤 기능은 별도로 청구돼요.</div>
       <div class="upgbtns"><a class="btn ask always" href="${KAKAO_URL}" target="_blank" rel="noopener">💬 업그레이드 문의</a></div>`,
