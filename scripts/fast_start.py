@@ -11,6 +11,7 @@
    - 업체 번호(SHOP)가 필요한 뒷정리(미입금·상품 합계 등)는 업체 확인이 끝난 뒤에 해요(SHOP_READY).
 2) 주문이 1,000건이 넘으면 1,000건씩 「한 쪽씩 차례로」 받던 것을 「전체 개수를 먼저 알고 나머지 쪽을 한꺼번에」 받아요.
 3) 지난 주문 합계(order_totals_before)를 주문 받기와 동시에 받아요.
+5) 새 버전 확인(10분마다·화면으로 돌아올 때)은 파일 앞부분(빌드 번호가 적힌 곳)만 읽고 멈춰요 (예전: 매번 화면 파일 전체 약 0.5MB)
 4) 엑셀 도구(xlsx, 약 880KB)는 첫 화면·주문 데이터를 다 받은 뒤 받아요 (예전 defer 는 주문 데이터와 통신을 나눠 써서 폰에서 느렸어요).
    엑셀 버튼을 그 전에 누르면 바로 받기 시작하고 「준비하고 있어요」 안내.
 
@@ -92,6 +93,26 @@ def _xlsx_loader(m):
             'addEventListener("load",function(){setTimeout(window.ohXLSX,10000)})</script>')
 
 
+VER_OLD = '{ cache: "no-store" }).then((r) => (r.ok ? r.text() : "")).then((t) => {\n    const m = t.match(/name="app-build" content="([^"]+)"/);'
+VER_NEW = '{ cache: "no-store" }).then((r) => (r.ok ? verHead(r) : "")).then((t) => {\n    const m = t.match(/name="app-build" content="([^"]+)"/);'
+VER_FN = ("// 새 버전 확인은 파일 앞부분(빌드 번호가 적힌 곳)만 읽고 멈춰요 → 매번 화면 파일 전체(약 0.5MB) 대신 몇 KB " + MARK + "\n"
+          "async function verHead(r) {\n"
+          "  if (!r.body || !r.body.getReader || typeof TextDecoder === \"undefined\") return r.text();\n"
+          "  const rd = r.body.getReader(), dec = new TextDecoder(); let t = \"\";\n"
+          "  try { for (;;) { const { done, value } = await rd.read(); if (done) break; t += dec.decode(value, { stream: true }); if (/name=\"app-build\" content=\"[^\"]+\"/.test(t) || t.length > 60000) break; } }\n"
+          "  finally { try { rd.cancel(); } catch (e) {} }\n"
+          "  return t;\n"
+          "}\n")
+
+
+def _verhead(s):
+    if "async function verHead(r)" in s or VER_OLD not in s:
+        return s
+    s = s.replace(VER_OLD, VER_NEW, 1)
+    i = s.find("function checkVersion() {")
+    return s[:i] + VER_FN + s[i:] if i > -1 else s
+
+
 def faststart(s):
     if "async function startApp(session)" not in s or "async function selectAll(table, order, filter)" not in s:
         return s   # 주문 화면이 아닌 파일(가계부 등)은 그대로
@@ -99,6 +120,7 @@ def faststart(s):
         s = _code(s)
     if XLSX_TAG.search(s):   # 엑셀 도구 받는 줄 → 화면 뜬 뒤 받기 (틀을 다시 뽑아도 다시 적용)
         s = XLSX_TAG.sub(_xlsx_loader, s, count=1)
+    s = _verhead(s)
     return GUARD.sub(GUARD_NEW, s)
 
 

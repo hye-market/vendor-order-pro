@@ -206,6 +206,18 @@ with sync_playwright() as p:
     pg.fill("#hbPw", "1234"); pg.click("#hbBtn")
     pg.wait_for_selector("#app:not(.hide)", timeout=20000); pg.wait_for_timeout(500)
     check("로그인 → 서버가 알려 준 업체·PRO 화면", "가나상회" in pg.title() and "PRO" in pg.title() and not pg.is_visible("#login"))
+    # 🆕 업데이트 소식: 주문 화면이 뜬 뒤 한 번 알림 → 「자세히」 = 사용법 「🆕 업데이트」 탭, 다시 열면 안 떠요
+    try: pg.wait_for_selector("#ohNews", state="visible", timeout=6000); nb = True
+    except Exception: nb = False
+    check("🆕 업데이트 알림이 한 번 뜸", nb and "업데이트" in pg.inner_text("#ohNews"))
+    if nb:
+        pg.click("#ohNews [data-n=go]"); pg.wait_for_selector("#helpBody", timeout=5000)
+        check("「자세히」 → 사용법 「🆕 업데이트」 탭 (로그인 빨라짐 소식)", "로그인이 빨라졌어요" in pg.inner_text("#helpBody") and "🆕 업데이트" in pg.inner_text("#helpTabs"))
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+        if pg.locator(".modal").count() and pg.is_visible(".modal"):
+            pg.locator(".modal button", has_text="닫기").first.click()
+    pg.reload(); pg.wait_for_selector("#app:not(.hide)", timeout=20000); pg.wait_for_timeout(2500)
+    check("한 번 본 업데이트 알림은 다시 안 뜸", pg.locator("#ohNews").count() == 0)
     check("주소에 업체 코드 없음", pg.url.rstrip("/").endswith("/app"))
     check("공용 서버로만 연결", any(x.startswith(HUB_REF + " POST /rest/v1/rpc/hub_me") for x in REQ))
     check("가계부 버튼 주소 그대로(코드 없음)", (pg.get_attribute("#bLedger", "href") or "").endswith("ledger.html"))
