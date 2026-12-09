@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """타업체 오더 틀 → 업체별 앱 파일
 
-사용: python3 make_shop.py <업체명> <Supabase 프로젝트 ref> <publishable 키> <출력 폴더> [--basics] [--auth-key=로그인보관이름]
+사용: python3 make_shop.py <업체명> <Supabase 프로젝트 ref> <publishable 키> <출력 폴더> [--basics|--simple] [--auth-key=로그인보관이름]
   PRO(기본값) : index.html + ledger.html(가계부) + privacy.html
-  --basics    : index.html + privacy.html  (무료 basics, 「PRO 업그레이드」 안내 포함)
-  두 판 모두 같은 설치 SQL(sql/new-shop-setup-pro.sql)을 써요 → basics → PRO는 파일만 바꾸면 돼요
+  --basics    : index.html + privacy.html  (basics, 「PRO 업그레이드」 안내 포함)
+  --simple    : index.html + privacy.html  (가장 가벼운 SIMPLE, 「업그레이드」 안내 = basics·PRO)
+  세 판 모두 같은 설치 SQL(sql/new-shop-setup-pro.sql)을 써요 → basics → PRO는 파일만 바꾸면 돼요
 예:   python3 make_shop.py 토마토 djfeavsjnknxetighrlp sb_publishable_xxx out/tomato
       python3 make_shop.py 토마토 djfeavsjnknxetighrlp sb_publishable_xxx out/tomato --basics
 """
 import os, re, sys
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
-basics = "--basics" in sys.argv[1:]
+simple = "--simple" in sys.argv[1:]
+basics = "--basics" in sys.argv[1:] or simple
 opt = [a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--auth-key=")]
 name, ref, key, out = args[:4]
 if not re.fullmatch(r"[a-z0-9]{20}", ref):
@@ -21,7 +23,7 @@ if not re.fullmatch(r"sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9._-]+", key) or
 if any(c in name for c in '<>"&`$\\'):
     sys.exit("업체명에 특수문자 < > \" & ` $ \\ 는 쓸 수 없어요")
 
-here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "template-basics" if basics else "template")
+here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "template-simple" if simple else "template-basics" if basics else "template")
 files = ("index.html", "privacy.html") if basics else ("index.html", "ledger.html", "privacy.html")
 os.makedirs(out, exist_ok=True)
 auth_key = opt[0] if opt else f"sb-{ref}-auth-token"   # Supabase 기본값과 같음 (기존 로그인 유지)
@@ -48,4 +50,4 @@ jobs:
           curl -fsS "https://{ref}.supabase.co/rest/v1/shops?select=id&limit=1" \\
             -H "apikey: {key}" -o /dev/null -w "%{{http_code}}\\n"
 """)
-print(f"완료({'basics' if basics else 'PRO'}): {out}/{', '.join(files)}, .github/workflows/keepalive.yml ({name})")
+print(f"완료({'SIMPLE' if simple else 'basics' if basics else 'PRO'}): {out}/{', '.join(files)}, .github/workflows/keepalive.yml ({name})")
