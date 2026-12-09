@@ -105,12 +105,12 @@
   }
   function hubMe(token, ms) { return hubFetch("/rest/v1/rpc/hub_me", { method: "POST", body: "{}", headers: { authorization: "Bearer " + token } }, ms); }
   function hubShop(me) {   // 서버가 알려 준 업체 → 화면에 넣을 정보
-    return { name: me.name || "오더", ref: HUB.ref, key: HUB.key, edition: me.edition, authKey: HUB.authKey, shop: me.shop, trial: /^demo-[bp][0-9]{2}$/.test(me.shop || ""), trialUntil: me.trial_until || null };
+    return { name: me.name || "오더", ref: HUB.ref, key: HUB.key, edition: me.edition, authKey: HUB.authKey, shop: me.shop, trial: /^demo-[bps][0-9]{2}$/.test(me.shop || ""), trialUntil: me.trial_until || null };
   }
   function hubLogin(msg, prefill) {
     lsDel(DATA + HUB.code); warm(HUB_URL);
     var tq = new URLSearchParams(location.search), tk = tq.get("trial");
-    tk = tk === "pro" ? "PRO" : tk === "basics" ? "basics" : "";
+    tk = tk === "pro" ? "PRO" : tk === "basics" ? "basics" : tk === "simple" ? "SIMPLE" : "";
     if (prefill == null || prefill === "") { var qid = (tq.get("id") || "").trim().toLowerCase(); if (/^[a-z0-9._-]{2,30}$/.test(qid)) prefill = qid; }
     screen('<div class="hm-card"><div class="hm-logo">오더<b>혜</b></div>'
       + (tk ? '<h1 class="hm-h"><b class="hm-tag t" style="vertical-align:2px">체험용</b>오더 ' + tk + ' 체험 로그인</h1>' : '')
@@ -121,7 +121,7 @@
       + '<p class="hm-err" id="hbErr">' + (msg ? esc(msg) : "") + '</p>'
       + '<a class="hm-ask" href="' + KAKAO + '" target="_blank" rel="noopener">💬 아이디를 모르면 오더혜 문의</a>'
       + '<a class="hm-link" href="./?code=1">업체 코드로 들어가기 (기존 업체)</a>'
-      + '<div class="hm-kind"><p><b class="hm-tag t">체험용</b>오더혜가 보내 준 <b>내 가게 전용 체험 아이디</b>(basic01·pro01…)는 위에서 로그인해요. 체험 기간 뒤 정식으로 이어 쓰면 데이터 그대로예요.</p>'
+      + '<div class="hm-kind"><p><b class="hm-tag t">체험용</b>오더혜가 보내 준 <b>내 가게 전용 체험 아이디</b>(simple01·basic01·pro01…)는 위에서 로그인해요. 체험 기간 뒤 정식으로 이어 쓰면 데이터 그대로예요.</p>'
       + '<p><b class="hm-tag d">데모용</b>누구나 둘러보는 <b>홍보용 체험판</b> · 기기마다 24시간</p><div class="hm-demo"><a href="./?s=demo">오더 PRO 데모</a><a href="./?s=demo-basics">오더 basics 데모</a><a href="./?s=demo-simple">오더 SIMPLE 데모</a></div></div>'
       + '<details class="hm-help"><summary>사용법</summary><ol>'
       + '<li>오더혜가 카톡으로 보내 준 <b>아이디·비밀번호</b>를 넣고 로그인해요. 우리 가게 화면이 바로 열려요.</li>'
@@ -276,7 +276,7 @@
    * 데모 = 누구나 같은 아이디로 보는 체험상점(?s=demo · ?s=demo-basics, 업체 정보 "kind":"demo")
    *        → 기기마다 처음 들어온 때부터 24시간. 서버(demo_enter·my_shop)가 막아서 다시 로그인·시크릿 창으로도 새로 시작 못 해요.
    *          이 기기 번호를 서버 요청마다 같이 보내요(x-ohye-device). 끝나면 「데모 시간이 끝났어요」 화면.
-   * 체험용 = 앱주문관리에서 고객에게 지정한 basic01~ · pro01~ (서버 업체 demo-b01~ · demo-p01~) → 24시간 제한 없음, 「체험용」 표시만 */
+   * 체험용 = 앱주문관리에서 고객에게 지정한 simple01~ · basic01~ · pro01~ (서버 업체 demo-s01~ · demo-b01~ · demo-p01~) → 24시간 제한 없음, 「체험용」 표시만 */
   var APPLY = "https://orderhye.github.io/#apply";
   var CRM = { rpc: "https://qiftxoamhjptmxrhnqnd.supabase.co/rest/v1/rpc/crm_apply", key: "sb_publishable_eKlArOsIwfV7x49EjAV19A_KlU4blFi" };   // 판매 페이지 신청서와 같은 곳(앱주문관리로 자동 등록)
   /* 체험·정식 신청서 (짧게) — 데모 끝 화면·체험 끝 화면·데모 띠에서 바로 열려요.
@@ -356,7 +356,7 @@
       + 'setInterval(function(){var s=null;try{s=JSON.parse(localStorage.getItem(AK)||"null")}catch(e){}if(s&&s.access_token)enter("Bearer "+s.access_token).then(got)},600000);'
       // 로그인 화면: 「데모용」 표시
       + 'function lg(){var f=document.getElementById("lgForm");if(!f||document.getElementById("ohLgDemo"))return;var c=document.createElement("div");c.id="ohLgDemo";c.style.cssText="margin:0 0 14px;padding:10px 12px;border-radius:12px;background:#fff4d6;color:#5a4300;font-size:12.5px;line-height:1.55;border:1px solid #f1d58a";'
-      + 'c.innerHTML="<b style=\\"display:inline-block;background:#2b2236;color:#fff;border-radius:6px;padding:1px 7px;margin-right:6px\\">데모용 "+ED+"</b><b>홍보용 체험판</b>이에요. 기기마다 <b>24시간</b> 둘러볼 수 있어요.<br>내 가게 전용 <b>체험용 계정(basic01·pro01…)</b>은 <a href=\\"./?trial="+(ED==="PRO"?"pro":"basics")+"\\" style=\\"color:inherit\\">체험용 로그인</a>에서 들어가요.";f.insertBefore(c,f.firstChild)}'
+      + 'c.innerHTML="<b style=\\"display:inline-block;background:#2b2236;color:#fff;border-radius:6px;padding:1px 7px;margin-right:6px\\">데모용 "+ED+"</b><b>홍보용 체험판</b>이에요. 기기마다 <b>24시간</b> 둘러볼 수 있어요.<br>내 가게 전용 <b>체험용 계정(simple01·basic01·pro01…)</b>은 <a href=\\"./?trial="+(ED==="PRO"?"pro":ED==="SIMPLE"?"simple":"basics")+"\\" style=\\"color:inherit\\">체험용 로그인</a>에서 들어가요.";f.insertBefore(c,f.firstChild)}'
       + 'document.addEventListener("DOMContentLoaded",lg);var t=0,iv=setInterval(function(){lg();if(++t>40)clearInterval(iv)},250);'
       + '})();<\/script>';
   }

@@ -542,7 +542,7 @@ const COLORS = { gold: "#b88a2a", pink: "#c9547e", mint: "#1f9483", blue: "#3563
 const INKS = { gold: "#ffffff", pink: "#ffffff", mint: "#ffffff", blue: "#ffffff", green: "#ffffff", purple: "#ffffff", coral: "#ffffff" };
 const DEFAULT_TEMPLATE = "{고객}님 안녕하세요 😊\n{날짜} 주문하신 내역이에요.\n{내역}\n\n총 {금액} 입금 부탁드려요 🙏\n{계좌}";
 const DEFAULT_YEAR_TEMPLATE = "{고객}님 안녕하세요.\n거파금액이 확인되어 앞으로 거래가 제한됨을 알려드립니다.\n\n{내역}\n\n거파금액 합계: {금액}\n{계좌}";
-const BASICS_VER = "1.0", BASICS_BUILD = "2612091621";   // 🏷 화면 맨 아래 버전 (빌드 번호는 build_basics.py 가 찍어요)
+const BASICS_VER = "1.0", BASICS_BUILD = "2612092016";   // 🏷 화면 맨 아래 버전 (빌드 번호는 build_basics.py 가 찍어요)
 const DEFAULT_CONFIG = { usdOn: false, fxRate: 0, fxAt: 0, fxAuto: true, usdIn: true, usdNotice: false, depOn: true, depAmt: {}, favProds: [], favSets: [], difSent: {}, abroadNames: [], storeName: "", color: "gold", profitRate: 20, vipLine: 500000, cardFee: 0, shipFee: 0, packFee: 0, bank: "", account: "", holder: "", template: DEFAULT_TEMPLATE, templateYear: DEFAULT_YEAR_TEMPLATE };
 
 /* ───────── state ───────── */
@@ -1523,18 +1523,18 @@ const HELP = [
   { id: "ask", tab: "문의·업그레이드", steps: [
     ["앱 주소·로그인", "주소 orderhye.github.io/app/ 에서 오더혜가 보내 준 아이디·비밀번호로 로그인하면 우리 가게가 바로 열려요. 컴퓨터·태블릿·폰 모두 같은 주소예요."],
     ["오더혜 문의", "위쪽 노란 「오더혜 문의」(폰은 「문의」)를 누르면 오더혜 카카오톡 채널이 열려요. 궁금한 점이나 오류가 있으면 편하게 물어봐요."],
-    ["오더혜 송금", "위쪽 초록 「오더혜 송금」(폰은 「송금」)에서 이용료(SIMPLE 월 2,900원)를 체크하고 보내요."],
+    ["오더혜 송금", "위쪽 초록 「오더혜 송금」(폰은 「송금」)에서 이용료(SIMPLE 오픈 특가 월 2,900원, 처음 한 번 설치비 5,000원)를 체크하고 보내요."],
     ["업그레이드", "위쪽 보라색 「업그레이드」를 누르면 basics·PRO에 더 있는 기능과 데모를 볼 수 있어요. 바꿔도 주문·고객·아이디는 그대로예요. 신청은 「업그레이드 문의」로 해요."],
   ] },
 ];
 const KAKAO_URL = "https://pf.kakao.com/_xnwteX";
 const UPG_PLANS = [
-  ["basics", "오더 basics", "월 4,900원", "https://orderhye.github.io/app/?s=demo-basics", ["월 판매총액·순이익(원가표)", "고객 정산서(카톡 복사·엑셀)", "누적 미입금·월/총 누적 합계·VIP", "매출 그래프", "상품 즐겨찾기·방송 세트", "달러·해외 고객 정산서", "엑셀 불러오기·백업·월초기화"]],
-  ["pro", "오더 PRO", "오픈 특가 월 9,900원 (설치 5,000원)", "https://orderhye.github.io/app/?s=demo", ["basics 기능 모두", "택배센터 (LoIS 엑셀·송장·주소록)", "가계부", "킵·주의 고객", "할인/쿠폰 · 택배비 자동", "출고 방법 · 판매채널 · TOP 10"]],
+  ["basics", "오더 basics", "오픈 특가 월 4,900원 (정가 9,900원)", "https://orderhye.github.io/app/?s=demo-basics", ["월 판매총액·순이익(원가표)", "고객 정산서(카톡 복사·엑셀)", "누적 미입금·월/총 누적 합계·VIP", "매출 그래프", "상품 즐겨찾기·방송 세트", "달러·해외 고객 정산서", "엑셀 불러오기·백업·월초기화"]],
+  ["pro", "오더 PRO", "오픈 특가 월 9,900원 (정가 14,900원)", "https://orderhye.github.io/app/?s=demo", ["basics 기능 모두", "택배센터 (LoIS 엑셀·송장·주소록)", "가계부", "킵·주의 고객", "할인/쿠폰 · 택배비 자동", "출고 방법 · 판매채널 · TOP 10"]],
 ];
 function openUpgrade() {
   modal({ title: "⭐ 업그레이드 안내", okText: "닫기", cancelText: null,
-    bodyHTML: `<p class="muted" style="margin:0 0 8px;font-size:13px;line-height:1.55">지금 쓰는 건 <b style="color:var(--text)">오더 SIMPLE</b>(월 2,900원)이에요. 더 필요하면 언제든 올릴 수 있어요.</p>
+    bodyHTML: `<p class="muted" style="margin:0 0 8px;font-size:13px;line-height:1.55">지금 쓰는 건 <b style="color:var(--text)">오더 SIMPLE</b>(오픈 특가 월 2,900원)이에요. 더 필요하면 언제든 올릴 수 있어요.</p>
       ${UPG_PLANS.map(([k, t, p, demo, fs]) => `<div class="upgi" style="display:block;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-top:8px"><div class="row between"><b style="font-size:15px">${t}</b><span class="muted" style="font-size:12.5px">${p}</span></div><ul style="margin:8px 0 8px;padding-left:18px;font-size:12.5px;line-height:1.6">${fs.map((x) => `<li>${x}</li>`).join("")}</ul><a class="btn sm always" href="${demo}" target="_blank" rel="noopener">${t} 데모 보기</a></div>`).join("")}
       <div class="upgnote" style="margin-top:10px">✔ 바꿔도 지금까지 넣은 주문·고객과 아이디·비밀번호는 그대로예요.<br>✔ 업체별 맞춤 기능은 별도로 청구돼요.</div>
       <div class="upgbtns"><a class="btn ask always" href="${KAKAO_URL}" target="_blank" rel="noopener">💬 업그레이드 문의</a></div>`,

@@ -7,7 +7,7 @@
   정지:      python3 add_shop.py <업체코드> --pause      (이용료 미납 등 — 데이터는 그대로)
   다시 열기: python3 add_shop.py <업체코드> --resume
   요금:      python3 add_shop.py <업체코드> --free      (월정액 없이 무료 — 기존 3업체 basics)
-             python3 add_shop.py <업체코드> --monthly   (월정액: basics 월 4,900원 · PRO 월 9,900원, 새 업체 기본값)
+             python3 add_shop.py <업체코드> --monthly   (월정액: basics 월 4,900원 · PRO 월 9,900원 — 오픈 특가, 설치비 5,000원 별도, 새 업체 기본값)
   목록:      python3 add_shop.py --list
 
 업체 주소(신규): https://orderhye.github.io/app/?s=<업체코드>  · 기존 3업체: https://hye-market.github.io/vendor-order-pro/app/?s=<코드>

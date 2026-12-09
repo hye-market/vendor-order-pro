@@ -166,14 +166,14 @@ const REPO_API='https://api.github.com/repos/hye-market/vendor-order-pro/content
 const VERSION='오더혜 관리 3.1';
 
 const DEF_SETTINGS={
-  products:[{name:'송금링크',price:0,monthly:0},{name:'오더 SIMPLE',price:0,monthly:2900},{name:'오더 basics',price:0,monthly:4900},{name:'오더 PRO',price:5000,monthly:9900},{name:'세무',price:0,monthly:0},{name:'가계부',price:0,monthly:0}],
+  products:[{name:'송금링크',price:0,monthly:0},{name:'오더 SIMPLE',price:5000,monthly:2900},{name:'오더 basics',price:5000,monthly:4900},{name:'오더 PRO',price:5000,monthly:9900},{name:'세무',price:0,monthly:0},{name:'가계부',price:0,monthly:0}],
   statuses:['상담','체험','제작중','납품완료','운영중','보류','해지'],
   types:['상담','무료체험','유료','무료'],
   sources:['카톡채널','인스타그램','스레드','네이버밴드','지인소개','홈페이지','기타'],
   trialSlots:5, trialDays:30, noticeDays:3, soonDays:3, events:[],
   platforms:['밴드','인스타그램','유튜브','틱톡','카카오톡','그립','기타'], orderSizes:['20건 미만','20~50건','50~100건','100건 이상'],
   trialUrl:'https://orderhye.github.io/app/',
-  trialAccounts:[...Array.from({length:10},(_,i)=>({id:'pro'+String(i+1).padStart(2,'0'),ed:'pro',pw:'',dirty:false})),...Array.from({length:10},(_,i)=>({id:'basic'+String(i+1).padStart(2,'0'),ed:'basics',pw:'',dirty:false}))],
+  trialAccounts:[...Array.from({length:10},(_,i)=>({id:'pro'+String(i+1).padStart(2,'0'),ed:'pro',pw:'',dirty:false})),...Array.from({length:10},(_,i)=>({id:'basic'+String(i+1).padStart(2,'0'),ed:'basics',pw:'',dirty:false})),...Array.from({length:10},(_,i)=>({id:'simple'+String(i+1).padStart(2,'0'),ed:'simple',pw:'',dirty:false}))],
   account:'', appBase:'https://orderhye.github.io/app/?s=',
   templates:{
     '결제 안내':'[오더혜] {업체명} {고객명}님, 안녕하세요.\n이용료 {금액}원 안내드려요.\n결제일: {결제일}\n입금 계좌: {계좌}\n감사합니다 :)',
@@ -224,7 +224,7 @@ let route='dash';
 
 function cacheSave(){try{localStorage.setItem(CACHE,JSON.stringify({customers:[...C.values()],settings:SET,pending:[...pending],mode,at:Date.now()}))}catch(e){}}
 function cacheLoad(){try{const d=JSON.parse(localStorage.getItem(CACHE)||'null');if(!d)return false;C=new Map((d.customers||[]).map(c=>[c.id,norm(c)]));SET=normSet(d.settings);pending=new Set(d.pending||[]);return true}catch(e){return false}}
-function normSet(s){const o=Object.assign(structuredClone(DEF_SETTINGS),s||{});if(!Array.isArray(o.trialAccounts)||!o.trialAccounts.length)o.trialAccounts=structuredClone(DEF_SETTINGS.trialAccounts);o.templates=Object.assign({},DEF_SETTINGS.templates,(s||{}).templates||{});if(!Array.isArray(o.events))o.events=[];if(!o.trial30){if(N(o.trialDays)===14)o.trialDays=30;o.trial30=1}/* 2026-12-09 무료체험 14일→30일 (예전 기본값 그대로면 30일로 한 번만) */return o}
+function normSet(s){const o=Object.assign(structuredClone(DEF_SETTINGS),s||{});if(!Array.isArray(o.trialAccounts)||!o.trialAccounts.length)o.trialAccounts=structuredClone(DEF_SETTINGS.trialAccounts);if(!o.trialAccounts.some(a=>a.ed==='simple'))o.trialAccounts.push(...structuredClone(DEF_SETTINGS.trialAccounts.filter(a=>a.ed==='simple')));/* 2026-12-09 SIMPLE 체험 계정 */o.templates=Object.assign({},DEF_SETTINGS.templates,(s||{}).templates||{});if(!Array.isArray(o.events))o.events=[];if(!o.trial30){if(N(o.trialDays)===14)o.trialDays=30;o.trial30=1}/* 2026-12-09 무료체험 14일→30일 (예전 기본값 그대로면 30일로 한 번만) */return o}
 function norm(c){
   c=Object.assign({id:uid(),company:'',name:'',phone:'',regDate:today(),type:'상담',source:'',status:'상담',products:[],edition:'',shopCode:'',ver:'',deliverDate:'',memo:'',
     links:{},billing:{},trial:{},platforms:[],dailyOrders:'',trialAccount:'',charges:[],payments:[],deposits:[],schedules:[],versions:[],features:[],consults:[],notices:[]},c||{});
@@ -254,7 +254,7 @@ const progName=c=>[c.edition==='pro'?'오더 PRO':c.edition==='basics'?'오더 b
 const verTxt=c=>{const v=c.ver||(c.versions.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]||{}).ver||'';return [c.edition==='pro'?'PRO':c.edition==='basics'?'basics':c.edition==='simple'?'SIMPLE':'',v].filter(Boolean).join(' ')||'-'};
 const who=c=>c.company||c.name||'(이름 없음)';
 const prodPrice=name=>SET.products.find(p=>p.name===name)||{price:0,monthly:0};
-const edProd=c=>c.edition==='pro'?'오더 PRO':c.edition==='basics'?'오더 basics':c.edition==='simple'?'오더 SIMPLE':(c.billing.product||c.products[0]||(/^pro/.test(c.trialAccount||'')?'오더 PRO':/^basic/.test(c.trialAccount||'')?'오더 basics':''));
+const edProd=c=>c.edition==='pro'?'오더 PRO':c.edition==='basics'?'오더 basics':c.edition==='simple'?'오더 SIMPLE':(c.billing.product||c.products[0]||(/^pro/.test(c.trialAccount||'')?'오더 PRO':/^basic/.test(c.trialAccount||'')?'오더 basics':/^simple/.test(c.trialAccount||'')?'오더 SIMPLE':''));
 
 function events(){ // 캘린더·알림용 모든 일정
   const ev=[];
@@ -373,15 +373,16 @@ async function pullApps(){
 }
 /* ================= 체험 계정 짝짓기 ================= */
 const acc=id=>SET.trialAccounts.find(a=>a.id===id);
-const accShop=id=>/^pro/.test(id)?'demo-p'+id.slice(3):'demo-b'+id.slice(5);
+const accShop=id=>/^pro/.test(id)?'demo-p'+id.slice(3):/^simple/.test(id)?'demo-s'+id.slice(6):'demo-b'+id.slice(5);
+const accEd=id=>/^pro/.test(id)?'pro':/^simple/.test(id)?'simple':'basics';
 const resetSql=id=>`select public.demo_reset('${accShop(id)}', ${/^pro/.test(id)});`;
 const usingTrial=c=>c.type==='무료체험'&&isActive(c)&&c.trialAccount;
 function accUser(id){return [...C.values()].find(c=>usingTrial(c)&&c.trialAccount===id)}
 function pickAccount(ed){const free=SET.trialAccounts.filter(a=>a.ed===ed&&!accUser(a.id));return free.find(a=>!a.dirty)||free[0]||null}
 async function startTrial(c,quiet){
-  const ed=c.edition==='basics'?'basics':'pro';
+  const ed=c.edition==='basics'||c.edition==='simple'?c.edition:'pro';
   if(!c.trialAccount||!acc(c.trialAccount)||(accUser(c.trialAccount)&&accUser(c.trialAccount).id!==c.id)){
-    const a=pickAccount(ed);if(!a){toast(`비어 있는 ${ed==='pro'?'PRO':'basics'} 체험 계정이 없어요 (설정에서 추가)`);return false}
+    const a=pickAccount(ed);if(!a){toast(`비어 있는 ${EDS[ed]} 체험 계정이 없어요 (설정에서 추가)`);return false}
     if(a.dirty&&!quiet&&!await ask(`비어 있는 계정이 「${a.id}」뿐인데 아직 초기화 전이에요.\n이전 사람이 넣은 주문이 남아 있어요. 그래도 배정할까요?`,{ok:'배정'}))return false;
     c.trialAccount=a.id;a.dirty=true;await saveSettings(true);
   }
@@ -397,7 +398,7 @@ function fill(tpl,c,extra={}){
   const v={업체명:c.company,고객명:c.name,금액:N(extra.amount||c.billing.amount||a.unpaid).toLocaleString('ko-KR'),월정액:N(c.billing.amount||prodPrice(edProd(c)).monthly).toLocaleString('ko-KR'),
     미수금:Math.max(0,a.unpaid).toLocaleString('ko-KR'),결제일:c.billing.nextBill||'-',만료일:c.billing.nextBill?addDays(c.billing.nextBill,-1):'-',남은날:c.billing.nextBill?ddPlain(addDays(c.billing.nextBill,-1)):'',
     밀린결제일:od||'-',계좌:SET.account||'(설정에서 계좌를 넣어 주세요)',예치금:depBal(c).toLocaleString('ko-KR'),체험종료일:c.trial.end||'-',체험남은날:c.trial.end?ddPlain(c.trial.end):'',
-    상품:c.products.join(', ')||progName(c)||'프로그램',프로그램:progName(c)||'프로그램',버전:verTxt(c),앱주소:c.links.url||(c.shopCode?SET.appBase+c.shopCode:'-'),납기일:c.deliverDate||'-',신청:c.appPlan||progName(c)||'오더혜',체험아이디:c.trialAccount||'(체험 계정 배정 전)',체험비밀번호:(acc(c.trialAccount)||{}).pw||'(설정에서 비밀번호를 넣어 주세요)',체험주소:(/\/app\/?$/.test(SET.trialUrl||'')&&c.trialAccount?(SET.trialUrl.replace(/\/?$/,'/')+'?trial='+(/^pro/.test(c.trialAccount)?'pro':'basics')+'&id='+encodeURIComponent(c.trialAccount)):SET.trialUrl),체험시작일:c.trial.start||'-'};
+    상품:c.products.join(', ')||progName(c)||'프로그램',프로그램:progName(c)||'프로그램',버전:verTxt(c),앱주소:c.links.url||(c.shopCode?SET.appBase+c.shopCode:'-'),납기일:c.deliverDate||'-',신청:c.appPlan||progName(c)||'오더혜',체험아이디:c.trialAccount||'(체험 계정 배정 전)',체험비밀번호:(acc(c.trialAccount)||{}).pw||'(설정에서 비밀번호를 넣어 주세요)',체험주소:(/\/app\/?$/.test(SET.trialUrl||'')&&c.trialAccount?(SET.trialUrl.replace(/\/?$/,'/')+'?trial='+accEd(c.trialAccount)+'&id='+encodeURIComponent(c.trialAccount)):SET.trialUrl),체험시작일:c.trial.start||'-'};
   return tpl.replace(/\{([^}]+)\}/g,(m,k)=>k in v?v[k]:m);
 }
 async function quickMsg(id,name){const c=C.get(id);if(!c)return;await copy(fill(SET.templates[name]||'',c));c.notices.push({id:sid(),date:today(),kind:name,key:name==='만료 예정 안내'?c.billing.nextBill:name==='체험 종료 안내'?c.trial.end:''});await saveCustomer(c,true);render()}
@@ -753,11 +754,11 @@ function bindShops(){
 }
 
 /* ================= 관리: 체험상점 ================= */
-const LINKS=[['심플 데모 (홍보용)',APP_URL+'?s=demo-simple'],['베이직 데모 (홍보용)',APP_URL+'?s=demo-basics'],['프로 데모 (홍보용)',APP_URL+'?s=demo'],['베이직 체험용 로그인',APP_URL+'?trial=basics'],['프로 체험용 로그인',APP_URL+'?trial=pro']];
+const LINKS=[['심플 데모 (홍보용)',APP_URL+'?s=demo-simple'],['베이직 데모 (홍보용)',APP_URL+'?s=demo-basics'],['프로 데모 (홍보용)',APP_URL+'?s=demo'],['심플 체험용 로그인',APP_URL+'?trial=simple'],['베이직 체험용 로그인',APP_URL+'?trial=basics'],['프로 체험용 로그인',APP_URL+'?trial=pro']];
 function myDev(){let d=null;try{d=localStorage.getItem('ohye-dv')}catch(e){}if(!d){const m=document.cookie.match(/(?:^|; )ohye-dv=([A-Za-z0-9-]{16,64})/);if(m)d=m[1]}return /^[A-Za-z0-9-]{16,64}$/.test(d||'')?d:null}
 function ensureDev(){let d=myDev();if(!d){const a=new Uint8Array(16);crypto.getRandomValues(a);d='dv-'+[...a].map(x=>('0'+x.toString(16)).slice(-2)).join('')}try{localStorage.setItem('ohye-dv',d)}catch(e){}try{document.cookie='ohye-dv='+d+'; max-age=31536000; path=/; samesite=lax; secure'}catch(e){}return d}
 function devName(){const u=navigator.userAgent;return (/iPhone/.test(u)?'아이폰':/iPad/.test(u)?'아이패드':/Android/.test(u)?(/Mobile/.test(u)?'안드로이드 폰':'안드로이드 태블릿'):/Mac/.test(u)?'맥':/Windows/.test(u)?'윈도우 PC':'기기')+' · '+location.hostname.split('.')[0]}
-const loginOf=id=>/^demo-p/.test(id)?'pro'+id.slice(6):/^demo-b/.test(id)?'basic'+id.slice(6):id;
+const loginOf=id=>/^demo-p/.test(id)?'pro'+id.slice(6):/^demo-b/.test(id)?'basic'+id.slice(6):/^demo-s/.test(id)?'simple'+id.slice(6):id;
 function cfgForm(x){const g=x.cfg||{};return `<div class="form" data-cfg="${esc(x.id)}">
   <div><label>상점 이름 (앱 위쪽)</label><input data-c="storeName" maxlength="40" value="${esc(g.storeName||x.name||'')}"></div>
   <div><label>은행</label><input data-c="bank" maxlength="40" value="${esc(g.bank||'')}"></div>
@@ -896,7 +897,7 @@ function vDash(){
     ${alertBox('미입금','red',unp.map(payRow),PH)}
     ${alertBox('부분입금','amber',part.map(payRow),PH)}
     ${alertBox(`이용기간 만료 예정 (${nd}일 안)`,'amber',exp.map(c=>aRow(c,`<td><b>${esc(who(c))}</b><br><span class="muted">${esc(progName(c))}</span></td><td class="nw">${addDays(c.billing.nextBill,-1)}까지 ${ddTxt(c.billing.nextBill)}</td><td class="num">${won(c.billing.amount)}<br><span class="muted">예치금 ${won(depBal(c))}</span></td><td>${sentFor(c,'만료 예정 안내',c.billing.nextBill)?'<span class="b b-mint">안내함</span>':''} <button class="btn sm pk" data-msg="${c.id}" data-t="만료 예정 안내">안내 복사</button></td>`)),'<th>고객</th><th>이용기간</th><th class="num">월정액</th><th></th>','곧 만료되는 고객이 없어요')}
-    ${alertBox('초기화가 필요한 체험 계정','',SET.trialAccounts.filter(a=>a.dirty&&!accUser(a.id)).map(a=>`<tr><td class="nw"><b>${esc(a.id)}</b> <span class="muted">${a.ed==='pro'?'PRO':'basics'}</span></td><td class="muted">이전 체험 고객 주문이 남아 있어요</td><td class="nw">${H.ok?`<button class="btn sm pk" data-reset="${esc(a.id)}">초기화</button>`:`<button class="btn sm gh" data-cmd="${esc(resetSql(a.id))}">초기화 명령 복사</button> <button class="btn sm" data-clean="${esc(a.id)}">초기화 완료</button>`}</td></tr>`),'<th>계정</th><th></th><th></th>')}
+    ${alertBox('초기화가 필요한 체험 계정','',SET.trialAccounts.filter(a=>a.dirty&&!accUser(a.id)).map(a=>`<tr><td class="nw"><b>${esc(a.id)}</b> <span class="muted">${EDS[a.ed]||'basics'}</span></td><td class="muted">이전 체험 고객 주문이 남아 있어요</td><td class="nw">${H.ok?`<button class="btn sm pk" data-reset="${esc(a.id)}">초기화</button>`:`<button class="btn sm gh" data-cmd="${esc(resetSql(a.id))}">초기화 명령 복사</button> <button class="btn sm" data-clean="${esc(a.id)}">초기화 완료</button>`}</td></tr>`),'<th>계정</th><th></th><th></th>')}
     ${alertBox('무료체험 종료 임박','',trialSoon.map(c=>aRow(c,`<td><b>${esc(who(c))}</b></td><td class="nw">${esc(c.trial.end)} ${ddTxt(c.trial.end)}</td><td>${sentFor(c,'체험 종료 안내',c.trial.end)?'<span class="b b-mint">안내함</span>':''} <button class="btn sm pk" data-msg="${c.id}" data-t="체험 종료 안내">안내 복사</button> <button class="btn sm" data-conv="${c.id}">유료 전환</button></td>`)),'<th>고객</th><th>체험 종료</th><th></th>','곧 끝나는 체험이 없어요')}
   </div>
   <div id="emptyLine" class="row muted" style="margin-bottom:14px"></div>
@@ -937,7 +938,7 @@ async function convertTrial(id){
   const c=C.get(id);if(!c)return;const p=prodPrice(edProd(c));
   const amt=await ask(`「${who(c)}」 유료로 바꿀까요?\n월정액 금액을 확인해 주세요. 첫 결제일은 ${c.trial.end&&c.trial.end>today()?c.trial.end:today()}이에요.`,{input:String(c.billing.amount||p.monthly||0),ok:'유료 전환'});
   if(amt===false)return;
-  if(!c.edition&&c.trialAccount)c.edition=/^pro/.test(c.trialAccount)?'pro':'basics';if(c.edition){const pn=c.edition==='pro'?'오더 PRO':'오더 basics';if(!c.products.includes(pn))c.products.push(pn)}
+  if(!c.edition&&c.trialAccount)c.edition=accEd(c.trialAccount);if(c.edition){const pn=EDN[c.edition]||'오더 basics';if(!c.products.includes(pn))c.products.push(pn)}
   c.type='유료';c.status='운영중';c.billing.cycle='monthly';c.billing.amount=N(String(amt).replace(/[^0-9]/g,''));c.billing.product=c.billing.product||edProd(c);
   c.billing.nextBill=c.trial.end&&c.trial.end>today()?c.trial.end:today();c.billing.anchor=pd(c.billing.nextBill).getDate();c.billing.auto=true;
   c.consults.push({id:sid(),date:today(),how:'메모',content:`무료체험 → 유료 전환${c.trialAccount?` (체험 계정 ${c.trialAccount} 반납)`:''}`,next:''});
@@ -1174,8 +1175,8 @@ function vSet(){
   </div></div>
   <div class="box"><h3>체험 계정</h3><p class="muted">무료체험 고객에게 자동으로 배정해요. 비밀번호는 <b>혜 계정만 볼 수 있는 서버</b>에 저장돼요(공개 저장소에는 안 올라가요). 체험이 끝난 계정은 「초기화 필요」가 되고, 「초기화」 버튼 한 번이면 깨끗해져요.</p>
    <div class="scroll mini"><table><tr><th>아이디</th><th>판</th><th>비밀번호</th><th>지금 쓰는 고객</th><th>상태</th><th></th></tr>
-   ${SET.trialAccounts.map((a,i)=>{const u=accUser(a.id);return `<tr><td><b>${esc(a.id)}</b></td><td>${a.ed==='pro'?'<span class="b b-pink">PRO</span>':'<span class="b b-blue">basics</span>'}</td><td><input data-apw="${i}" value="${esc(a.pw)}" inputmode="numeric" maxlength="8" style="width:90px" autocomplete="off"></td><td>${u?`<a href="#" data-open="${u.id}">${esc(who(u))}</a> <span class="muted">~${esc(u.trial.end||'')}</span>`:'<span class="muted">비어 있음</span>'}</td><td>${u?'<span class="b b-mint">사용 중</span>':a.dirty?'<span class="b b-amber">초기화 필요</span>':'<span class="b b-gray">깨끗</span>'}</td><td class="nw">${H.ok?(u?'':`<button class="btn sm gh" data-reset="${esc(a.id)}">초기화</button>`):`<button class="btn sm gh" data-cmd="${esc(resetSql(a.id))}">초기화 명령</button>${a.dirty&&!u?` <button class="btn sm" data-clean="${esc(a.id)}">초기화 완료</button>`:''}`} <button class="btn sm rd" data-adel="${i}">✕</button></td></tr>`}).join('')}</table></div>
-   <div class="row" style="margin-top:8px"><button class="btn sm" id="accAddP">+ PRO 계정</button><button class="btn sm" id="accAddB">+ basics 계정</button><span class="muted">새 계정은 서버에도 만들어야 해요 (Claude에게 「체험 계정 추가해 줘」) · 끝나는 날·초기화·상점 설정은 「관리 → 체험상점」</span></div></div>
+   ${SET.trialAccounts.map((a,i)=>{const u=accUser(a.id);return `<tr><td><b>${esc(a.id)}</b></td><td>${edB(a.ed)}</td><td><input data-apw="${i}" value="${esc(a.pw)}" inputmode="numeric" maxlength="8" style="width:90px" autocomplete="off"></td><td>${u?`<a href="#" data-open="${u.id}">${esc(who(u))}</a> <span class="muted">~${esc(u.trial.end||'')}</span>`:'<span class="muted">비어 있음</span>'}</td><td>${u?'<span class="b b-mint">사용 중</span>':a.dirty?'<span class="b b-amber">초기화 필요</span>':'<span class="b b-gray">깨끗</span>'}</td><td class="nw">${H.ok?(u?'':`<button class="btn sm gh" data-reset="${esc(a.id)}">초기화</button>`):`<button class="btn sm gh" data-cmd="${esc(resetSql(a.id))}">초기화 명령</button>${a.dirty&&!u?` <button class="btn sm" data-clean="${esc(a.id)}">초기화 완료</button>`:''}`} <button class="btn sm rd" data-adel="${i}">✕</button></td></tr>`}).join('')}</table></div>
+   <div class="row" style="margin-top:8px"><button class="btn sm" id="accAddP">+ PRO 계정</button><button class="btn sm" id="accAddB">+ basics 계정</button><button class="btn sm" id="accAddS">+ SIMPLE 계정</button><span class="muted">새 계정은 서버에도 만들어야 해요 (Claude에게 「체험 계정 추가해 줘」) · 끝나는 날·초기화·상점 설정은 「관리 → 체험상점」</span></div></div>
   <div class="box"><h3>안내 문자 틀</h3><p class="muted">넣을 수 있는 칸: {업체명} {고객명} {금액} {월정액} {미수금} {결제일} {만료일} {남은날} {밀린결제일} {계좌} {예치금} {체험종료일} {체험남은날} {상품} {프로그램} {버전} {앱주소} {납기일}</p>
    ${Object.entries(SET.templates).map(([k,v])=>`<div style="margin-bottom:10px"><div class="row" style="margin-bottom:4px"><b>${esc(k)}</b><span class="sp"></span><button class="btn sm rd" data-tdel="${esc(k)}">삭제</button></div><textarea data-tpl="${esc(k)}" rows="4">${esc(v)}</textarea></div>`).join('')}
    <button class="btn sm" id="tadd">+ 문자 틀 추가</button></div>
@@ -1203,8 +1204,8 @@ function vSet(){
   document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>copy(b.dataset.cmd));
   document.querySelectorAll('[data-clean]').forEach(b=>b.onclick=async()=>{const a=acc(b.dataset.clean);if(a){a.dirty=false;await saveSettings(true);vSet()}});
   document.querySelectorAll('[data-adel]').forEach(b=>b.onclick=async()=>{const a=SET.trialAccounts[+b.dataset.adel];if(accUser(a.id)){toast('사용 중인 계정은 지울 수 없어요');return}if(await ask(`체험 계정 ${a.id}를 목록에서 뺄까요?`,{danger:true,ok:'빼기'})){SET.trialAccounts.splice(+b.dataset.adel,1);await saveSettings(true);vSet()}});
-  const addAcc=ed=>async()=>{const pre=ed==='pro'?'pro':'basic';const n=SET.trialAccounts.filter(a=>a.ed===ed).map(a=>N(a.id.replace(pre,''))).reduce((m,x)=>Math.max(m,x),0)+1;SET.trialAccounts.push({id:pre+String(n).padStart(2,'0'),ed,pw:'',dirty:false});await saveSettings(true);vSet()};
-  $('#accAddP').onclick=addAcc('pro');$('#accAddB').onclick=addAcc('basics');
+  const addAcc=ed=>async()=>{const pre=ed==='pro'?'pro':ed==='simple'?'simple':'basic';const n=SET.trialAccounts.filter(a=>a.ed===ed).map(a=>N(a.id.replace(pre,''))).reduce((m,x)=>Math.max(m,x),0)+1;SET.trialAccounts.push({id:pre+String(n).padStart(2,'0'),ed,pw:'',dirty:false});await saveSettings(true);vSet()};
+  $('#accAddP').onclick=addAcc('pro');$('#accAddB').onclick=addAcc('basics');$('#accAddS').onclick=addAcc('simple');
   document.querySelectorAll('#main [data-open]').forEach(e=>e.onclick=ev=>{ev.preventDefault();openCust(e.dataset.open)});
   $('#bJ').onclick=()=>download(`앱주문관리_백업_${today()}.json`,JSON.stringify({app:'crm',v:2,settings:SET,customers:[...C.values()]},null,1),'application/json');
   $('#bC').onclick=exportCSV;
