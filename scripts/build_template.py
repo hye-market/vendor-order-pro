@@ -15,6 +15,8 @@ import os, sys, re
 
 src, dst = sys.argv[1], sys.argv[2]
 h = open(src, encoding="utf-8").read()
+# 혜마켓 원본이 엑셀 도구에 defer 를 붙여도 같은 틀로 (defer 는 brand_ohye → no_zoom 이 다시 붙여요)
+h = h.replace('xlsx.full.min.js" defer></script>', 'xlsx.full.min.js"></script>', 1)
 
 
 def rep(old, new, count=1):
@@ -47,7 +49,7 @@ CSP = ("default-src 'self'; "
        f"style-src 'self' 'unsafe-inline' {FONT_CSS}; "
        f"font-src 'self' {FONT_DIR} data:; "
        "img-src 'self' data: blob:; "
-       "connect-src 'self' https://__SUPABASE_REF__.supabase.co wss://__SUPABASE_REF__.supabase.co https://open.er-api.com https://api.frankfurter.dev; "
+       "connect-src 'self' https://__SUPABASE_REF__.supabase.co wss://__SUPABASE_REF__.supabase.co https://*.onrender.com https://open.er-api.com https://api.frankfurter.dev; "
        "object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; worker-src 'self' blob:")
 rep('<meta charset="utf-8">\n',
     '<meta charset="utf-8">\n'
@@ -82,6 +84,9 @@ rep('<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>\n'
     f'<link rel="stylesheet" href="{FONT_CSS}" integrity="{FONT_SRI}" crossorigin="anonymous">\n'
     f'<script src="{XLSX_JS}" integrity="{XLSX_SRI}" crossorigin="anonymous"></script>\n'
     f'<script src="{SUPA_JS}" integrity="{SUPA_SRI}" crossorigin="anonymous"></script>\n')
+# 🛍 미니몰 주소는 혜마켓만 (업체는 비워 둠 → 쇼핑몰 버튼 숨김, 업체 설정 mallUrl 로 켤 수 있음)
+if '  mallUrl: "https://hye-market.github.io/live/",' in h:
+    h = re.sub(r'  mallUrl: "https://hye-market\.github\.io/live/",[^\n]*\n', '', h)
 rep('  title: "혜마켓",\n  supabaseUrl: "https://pderfthftwkemhyxwrzx.supabase.co",\n  supabaseAnonKey: "sb_publishable_fhfbUFfz6MUVbF2yGutuIw_mPk9eSlu",\n',
     '  title: "__SHOP_NAME__",\n  supabaseUrl: "https://__SUPABASE_REF__.supabase.co",\n  supabaseAnonKey: "__SUPABASE_KEY__",\n  authKey: "__AUTH_KEY__",   // 로그인 보관 이름 — 가계부(ledger.html)와 같아야 로그인 없이 열려요\n')
 

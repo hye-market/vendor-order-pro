@@ -1,0 +1,9 @@
+{
+ "refs": [
+  "djfeavsjnknxetighrlp",
+  "pderfthftwkemhyxwrzx",
+  "qkiqxwunviufyipohizq",
+  "qsrvuscztormqarzqhak"
+ ],
+ "note": "댓글 서버를 쓸 수 있는 오더혜 업체 Supabase 서버 목록. app/s/*.json 도 함께 읽어요. 새 업체 서버가 생기면 여기에도 추가"
+}
