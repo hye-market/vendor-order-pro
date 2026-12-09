@@ -40,7 +40,7 @@
 - **업체별 맞춤 기능 요청은 별도 청구** (화면 틀은 모든 업체 공통 — 맞춤 기능이 필요하면 설정값으로 넣거나 따로 견적)
 - **업체 서버 만들기 5분 안내**: **https://orderhye.github.io/setup/** — 신청 업체에게 카톡으로 이 링크만 보내요. 업체가 Supabase 가입 → 서버(orderhye·Seoul) 만들기 → 혜 이메일을 **Developer**로 초대. Developer는 혜의 무료 2개 한도에 안 들어가요. 원본 `sales/setup/index.html` (초대 이메일 `inviteEmail`) → `build_orderhye.py` 가 복사
 - **판매 안내 구성 (2026-12-09)**: 맨 위 30일 무료체험 띠 → 「🆕 새로 들어간 기능」(basics·PRO에 실제로 나간 것만: 빠른 로그인·업데이트 소식·입금 차액·즐겨찾기·달러·화면 확대 막기) → 「🛠 준비 중 · 곧 PRO에」(라벨 출력·틱톡·유튜브 댓글·고객 배지·목소리 알림·쇼핑몰·QR = 혜마켓 오더에만 있음, 업체 PRO 출시 전) → 가격·비교표(준비 중 줄, 무료체험 30일 줄). **준비 중을 뺀 주소 = https://orderhye.github.io/simple/** (지금 업체가 쓸 수 있는 기능만 — `sales/index.html` 의 `<!--SOON-->…<!--/SOON-->` 부분만 빼고 `build_orderhye.py` 가 자동으로 만들어요. 준비 중 문구를 새로 넣을 땐 이 표시로 감싸기). **준비 중 기능이 업체 PRO에 출시되면** `sales/index.html` 의 준비 중 칸을 「새로 들어간 기능」으로 옮기고 비교표 「준비 중」→ ✓ 로 바꾼 뒤 `build_orderhye.py`
-- **홍보 이미지**: `sales/promo.png` (2160×2700, 인스타 4:5) · 원본 `sales/promo/promo.html` (가격 바꾸면 다시 찍기, 카톡 문의 QR 포함) · 판매 페이지 공유 미리보기(og:image)에도 써요
+- **홍보 이미지**: `sales/promo.png` (2160×2700, 인스타 4:5 · 2026-12-09 SIMPLE·basics·PRO 카드 3개, 정가·설치비 5,000원) · 원본 `sales/promo/promo.html` (가격 바꾸면 다시 찍기, 카톡 문의 QR 포함) · 판매 페이지 공유 미리보기(og:image)에도 써요
 - **기존 3업체(토마토·찌누네·러브유어룩) basics는 월정액 없이 무료** (`"billing": "free"`). 새 업체는 기본 월정액 (`"billing": "monthly"`)
 - 업체 목록 = `app/s/업체코드.json` 한 파일씩 (업체명 · 서버 ref · 공개 키 · basics/pro · 무료/월정액 · 정지)
 - 화면 = 앱이 `release/`(시험을 통과해 출시된 화면)를 불러와 업체 정보만 끼워 넣어요 → **출시 한 번이면 모든 업체에 반영**
@@ -87,7 +87,7 @@
 - **새 업체 등록**: 오더혜 관리 → 업체 추가 → 판 「SIMPLE 2,900원」. 이용료 계산·주문관리 고객(「오더 SIMPLE」)·사용현황 배지(SIMPLE) 모두 반영
 - **데모(홍보용)**: `https://orderhye.github.io/app/?s=demo-simple` (기기마다 24시간). 서버 live-order 업체 칸 `simple`, 아이디 `simple` (비밀번호는 혜에게만 — 공개 저장소에 적지 않아요), 예시 주문 72건(basics 데모에서 복사). 관리 → 체험상점에 「데모용 SIMPLE」 칸. **체험용(지정 계정)은 SIMPLE 전용 simple01~10** (서버 업체 칸 `demo-s01~10`, 예시 주문 72건) — 관리 → 체험 계정 표에 SIMPLE 배지, 「+ SIMPLE 계정」 버튼, 체험 시작 시 고객 판이 SIMPLE이면 simple 계정을 배정. 체험 로그인 주소 `orderhye.github.io/app/?trial=simple`. 서버 마이그레이션 `simple_trials` (체험 칸 규칙 demo-[bps]·아이디 simple01 형식 허용, `sql/simple-edition.sql` 아래쪽)
 - 서버: live-order 마이그레이션 `simple_edition` (원본 `sql/simple-edition.sql`, 추가만) — 판 종류에 simple, `hub_add_shop`·`hub_set_shop` simple 허용, 이번 달 받을 이용료 2,900원, 데모 칸. 판매허브 `crm_apply` 종류에 `simple` (마이그레이션 `crm_apply_simple_plan`)
-- 판매 안내(sales/): 가격 카드 3개(SIMPLE·basics·PRO) + 비교표 SIMPLE 칸 + 신청서 「SIMPLE 월 2,900원」(`#apply-simple`). 송금(pay/): 「오더혜 심플 2,900원」 체크
+- 판매 안내(sales/): 맨 위 「⚡ SIMPLE 체험해 보기」 버튼(데모 주소) + 가격 카드 3개(SIMPLE·basics·PRO) + 비교표 SIMPLE 칸 + 신청서 「SIMPLE 월 2,900원」(`#apply-simple`). 송금(pay/): 「오더혜 심플 2,900원」 체크
 
 ### 🆕 업데이트 소식 + 더 가볍게 (2026-12-09 오후, 1단계) — PRO·basics·데모·기존 3업체·혜마켓 오더
 - **업체 화면 변화**
