@@ -11,6 +11,7 @@
  *  → 업체 추가·PRO 전환·정지는 json 한 줄
  *
  * 빠르게: 지난번 업체 정보를 기억해 두었다가 업체 정보와 화면을 동시에 받아요.
+ *         로그인 버튼을 누르면 비밀번호 확인과 동시에 지난번 판(PRO/basics) 화면을 받고, 서버 연결도 미리 열어 둬요(preconnect).
  * 튼튼하게: 마지막으로 잘 열린 화면을 기기에 보관(Cache API) → 인터넷·GitHub가 느리거나 끊겨도 10초 안에 보관본으로 열어요.
  * 이 파일은 전역 이름을 하나도 만들지 않아요 (틀 안의 변수와 겹치지 않게).
  */
@@ -21,7 +22,7 @@
   // 다른 주소(orderhye.github.io)에서 쓸 때: data-base = 화면·업체 목록이 있는 곳 (관리는 한 곳)
   var BASE = (ME && ME.getAttribute("data-base")) || "";
   function at(rel, local) { return BASE ? BASE + rel : local; }
-  var KEY = "hm-shop", DATA = "hm-shop-data:";
+  var KEY = "hm-shop", DATA = "hm-shop-data:", LAST_ED = "hm-last-ed";
   var KAKAO = "https://pf.kakao.com/_xnwteX";
   // 셀러헬퍼식 공용 서버 (live-order). 공개 키만 (sb_publishable_)
   var HUB = { code: "@hub", ref: "pderfthftwkemhyxwrzx", key: "sb_publishable_fhfbUFfz6MUVbF2yGutuIw_mPk9eSlu", authKey: "orderhye-hub-auth" };
@@ -103,7 +104,7 @@
     return { name: me.name || "오더", ref: HUB.ref, key: HUB.key, edition: me.edition, authKey: HUB.authKey, shop: me.shop, trial: /^demo-[bp][0-9]{2}$/.test(me.shop || ""), trialUntil: me.trial_until || null };
   }
   function hubLogin(msg, prefill) {
-    lsDel(DATA + HUB.code);
+    lsDel(DATA + HUB.code); warm(HUB_URL);
     var tq = new URLSearchParams(location.search), tk = tq.get("trial");
     tk = tk === "pro" ? "PRO" : tk === "basics" ? "basics" : "";
     if (prefill == null || prefill === "") { var qid = (tq.get("id") || "").trim().toLowerCase(); if (/^[a-z0-9._-]{2,30}$/.test(qid)) prefill = qid; }
@@ -132,7 +133,9 @@
       e.preventDefault();
       var u = id.value.trim().toLowerCase(), p = pw.value;
       if (!u || !p) { err.textContent = "아이디와 비밀번호를 입력해 주세요."; return; }
-      btn.disabled = true; err.textContent = "";
+      btn.disabled = true; btn.textContent = "로그인 중…"; err.textContent = "";
+      // 빠르게: 비밀번호 확인과 동시에 지난번에 쓴 판(PRO/basics) 화면을 미리 받아요 (판이 다르면 그때 받기)
+      var lastEd = lsGet(LAST_ED), pre = lastEd && TPL[lastEd] && TPL[lastEd][PAGE] ? getText(TPL[lastEd][PAGE]).catch(function () { return null; }) : null;
       var email = u.indexOf("@") > -1 ? u : u + "@liveorder.local";
       hubFetch("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email: email, password: p.length < 6 ? "lo-" + p + "-pin" : p }) })
         .then(function (s) {
@@ -141,9 +144,9 @@
           lsSet(HUB.authKey, JSON.stringify(s));   // 화면(supabase-js)이 이 로그인을 그대로 이어 써요
           return hubMe(s.access_token);
         })
-        .then(function (me) { hubOpen(me, null); })
+        .then(function (me) { hubOpen(me, me && me.edition === lastEd ? pre : null); })
         .catch(function (e2) {
-          btn.disabled = false;
+          btn.disabled = false; btn.textContent = "로그인";
           err.textContent = (e2.status === 400 || /invalid/i.test(e2.message)) ? "아이디 또는 비밀번호가 맞지 않아요."
             : e2.status === 429 ? "로그인을 여러 번 시도했어요. 잠시 뒤 다시 해 주세요." : "인터넷 연결을 확인해 주세요.";
         });
@@ -167,7 +170,7 @@
     }
     var d = hubShop(me);
     if (!valid(d)) { hubOut("업체 정보가 아직 다 준비되지 않았어요. 오더혜에 문의해 주세요."); return; }
-    lsSet(KEY, HUB.code); lsSet(DATA + HUB.code, JSON.stringify(d));
+    lsSet(KEY, HUB.code); lsSet(DATA + HUB.code, JSON.stringify(d)); lsSet(LAST_ED, d.edition);
     if (me.paused) { note("잠시 멈춰 있어요", esc(d.name) + " 오더는 지금 이용이 멈춰 있어요.<br>이용료 확인이나 다시 열기는 오더혜에 문의해 주세요. 그동안 넣은 주문·고객 데이터는 그대로 보관돼요.", false); return; }
     if (me.trial_over) { trialOver(d, me); return; }
     var tpl = tplFor(d);
@@ -179,6 +182,7 @@
   // 다시 열 때: 지난 업체 화면을 미리 받으면서 서버에 업체를 확인 (2.5초 안에 답이 없으면 지난 정보로)
   function hubStart() {
     var sess = hubSession(), cached = null;
+    warm(HUB_URL);
     try { cached = JSON.parse(lsGet(DATA + HUB.code) || "null"); } catch (e) {}
     if (!sess) { if (PAGE === "main") hubLogin(""); else location.replace("./"); return; }
     if (!valid(cached)) cached = null;
@@ -337,6 +341,8 @@
       + 'o.id="ohEnd";form(o.querySelector("#ohEf"),true);var p=document.getElementById("ohDemo");if(p)p.remove();document.getElementById("ohOut").onclick=function(){try{if(AK)localStorage.removeItem(AK)}catch(e){}location.reload()}}'
       + 'function got(j){st.j=j;if(!j||!j.demo)return;if(!j.ok){st.dead=true;if(document.body)over();else document.addEventListener("DOMContentLoaded",over);return}if(document.body)pill(j);else document.addEventListener("DOMContentLoaded",function(){pill(j)})}'
       + 'function hdr(h){var x=new Headers(h||{});x.set("x-ohye-device",DV);return x}'
+      // 빠르게: 로그인이 살아 있으면 데모 시간 확인을 화면 도구가 뜨기 전에 미리 시작 (주문 받기가 이 확인을 기다리지 않게)
+      + 'try{var s0=JSON.parse(localStorage.getItem(AK)||"null");if(s0&&s0.access_token&&s0.expires_at*1000>Date.now()+60000)st.p=enter("Bearer "+s0.access_token).then(function(j){if(j)got(j);else st.p=null})}catch(e){}'
       + 'window.fetch=function(i,n){var u=typeof i==="string"?i:(i&&i.url)||"";if(u.indexOf(H)!==0)return of(i,n);'
       + 'n=n||{};var hh=hdr(n.headers||(typeof i!=="string"&&i.headers));var n2=Object.assign({},n,{headers:hh});'
       + 'var a=hh.get("authorization")||"";if(u.indexOf("/rest/v1/")<0||!a||a==="Bearer "+K||/demo_enter/.test(u))return of(i,n2);'
@@ -369,7 +375,39 @@
     return html.slice(0, j) + "\n" + js + html.slice(j);
   }
 
-  function show(html) { document.open(); document.write(html); document.close(); }
+  /* 화면 도구(supabase.js) 미리 받기
+   * 화면은 document.write 로 띄우는데, 크롬은 「인터넷이 약할 때(2G급) document.write 로 넣은 다른 사이트 도구」를 막을 수 있어요
+   * → 라방 중 폰 신호가 약하면 「서버 연결 도구를 불러오지 못했어요」·로그인 지연이 생길 수 있었어요.
+   * 화면을 띄우기 전에 그 도구를 먼저 받아 기기에 넣어 두면(캐시) 크롬이 막지 않고 바로 써요.
+   * 지난번 도구 주소를 기억해 두었다가 화면 파일을 받는 동안 동시에 받아요. 최대 8초만 기다려요. */
+  var JSK = "hm-js";
+  function scriptsOf(html) {
+    var out = [], re = /<script src="(https:\/\/(?:cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)\/[^"]+)"([^>]*)><\/script>/g, m, head = html.slice(0, 30000);
+    while ((m = re.exec(head))) { if (/\b(async|defer)\b/.test(m[2])) continue; var i = /integrity="([^"]+)"/.exec(m[2]); out.push({ src: m[1], integrity: i ? i[1] : "" }); }
+    return out;
+  }
+  function jsWarm(list) {
+    return Promise.all((list || []).slice(0, 3).map(function (u) {
+      if (!u || typeof u.src !== "string" || !/^https:\/\/(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)\//.test(u.src)) return null;
+      try { return fetch(u.src, { mode: "cors", credentials: "omit", integrity: u.integrity || undefined }).then(function (r) { return r.blob(); }).catch(function () {}); } catch (e) { return null; }
+    }));
+  }
+  try { jsWarm(JSON.parse(lsGet(JSK) || "null")); } catch (e) {}   // 지난번 도구를 화면 파일과 동시에
+  function show(html) {
+    var w = scriptsOf(html); lsSet(JSK, JSON.stringify(w));
+    var done = false, go = function () { if (done) return; done = true; document.open(); document.write(html); document.close(); };
+    setTimeout(go, 8000);
+    jsWarm(w).then(go, go);
+  }
+
+  /* ── 미리 연결 ──
+   * 화면 파일(약 0.5MB)을 받는 동안 서버 도구(jsdelivr)·업체 서버(supabase)와의 연결을 미리 열어 둬요
+   * → 화면이 뜨자마자 로그인 확인·주문 받기가 바로 시작돼요 (연결 준비 시간 아낌) */
+  function warm(origin) {
+    try { var l = document.createElement("link"); l.rel = "preconnect"; l.href = origin; l.crossOrigin = "anonymous"; document.head.appendChild(l); } catch (e) {}
+  }
+  function warmShop(d) { if (d && /^[a-z0-9]{20}$/.test(d.ref || "")) warm("https://" + d.ref + ".supabase.co"); }
+  warm("https://cdn.jsdelivr.net");
 
   /* ── 시작 ── */
   var qs = new URLSearchParams(location.search);
@@ -389,11 +427,13 @@
   var cached = null;
   try { cached = JSON.parse(lsGet(DATA + code) || "null"); } catch (e) {}
   if (!valid(cached)) cached = null;
+  warmShop(cached);
   var early = cached && tplFor(cached) ? getText(tplFor(cached)).catch(function () { return null; }) : null;   // 동시에 받기
 
   getJSON(at("app/s/" + code + ".json", "./s/" + code + ".json")).then(function (d) {
     if (d === null) { lsDel(KEY); lsDel(DATA + code); askCode("「" + code + "」 업체 코드가 없어요. 다시 확인해 주세요.", code); return; }
     if (!valid(d)) throw new Error("업체 정보 형식이 맞지 않아요");
+    if (!cached || cached.ref !== d.ref) warmShop(d);
     lsSet(KEY, code); lsSet(DATA + code, JSON.stringify(d));
     if (d.paused) { note("잠시 멈춰 있어요", esc(d.name) + " 오더는 지금 이용이 멈춰 있어요.<br>이용료 확인이나 다시 열기는 오더혜에 문의해 주세요. 그동안 넣은 주문·고객 데이터는 그대로 보관돼요.", true); return; }
     var tpl = tplFor(d);

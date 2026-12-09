@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script data-nozoom>(function(n,m){if(m&&/iPhone|iPad|iPod|Macintosh/.test(n.userAgent)&&(n.maxTouchPoints>1||!/Macintosh/.test(n.userAgent)))m.setAttribute("content",m.getAttribute("content").replace(/,\s*maximum-scale=[\d.]+/g,"")+",maximum-scale=1")})(navigator,document.querySelector('meta[name="viewport"]'))</script>
 <meta name="google" content="notranslate">
-<meta name="app-build" content="2612082231">
+<meta name="app-build" content="2612090820">
 <meta name="app-version" content="PRO 1.2">
 <title>__SHOP_NAME__ 오더 PRO</title>
 <script>try{if(/^#(parcel|택배)$/.test(decodeURIComponent(location.hash))){document.documentElement.classList.add("pc-only");document.title="__SHOP_NAME__ 택배센터 PRO";}}catch(e){}</script>
@@ -1402,7 +1402,9 @@ function difMarkSent(rows) {
 }
 const difStat = (r) => { const t = difSentOf(r); return !t ? `<span class="difst">안내 전</span>` : difDue(r) ? `<span class="difst re">⏰ 다시 안내 <small>(${mdTxt(t)} 보냄)</small></span>` : `<span class="difst ok">📨 ${mdTxt(t)} 안내함</span>`; };
 function difPanelHTML() {
-  const R = depDiffRows(); if (!R.length) return "";
+  if (S.config.depOn === false) return "";   // ⚙ 설정에서 입금액 기능을 끄면 칸도 숨겨요
+  const R = depDiffRows();
+  if (!R.length) return `<section class="card pad fl-dif"><div class="row between"><h2 class="ttl">₩ 입금 차액 고객 <span class="muted" style="font-size:12px;font-weight:400">0명</span></h2></div><p class="muted" style="text-align:center;padding:14px 0;margin:0">데이터 없음</p></section>`;
   R.sort((a, b) => difDue(b) - difDue(a)); const due = R.filter(difDue).length;
   if (due && !S._difDueTold) { S._difDueTold = true; setTimeout(() => toast(`⏰ 차액 안내 후 이틀이 지난 고객 ${due}명 — 다시 안내해 주세요`, "warn", 7000, { label: "보기", fn: () => { const el = document.querySelector(".fl-dif"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } }), 1200); }
   const lack = R.filter((r) => r.diff < 0).reduce((s, r) => s - r.diff, 0), over = R.filter((r) => r.diff > 0).reduce((s, r) => s + r.diff, 0);
@@ -2665,7 +2667,7 @@ const HELP = [
     ["📂 방송별 즐겨찾기 세트", "방송마다 파는 상품이 다르면 세트로 묶어 두세요. 즐겨찾기 줄을 채운 뒤 「📂 방송 세트」 → 이름(예: 월요일 니트 방송)을 적고 「지금 즐겨찾기 ○개 저장」. 다음 방송 땐 「📂 방송 세트」 → 「불러오기」 한 번이면 즐겨찾기 줄이 그 세트로 통째로 바뀌어요(되돌리기 가능). 같은 이름으로 저장하면 지금 줄로 바뀌어요. 20세트까지, 가게 모든 기기 공통."],
     ["📨 차액 안내 보냄 · ⏰ 다시 안내", "「₩ 입금 차액 고객」 칸에서 📋로 안내 문구를 복사하면(「한 번에」 창 포함) 「📨 날짜 안내함」으로 표시돼요. 안내하고 이틀이 지나도 차액이 그대로면 「⏰ 다시 안내」로 바뀌고 칸 맨 위로 올라오며, 앱을 열 때 「다시 안내해 주세요」 알림이 한 번 떠요. ✓ 해결을 누르면 표시도 같이 지워져요."],
     ["🌐 해외 고객 자동 달러 정산서", "「고객 정산서」에서 고객을 고르고 「🌐 해외 고객」에 체크해 두세요. 그 고객은 「카톡용 복사」가 자동으로 영문 달러 정산서(INVOICE)로, 「엑셀」에 단가($)·합계($) 칸이 붙어요(설정의 「달러 함께 보기」를 꺼 둬도 그 고객만). 고객 목록에 🌐 표시. 환율은 ⚙ 설정 「달러·환율」 값을 써요."],
-    ["₩ 입금액 차액", "고객이 상품액과 다른 금액을 보냈을 때 써요. 주문 리스트 고객 묶음 줄 「₩ 입금액」을 누르고 실제 들어온 금액을 적어요(−5,000·+1,000 버튼, 「상품액과 같게」). 덜 들어왔으면 「차액 ○원 부족」(빨강), 더 들어왔으면 「차액 ○원 더 받음」(파랑), 같으면 「✓ 금액 일치」가 보여요. 「입금 체크도 같이 하기」를 켜 두면 입금 체크까지 한 번에 돼요. 위쪽 출고 요약의 「입금 차액 ○명」을 누르면 그 고객으로 가요. 주문내역 안내(💬 안내) 문구에도 「입금해 주신 금액 · ○원 덜/더 들어왔어요」가 자동으로 붙어요. 차액이 남은 고객은 아래 「₩ 입금 차액 고객」 칸에 모여요 — 📋로 차액 안내 문구 복사(부족이면 남은 금액 입금 부탁, 더 받았으면 환불·차감 안내), 「○명 한 번에」, ✓로 해결 표시(되돌리기 가능). 문구는 ⚙ 설정 「입금 차액」에서 바꿔요. 끄려면 ⚙ 설정 「입금 차액」."],
+    ["₩ 입금액 차액", "고객이 상품액과 다른 금액을 보냈을 때 써요. 주문 리스트 고객 묶음 줄 「₩ 입금액」을 누르고 실제 들어온 금액을 적어요(−5,000·+1,000 버튼, 「상품액과 같게」). 덜 들어왔으면 「차액 ○원 부족」(빨강), 더 들어왔으면 「차액 ○원 더 받음」(파랑), 같으면 「✓ 금액 일치」가 보여요. 「입금 체크도 같이 하기」를 켜 두면 입금 체크까지 한 번에 돼요. 위쪽 출고 요약의 「입금 차액 ○명」을 누르면 그 고객으로 가요. 주문내역 안내(💬 안내) 문구에도 「입금해 주신 금액 · ○원 덜/더 들어왔어요」가 자동으로 붙어요. 차액이 남은 고객은 아래 「₩ 입금 차액 고객」 칸에 모여요 — 📋로 차액 안내 문구 복사(부족이면 남은 금액 입금 부탁, 더 받았으면 환불·차감 안내), 「○명 한 번에」, ✓로 해결 표시(되돌리기 가능). 차액 고객이 없으면 다른 칸처럼 「데이터 없음」으로 보여요. 문구는 ⚙ 설정 「입금 차액」에서 바꿔요. 끄려면 ⚙ 설정 「입금 차액」."],
     ["💵 달러(환율)", "⚙ 설정 「달러·환율」에서 「달러 금액 함께 보기」를 켜고 「오늘 환율 불러오기」(또는 직접 입력)를 누르면, 숫자 카드·주문 입력 합계·고객 묶음 줄에 「≈ $36.96」처럼 달러가 함께 보여요. 주문 입력칸 아래 「$ 달러 단가」에 달러를 쓰면 환율로 바꿔 원 단가칸에 넣어요. 저장·정산은 언제나 원(₩)이에요. 「고객 정산서」의 「카톡용 복사」에도 달러가 함께 들어가고, 「🌐 달러 정산서」는 해외 고객용 영어 정산서(Invoice, 달러+원)를 복사해요. 엑셀에도 「단가($)·합계($)」 칸과 달러 요약이 붙어요. 「금액 옆에 달러 같이 쓰기」를 켜면 고객 안내 문구에도 「(≈ $)」가 붙고, 문구에 {달러}를 넣어 원하는 자리에 쓸 수도 있어요. 환율은 앱을 열 때 하루 2번까지 자동으로 새로 받아요."],
     ["입금·카드 체크", "주문마다 「입금」 또는 「카드」 중 하나만 체크돼요(입력할 때는 아래 「미입금 | 입금 | 카드」로 골라요). 고객 묶음 줄의 「계좌」를 누르면 그 고객 주문이 모두 입금으로, 「카드」를 누르면 모두 카드로 체크되고, 다시 누르면 풀려요."],
     ["주문 리스트 보기", "각 줄은 날짜(회색) · 고객 · 상품(채널·출고 칩) · 숫자(오른쪽 정렬) · 입금/카드 · ✏수정 → 🗑삭제 순서로 늘 같아요. 택배비·할인 줄은 흐리게 보여요. 고객 묶음 줄 버튼은 [결제: 계좌|카드] [안내] | [출고: 택배|위탁|바로출고|보관] | [고객: 킵|거파] 세 묶음이에요."],
