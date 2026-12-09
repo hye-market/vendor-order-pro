@@ -15,6 +15,7 @@
    live-order 매일 백업(edge function `hub-backup`, 원본 `supabase/functions/hub-backup/`)이 새 표도 담도록 표 목록을 함께 고쳐요.
 5-1. 브랜드는 오더혜: 로고·by 오더혜·문의(https://pf.kakao.com/_xnwteX)는 `scripts/brand_ohye.py`가 틀마다 입혀요 (빌드 스크립트가 자동 호출). 「혜랑이」·예전 오픈카톡 주소를 새로 넣지 않아요.
 6. 작업할 때마다 앱 안 사용법(PRO `build_template.py` · basics `build_basics.py` · SIMPLE `build_simple.py` — basics 틀을 다시 뽑으면 SIMPLE도 다시)과 `README.md` 운영 사용법을 함께 고쳐요.
+   업그레이드마다 공지: 혜 관리 화면(`app/admin.html`)은 `ADMIN_NEWS` 맨 앞 한 줄 + `ADMIN_NEWS_ID`·`ADMIN_NEWS_AT`(출시 시각, 24시간 표시)·`VERSION`, 업체 앱은 `scripts/news.py` NEWS 한 줄 + NEWS_ID.
 7. 혜(운영자)는 개발자가 아니에요. 설명은 쉬운 한국어로, 결과는 "업체 화면이 어떻게 바뀌는지" 기준으로.
 
 npm 자료 만들기: `npm pack @supabase/supabase-js@2.119.2 xlsx@0.18.5 pretendard@1.3.9` 후 각각 `<이름>/package/` 로 풀기
