@@ -73,6 +73,9 @@ rep('  document.title = "오더혜 PRO";\n  bind();', '  document.title = (CFG.t
 rep('「홈 화면에 추가」를 하면 「오더혜」 앱처럼', '「홈 화면에 추가」를 하면 「오더 PRO」 앱처럼')
 rep('modal({ title: "오더혜 PRO 사용법"', 'modal({ title: "오더 PRO 사용법"')
 rep('document.title="오더혜 택배센터 PRO";', 'document.title="__SHOP_NAME__ 택배센터 PRO";')
+# 원본의 엑셀 도구 줄(나중에 받기·defer)은 원래 모양으로 되돌린 뒤 SRI를 붙여요 → brand_ohye(fast_start)가 다시 「화면 뜬 뒤 받기」로
+h = re.sub(r'<script data-xlsx>.*?</script>', f'<script src="{XLSX_JS}"></script>', h, count=1)
+h = h.replace(f'<script src="{XLSX_JS}" defer></script>', f'<script src="{XLSX_JS}"></script>', 1)
 rep('<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>\n'
     '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">\n'
     f'<script src="{XLSX_JS}"></script>\n'

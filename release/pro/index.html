@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script data-nozoom>(function(n,m){if(m&&/iPhone|iPad|iPod|Macintosh/.test(n.userAgent)&&(n.maxTouchPoints>1||!/Macintosh/.test(n.userAgent)))m.setAttribute("content",m.getAttribute("content").replace(/,\s*maximum-scale=[\d.]+/g,"")+",maximum-scale=1")})(navigator,document.querySelector('meta[name="viewport"]'))</script>
 <meta name="google" content="notranslate">
-<meta name="app-build" content="2612082231">
+<meta name="app-build" content="2612091448">
 <meta name="app-version" content="PRO 1.2">
 <title>__SHOP_NAME__ 오더 PRO</title>
 <script>try{if(/^#(parcel|택배)$/.test(decodeURIComponent(location.hash))){document.documentElement.classList.add("pc-only");document.title="__SHOP_NAME__ 택배센터 PRO";}}catch(e){}</script>
@@ -17,7 +17,7 @@
 <meta name="apple-mobile-web-app-title" content="오더 PRO">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" integrity="sha384-uR1wgObmx89ZQ4VVXHdzjbDJZ1PvBK01K+E3GebmaBKdZ87qRJvBWPoPbzWeEd5T" crossorigin="anonymous">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous" defer></script>
+<script data-xlsx>window.ohXLSX=function(){if(window.XLSX||window.__ohX)return;window.__ohX=1;var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw";s.crossOrigin="anonymous";s.onerror=function(){window.__ohX=0;s.remove()};document.head.appendChild(s)};addEventListener("load",function(){setTimeout(window.ohXLSX,10000)})</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script>
 /* ══════════════════ 설정 (여기만 바꾸면 돼요) ══════════════════
@@ -897,15 +897,18 @@ function toOrder(o) {
   return r;
 }
 async function q(p) { const { data, error } = await p; if (error) throw error; return data; }
-async function selectAll(table, order, filter) {
-  const out = []; let from = 0;
-  for (;;) {
-    let qq = sb.from(table).select("*").range(from, from + 999);
-    if (filter) qq = filter(qq);
-    if (order) qq = qq.order(order, { ascending: true });
-    const d = await q(qq); out.push(...(d || []));
-    if (!d || d.length < 1000) break; from += 1000;
-  }
+async function selectAll(table, order, filter) {   /*ohye-fast-start*/
+  // 첫 쪽에서 전체 개수를 같이 받고, 나머지 쪽(1,000건씩)은 한꺼번에 받아요 (예전: 한 쪽씩 차례로)
+  const page = (from, cnt) => { let qq = sb.from(table).select("*", cnt ? { count: "exact" } : undefined).range(from, from + 999); if (filter) qq = filter(qq); if (order) qq = qq.order(order, { ascending: true }); return qq; };
+  const first = await page(0, true); if (first.error) throw first.error;
+  const out = first.data || []; if (out.length < 1000) return out;
+  const total = Number(first.count) || 0, froms = [];
+  for (let f = 1000; f < total; f += 1000) froms.push(f);
+  const rest = await Promise.all(froms.map((f) => q(page(f))));
+  rest.forEach((d) => out.push(...(d || [])));
+  // 받는 사이에 늘어났거나 개수를 몰랐으면 끝까지 이어서
+  let from = 1000 + froms.length * 1000, last = rest.length ? rest[rest.length - 1] : out;
+  while (last && last.length >= 1000) { last = await q(page(from)); out.push(...(last || [])); from += 1000; }
   return out;
 }
 const RANGE_KEY = "lo-load-range";
@@ -971,16 +974,17 @@ const loaders = {
   orders: async () => {
     const cut = S.allLoaded ? null : rangeCutoff();
     S.cutoff = cut;
+    const olderP = cut ? q(sb.rpc("order_totals_before", { cutoff: cut })).catch((e) => { console.warn("order_totals_before 없음", e); return null; }) : null;   // 지난 합계도 동시에
     const raw = await selectAll("orders", "created_at", cut ? (qq) => qq.gte("date", cut) : null);
     S.orders = raw.map(fromOrder); syncMark(raw);
     // 불러오지 않은 지난 주문은 서버에서 고객별 합계만 받아와요 (총 누적 합계가 정확하도록)
     const older = {}; let olderCount = 0;
     if (cut) {
-      try { (await q(sb.rpc("order_totals_before", { cutoff: cut }))).forEach((r) => { older[r.customer_name] = Number(r.total) || 0; olderCount += Number(r.cnt) || 0; }); }
+      try { ((await olderP) || []).forEach((r) => { older[r.customer_name] = Number(r.total) || 0; olderCount += Number(r.cnt) || 0; }); }
       catch (e) { console.warn("order_totals_before 없음", e); }
     }
     S.olderTotals = older; S.olderCount = olderCount;
-    loadUsage(); loadYearUnpaid(); loadProdOlder(); loadChOlder(cut);
+    SHOP_READY.then(() => { loadUsage(); loadYearUnpaid(); loadProdOlder(); loadChOlder(cut); });
   },
   customer_totals: async () => { S.custArchive = (await selectAll("customer_totals")).map((r) => ({ customerName: r.customer_name, total: Number(r.total) || 0 })); },
   sales_archive: async () => { S.salesRaw = (await selectAll("sales_archive")).map((r) => ({ monthKey: r.month_key, day: Number(r.day), total: Number(r.total) || 0 })); },
@@ -1140,9 +1144,17 @@ const BUILD = (document.querySelector('meta[name="app-build"]') || {}).content |
 const APP_VER = "1.2";
 (function () { const el = document.getElementById("appVer"); if (!el || el.textContent.trim()) return; const v = (document.querySelector('meta[name="app-version"]') || {}).content; el.textContent = `${v ? "오더 " + v : "오더혜 PRO " + APP_VER}${BUILD ? " · 빌드 " + BUILD : ""}`; })();
 let VER_AT = 0, VER_SHOWN = false;
+// 새 버전 확인은 파일 앞부분(빌드 번호가 적힌 곳)만 읽고 멈춰요 → 매번 화면 파일 전체(약 0.5MB) 대신 몇 KB /*ohye-fast-start*/
+async function verHead(r) {
+  if (!r.body || !r.body.getReader || typeof TextDecoder === "undefined") return r.text();
+  const rd = r.body.getReader(), dec = new TextDecoder(); let t = "";
+  try { for (;;) { const { done, value } = await rd.read(); if (done) break; t += dec.decode(value, { stream: true }); if (/name="app-build" content="[^"]+"/.test(t) || t.length > 60000) break; } }
+  finally { try { rd.cancel(); } catch (e) {} }
+  return t;
+}
 function checkVersion() {
   if (VER_SHOWN || !BUILD || Date.now() - VER_AT < 60000 || /^file:/.test(location.href)) return; VER_AT = Date.now();
-  fetch(location.pathname + "?ver=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.text() : "")).then((t) => {
+  fetch(location.pathname + "?ver=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? verHead(r) : "")).then((t) => {
     const m = t.match(/name="app-build" content="([^"]+)"/); if (!m || m[1] === BUILD || VER_SHOWN) return; VER_SHOWN = true;
     const b = document.createElement("div"); b.className = "verbar"; b.innerHTML = `<span>새 버전이 나왔어요. 새로고침하면 바로 적용돼요.</span><button type="button" class="btn sm primary">새로고침</button>`;
     b.querySelector("button").onclick = () => location.replace(location.pathname + "?v=" + m[1] + location.hash); document.body.appendChild(b);
@@ -1203,7 +1215,7 @@ const fileTag = () => (S.config.storeName || CFG.title || "LIVE").replace(/[\\/:
 
 /* ───────── excel ───────── */
 async function saveWorkbook(wb, filename) {
-  if (!window.XLSX) { toast("엑셀 도구를 불러오지 못했어요. 새로고침해 주세요", "err"); return false; }
+  if (!window.XLSX) { if (window.ohXLSX) ohXLSX(); toast("엑셀 도구를 준비하고 있어요. 2~3초 뒤 다시 눌러 주세요", "warn"); return false; }
   try { XLSX.writeFile(wb, filename.replace(/[\\/:*?"<>|]/g, "_")); toast("엑셀 저장 완료 ✅"); return true; }
   catch (e) { console.error(e); toast("엑셀 저장에 실패했어요", "err"); return false; }
 }
@@ -1402,7 +1414,9 @@ function difMarkSent(rows) {
 }
 const difStat = (r) => { const t = difSentOf(r); return !t ? `<span class="difst">안내 전</span>` : difDue(r) ? `<span class="difst re">⏰ 다시 안내 <small>(${mdTxt(t)} 보냄)</small></span>` : `<span class="difst ok">📨 ${mdTxt(t)} 안내함</span>`; };
 function difPanelHTML() {
-  const R = depDiffRows(); if (!R.length) return "";
+  if (S.config.depOn === false) return "";   // ⚙ 설정에서 입금액 기능을 끄면 칸도 숨겨요
+  const R = depDiffRows();
+  if (!R.length) return `<section class="card pad fl-dif"><div class="row between"><h2 class="ttl">₩ 입금 차액 고객 <span class="muted" style="font-size:12px;font-weight:400">0명</span></h2></div><p class="muted" style="text-align:center;padding:14px 0;margin:0">데이터 없음</p></section>`;
   R.sort((a, b) => difDue(b) - difDue(a)); const due = R.filter(difDue).length;
   if (due && !S._difDueTold) { S._difDueTold = true; setTimeout(() => toast(`⏰ 차액 안내 후 이틀이 지난 고객 ${due}명 — 다시 안내해 주세요`, "warn", 7000, { label: "보기", fn: () => { const el = document.querySelector(".fl-dif"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } }), 1200); }
   const lack = R.filter((r) => r.diff < 0).reduce((s, r) => s - r.diff, 0), over = R.filter((r) => r.diff > 0).reduce((s, r) => s + r.diff, 0);
@@ -2362,7 +2376,7 @@ async function backupAll() {
   await saveWorkbook(wb, `${fileTag()}_전체백업_${toFull(new Date())}.xlsx`);
 }
 function openBackup() {
-  if (!window.XLSX) { toast("엑셀 도구를 불러오지 못했어요. 새로고침해 주세요", "err"); return; }
+  if (!window.XLSX) { if (window.ohXLSX) ohXLSX(); toast("엑셀 도구를 준비하고 있어요. 2~3초 뒤 다시 눌러 주세요", "warn"); return; }
   const dayCount = S.orders.filter((o) => o.date === S.dateFilter).length;
   modal({ title: "💾 백업", okText: "닫기", cancelText: null,
     bodyHTML: `<div style="display:flex;flex-direction:column;gap:10px">
@@ -2587,7 +2601,7 @@ async function importTotals(file, preRows) {
   finally { busy(null); api.flush(); }
 }
 async function exportCosts() {
-  if (!window.XLSX) { toast("엑셀 도구를 불러오지 못했어요", "err"); return; }
+  if (!window.XLSX) { if (window.ohXLSX) ohXLSX(); toast("엑셀 도구를 준비하고 있어요. 2~3초 뒤 다시 눌러 주세요", "warn"); return; }
   const names = Object.keys(S.costs).sort(cmp);
   const month = [...new Set(S.orders.map((o) => String(o.productNumber || "").trim()).filter(Boolean))].filter((p) => !(p in S.costs)).sort(cmp);
   const rows = [...names.map((p) => ({ "상품/품목": p, 원가: S.costs[p] })), ...month.map((p) => ({ "상품/품목": p, 원가: "" }))];
@@ -2645,8 +2659,9 @@ function openParcelHelp() {
     onMount: (r) => { r.querySelector(".modal").style.maxWidth = "560px"; } });
 }
 const HELP = [
+  { id: "news", tab: "🆕 업데이트", steps: [["12월 9일 · 로그인이 빨라졌어요", "로그인하거나 앱을 다시 열면 주문 화면이 더 빨리 떠요. 가게 확인과 주문·고객 불러오기를 한꺼번에 하고, 주문이 많아도 나눠서 동시에 받아요. 폰 신호가 약할 때 「서버 연결 도구를 불러오지 못했어요」가 뜨던 것도 막았어요. 화면·데이터는 그대로예요."], ["12월 9일 · 엑셀 도구는 화면이 뜬 뒤에", "엑셀 도구는 주문 화면이 뜬 다음에 받아요(그만큼 로그인이 빨라요). 앱을 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."], ["12월 9일 · 새 버전 확인이 가벼워졌어요", "새 버전이 나왔는지 볼 때 파일 앞부분만 확인해요. 라방 중 카톡에 다녀올 때마다 쓰던 데이터(약 0.5MB)가 거의 없어졌어요. 새 버전이 나오면 아래쪽에 「새로고침」 알림이 떠요."], ["12월 9일 · 입금 차액 고객 칸", "「₩ 입금 차액 고객」 칸이 비어 있어도 다른 칸처럼 「데이터 없음」으로 보여요."], ["12월 9일 · 폰·태블릿 입력칸 확대 막기", "아이폰·아이패드에서 이름·상품·가격 칸을 눌러도 화면이 저절로 커지지 않아요. 두 손가락으로 크게 보기는 그대로 돼요."]] },   /*ohye-news*/
   { id: "before", tab: "라방 전", steps: [
-    ["앱 열기", "컴퓨터·태블릿·폰 중 쓸 기기에서 이 앱을 열고 아이디·비밀번호로 로그인해요. 위쪽에 「● 실시간 동기화」가 보이면 모든 기기가 같은 주문을 봐요."],
+    ["앱 열기", "컴퓨터·태블릿·폰 중 쓸 기기에서 이 앱을 열고 아이디·비밀번호로 로그인해요. 위쪽에 「● 실시간 동기화」가 보이면 모든 기기가 같은 주문을 봐요. 로그인하면 가게 확인과 주문·고객 불러오기를 한꺼번에 해서 바로 열려요(주문이 많거나 폰 신호가 약해도 빨라요). 엑셀 도구는 주문 화면이 뜬 뒤에 받아요 — 막 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."],
     ["날짜 확인", "「주문 입력」 옆 날짜가 오늘인지 봐요. 달력에서 굵은 날짜는 주문이 있는 날이에요."],
     ["거파·주의 고객 확인", "주문 입력 바로 위 「거파 고객」「주의 고객」 칸에서 오늘 조심할 고객을 한눈에 봐요. 주의 고객은 이름·메모를 쓰고 「추가」, 이름 옆 ×로 빼요. 제목 앞 ⌄를 누르면 칸을 접어 화면을 넓게 쓸 수 있어요(접어도 이름 입력 경고는 그대로, 기기마다 따로 기억). 태블릿처럼 칸이 좁으면 이름·메모 입력칸이 제목 아래 줄로 내려가요. 거파·주의 고객이 8명을 넘으면 칸 안에 검색칸이 생겨서 이름(주의 고객은 메모도)으로 바로 찾을 수 있어요."],
     ["오늘 메모", "오른쪽 「메모」에 오늘 라방 상품, 할인, 공지할 내용을 적어 두면 모든 기기에서 같이 보여요."],
@@ -2665,7 +2680,7 @@ const HELP = [
     ["📂 방송별 즐겨찾기 세트", "방송마다 파는 상품이 다르면 세트로 묶어 두세요. 즐겨찾기 줄을 채운 뒤 「📂 방송 세트」 → 이름(예: 월요일 니트 방송)을 적고 「지금 즐겨찾기 ○개 저장」. 다음 방송 땐 「📂 방송 세트」 → 「불러오기」 한 번이면 즐겨찾기 줄이 그 세트로 통째로 바뀌어요(되돌리기 가능). 같은 이름으로 저장하면 지금 줄로 바뀌어요. 20세트까지, 가게 모든 기기 공통."],
     ["📨 차액 안내 보냄 · ⏰ 다시 안내", "「₩ 입금 차액 고객」 칸에서 📋로 안내 문구를 복사하면(「한 번에」 창 포함) 「📨 날짜 안내함」으로 표시돼요. 안내하고 이틀이 지나도 차액이 그대로면 「⏰ 다시 안내」로 바뀌고 칸 맨 위로 올라오며, 앱을 열 때 「다시 안내해 주세요」 알림이 한 번 떠요. ✓ 해결을 누르면 표시도 같이 지워져요."],
     ["🌐 해외 고객 자동 달러 정산서", "「고객 정산서」에서 고객을 고르고 「🌐 해외 고객」에 체크해 두세요. 그 고객은 「카톡용 복사」가 자동으로 영문 달러 정산서(INVOICE)로, 「엑셀」에 단가($)·합계($) 칸이 붙어요(설정의 「달러 함께 보기」를 꺼 둬도 그 고객만). 고객 목록에 🌐 표시. 환율은 ⚙ 설정 「달러·환율」 값을 써요."],
-    ["₩ 입금액 차액", "고객이 상품액과 다른 금액을 보냈을 때 써요. 주문 리스트 고객 묶음 줄 「₩ 입금액」을 누르고 실제 들어온 금액을 적어요(−5,000·+1,000 버튼, 「상품액과 같게」). 덜 들어왔으면 「차액 ○원 부족」(빨강), 더 들어왔으면 「차액 ○원 더 받음」(파랑), 같으면 「✓ 금액 일치」가 보여요. 「입금 체크도 같이 하기」를 켜 두면 입금 체크까지 한 번에 돼요. 위쪽 출고 요약의 「입금 차액 ○명」을 누르면 그 고객으로 가요. 주문내역 안내(💬 안내) 문구에도 「입금해 주신 금액 · ○원 덜/더 들어왔어요」가 자동으로 붙어요. 차액이 남은 고객은 아래 「₩ 입금 차액 고객」 칸에 모여요 — 📋로 차액 안내 문구 복사(부족이면 남은 금액 입금 부탁, 더 받았으면 환불·차감 안내), 「○명 한 번에」, ✓로 해결 표시(되돌리기 가능). 문구는 ⚙ 설정 「입금 차액」에서 바꿔요. 끄려면 ⚙ 설정 「입금 차액」."],
+    ["₩ 입금액 차액", "고객이 상품액과 다른 금액을 보냈을 때 써요. 주문 리스트 고객 묶음 줄 「₩ 입금액」을 누르고 실제 들어온 금액을 적어요(−5,000·+1,000 버튼, 「상품액과 같게」). 덜 들어왔으면 「차액 ○원 부족」(빨강), 더 들어왔으면 「차액 ○원 더 받음」(파랑), 같으면 「✓ 금액 일치」가 보여요. 「입금 체크도 같이 하기」를 켜 두면 입금 체크까지 한 번에 돼요. 위쪽 출고 요약의 「입금 차액 ○명」을 누르면 그 고객으로 가요. 주문내역 안내(💬 안내) 문구에도 「입금해 주신 금액 · ○원 덜/더 들어왔어요」가 자동으로 붙어요. 차액이 남은 고객은 아래 「₩ 입금 차액 고객」 칸에 모여요 — 📋로 차액 안내 문구 복사(부족이면 남은 금액 입금 부탁, 더 받았으면 환불·차감 안내), 「○명 한 번에」, ✓로 해결 표시(되돌리기 가능). 차액 고객이 없으면 다른 칸처럼 「데이터 없음」으로 보여요. 문구는 ⚙ 설정 「입금 차액」에서 바꿔요. 끄려면 ⚙ 설정 「입금 차액」."],
     ["💵 달러(환율)", "⚙ 설정 「달러·환율」에서 「달러 금액 함께 보기」를 켜고 「오늘 환율 불러오기」(또는 직접 입력)를 누르면, 숫자 카드·주문 입력 합계·고객 묶음 줄에 「≈ $36.96」처럼 달러가 함께 보여요. 주문 입력칸 아래 「$ 달러 단가」에 달러를 쓰면 환율로 바꿔 원 단가칸에 넣어요. 저장·정산은 언제나 원(₩)이에요. 「고객 정산서」의 「카톡용 복사」에도 달러가 함께 들어가고, 「🌐 달러 정산서」는 해외 고객용 영어 정산서(Invoice, 달러+원)를 복사해요. 엑셀에도 「단가($)·합계($)」 칸과 달러 요약이 붙어요. 「금액 옆에 달러 같이 쓰기」를 켜면 고객 안내 문구에도 「(≈ $)」가 붙고, 문구에 {달러}를 넣어 원하는 자리에 쓸 수도 있어요. 환율은 앱을 열 때 하루 2번까지 자동으로 새로 받아요."],
     ["입금·카드 체크", "주문마다 「입금」 또는 「카드」 중 하나만 체크돼요(입력할 때는 아래 「미입금 | 입금 | 카드」로 골라요). 고객 묶음 줄의 「계좌」를 누르면 그 고객 주문이 모두 입금으로, 「카드」를 누르면 모두 카드로 체크되고, 다시 누르면 풀려요."],
     ["주문 리스트 보기", "각 줄은 날짜(회색) · 고객 · 상품(채널·출고 칩) · 숫자(오른쪽 정렬) · 입금/카드 · ✏수정 → 🗑삭제 순서로 늘 같아요. 택배비·할인 줄은 흐리게 보여요. 고객 묶음 줄 버튼은 [결제: 계좌|카드] [안내] | [출고: 택배|위탁|바로출고|보관] | [고객: 킵|거파] 세 묶음이에요."],
@@ -2713,8 +2728,8 @@ const HELP = [
     ["여러 기기 같이 쓰기", "폰·컴퓨터·태블릿에서 같이 써도 돼요. 다른 기기에서 넣은 주문은 실시간으로 바로 보이고, 잠깐 다른 앱을 보다 돌아오면 그사이 「바뀐 주문만」 받아서 맞춰요. 그래서 주문이 많아도 빠르고 데이터도 적게 써요. 1분 안에 돌아오면(카톡 보내고 오기 등) 다시 받지 않아요."],
   ] },
 ];
-function openHelp() {
-  let cur = "during";
+function openHelp(tab) {
+  let cur = typeof tab === "string" && HELP.some((h) => h.id === tab) ? tab : "during";
   const draw = (r) => {
     const sec = HELP.find((h) => h.id === cur);
     r.querySelector("#helpTabs").innerHTML = HELP.map((h) => `<button type="button" class="btn sm ${h.id === cur ? "primary" : ""}" data-help="${h.id}"><span class="always" style="display:inline">${h.tab}</span></button>`).join("");
@@ -2760,7 +2775,7 @@ async function importAuto(file) {
   toast("어떤 파일인지 알아보지 못했어요. 주문 엑셀·누적 합계 엑셀·예전 앱 CSV 중 하나를 골라 주세요", "err", 5000);
 }
 async function openImport() {
-  if (!window.XLSX) { toast("엑셀 도구를 불러오지 못했어요. 새로고침해 주세요", "err"); return; }
+  if (!window.XLSX) { if (window.ohXLSX) ohXLSX(); toast("엑셀 도구를 준비하고 있어요. 2~3초 뒤 다시 눌러 주세요", "warn"); return; }
   const body = `<div style="display:flex;flex-direction:column;gap:12px;font-size:13px;line-height:1.55">
     <div class="card" style="padding:12px;box-shadow:none"><b>📂 파일 고르기</b> <span class="muted" style="font-size:12px">(엑셀·CSV 모두 돼요, 어떤 파일인지 자동으로 알아봐요)</span>
       <div style="margin-top:8px"><input type="file" id="impAny" accept=".xlsx,.xls,.csv"></div></div>
@@ -3312,7 +3327,7 @@ function bind() {
   $("#bSettings").addEventListener("click", openSettings);
   $("#bImport").addEventListener("click", openImport);
   $("#bCostExport").addEventListener("click", exportCosts);
-  $("#bCostImport").addEventListener("click", () => { if (!window.XLSX) { toast("엑셀 도구를 불러오지 못했어요", "err"); return; } pickFile(".xlsx,.xls,.csv", importCosts); });
+  $("#bCostImport").addEventListener("click", () => { if (!window.XLSX) { if (window.ohXLSX) ohXLSX(); toast("엑셀 도구를 준비하고 있어요. 2~3초 뒤 다시 눌러 주세요", "warn"); return; } pickFile(".xlsx,.xls,.csv", importCosts); });
   $("#bHelp").addEventListener("click", openHelp);
   $("#bLogout").addEventListener("click", logout);
   $("#bPw").addEventListener("click", () => openPwChange());
@@ -4117,14 +4132,19 @@ function showLogin(msg = "") {
   setTimeout(() => $("#lgId").focus(), 50);
 }
 function setLive(state) { S.live = state; render(); }
+let SHOP_READY = Promise.resolve();   // 업체 확인이 끝나면 풀려요 (뒷정리용)
 async function startApp(session) {
   if (started) return; started = true;
   $("#login").classList.add("hide"); document.querySelector("header").classList.remove("hide"); $("#loading").classList.remove("hide");
   try {
+    // 업체 확인과 데이터 받기를 동시에 (로그인 빨라짐 · 다른 업체 데이터는 서버 규칙이 막아요)
+    let shopOK; SHOP_READY = new Promise((r) => { shopOK = r; });
+    const dataP = Promise.all(TABLES.map((t) => loaders[t]())); dataP.catch(() => {});
     const m = await q(sb.from("members").select("shop_id, role, login_id").eq("user_id", session.user.id).maybeSingle());
     if (!m) { started = false; await sb.auth.signOut(); showLogin("이 계정은 아직 업체에 연결되지 않았어요. 관리자에게 문의해 주세요."); return; }
-    SHOP = m.shop_id; S.role = m.role; S.isOwner = m.role === "owner"; S.loginId = m.login_id || session.user.email.split("@")[0];
-    await Promise.all(TABLES.map((t) => loaders[t]()));
+    SHOP = m.shop_id; S.role = m.role; S.isOwner = m.role === "owner"; S.loginId = m.login_id || session.user.email.split("@")[0]; shopOK();
+    await dataP;
+    setTimeout(() => { if (window.ohXLSX) ohXLSX(); }, 1500);   // 엑셀 도구는 주문 화면이 뜬 뒤
   } catch (e) { console.error(e); started = false; showLogin("데이터를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 로그인해 주세요."); return; }
   S.mode = "db"; afterFirstOrders(); render();
   PCL.init(); showPwWarn(session);
@@ -4180,6 +4200,24 @@ async function boot() {
   const { data } = await sb.auth.getSession();
   if (data && data.session) startApp(data.session); else showLogin();
 }
+// ohye-news-bar — 새 업데이트가 있으면 주문 화면이 뜬 뒤 한 번 알려 줘요 (scripts/news.py)
+(function () {
+  const ID = "2612091", K = "ohye-news";
+  const seen = () => { try { return localStorage.getItem(K) === ID; } catch (e) { return true; } };
+  const done = () => { try { localStorage.setItem(K, ID); } catch (e) {} const b = document.getElementById("ohNews"); if (b) b.remove(); };
+  let n = 0; const iv = setInterval(() => {
+    if (++n > 180 || seen()) { clearInterval(iv); return; }
+    const app = document.getElementById("app"); if (!app || app.classList.contains("hide") || document.getElementById("ohNews")) return;
+    clearInterval(iv);
+    const b = document.createElement("div"); b.id = "ohNews";
+    b.style.cssText = "position:fixed;left:50%;bottom:62px;transform:translateX(-50%);z-index:290;display:flex;align-items:center;gap:8px;max-width:94vw;box-sizing:border-box;padding:9px 10px 9px 14px;border-radius:14px;background:#2b2236;color:#fff;font:600 13px/1.35 Pretendard,system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.28)";
+    b.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button type="button" data-n="go" style="flex:none;border:0;border-radius:9px;padding:6px 10px;background:#e9789a;color:#fff;font-weight:800;cursor:pointer">자세히</button><button type="button" data-n="x" aria-label="닫기" style="flex:none;border:0;background:none;color:#cfc6dc;font-size:16px;cursor:pointer">✕</button>`;
+    b.firstChild.textContent = "🆕 업데이트 · 12월 9일 · 로그인이 빨라졌어요";
+    b.addEventListener("click", (e) => { const x = e.target.closest("[data-n]"); if (!x) return; done(); if (x.dataset.n === "go") openHelp("news"); });
+    document.body.appendChild(b);
+  }, 1000);
+})();
+// ohye-news-bar-end
 boot();
 })();
 </script>

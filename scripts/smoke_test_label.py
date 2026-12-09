@@ -133,7 +133,8 @@ def seed():
     rows = [("모모", "꽈배기 니트", "아이보리", 1, 29000, True), ("모모", "기모 맨투맨", "L", 2, 19000, True), ("콘칩", "후드티", "", 1, 31000, False)]
     for i, (n, p_, s_, q_, u_, pd) in enumerate(rows):
         DB["orders"].append({"id": str(uuid.uuid4()), "shop_id": "s1", "date": TD, "customer_name": n, "product_number": p_, "size": s_, "quantity": q_, "unit_price": u_, "is_paid": pd, "is_card": False, "created_at": int(time.time()*1000) - (10-i)*1000, "channel": "", "ship": 0, "updated_at": int(time.time()*1000)})
-STUB = """(() => { const orig = Node.prototype.appendChild; Node.prototype.appendChild = function (c) { const r = orig.call(this, c); if (c && c.tagName === 'IFRAME') { try { c.contentWindow.print = () => { (window.__prints = window.__prints || []).push(c.contentDocument.body.innerText); }; } catch (e) {} } return r; }; })();"""
+STUB = """(() => { try { localStorage.setItem('ohye-news', 'x'); } catch (e) {} setInterval(() => { const nb = document.getElementById('ohNews'); if (nb) nb.remove(); }, 200); })();
+(() => { const orig = Node.prototype.appendChild; Node.prototype.appendChild = function (c) { const r = orig.call(this, c); if (c && c.tagName === 'IFRAME') { try { c.contentWindow.print = () => { (window.__prints = window.__prints || []).push(c.contentDocument.body.innerText); }; } catch (e) {} } return r; }; })();"""
 OUT = os.environ.get("LBL_SHOTS", "/tmp/lbl-shots"); os.makedirs(OUT, exist_ok=True)
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -158,13 +159,21 @@ with sync_playwright() as p:
         check(f"[{label}] 출력 PC 켜면 비밀 열쇠 저장", len(cfgrow.get("printKey", "")) >= 16, cfgrow)
         check(f"[{label}] 출력 화면만 보이고 주문 화면 숨김", page.locator("#lpRoot").is_visible() and not page.locator("#app").is_visible() and "#printer" in page.url)
         pv = page.frame_locator("#lpPrev").locator(".n").inner_text()
-        check(f"[{label}] 라벨 미리보기", pv == "단골고객님", pv)
+        check(f"[{label}] 라벨 미리보기 (닉네임님)", pv.startswith("단골고객님") and "님" in pv, pv)
+        pt = page.frame_locator("#lpPrev").locator("body").inner_text()
+        check(f"[{label}] 라벨: 주문번호·N번째·수량", "#017" in pt and "3번째 주문" in pt and "2개" in pt, pt)
         page.click("[data-lps=test]"); page.wait_for_timeout(1500)
         pr = page.evaluate("window.__prints || []")
         check(f"[{label}] 테스트 출력 → 인쇄 호출", len(pr) == 1 and "단골고객님" in pr[0], pr)
         check(f"[{label}] 최근 출력 기록", page.locator(".lp-log").count() == 1)
         page.click("[data-lpsz='60x40']"); page.wait_for_timeout(200)
         check(f"[{label}] 라벨 크기 바꾸기 저장", page.evaluate("JSON.parse(localStorage.getItem('ho-lbp')).w") == 60)
+        if label == "PC": page.frame_locator("#lpPrev").locator("body").screenshot(path=f"{OUT}/prev-60x40.png")
+        page.click("[data-lpsz='70x50']"); page.wait_for_timeout(200)
+        pt = page.frame_locator("#lpPrev").locator("body").inner_text()
+        check(f"[{label}] 70×50 라벨: 소중한 고객님·감사 인사", "소중한 고객님" in pt and "고마워요" in pt, pt)
+        check(f"[{label}] 크기 버튼 15가지", page.locator("[data-lpsz]").count() == 15)
+        if label == "PC": page.frame_locator("#lpPrev").locator("body").screenshot(path=f"{OUT}/prev-70x50.png")
         page.screenshot(path=f"{OUT}/station-{label}.png", full_page=True)
         ow = page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
         check(f"[{label}] 출력 화면 가로 넘침 없음", ow)
@@ -216,6 +225,10 @@ with sync_playwright() as p:
         page.fill("#cmP", "꽈배기 니트"); page.fill("#cmS", "아이보리"); page.fill("#cmPr", "29000")
         for n_, t_ in [("모모", "아이보리 주세요"), ("콘칩", "저도요!"), ("새손님", "1번")]: page.evaluate("([n,t]) => CMT._inject({n, t, u: n + '_id'})", [n_, t_])
         page.wait_for_timeout(200)
+        rc = page.evaluate("[CMT.readCmt('블랙 L 2개 29,000원'), CMT.readCmt('250k 화이트 m'), CMT.readCmt('2.5만원이요')]")
+        check(f"[{label}] 댓글 읽기: 색·사이즈·수량·가격(원·k·만)", rc[0]["c"] == "블랙" and rc[0]["s"] == "L" and rc[0]["q"] == 2 and rc[0]["pr"] == 29000 and rc[1]["pr"] == 250000 and rc[1]["c"] == "화이트" and rc[1]["s"] == "M" and rc[2]["pr"] == 25000, rc)
+        bd = page.locator(".cm-row", has_text="새손님").locator(".cm-bd").all_inner_texts()
+        check(f"[{label}] 처음 손님 NEW 배지", "NEW" in bd, bd)
         check(f"[{label}] 댓글 닉네임 버튼 3개 (새 댓글 위)", page.locator(".cm-nick").count() == 3 and page.locator(".cm-nick").first.inner_text().startswith("새손님"))
         before = len(DB["orders"])
         page.locator(".cm-nick", has_text="모모").click(); page.wait_for_timeout(900)
@@ -269,5 +282,13 @@ with sync_playwright() as p:
         fit = lp.evaluate("(() => { const n = document.querySelector('.n'); return n.scrollWidth <= n.clientWidth + 1; })()")
         check(f"라벨 {w}×{h} 긴 닉네임 한 줄에 들어감", fit)
         lp.screenshot(path=f"{OUT}/label-{w}x{h}.png"); lp.close()
+    # 한 가지 상품 라벨 (가게 띠·주문번호·고객 표시·큰 주문 칸·감사 인사)
+    for (w, h) in [(40, 30), (60, 40), (70, 50), (80, 80)]:
+        html = page.evaluate("""([w,h]) => LBP.labelHTML({name:'하늘맘', date:'26-12-09', paid:false, total:58000, no:17, at:Date.now(), tier:{n:3,vip:false,vvip:false}, tag:'3번째 주문', items:[{p:'a1 꽈배기 니트',s:'아이보리 L',q:2,a:58000}]}, {w, h})""", [w, h])
+        lp = ctx.new_page(); lp.set_viewport_size({"width": int(w*3.78)+2, "height": int(h*3.78)+2}); lp.set_content(html); lp.wait_for_timeout(300)
+        txt = lp.inner_text("body"); over = lp.evaluate("(() => { const l = document.querySelector('.l'); return l.scrollHeight <= l.clientHeight + 2; })()")
+        check(f"한 상품 라벨 {w}×{h}: 닉네임·상품·사이즈·수량 + 넘침 없음", all(x in txt for x in ["하늘맘", "꽈배기", "아이보리 L", "2개"]) and over, txt.replace(chr(10), " / "))
+        if h >= 50: check(f"한 상품 라벨 {w}×{h}: 감사 인사·3번째 주문", "고마워요" in txt and "3번째 주문" in txt, txt.replace(chr(10), " / "))
+        lp.screenshot(path=f"{OUT}/one-{w}x{h}.png"); lp.close()
     b.close()
 ok = sum(1 for _, x in results if x); print(f"\n통과 {ok}/{len(results)}"); sys.exit(0 if ok == len(results) else 1)

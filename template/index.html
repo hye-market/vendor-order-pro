@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script data-nozoom>(function(n,m){if(m&&/iPhone|iPad|iPod|Macintosh/.test(n.userAgent)&&(n.maxTouchPoints>1||!/Macintosh/.test(n.userAgent)))m.setAttribute("content",m.getAttribute("content").replace(/,\s*maximum-scale=[\d.]+/g,"")+",maximum-scale=1")})(navigator,document.querySelector('meta[name="viewport"]'))</script>
 <meta name="google" content="notranslate">
-<meta name="app-build" content="2612090437">
+<meta name="app-build" content="2612091517">
 <meta name="app-version" content="PRO 1.2">
 <title>__SHOP_NAME__ 오더 PRO</title>
 <script>try{if(/^#(parcel|택배)$/.test(decodeURIComponent(location.hash))){document.documentElement.classList.add("pc-only");document.title="__SHOP_NAME__ 택배센터 PRO";}if(/^#(printer|라벨)$/.test(decodeURIComponent(location.hash))){document.documentElement.classList.add("lp-only");document.title="오더혜 라벨 출력";}}catch(e){}</script>
@@ -17,7 +17,7 @@
 <meta name="apple-mobile-web-app-title" content="오더 PRO">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" integrity="sha384-uR1wgObmx89ZQ4VVXHdzjbDJZ1PvBK01K+E3GebmaBKdZ87qRJvBWPoPbzWeEd5T" crossorigin="anonymous">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous" defer></script>
+<script data-xlsx>window.ohXLSX=function(){if(window.XLSX||window.__ohX)return;window.__ohX=1;var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw";s.crossOrigin="anonymous";s.onerror=function(){window.__ohX=0;s.remove()};document.head.appendChild(s)};addEventListener("load",function(){setTimeout(window.ohXLSX,10000)})</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script>
 /* ══════════════════ 설정 (여기만 바꾸면 돼요) ══════════════════
@@ -394,7 +394,8 @@ html.lp-only header,html.lp-only #app{display:none!important}
 .cm-nick{grid-area:n;min-height:46px;min-width:96px;max-width:44vw;border:1.5px solid var(--primary);background:color-mix(in srgb,var(--primary) 9%,var(--card));color:var(--text);border-radius:12px;padding:6px 12px;font-size:16px;font-weight:750;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px;justify-content:center}.cm-nick:active{transform:scale(.97)}
 .cm-nick b{color:var(--success);font-size:14px}.cm-nick.avoid{border-color:var(--danger);color:var(--danger)}.cm-nick.caution{border-color:var(--warn)}
 .cm-det{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:6px;background:color-mix(in srgb,var(--primary) 14%,var(--card));color:var(--primary);font-size:12.5px;font-weight:800;vertical-align:1px}
-.cm-row.oy .cm-text{font-weight:650}.cm-lights{display:inline-flex;gap:5px}.cm-lt{font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:2px 8px 2px 6px}.cm-lt::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--danger);margin-right:4px;vertical-align:1px}.cm-lt.on{color:var(--success)}.cm-lt.on::before{background:var(--success)}.cm-lt.wk::before{background:var(--warn)}
+.cm-row.oy .cm-text{font-weight:650}.cm-bd{display:inline-block;margin-right:5px;padding:0 6px;border-radius:999px;font-size:11px;font-weight:800;line-height:17px}.cm-bd.nw{background:color-mix(in srgb,var(--success) 16%,transparent);color:var(--success)}.cm-bd.re{background:color-mix(in srgb,#e0457b 14%,transparent);color:#e0457b}.cm-bd.vp{background:color-mix(in srgb,#3b82f6 16%,transparent);color:#3b82f6}.cm-bd.vv{background:color-mix(in srgb,#d4a017 22%,transparent);color:#b8860b}.cm-bd.av{background:var(--danger);color:#fff}.cm-bd.rt{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.cm-row.t-vp{background:color-mix(in srgb,#3b82f6 7%,transparent);border-radius:12px}.cm-row.t-vv{background:color-mix(in srgb,#d4a017 12%,transparent);border-radius:12px}.cm-row.t-av{background:color-mix(in srgb,var(--danger) 8%,transparent);border-radius:12px}.cm-vt{flex:1 1 180px;min-width:0;height:30px}.cm-lights{display:inline-flex;gap:5px}.cm-lt{font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:2px 8px 2px 6px}.cm-lt::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--danger);margin-right:4px;vertical-align:1px}.cm-lt.on{color:var(--success)}.cm-lt.on::before{background:var(--success)}.cm-lt.wk::before{background:var(--warn)}
 .cm-row.done .cm-nick{border-color:var(--success);background:color-mix(in srgb,var(--success) 10%,var(--card))}
 .cm-text{grid-area:t;font-size:14.5px;line-height:1.35;word-break:break-all}.cm-row small{grid-area:m;color:var(--muted);font-size:11px}
 @media(min-width:900px){.cm-list{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-content:start}}
@@ -402,6 +403,7 @@ html.lp-only header,html.lp-only #app{display:none!important}
 .lp-dot{font-size:13px;color:var(--muted)}.lp-dot.on{color:var(--success);font-weight:650}
 .lp-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;padding:14px;max-width:1000px;width:100%;margin:0 auto}
 .lp-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px}.lp-card h4{margin:0 0 10px;font-size:15px}.lp-sz{display:flex;gap:6px;flex-wrap:wrap}
+.lp-thx{margin-top:10px;font-size:13px}.lp-thx summary{cursor:pointer;font-weight:650}.lp-tx{display:flex;flex-direction:column;gap:3px;margin:6px 0;font-size:12px;color:var(--muted)}.lp-tx .inp{width:100%}
 .lp-prev{margin:12px 0;padding:14px;background:repeating-conic-gradient(var(--bg) 0 25%,var(--card) 0 50%) 0 0/14px 14px;border-radius:10px;display:flex;justify-content:center}.lp-prev iframe{border:0;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.18);border-radius:3px;zoom:1.6}
 .lp-log{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}.lp-log b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pc-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px 14px;background:var(--card);color:var(--text);border-bottom:1px solid var(--border)}
@@ -846,7 +848,7 @@ table thead th{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacin
   </div>
 
 </main>
-<footer class="pvfoot"><span class="madeby">by 오더혜</span><span class="appver" id="appVer">오더 PRO 1.2 · 빌드 2612090437</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
+<footer class="pvfoot"><span class="madeby">by 오더혜</span><span class="appver" id="appVer">오더 PRO 1.2 · 빌드 2612091517</span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></footer>
 </div>
 
 <div id="toasts"></div>
@@ -903,7 +905,7 @@ function fillNotice(tpl, v) {
   return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 const DEFAULT_YEAR_TEMPLATE = "{고객}님 안녕하세요.\n거파금액이 확인되어 앞으로 거래가 제한됨을 알려드립니다.\n\n{내역}\n\n거파금액 합계: {금액}\n{계좌}";
-const DEFAULT_CONFIG = { usdOn: false, fxRate: 0, fxAt: 0, fxAuto: true, usdIn: true, usdNotice: false, depOn: true, depAmt: {}, favProds: [], favSets: [], difSent: {}, abroadNames: [], templateDiff: "", storeName: "", color: "gold", profitRate: 20, vipLine: 500000, vipAuto: true, vipNames: [], yearHide: {}, groupNames: [], groupInfo: {}, groupDone: [], keepInfo: {}, keepDays: 14, cautionNames: [], cautionMemo: {}, grandHide: {}, prodSince: 0, prodArc: {}, prodBase: {}, cardFee: 0, payLink: "", cardLink: "", payLinkOn: true, cardLinkOn: true, keepNames: [], avoidNames: [], shipMode: {}, payMethod: {}, consign: {}, channels: ["라방", "밴드", "인스타", "온라인", "오프라인"], jejuCharge: 7000, jejuFreeCharge: 0, shipFee: 0, packFee: 0, shipAuto: false, shipCharge: 4000, shipFreeLine: 100000, bank: "", account: "", holder: "", template: DEFAULT_TEMPLATE, templateYear: DEFAULT_YEAR_TEMPLATE, templateOrder: DEFAULT_ORDER_TEMPLATE };
+const DEFAULT_CONFIG = { usdOn: false, fxRate: 0, fxAt: 0, fxAuto: true, usdIn: true, usdNotice: false, depOn: true, depAmt: {}, favProds: [], favSets: [], difSent: {}, abroadNames: [], templateDiff: "", storeName: "", color: "gold", profitRate: 20, vipLine: 500000, vvipLine: 1000000, vipAuto: true, vipNames: [], returns: {}, retLine: 3, retAuto: true, lblThx: {}, yearHide: {}, groupNames: [], groupInfo: {}, groupDone: [], keepInfo: {}, keepDays: 14, cautionNames: [], cautionMemo: {}, grandHide: {}, prodSince: 0, prodArc: {}, prodBase: {}, cardFee: 0, payLink: "", cardLink: "", payLinkOn: true, cardLinkOn: true, keepNames: [], avoidNames: [], shipMode: {}, payMethod: {}, consign: {}, channels: ["라방", "밴드", "인스타", "온라인", "오프라인"], jejuCharge: 7000, jejuFreeCharge: 0, shipFee: 0, packFee: 0, shipAuto: false, shipCharge: 4000, shipFreeLine: 100000, bank: "", account: "", holder: "", template: DEFAULT_TEMPLATE, templateYear: DEFAULT_YEAR_TEMPLATE, templateOrder: DEFAULT_ORDER_TEMPLATE };
 
 /* ───────── state ───────── */
 const S = {
@@ -934,15 +936,18 @@ function toOrder(o) {
   return r;
 }
 async function q(p) { const { data, error } = await p; if (error) throw error; return data; }
-async function selectAll(table, order, filter) {
-  const out = []; let from = 0;
-  for (;;) {
-    let qq = sb.from(table).select("*").range(from, from + 999);
-    if (filter) qq = filter(qq);
-    if (order) qq = qq.order(order, { ascending: true });
-    const d = await q(qq); out.push(...(d || []));
-    if (!d || d.length < 1000) break; from += 1000;
-  }
+async function selectAll(table, order, filter) {   /*ohye-fast-start*/
+  // 첫 쪽에서 전체 개수를 같이 받고, 나머지 쪽(1,000건씩)은 한꺼번에 받아요 (예전: 한 쪽씩 차례로)
+  const page = (from, cnt) => { let qq = sb.from(table).select("*", cnt ? { count: "exact" } : undefined).range(from, from + 999); if (filter) qq = filter(qq); if (order) qq = qq.order(order, { ascending: true }); return qq; };
+  const first = await page(0, true); if (first.error) throw first.error;
+  const out = first.data || []; if (out.length < 1000) return out;
+  const total = Number(first.count) || 0, froms = [];
+  for (let f = 1000; f < total; f += 1000) froms.push(f);
+  const rest = await Promise.all(froms.map((f) => q(page(f))));
+  rest.forEach((d) => out.push(...(d || [])));
+  // 받는 사이에 늘어났거나 개수를 몰랐으면 끝까지 이어서
+  let from = 1000 + froms.length * 1000, last = rest.length ? rest[rest.length - 1] : out;
+  while (last && last.length >= 1000) { last = await q(page(from)); out.push(...(last || [])); from += 1000; }
   return out;
 }
 const RANGE_KEY = "lo-load-range";
@@ -1008,16 +1013,17 @@ const loaders = {
   orders: async () => {
     const cut = S.allLoaded ? null : rangeCutoff();
     S.cutoff = cut;
+    const olderP = cut ? q(sb.rpc("order_totals_before", { cutoff: cut })).catch((e) => { console.warn("order_totals_before 없음", e); return null; }) : null;   // 지난 합계도 동시에
     const raw = await selectAll("orders", "created_at", cut ? (qq) => qq.gte("date", cut) : null);
     S.orders = raw.map(fromOrder); syncMark(raw);
     // 불러오지 않은 지난 주문은 서버에서 고객별 합계만 받아와요 (총 누적 합계가 정확하도록)
     const older = {}; let olderCount = 0;
     if (cut) {
-      try { (await q(sb.rpc("order_totals_before", { cutoff: cut }))).forEach((r) => { older[r.customer_name] = Number(r.total) || 0; olderCount += Number(r.cnt) || 0; }); }
+      try { ((await olderP) || []).forEach((r) => { older[r.customer_name] = Number(r.total) || 0; olderCount += Number(r.cnt) || 0; }); }
       catch (e) { console.warn("order_totals_before 없음", e); }
     }
     S.olderTotals = older; S.olderCount = olderCount;
-    loadUsage(); loadYearUnpaid(); loadProdOlder(); loadChOlder(cut);
+    SHOP_READY.then(() => { loadUsage(); loadYearUnpaid(); loadProdOlder(); loadChOlder(cut); });
   },
   customer_totals: async () => { S.custArchive = (await selectAll("customer_totals")).map((r) => ({ customerName: r.customer_name, total: Number(r.total) || 0 })); },
   sales_archive: async () => { S.salesRaw = (await selectAll("sales_archive")).map((r) => ({ monthKey: r.month_key, day: Number(r.day), total: Number(r.total) || 0 })); },
@@ -1177,9 +1183,17 @@ const BUILD = (document.querySelector('meta[name="app-build"]') || {}).content |
 const APP_VER = "1.2";
 (function () { const el = document.getElementById("appVer"); if (!el || el.textContent.trim()) return; const v = (document.querySelector('meta[name="app-version"]') || {}).content; el.textContent = `${v ? "오더 " + v : "오더혜 PRO " + APP_VER}${BUILD ? " · 빌드 " + BUILD : ""}`; })();
 let VER_AT = 0, VER_SHOWN = false;
+// 새 버전 확인은 파일 앞부분(빌드 번호가 적힌 곳)만 읽고 멈춰요 → 매번 화면 파일 전체(약 0.5MB) 대신 몇 KB /*ohye-fast-start*/
+async function verHead(r) {
+  if (!r.body || !r.body.getReader || typeof TextDecoder === "undefined") return r.text();
+  const rd = r.body.getReader(), dec = new TextDecoder(); let t = "";
+  try { for (;;) { const { done, value } = await rd.read(); if (done) break; t += dec.decode(value, { stream: true }); if (/name="app-build" content="[^"]+"/.test(t) || t.length > 60000) break; } }
+  finally { try { rd.cancel(); } catch (e) {} }
+  return t;
+}
 function checkVersion() {
   if (VER_SHOWN || !BUILD || Date.now() - VER_AT < 60000 || /^file:/.test(location.href)) return; VER_AT = Date.now();
-  fetch(location.pathname + "?ver=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.text() : "")).then((t) => {
+  fetch(location.pathname + "?ver=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? verHead(r) : "")).then((t) => {
     const m = t.match(/name="app-build" content="([^"]+)"/); if (!m || m[1] === BUILD || VER_SHOWN) return; VER_SHOWN = true;
     const b = document.createElement("div"); b.className = "verbar"; b.innerHTML = `<span>새 버전이 나왔어요. 새로고침하면 바로 적용돼요.</span><button type="button" class="btn sm primary">새로고침</button>`;
     b.querySelector("button").onclick = () => location.replace(location.pathname + "?v=" + m[1] + location.hash); document.body.appendChild(b);
@@ -1240,7 +1254,7 @@ const fileTag = () => (S.config.storeName || CFG.title || "LIVE").replace(/[\\/:
 
 /* ───────── excel ───────── */
 async function saveWorkbook(wb, filename) {
-  if (!window.XLSX) { toast("엑셀 도구를 불러오지 못했어요. 새로고침해 주세요", "err"); return false; }
+  if (!window.XLSX) { if (window.ohXLSX) ohXLSX(); toast("엑셀 도구를 준비하고 있어요. 2~3초 뒤 다시 눌러 주세요", "warn"); return false; }
   try { XLSX.writeFile(wb, filename.replace(/[\\/:*?"<>|]/g, "_")); toast("엑셀 저장 완료 ✅"); return true; }
   catch (e) { console.error(e); toast("엑셀 저장에 실패했어요", "err"); return false; }
 }
@@ -1313,6 +1327,29 @@ function derive() {
   };
 }
 const isVipPick = (name) => !!name && (S.config.vipNames || []).includes(name);
+/* 고객 등급 (라벨·댓글 배지 공통): 주문한 방송 날 수(n) · 누적 금액 → 첫 주문 / 단골 / 💎VIP / 👑VVIP, 반품 횟수 */
+function custTier(name, upto) {
+  const r = { n: 0, tot: 0, vip: false, vvip: false, ret: 0 }; if (!name) return r; const ds = new Set();
+  for (const o of S.orders) { if (o.customerName !== name) continue; r.tot += amt(o); if (!isExtra(o) && o.date && (!upto || o.date <= upto)) ds.add(o.date); }
+  if (upto) ds.add(upto); r.n = ds.size; tierMark(r, name); return r;
+}
+function tierMark(r, name) {
+  const auto = S.config.vipAuto !== false;
+  r.vvip = auto && r.tot >= Number(S.config.vvipLine || 1000000);
+  r.vip = r.vvip || isVipPick(name) || (auto && r.tot >= Number(S.config.vipLine || 500000));
+  r.ret = Number((S.config.returns || {})[name]) || 0; return r;
+}
+const tierText = (t) => (!t || t.n <= 1 ? "첫 주문" : `${t.vvip ? "VVIP · " : t.vip ? "VIP · " : ""}${t.n}번째 주문`);
+// 모든 고객 한 번에 (댓글 목록처럼 여러 명 볼 때 빠르게)
+function tierMap() {
+  const k = S.orders.length + "|" + (S.orders[0] && S.orders[0].id) + "|" + JSON.stringify([S.config.vipLine, S.config.vvipLine, S.config.vipAuto, (S.config.vipNames || []).length, S.config.returns]);
+  if (tierMap.k === k) return tierMap.m; const m = new Map();
+  for (const o of S.orders) { const n = o.customerName; if (!n) continue; let r = m.get(n); if (!r) { r = { n: 0, tot: 0, ds: new Set() }; m.set(n, r); } r.tot += amt(o); if (!isExtra(o) && o.date) r.ds.add(o.date); }
+  m.forEach((r, n) => { r.n = r.ds.size; r.last = [...r.ds].sort().pop() || ""; delete r.ds; tierMark(r, n); });
+  tierMap.k = k; tierMap.m = m; return m;
+}
+const THX0 = { first: "{이름}님, 처음 만나 반가워요. 첫 주문 고맙습니다!", re: "{N}번째 찾아 주신 {이름}님, 늘 고마워요.", vip: "{이름}님 덕분에 오늘도 힘이 나요. 늘 함께해 주셔서 감사해요!" };
+const thxOf = (name, t) => { const T = { ...THX0, ...(S.config.lblThx || {}) }; const x = !t || t.n <= 1 ? T.first : t.vip ? T.vip : T.re; return String(x || "").replace(/\{이름\}/g, name).replace(/\{N\}/g, t ? t.n : 1); };
 const vip = (t, name) => (isVipPick(name) ? "💎 VIP" : (S.config.vipAuto !== false && Number(t) >= Number(S.config.vipLine || 500000)) ? "💎 VIP" : "🟢 일반");
 // 🔖 킵 · 🚫 거파 · 고객별 택배비(자동/제주·산간/무료)
 const FEAT_GROUP = false; // 🤝 공구 고객 — 업체 앱에서는 꺼 둠
@@ -1439,7 +1476,9 @@ function difMarkSent(rows) {
 }
 const difStat = (r) => { const t = difSentOf(r); return !t ? `<span class="difst">안내 전</span>` : difDue(r) ? `<span class="difst re">⏰ 다시 안내 <small>(${mdTxt(t)} 보냄)</small></span>` : `<span class="difst ok">📨 ${mdTxt(t)} 안내함</span>`; };
 function difPanelHTML() {
-  const R = depDiffRows(); if (!R.length) return "";
+  if (S.config.depOn === false) return "";   // ⚙ 설정에서 입금액 기능을 끄면 칸도 숨겨요
+  const R = depDiffRows();
+  if (!R.length) return `<section class="card pad fl-dif"><div class="row between"><h2 class="ttl">₩ 입금 차액 고객 <span class="muted" style="font-size:12px;font-weight:400">0명</span></h2></div><p class="muted" style="text-align:center;padding:14px 0;margin:0">데이터 없음</p></section>`;
   R.sort((a, b) => difDue(b) - difDue(a)); const due = R.filter(difDue).length;
   if (due && !S._difDueTold) { S._difDueTold = true; setTimeout(() => toast(`⏰ 차액 안내 후 이틀이 지난 고객 ${due}명 — 다시 안내해 주세요`, "warn", 7000, { label: "보기", fn: () => { const el = document.querySelector(".fl-dif"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } }), 1200); }
   const lack = R.filter((r) => r.diff < 0).reduce((s, r) => s - r.diff, 0), over = R.filter((r) => r.diff > 0).reduce((s, r) => s + r.diff, 0);
@@ -1831,7 +1870,7 @@ function renderPanels(D) {
     + flagPanelsHTML()
     + panel("yearunpaid", `거파고객별 누적액 <span class='muted' style='font-size:11px;font-weight:400'>전체 기간 · 삭제/풀기 전까지 표시</span>`, gpaRows(), { excel: "거파고객별_누적액", copyYear: true })
     + `</div>`);
-  setHTML($("#panels2"), panel("monthly", `월 누적 합계 <span class="muted" style="font-size:12px;font-weight:400">단골 순위 · ${esc(monthOf(S.dateFilter))}</span>`, D.monthlyCust, { grade: true, excel: "월_누적_합계" }) + panel("grand", "고객별 총 누적 합계", grandRows(D), { grade: true, excel: "고객별_총_누적_합계", sel: true }));
+  setHTML($("#panels2"), panel("monthly", `월 누적 합계 <span class="muted" style="font-size:12px;font-weight:400">단골 순위 · ${esc(monthOf(S.dateFilter))}</span>`, D.monthlyCust, { grade: true, excel: "월_누적_합계" }) + panel("grand", `고객별 총 누적 합계 <button type="button" class="btn sm" data-act="sleepy" title="오래 안 온 단골 · 많이 산 순 (선물 챙길 고객 찾기)"><span class="always" style="display:inline">💤 챙길 고객</span></button>`, grandRows(D), { grade: true, excel: "고객별_총_누적_합계", sel: true }));
 }
 // 🔖 킵 고객 · 🚫 거파 고객 따로 보기
 function flagPanelsHTML() { return flagPanel("keep") + (FEAT_GROUP ? flagPanel("group") : ""); }
@@ -2400,7 +2439,7 @@ async function backupAll() {
   await saveWorkbook(wb, `${fileTag()}_전체백업_${toFull(new Date())}.xlsx`);
 }
 function openBackup() {
-  if (!window.XLSX) { toast("엑셀 도구를 불러오지 못했어요. 새로고침해 주세요", "err"); return; }
+  if (!window.XLSX) { if (window.ohXLSX) ohXLSX(); toast("엑셀 도구를 준비하고 있어요. 2~3초 뒤 다시 눌러 주세요", "warn"); return; }
   const dayCount = S.orders.filter((o) => o.date === S.dateFilter).length;
   modal({ title: "💾 백업", okText: "닫기", cancelText: null,
     bodyHTML: `<div style="display:flex;flex-direction:column;gap:10px">
@@ -2481,6 +2520,17 @@ function refreshCustList() {
   if (key === refreshCustList.k) return; refreshCustList.k = key;
   setHTML($("#custList"), [...names].sort(cmp).map((n) => `<option value="${esc(n)}"></option>`).join(""));
 }
+// 💤 챙길 고객: 오래 안 온 단골(2번 이상 산 고객, 마지막 주문이 오래된 순) · 많이 산 순
+function openSleepy() {
+  let mode = "old"; const all = [...tierMap()].map(([n, t]) => ({ n, ...t })).filter((x) => !isAvoid(x.n));
+  const draw = (r) => {
+    const L = mode === "old" ? all.filter((x) => x.n >= 2).sort((a, b) => cmp(a.last, b.last)) : all.sort((a, b) => b.tot - a.tot);
+    r.querySelector("#slTabs").innerHTML = [["old", "💤 오래 안 온 단골"], ["top", "🏆 많이 산 순"]].map(([m, l]) => `<button type="button" class="btn sm ${m === mode ? "primary" : ""}" data-sl="${m}"><span class="always" style="display:inline">${l}</span></button>`).join("");
+    r.querySelector("#slBody").innerHTML = L.length ? L.slice(0, 60).map((x, i) => `<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--border);flex-wrap:nowrap;font-size:13px"><span><span class="muted">${i + 1}</span> <button type="button" class="linkbtn" data-act="cust" data-name="${esc(x.n)}">${esc(x.n)}</button> ${x.vvip ? "👑" : x.vip ? "💎" : ""} <small class="muted">${x.n}번 방송</small></span><span style="text-align:right;white-space:nowrap">${won(x.tot)}<br><small class="muted">마지막 ${esc(x.last || "-")}</small></span></div>`).join("") : `<div class="empty">아직 2번 이상 산 고객이 없어요</div>`;
+  };
+  modal({ title: "챙길 고객 찾기", okText: "닫기", cancelText: "", bodyHTML: `<div class="row" id="slTabs" style="gap:6px;margin-bottom:6px"></div><div class="muted" style="font-size:11.5px;margin-bottom:4px">지금 불러온 주문 기준이에요 (거파 고객 빼고). 이름을 누르면 고객 정보가 열려요.</div><div id="slBody" style="max-height:56vh;overflow:auto"></div>`,
+    onMount: (r) => { r.querySelector(".modal").style.maxWidth = "480px"; draw(r); r.querySelector("#slTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-sl]"); if (b) { mode = b.dataset.sl; draw(r); } }); } });
+}
 async function openCustomer(name) {
   const info = S.customers[name] || { phone: "", address: "", memo: "" };
   const st = custStats(name);
@@ -2489,7 +2539,8 @@ async function openCustomer(name) {
       <div class="metric"><div class="lab">총 누적</div><div class="val c-primary" style="font-size:15px">${won(st.grand)}</div><div class="sub">${vip(st.grand, name)}</div></div>
       <div class="metric"><div class="lab">이번 달</div><div class="val c-success" style="font-size:15px">${won(st.monthTotal)}</div></div>
       <div class="metric"><div class="lab">미입금</div><div class="val c-danger" style="font-size:15px">${won(st.unpaid)}</div></div></div>
-    <label class="row" style="gap:6px;font-size:13px;margin-bottom:8px"><input type="checkbox" id="cuVip" ${isVipPick(name) ? "checked" : ""}> 💎 VIP로 지정 <span class="muted" style="font-size:11px">(금액과 상관없이)</span></label>
+    <div class="row" style="gap:14px;margin-bottom:8px;font-size:13px;flex-wrap:wrap"><label class="row" style="gap:6px"><input type="checkbox" id="cuVip" ${isVipPick(name) ? "checked" : ""}> 💎 VIP로 지정 <span class="muted" style="font-size:11px">(금액과 상관없이)</span></label>
+      <span class="row" style="gap:4px" title="반품할 때마다 +1 → 정해 둔 횟수가 되면 자동으로 거파 (⚙ 설정 VIP 칸)">↩ 반품 <button type="button" class="btn sm" id="cuRetM" aria-label="반품 -1">−</button><b id="cuRetN" style="min-width:18px;text-align:center">${Number((S.config.returns || {})[name]) || 0}</b><button type="button" class="btn sm" id="cuRetP" aria-label="반품 +1">+1</button>번</span></div>
     <div class="row" style="gap:14px;margin-bottom:8px;font-size:13px"><label class="row" style="gap:6px"><input type="checkbox" id="cuKeep" ${(S.config.keepNames || []).includes(name) ? "checked" : ""}> 🔖 킵 고객</label>${FEAT_GROUP ? `<label class="row" style="gap:6px"><input type="checkbox" id="cuGroup" ${isGroup(name) ? "checked" : ""}> 🤝 공구 고객</label>` : ""}<label class="row" style="gap:6px"><input type="checkbox" id="cuAvoid" ${isAvoid(name) ? "checked" : ""}> 🚫 거파 고객</label><label class="row" style="gap:6px"><input type="checkbox" id="cuCaution" ${isCaution(name) ? "checked" : ""}> ⚠ 주의 고객</label></div>
     ${PCL.keepOf(name) ? `<div class="muted" style="font-size:11px;margin:-4px 0 8px">택배 주소록에도 킵으로 되어 있어요 (택배 화면에서 풀 수 있어요)</div>` : ""}
     <div class="row" style="gap:6px;margin-bottom:10px;font-size:13px"><span>🚚 택배비</span>${[["auto", "자동"], ["jeju", "🏝 제주·산간"], ["free", "무료"]].map(([v, l]) => `<label class="row" style="gap:4px"><input type="radio" name="cuShip" value="${v}" ${shipModeOf(name) === v ? "checked" : ""}>${l}</label>`).join("")}<span class="muted" style="font-size:11px">${shipModeOf(name) === "auto" ? (isJeju(name) ? "(주소로 제주·산간 확인됨)" : "(주소 기준)") : ""}</span></div>
@@ -2501,13 +2552,15 @@ async function openCustomer(name) {
     ${S.customers[name] ? `<button type="button" class="btn sm" id="cuDel" style="margin-top:10px"><span class="always" style="display:inline">고객 정보 지우기</span></button>` : ""}`;
   let del = false;
   const res = await modal({ title: `👤 ${name}`, bodyHTML: body, okText: "저장",
-    onMount: (r) => { r.querySelector(".modal").style.maxWidth = "520px"; const d = r.querySelector("#cuDel"); if (d) d.addEventListener("click", () => { if (confirmInline(d, "한 번 더 누르면 지워져요")) { del = true; r.querySelector("#mOk").click(); } }); },
-    validate: () => (del ? { del: true } : { phone: $("#cuPhone").value.trim(), address: $("#cuAddr").value.trim(), memo: $("#cuMemo").value.trim(), vip: $("#cuVip").checked, keep: $("#cuKeep").checked, group: FEAT_GROUP ? $("#cuGroup").checked : false, avoid: $("#cuAvoid").checked, caution: $("#cuCaution").checked, ship: (document.querySelector('input[name="cuShip"]:checked') || {}).value || "auto" }) });
+    onMount: (r) => { r.querySelector(".modal").style.maxWidth = "520px"; const d = r.querySelector("#cuDel");  const rn = r.querySelector("#cuRetN"); r.querySelector("#cuRetP").addEventListener("click", () => { rn.textContent = Math.min(99, (+rn.textContent || 0) + 1); }); r.querySelector("#cuRetM").addEventListener("click", () => { rn.textContent = Math.max(0, (+rn.textContent || 0) - 1); }); if (d) d.addEventListener("click", () => { if (confirmInline(d, "한 번 더 누르면 지워져요")) { del = true; r.querySelector("#mOk").click(); } }); },
+    validate: () => (del ? { del: true } : { phone: $("#cuPhone").value.trim(), address: $("#cuAddr").value.trim(), memo: $("#cuMemo").value.trim(), vip: $("#cuVip").checked, keep: $("#cuKeep").checked, group: FEAT_GROUP ? $("#cuGroup").checked : false, avoid: $("#cuAvoid").checked, caution: $("#cuCaution").checked, ret: +($("#cuRetN") || {}).textContent || 0, ship: (document.querySelector('input[name="cuShip"]:checked') || {}).value || "auto" }) });
   if (!res) return;
   try {
     if (res.del) { await api.deleteCustomer(name); toast("고객 정보를 지웠어요 (주문은 그대로예요)"); }
     else {
-      const { vip: vipOn, keep, group, avoid, caution, ship, ...info } = res;
+      const { vip: vipOn, keep, group, caution, ship, ret, ...rest } = res; let { avoid, ...info } = rest;
+      const ret0 = Number((S.config.returns || {})[name]) || 0;
+      if (ret !== ret0) { const m = { ...(S.config.returns || {}) }; if (ret) m[name] = ret; else delete m[name]; await patchConfig({ returns: m }); if (ret > ret0 && S.config.retAuto !== false && ret >= Number(S.config.retLine || 3) && !avoid) { avoid = true; toast(`↩ 반품 ${ret}번 — ${name}님을 🚫 거파로 바꿨어요`, "warn", 4000); } }
       if (vipOn !== isVipPick(name)) await setVipPick(name, vipOn);
       if (keep !== (S.config.keepNames || []).includes(name)) await setNameFlag("keepNames", name, keep);
       if (group !== isGroup(name)) { await setNameFlag("groupNames", name, group); if (group && !ginfo(name).od) { const last = S.orders.filter((o) => o.customerName === name && !isExtra(o)).reduce((m, o) => (o.date > m ? o.date : m), ""); if (last) await patchConfig({ groupInfo: { ...(S.config.groupInfo || {}), [name]: { ...ginfo(name), od: shortToFull(last) } } }); } ledgerSync(false); }
@@ -2625,7 +2678,7 @@ async function importTotals(file, preRows) {
   finally { busy(null); api.flush(); }
 }
 async function exportCosts() {
-  if (!window.XLSX) { toast("엑셀 도구를 불러오지 못했어요", "err"); return; }
+  if (!window.XLSX) { if (window.ohXLSX) ohXLSX(); toast("엑셀 도구를 준비하고 있어요. 2~3초 뒤 다시 눌러 주세요", "warn"); return; }
   const names = Object.keys(S.costs).sort(cmp);
   const month = [...new Set(S.orders.map((o) => String(o.productNumber || "").trim()).filter(Boolean))].filter((p) => !(p in S.costs)).sort(cmp);
   const rows = [...names.map((p) => ({ "상품/품목": p, 원가: S.costs[p] })), ...month.map((p) => ({ "상품/품목": p, 원가: "" }))];
@@ -2683,8 +2736,9 @@ function openParcelHelp() {
     onMount: (r) => { r.querySelector(".modal").style.maxWidth = "560px"; } });
 }
 const HELP = [
+  { id: "news", tab: "🆕 업데이트", steps: [["12월 9일 · 로그인이 빨라졌어요", "로그인하거나 앱을 다시 열면 주문 화면이 더 빨리 떠요. 가게 확인과 주문·고객 불러오기를 한꺼번에 하고, 주문이 많아도 나눠서 동시에 받아요. 폰 신호가 약할 때 「서버 연결 도구를 불러오지 못했어요」가 뜨던 것도 막았어요. 화면·데이터는 그대로예요."], ["12월 9일 · 엑셀 도구는 화면이 뜬 뒤에", "엑셀 도구는 주문 화면이 뜬 다음에 받아요(그만큼 로그인이 빨라요). 앱을 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."], ["12월 9일 · 새 버전 확인이 가벼워졌어요", "새 버전이 나왔는지 볼 때 파일 앞부분만 확인해요. 라방 중 카톡에 다녀올 때마다 쓰던 데이터(약 0.5MB)가 거의 없어졌어요. 새 버전이 나오면 아래쪽에 「새로고침」 알림이 떠요."], ["12월 9일 · 라방 댓글 바로 연결", "댓글 기능을 쓰는 가게는 앱을 열 때 댓글 서버를 미리 깨워 둬요. 「연결」을 누르면 바로 붙어요(예전엔 처음에 30초쯤 걸릴 수 있었어요)."], ["12월 9일 · 입금 차액 고객 칸", "「₩ 입금 차액 고객」 칸이 비어 있어도 다른 칸처럼 「데이터 없음」으로 보여요."], ["12월 9일 · 폰·태블릿 입력칸 확대 막기", "아이폰·아이패드에서 이름·상품·가격 칸을 눌러도 화면이 저절로 커지지 않아요. 두 손가락으로 크게 보기는 그대로 돼요."]] },   /*ohye-news*/
   { id: "before", tab: "라방 전", steps: [
-    ["앱 열기", "컴퓨터·태블릿·폰 중 쓸 기기에서 이 앱을 열고 아이디·비밀번호로 로그인해요. 위쪽에 「● 실시간 동기화」가 보이면 모든 기기가 같은 주문을 봐요."],
+    ["앱 열기", "컴퓨터·태블릿·폰 중 쓸 기기에서 이 앱을 열고 아이디·비밀번호로 로그인해요. 위쪽에 「● 실시간 동기화」가 보이면 모든 기기가 같은 주문을 봐요. 로그인하면 가게 확인과 주문·고객 불러오기를 한꺼번에 해서 바로 열려요(주문이 많거나 폰 신호가 약해도 빨라요). 엑셀 도구는 주문 화면이 뜬 뒤에 받아요 — 막 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."],
     ["날짜 확인", "「주문 입력」 옆 날짜가 오늘인지 봐요. 달력에서 굵은 날짜는 주문이 있는 날이에요."],
     ["거파·주의 고객 확인", "주문 입력 바로 위 「거파 고객」「주의 고객」 칸에서 오늘 조심할 고객을 한눈에 봐요. 주의 고객은 이름·메모를 쓰고 「추가」, 이름 옆 ×로 빼요. 제목 앞 ⌄를 누르면 칸을 접어 화면을 넓게 쓸 수 있어요(접어도 이름 입력 경고는 그대로, 기기마다 따로 기억). 태블릿처럼 칸이 좁으면 이름·메모 입력칸이 제목 아래 줄로 내려가요. 거파·주의 고객이 8명을 넘으면 칸 안에 검색칸이 생겨서 이름(주의 고객은 메모도)으로 바로 찾을 수 있어요."],
     ["오늘 메모", "오른쪽 「메모」에 오늘 라방 상품, 할인, 공지할 내용을 적어 두면 모든 기기에서 같이 보여요."],
@@ -2703,7 +2757,7 @@ const HELP = [
     ["📂 방송별 즐겨찾기 세트", "방송마다 파는 상품이 다르면 세트로 묶어 두세요. 즐겨찾기 줄을 채운 뒤 「📂 방송 세트」 → 이름(예: 월요일 니트 방송)을 적고 「지금 즐겨찾기 ○개 저장」. 다음 방송 땐 「📂 방송 세트」 → 「불러오기」 한 번이면 즐겨찾기 줄이 그 세트로 통째로 바뀌어요(되돌리기 가능). 같은 이름으로 저장하면 지금 줄로 바뀌어요. 20세트까지, 가게 모든 기기 공통."],
     ["📨 차액 안내 보냄 · ⏰ 다시 안내", "「₩ 입금 차액 고객」 칸에서 📋로 안내 문구를 복사하면(「한 번에」 창 포함) 「📨 날짜 안내함」으로 표시돼요. 안내하고 이틀이 지나도 차액이 그대로면 「⏰ 다시 안내」로 바뀌고 칸 맨 위로 올라오며, 앱을 열 때 「다시 안내해 주세요」 알림이 한 번 떠요. ✓ 해결을 누르면 표시도 같이 지워져요."],
     ["🌐 해외 고객 자동 달러 정산서", "「고객 정산서」에서 고객을 고르고 「🌐 해외 고객」에 체크해 두세요. 그 고객은 「카톡용 복사」가 자동으로 영문 달러 정산서(INVOICE)로, 「엑셀」에 단가($)·합계($) 칸이 붙어요(설정의 「달러 함께 보기」를 꺼 둬도 그 고객만). 고객 목록에 🌐 표시. 환율은 ⚙ 설정 「달러·환율」 값을 써요."],
-    ["₩ 입금액 차액", "고객이 상품액과 다른 금액을 보냈을 때 써요. 주문 리스트 고객 묶음 줄 「₩ 입금액」을 누르고 실제 들어온 금액을 적어요(−5,000·+1,000 버튼, 「상품액과 같게」). 덜 들어왔으면 「차액 ○원 부족」(빨강), 더 들어왔으면 「차액 ○원 더 받음」(파랑), 같으면 「✓ 금액 일치」가 보여요. 「입금 체크도 같이 하기」를 켜 두면 입금 체크까지 한 번에 돼요. 위쪽 출고 요약의 「입금 차액 ○명」을 누르면 그 고객으로 가요. 주문내역 안내(💬 안내) 문구에도 「입금해 주신 금액 · ○원 덜/더 들어왔어요」가 자동으로 붙어요. 차액이 남은 고객은 아래 「₩ 입금 차액 고객」 칸에 모여요 — 📋로 차액 안내 문구 복사(부족이면 남은 금액 입금 부탁, 더 받았으면 환불·차감 안내), 「○명 한 번에」, ✓로 해결 표시(되돌리기 가능). 문구는 ⚙ 설정 「입금 차액」에서 바꿔요. 끄려면 ⚙ 설정 「입금 차액」."],
+    ["₩ 입금액 차액", "고객이 상품액과 다른 금액을 보냈을 때 써요. 주문 리스트 고객 묶음 줄 「₩ 입금액」을 누르고 실제 들어온 금액을 적어요(−5,000·+1,000 버튼, 「상품액과 같게」). 덜 들어왔으면 「차액 ○원 부족」(빨강), 더 들어왔으면 「차액 ○원 더 받음」(파랑), 같으면 「✓ 금액 일치」가 보여요. 「입금 체크도 같이 하기」를 켜 두면 입금 체크까지 한 번에 돼요. 위쪽 출고 요약의 「입금 차액 ○명」을 누르면 그 고객으로 가요. 주문내역 안내(💬 안내) 문구에도 「입금해 주신 금액 · ○원 덜/더 들어왔어요」가 자동으로 붙어요. 차액이 남은 고객은 아래 「₩ 입금 차액 고객」 칸에 모여요 — 📋로 차액 안내 문구 복사(부족이면 남은 금액 입금 부탁, 더 받았으면 환불·차감 안내), 「○명 한 번에」, ✓로 해결 표시(되돌리기 가능). 차액 고객이 없으면 다른 칸처럼 「데이터 없음」으로 보여요. 문구는 ⚙ 설정 「입금 차액」에서 바꿔요. 끄려면 ⚙ 설정 「입금 차액」."],
     ["💵 달러(환율)", "⚙ 설정 「달러·환율」에서 「달러 금액 함께 보기」를 켜고 「오늘 환율 불러오기」(또는 직접 입력)를 누르면, 숫자 카드·주문 입력 합계·고객 묶음 줄에 「≈ $36.96」처럼 달러가 함께 보여요. 주문 입력칸 아래 「$ 달러 단가」에 달러를 쓰면 환율로 바꿔 원 단가칸에 넣어요. 저장·정산은 언제나 원(₩)이에요. 「고객 정산서」의 「카톡용 복사」에도 달러가 함께 들어가고, 「🌐 달러 정산서」는 해외 고객용 영어 정산서(Invoice, 달러+원)를 복사해요. 엑셀에도 「단가($)·합계($)」 칸과 달러 요약이 붙어요. 「금액 옆에 달러 같이 쓰기」를 켜면 고객 안내 문구에도 「(≈ $)」가 붙고, 문구에 {달러}를 넣어 원하는 자리에 쓸 수도 있어요. 환율은 앱을 열 때 하루 2번까지 자동으로 새로 받아요."],
     ["입금·카드 체크", "주문마다 「입금」 또는 「카드」 중 하나만 체크돼요(입력할 때는 아래 「미입금 | 입금 | 카드」로 골라요). 고객 묶음 줄의 「계좌」를 누르면 그 고객 주문이 모두 입금으로, 「카드」를 누르면 모두 카드로 체크되고, 다시 누르면 풀려요."],
     ["주문 리스트 보기", "각 줄은 날짜(회색) · 고객 · 상품(채널·출고 칩) · 숫자(오른쪽 정렬) · 입금/카드 · ✏수정 → 🗑삭제 순서로 늘 같아요. 택배비·할인 줄은 흐리게 보여요. 고객 묶음 줄 버튼은 [결제: 계좌|카드] [안내] | [출고: 택배|위탁|바로출고|보관] | [고객: 킵|거파] 세 묶음이에요."],
@@ -2745,7 +2799,9 @@ const HELP = [
     ["③ 인쇄창 없이 바로 찍기 (처음 한 번)", "라벨 출력 화면의 「사용법」에서 <b>바로가기 글자를 복사</b> → 바탕화면 빈 곳 오른쪽 클릭 → 새로 만들기 → 바로 가기 → 붙여넣기 → 이름 「오더혜 라벨」. 앞으로 <b>이 바로가기로 열면</b> 인쇄창 없이 바로 찍혀요(처음 한 번 그 창에서 로그인)."],
     ["④ 방송 날", "출력 PC에서 바탕화면 <b>「오더혜 라벨」</b>을 켜 두기만 하면 끝. 폰 위쪽 🖨 라벨 버튼에 <b>초록 점</b>, 💬 댓글 화면 위 <b>라벨 PC●</b>가 초록이면 연결된 거예요."],
     ["닉네임 누르는 곳 3가지", "① <b>💬 댓글</b> 화면의 닉네임 (주문+라벨 한 번에) ② 주문 목록 고객 이름 옆 <b>🖨</b> (그 고객 오늘 상품이 한 장에) ③ 위쪽 🖨 라벨의 <b>닉네임 버튼</b>. 「주문을 넣으면 바로 출력」을 켜면 손으로 주문을 넣을 때마다 한 장씩 자동으로 나와요."],
-    ["라벨에 찍히는 것", "<b>닉네임 · 상품 · 사이즈 · 수량 · 금액</b>, 아래 줄에 날짜 · 입금✓ · <b>첫 주문 / N번째(몇 번째 방송) / VIP</b>. 출력 화면에서 금액·고객 표시를 끄고 켤 수 있어요. 최근 출력 목록에서 「다시」로 다시 찍어요."],
+    ["라벨에 찍히는 것", "위에서부터 <b>가게 이름 띠</b> · <b>주문번호(#017)·시간</b> · 「소중한 고객님」 <b>닉네임님</b> · <b>첫 주문 / 3번째 주문 / VIP·VVIP</b> · <b>주문 내용 큰 칸</b>(상품 · 사이즈 · 수량) · 단골 이름·전화·주소(켰을 때) · <b>감사 인사</b> · 날짜·입금✓·금액. 출력 화면 체크칸으로 하나씩 넣고 빼요. 세로 38mm보다 작은 라벨은 인사·주소를 빼고 꼭 필요한 것만 크게 찍어요."],
+    ["감사 인사", "첫 주문 · 단골(2번째부터) · VIP·VVIP 고객에게 다른 인사가 자동으로 찍혀요. 출력 화면 「감사 인사 문구 고치기」에서 바꿔요 — {이름} 자리엔 닉네임, {N} 자리엔 몇 번째인지 들어가요. 바꾸면 모든 기기에 같이 적용돼요."],
+    ["라벨 크기", "40×20부터 100×150(택배 송장 크기)까지 15가지 버튼 + 직접 입력. 롤을 바꿔 끼우면 크기 버튼만 다시 누르면 돼요. 글자는 라벨 크기에 맞춰 알아서 커지고 줄어요."],
     ["안 나올 때", "• 「출력 PC가 꺼져 있어요」 → 출력 PC의 「오더혜 라벨」 창이 켜져 있는지, 인터넷이 되는지 확인. 급하면 알림의 「이 기기로 인쇄」.<br>• 인쇄창이 뜸 → 바로가기로 열지 않은 창이에요. 창을 닫고 바로가기로 다시 열기.<br>• 글자가 잘리거나 두 장에 나뉨 → 드라이버 용지 크기와 출력 화면 라벨 크기를 똑같이, 용지 맞춤 버튼 한 번.<br>• 하얗게 나옴 → 감열지 앞뒤가 바뀌었어요(손톱으로 긁어 검게 되는 면이 위)."],
   ] },
   { id: "comments", tab: "💬 라방 댓글", steps: [
@@ -2756,7 +2812,10 @@ const HELP = [
     ["④ 닉네임 누르기", "댓글이 위에서부터 쌓여요. <b>닉네임</b>을 누르면 그 고객으로 주문(입금 전)이 들어가고 라벨이 찍혀요. 누른 줄엔 ✓, 두 번 누르면 ✓2. 거파 고객은 빨간 테두리로 한 번 더 물어보고, 주의 고객은 알려 줘요."],
     ["댓글을 알아서 읽어요", "댓글에 <b>「L 2개」「블랙 m 두 개」「66 x2」「프리요」</b>처럼 쓰면 사이즈·수량을 읽어 닉네임 옆 <b>파란 칸</b>에 보여 주고 그대로 넣어요. 위 칸이 「아이보리」면 「아이보리 L」로 합쳐져요. <b>「2번」</b>이라고 쓰면 ⭐ 즐겨찾기 2번 상품(가격 포함)으로 들어가요. 잘못 읽으면 「댓글 속 사이즈·수량 읽기」를 꺼요."],
     ["누르면 무엇을 할지", "<b>주문+라벨</b>(출력 PC가 있으면 기본) · <b>주문만</b> · <b>라벨만</b>(주문 없이 스티커만). 틱톡에서 화면 이름 대신 <b>@아이디</b>로 넣고 싶으면 「틱톡 @아이디로」 체크."],
-    ["바쁠 때 도움", "<b>주문 댓글만</b>: 사이즈·수량·「주문」「살게요」「2번」 같은 말이 든 댓글만 보여요. <b>주문 댓글 알림음</b>: 그런 댓글이 오면 「띵」. <b>비우기</b>: 목록 정리."],
+    ["고객 배지", "닉네임 아래에 <b>NEW</b>(처음) · <b>♥ 3</b>(3번째 방송 손님) · <b>💎 VIP</b> · <b>👑 VVIP</b> · <b>🚫 거파</b> · <b>↩ 반품 횟수</b>가 보여요. VIP·VVIP는 줄 전체가 색으로 빛나고, 거파는 빨갛게. 기준 금액은 ⚙ 설정 「VIP」 칸에서 바꿔요."],
+    ["상품 코드 · 가격", "⭐ 즐겨찾기 상품 이름 앞에 <b>a1</b>·<b>b3</b>처럼 코드를 붙여 두면(예: 「a1 꽈배기 니트」) 댓글 「a1 블랙 L」을 그 상품·<b>블랙</b>·L로 읽어요. 색 이름(블랙·아이보리·베이지 등)도 읽어요. 댓글에 「29,000원」「250k」「2.5만」이 있으면 그 가격으로 들어가요."],
+    ["바쁠 때 도움", "<b>주문 댓글만</b>: 사이즈·수량·「주문」「살게요」「2번」 같은 말이 든 댓글만 보여요. <b>주문 댓글 알림음</b>: 그런 댓글이 오면 「띵」. <b>주문 목소리</b>: 닉네임을 눌러 주문이 들어가면 「○○님 주문 고맙습니다!」를 읽어 줘요(문구 고치기 가능, PC 소리가 방송에 들어가면 시청자도 들어요). <b>비우기</b>: 목록 정리."],
+    ["반품 · 챙길 고객", "고객 이름을 눌러 <b>↩ 반품 +1</b> → 3번(⚙ 설정에서 바꿈)이 되면 자동으로 🚫 거파. 「고객별 총 누적 합계」의 <b>💤 챙길 고객</b>에서 오래 안 온 단골·많이 산 순으로 선물 챙길 고객을 찾아요."],
     ["끝내기 · 안 될 때", "라방이 끝나면 자동으로 끊겨요(「끊기」로 직접도 가능). 「연결 실패」 → 라이브가 켜졌는지, 아이디 철자(@ 빼도 돼요) 확인 후 다시 「연결」. 틱톡은 공식 통로가 없어 가끔 끊길 수 있어요 → 「연결」 다시 누르기, 급하면 주문 화면에서 손으로 입력."],
   ] },
   { id: "device", tab: "기기별 팁", steps: [
@@ -2820,7 +2879,7 @@ async function importAuto(file) {
   toast("어떤 파일인지 알아보지 못했어요. 주문 엑셀·누적 합계 엑셀·예전 앱 CSV 중 하나를 골라 주세요", "err", 5000);
 }
 async function openImport() {
-  if (!window.XLSX) { toast("엑셀 도구를 불러오지 못했어요. 새로고침해 주세요", "err"); return; }
+  if (!window.XLSX) { if (window.ohXLSX) ohXLSX(); toast("엑셀 도구를 준비하고 있어요. 2~3초 뒤 다시 눌러 주세요", "warn"); return; }
   const body = `<div style="display:flex;flex-direction:column;gap:12px;font-size:13px;line-height:1.55">
     <div class="card" style="padding:12px;box-shadow:none"><b>📂 파일 고르기</b> <span class="muted" style="font-size:12px">(엑셀·CSV 모두 돼요, 어떤 파일인지 자동으로 알아봐요)</span>
       <div style="margin-top:8px"><input type="file" id="impAny" accept=".xlsx,.xls,.csv"></div></div>
@@ -3193,7 +3252,9 @@ async function openSettings() {
     <div class="muted" style="font-size:11px;margin-top:6px">같은 날 같은 고객의 상품 합계(할인 전)가 기준 이하이면 주문표에 「🚚 택배비」 줄이 자동으로 생기고, 넘으면 없어져요. 켜면 오늘 주문에도 바로 적용돼요.</div>
     ${sec("VIP 기준", "VIP")}
     <label class="row" style="gap:6px;font-size:13px;margin-bottom:6px"><input type="checkbox" id="sVipAuto" ${c.vipAuto !== false ? "checked" : ""}> 금액 기준으로 자동 VIP</label>
-    <div class="row">${num("sVip", "VIP 기준 금액 (원)", c.vipLine, 'step="10000"')}</div>
+    <div class="row">${num("sVip", "💎 VIP 기준 금액 (원)", c.vipLine, 'step="10000"')}${num("sVvip", "👑 VVIP 기준 금액 (원)", c.vvipLine || 1000000, 'step="10000"')}</div>
+    <div class="row" style="gap:8px;align-items:flex-end;margin-top:6px"><label class="row" style="gap:6px;font-size:13px;flex:none"><input type="checkbox" id="sRetAuto" ${c.retAuto !== false ? "checked" : ""}> 반품이 쌓이면 자동 🚫 거파</label>${num("sRetLine", "몇 번부터", c.retLine || 3, 'min="1" max="20"')}</div>
+    <div class="muted" style="font-size:11px;margin-top:4px">반품 횟수는 고객 이름을 눌러 「↩ 반품」 +1로 세요. 라방 댓글 화면에 ↩ 횟수와 🚫가 보여요.</div>
     <div class="muted" style="font-size:11px;margin-top:6px">금액과 상관없이 VIP로 정하려면 「월 누적·고객별 총 누적」 목록의 등급 옆 체크칸이나 고객 정보 창에서 체크하세요. 지금 체크된 고객: ${(c.vipNames || []).length}명</div>
     ${sec("킵 보관 기한", "킵 기한")}
     <div class="row">${num("sKeepDays", "킵 보관 기본 기한 (일)", c.keepDays || 14, 'max="365"')}</div>
@@ -3276,7 +3337,7 @@ async function openSettings() {
       const n = (id, max = Infinity) => Math.min(max, Math.max(0, Number($(id).value) || 0));
       const lk = (id) => $(id).value.trim(); if ([lk("#sPayLink"), lk("#sCardLink")].some((u) => u && !/^https?:\/\/\S+$/i.test(u))) { toast("결제링크는 https:// 로 시작하는 주소만 넣을 수 있어요", "warn"); return false; }
       const fxR = Math.max(0, Number($("#sFx").value) || 0); if ($("#sUsdOn").checked && !fxR) { toast("달러를 보려면 환율을 넣어 주세요 (「오늘 환율 불러오기」)", "warn"); return false; }
-      return { usdOn: $("#sUsdOn").checked, fxRate: Math.round(fxR * 100) / 100, fxAt: fxAtNew || c.fxAt || 0, fxAuto: $("#sFxAuto").checked, usdIn: $("#sUsdIn").checked, usdNotice: $("#sUsdNotice").checked, depOn: $("#sDepOn").checked, templateDiff: ($("#sTplDiff").value.trim() === DEFAULT_DIFF_TEMPLATE ? "" : $("#sTplDiff").value.trim()), chartSize: (document.querySelector('input[name="sChartSize"]:checked') || {}).value || "m", storeName: $("#sName").value.trim(), color, profitRate: n("#sRate", 100), vipLine: n("#sVip"), vipAuto: $("#sVipAuto").checked, keepDays: Math.max(1, n("#sKeepDays", 365)) || 14, cardFee: n("#sCard", 20), payLink: lk("#sPayLink"), cardLink: lk("#sCardLink"), channels: [...new Set($("#sChannels").value.split(/[,，]/).map((x) => x.trim()).filter(Boolean))].slice(0, 12), payLinkOn: $("#sPayOn").checked, cardLinkOn: $("#sCardOn").checked, jejuCharge: n("#sJeju"), jejuFreeCharge: n("#sJejuFree"), shipFee: n("#sShip"), packFee: n("#sPack"), shipAuto: $("#sShipAuto").checked, shipCharge: n("#sShipCharge"), shipFreeLine: n("#sShipLine"),
+      return { usdOn: $("#sUsdOn").checked, fxRate: Math.round(fxR * 100) / 100, fxAt: fxAtNew || c.fxAt || 0, fxAuto: $("#sFxAuto").checked, usdIn: $("#sUsdIn").checked, usdNotice: $("#sUsdNotice").checked, depOn: $("#sDepOn").checked, templateDiff: ($("#sTplDiff").value.trim() === DEFAULT_DIFF_TEMPLATE ? "" : $("#sTplDiff").value.trim()), chartSize: (document.querySelector('input[name="sChartSize"]:checked') || {}).value || "m", storeName: $("#sName").value.trim(), color, profitRate: n("#sRate", 100), vipLine: n("#sVip"), vvipLine: n("#sVvip") || 1000000, retAuto: $("#sRetAuto").checked, retLine: Math.max(1, n("#sRetLine", 20)) || 3, vipAuto: $("#sVipAuto").checked, keepDays: Math.max(1, n("#sKeepDays", 365)) || 14, cardFee: n("#sCard", 20), payLink: lk("#sPayLink"), cardLink: lk("#sCardLink"), channels: [...new Set($("#sChannels").value.split(/[,，]/).map((x) => x.trim()).filter(Boolean))].slice(0, 12), payLinkOn: $("#sPayOn").checked, cardLinkOn: $("#sCardOn").checked, jejuCharge: n("#sJeju"), jejuFreeCharge: n("#sJejuFree"), shipFee: n("#sShip"), packFee: n("#sPack"), shipAuto: $("#sShipAuto").checked, shipCharge: n("#sShipCharge"), shipFreeLine: n("#sShipLine"),
         bank: $("#sBank").value.trim(), account: $("#sAcc").value.trim(), holder: $("#sHolder").value.trim(), template: $("#sTpl").value.trim() || DEFAULT_TEMPLATE, templateYear: $("#sTplYear").value.trim() || DEFAULT_YEAR_TEMPLATE, templateKeep: $("#sTplKeep").value.trim() || DEFAULT_KEEP_TEMPLATE, templateGroup: $("#sTplGroup").value.trim() || DEFAULT_GROUP_TEMPLATE, templateOrder: $("#sTplOrder").value.trim() || DEFAULT_ORDER_TEMPLATE };
     },
   });
@@ -3372,7 +3433,7 @@ function bind() {
   $("#bSettings").addEventListener("click", openSettings);
   $("#bImport").addEventListener("click", openImport);
   $("#bCostExport").addEventListener("click", exportCosts);
-  $("#bCostImport").addEventListener("click", () => { if (!window.XLSX) { toast("엑셀 도구를 불러오지 못했어요", "err"); return; } pickFile(".xlsx,.xls,.csv", importCosts); });
+  $("#bCostImport").addEventListener("click", () => { if (!window.XLSX) { if (window.ohXLSX) ohXLSX(); toast("엑셀 도구를 준비하고 있어요. 2~3초 뒤 다시 눌러 주세요", "warn"); return; } pickFile(".xlsx,.xls,.csv", importCosts); });
   $("#bHelp").addEventListener("click", openHelp);
   $("#bLogout").addEventListener("click", logout);
   $("#bPw").addEventListener("click", () => openPwChange());
@@ -3499,6 +3560,7 @@ function bind() {
     const b = e.target.closest("[data-act]"); if (!b || tw.contains(b)) return;
     const act = b.dataset.act, key = b.dataset.key;
     if (act === "cust") { openCustomer(b.dataset.name); return; }
+    if (act === "sleepy") { e.stopPropagation(); openSleepy(); return; }
     if (act === "more") { S.expanded[key] = !S.expanded[key]; render(); }
     else if (act === "pexcel") {
       const p = PANEL_DATA[key]; if (!p || !p.sorted.length) return;
@@ -4094,7 +4156,7 @@ async function init() {
   window.addEventListener("hashchange", byHash); byHash();
 }
 function keepOf() {}
-return { init, open: () => openCenter(), hint, ready: () => !!P.loaded, keepOf: (n) => { if (!P.loaded || !n) return false; if (keepOf.l !== P.list) { keepOf.l = P.list; keepOf.s = new Set(P.list.filter((c) => c.is_keep).flatMap((c) => [c.nick, c.nick ? null : c.name]).filter(Boolean)); } return keepOf.s.has(n); }, shipped: (n) => { const c = P.loaded && n ? byNick(n) : null; return !!(c && shippedToday(c)); }, addrOf: (n) => { const c = P.loaded && n ? byNick(n) : null; return c ? [c.address, c.address_detail].filter(Boolean).join(" ") : ""; }, isRemote: (t) => REMOTE.test(String(t || "")) };
+return { init, open: () => openCenter(), hint, ready: () => !!P.loaded, keepOf: (n) => { if (!P.loaded || !n) return false; if (keepOf.l !== P.list) { keepOf.l = P.list; keepOf.s = new Set(P.list.filter((c) => c.is_keep).flatMap((c) => [c.nick, c.nick ? null : c.name]).filter(Boolean)); } return keepOf.s.has(n); }, shipped: (n) => { const c = P.loaded && n ? byNick(n) : null; return !!(c && shippedToday(c)); }, addrOf: (n) => { const c = P.loaded && n ? byNick(n) : null; return c ? [c.address, c.address_detail].filter(Boolean).join(" ") : ""; }, infoOf: (n) => { const c = P.loaded && n ? byNick(n) : null; return c ? { nm: c.name || "", ph: c.phone || "", ad: [c.address, c.address_detail].filter(Boolean).join(" ") } : null; }, isRemote: (t) => REMOTE.test(String(t || "")) };
 })();
 
 /* ───────── 🖨 라벨기 연결 (닉네임 누르면 스티커가 바로 나와요) ─────────
@@ -4102,7 +4164,7 @@ return { init, open: () => openCenter(), hint, ready: () => !!P.loaded, keepOf: 
    서버에 표를 새로 만들지 않아요: Supabase 실시간 방송으로 보내고, 출력 화면이 「찍었어요」 답을 돌려줘요.
    방 이름은 업체 설정(shop_config)에 저장된 비밀 열쇠(printKey) → 다른 업체·외부에서 엿볼 수 없어요. */
 const LBP = (() => {
-  const LS = "ho-lbp", DEF = { w: 40, h: 30, fs: 100, price: true, items: true, tag: true, auto: false };
+  const LS = "ho-lbp", DEF = { w: 40, h: 30, fs: 100, price: true, items: true, tag: true, hd: true, no: true, thx: true, info: false, auto: false };
   const cfg = () => { try { return { ...DEF, ...(JSON.parse(localStorage.getItem(LS)) || {}) }; } catch (e) { return { ...DEF }; } };
   const setCfg = (p) => { try { localStorage.setItem(LS, JSON.stringify({ ...cfg(), ...p })); } catch (e) {} };
   const isStationHash = () => { try { return /^#(printer|라벨)$/.test(decodeURIComponent(location.hash)); } catch (e) { return false; } };
@@ -4130,18 +4192,18 @@ const LBP = (() => {
   // ── 라벨 내용 만들기 ──
   const itemOf = (o) => ({ p: o.productNumber || "", s: o.size || "", q: Number(o.quantity) || 1, a: amt(o) });
   // 고객 표시: 처음 산 고객 = 「첫 주문」, 아니면 몇 번째 방송에서 샀는지 + VIP
-  function tagOf(name, date) {
-    if (!name) return ""; const ds = new Set([date]); let tot = 0;
-    S.orders.forEach((o) => { if (o.customerName !== name) return; tot += amt(o); if (!isExtra(o) && o.date && o.date <= date) ds.add(o.date); });
-    const v = isVipPick(name) || (S.config.vipAuto !== false && tot >= Number(S.config.vipLine || 500000));
-    return [v ? "VIP" : "", ds.size <= 1 ? "첫 주문" : `${ds.size}번째`].filter(Boolean).join(" · ");
-  }
+  const infoOf = (n) => { const c = S.customers && S.customers[n]; if (c && (c.phone || c.address)) return { nm: "", ph: c.phone || "", ad: c.address || "" }; return window.PCL && PCL.infoOf ? PCL.infoOf(n) : null; };
+  const tierOf = (name, date) => { const t = custTier(name, date); return { n: t.n, vip: t.vip, vvip: t.vvip }; };
+  const tagOf = (name, date) => (name ? tierText(custTier(name, date)) : "");
+  // 주문번호: 그날 몇 번째 주문인지 (고객 한 장이면 그날 몇 번째 고객인지)
+  const dayOrders = (date) => S.orders.filter((o) => o.date === date && !isExtra(o)).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  function noOf(date, name, o) { const L = dayOrders(date); if (o) { const i = L.findIndex((x) => x === o || (o.id && x.id === o.id)); return i >= 0 ? i + 1 : L.length + (L.includes(o) ? 0 : 1); } const ns = [...new Set(L.map((x) => x.customerName))]; const i = ns.indexOf(name); return i >= 0 ? i + 1 : ns.length + 1; }
   function custJob(name, date) {
     const all = S.orders.filter((o) => o.date === date && o.customerName === name);
     const os = all.filter((o) => !isExtra(o));
-    return { id: rid(), kind: "cust", name, date, items: os.map(itemOf), total: all.reduce((s, o) => s + amt(o), 0), paid: os.length > 0 && os.every((o) => o.isPaid || o.isCard), tag: tagOf(name, date), at: Date.now() };
+    return { id: rid(), kind: "cust", name, date, items: os.map(itemOf), total: all.reduce((s, o) => s + amt(o), 0), paid: os.length > 0 && os.every((o) => o.isPaid || o.isCard), tag: tagOf(name, date), tier: tierOf(name, date), no: noOf(date, name), at: Date.now() };
   }
-  const orderJob = (o) => ({ id: rid(), kind: "one", name: o.customerName, date: o.date, items: [itemOf(o)], total: amt(o), paid: !!(o.isPaid || o.isCard), tag: tagOf(o.customerName, o.date), at: Date.now() });
+  const orderJob = (o) => ({ id: rid(), kind: "one", name: o.customerName, date: o.date, items: [itemOf(o)], total: amt(o), paid: !!(o.isPaid || o.isCard), tag: tagOf(o.customerName, o.date), tier: tierOf(o.customerName, o.date), no: noOf(o.date, o.customerName, o), at: Date.now() });
 
   // ── 보내기 ──
   function send(job) {
@@ -4157,18 +4219,44 @@ const LBP = (() => {
   // ── 출력 (출력 PC) ──
   function enqueue(job) { jq.push(job); log.unshift({ ...job, got: Date.now() }); log = log.slice(0, 40); paintStation(); pump(); }
   async function pump() { if (busyP) return; busyP = true; while (jq.length) { const j = jq.shift(); try { await printJob(j); } catch (e) { console.error("[라벨]", e); } await new Promise((r) => setTimeout(r, 700)); } busyP = false; }
+  // 라벨: [가게 이름 띠] · 주문번호·시간 · 고객님 닉네임 · 첫 주문/N번째/VIP · [주문 내용 큰 칸] · (단골 이름·전화·주소) · 감사 인사 · 날짜·입금·금액
   function labelHTML(j, c) {
-    const W = +c.w || 40, H = +c.h || 30, k = (+c.fs || 100) / 100;
-    const nm = String(j.name || ""), len = [...nm].reduce((s, x) => s + (/[\u0000-\u00ff]/.test(x) ? 0.62 : 1.04), 0) || 1;
-    const nfs = Math.max(3, Math.min(H * 0.34, (W - 4) / len) * k), ifs = Math.max(2.2, Math.min(3.4, H * 0.1) * k);
-    const room = Math.max(1, Math.floor((H - nfs * 1.15 - ifs * 1.6 - 4) / (ifs * 1.25)));
-    const its = j.items || [], show = its.length > room ? its.slice(0, room - 1) : its, more = its.length - show.length;
-    const line = (i) => `<div class="i"><em>${esc(i.p || "상품")}</em>${i.s ? `<b>${esc(i.s)}</b>` : ""}<i>${Number(i.q) || 1}개</i>${c.price !== false && i.a && its.length > 1 && W >= 50 ? `<span>${won(i.a)}</span>` : ""}</div>`;
+    const W = +c.w || 40, H = +c.h || 30, k = (+c.fs || 100) / 100, big = H >= 38, wide = W >= 50;
+    const u = Math.max(2.1, Math.min(3.5, H * (big ? 0.074 : 0.082))) * k;
+    const store = c.hd !== false ? String((S.config && S.config.storeName) || (typeof CFG !== "undefined" && CFG.title) || "").trim() : "";
+    const nm = String(j.name || ""), len = [...nm].reduce((s, x) => s + (/[\u0000-ÿ]/.test(x) ? 0.62 : 1.04), 0) + (big ? 1.2 : 0.8) || 1;
+    const nfs = Math.max(3, Math.min(H * (big ? 0.15 : 0.19), (W - 6) / len) * k);
+    const t = j.tier || null, tag = c.tag !== false ? j.tag || (t ? tierText(t) : "") : "";
+    const its = j.items || [], one = its.length <= 1;
+    const it0 = its[0] || { p: "", s: "", q: 1 };
+    const tm = new Date(j.at || Date.now()).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false });
     const d = String(j.date || "").slice(3).replace("-", "/");
-    return `<!doctype html><html><head><meta charset="utf-8"><style>@page{size:${W}mm ${H}mm;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}body{width:${W}mm;height:${H}mm;overflow:hidden;font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#000;-webkit-print-color-adjust:exact}
-.l{width:${W}mm;height:${H}mm;padding:1.6mm 2mm;display:flex;flex-direction:column;overflow:hidden}.n{font-size:${nfs.toFixed(2)}mm;font-weight:900;line-height:1.08;white-space:nowrap;overflow:hidden;letter-spacing:-.03em}
-.i{font-size:${ifs.toFixed(2)}mm;line-height:1.25;display:flex;gap:1mm;white-space:nowrap;overflow:hidden}.i em{font-style:normal;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.i b{flex:none;max-width:60%;overflow:hidden;text-overflow:ellipsis;font-weight:800}.i i{font-style:normal;flex:none;font-weight:800}.i span{flex:none;margin-left:auto;font-weight:700}.f{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-size:${ifs.toFixed(2)}mm;border-top:.25mm solid #000;padding-top:.6mm;white-space:nowrap}.f b{font-size:${(ifs * 1.15).toFixed(2)}mm}</style></head>
-<body><div class="l"><div class="n">${esc(nm)}</div>${show.map(line).join("")}${more > 0 ? `<div class="i">외 ${more}개</div>` : ""}<div class="f"><span>${esc(d)}${j.paid ? " · 입금✓" : ""}${c.tag !== false && j.tag ? ` · <b style="font-size:inherit">${esc(j.tag)}</b>` : ""}</span>${c.price !== false && j.total ? `<b>${won(j.total)}</b>` : `<span>${its.length > 1 ? its.length + "개" : ""}</span>`}</div></div><script>(function(){var n=document.querySelector(".n"),f=parseFloat(getComputedStyle(n).fontSize),k=0;while(n.scrollWidth>n.clientWidth+1&&f>6&&k++<80){f-=.5;n.style.fontSize=f+"px"}})()<\/script></body></html>`;
+    // 넣을 것은 다 넣고, 라벨이 넘치면 안쪽 글(아래 script)이 단골 주소 → 「소중한 고객님」 → 감사 인사 → 고객 표시 순으로 빼요
+    const tagB = big && !!tag, thx = c.thx !== false && big ? thxOf(nm, t) : "", grB = big;
+    const inf0 = c.info && big ? infoOf(nm) : null, inf = inf0 && (inf0.ph || inf0.ad) ? inf0 : null;
+    const show = its.slice(0, 8), more = its.length - show.length;
+    const line = (i) => `<div class="i"><em>${esc(i.p || "상품")}</em>${i.s ? `<b>${esc(i.s)}</b>` : ""}<i>${Number(i.q) || 1}개</i>${c.price !== false && i.a && wide ? `<span>${won(i.a)}</span>` : ""}</div>`;
+    const box = one ? `<div class="bx one"><span class="fit">${esc(it0.p || "상품")}${it0.s ? ` <b>${esc(it0.s)}</b>` : ""} <i>${Number(it0.q) || 1}개</i></span></div>` : `<div class="bx" data-n="${its.length}">${show.map(line).join("")}${more > 0 ? `<div class="i mo">외 ${more}개</div>` : ""}</div>`;
+    const mtg = tag ? `<b class="mtg"${tagB ? ' style="display:none"' : ""}>${esc(tag)}</b>` : "";
+    const meta = c.no !== false ? `<div class="mt"><span>${j.no ? "#" + String(j.no).padStart(3, "0") : ""}</span>${mtg}<span>${esc(tm)}</span></div>` : tag ? `<div class="mt" style="justify-content:center">${mtg}</div>` : "";
+    return `<!doctype html><html><head><meta charset="utf-8"><style>@page{size:${W}mm ${H}mm;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}body{width:${W}mm;height:${H}mm;overflow:hidden;font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.l{width:${W}mm;height:${H}mm;padding:1.2mm 1.6mm 1.3mm;display:flex;flex-direction:column;overflow:hidden;gap:.45mm}
+.hd{background:#000;color:#fff;text-align:center;font-weight:800;font-size:${(u * 1.05).toFixed(2)}mm;line-height:1.35;border-radius:.8mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 1mm;flex:none}
+.mt{display:flex;justify-content:space-between;align-items:center;font-size:${(u * 0.9).toFixed(2)}mm;font-weight:700;line-height:1.2;white-space:nowrap;flex:none;gap:1mm}.mt b{border:.25mm solid #000;border-radius:9mm;padding:0 1.2mm;font-size:${(u * 0.85).toFixed(2)}mm;overflow:hidden;text-overflow:ellipsis}
+.gr{text-align:center;font-size:${(u * 0.8).toFixed(2)}mm;line-height:1.1;flex:none}
+.nw{text-align:center;flex:none;line-height:1.05}.n{display:inline-block;max-width:100%;font-size:${nfs.toFixed(2)}mm;font-weight:900;white-space:nowrap;overflow:hidden;letter-spacing:-.03em;vertical-align:bottom}.n small{font-size:.5em;font-weight:700;margin-left:.6mm}
+.tg{text-align:center;flex:none}.tg b{display:inline-block;border:.3mm solid #000;border-radius:9mm;padding:0 2mm;font-size:${(u * 0.9).toFixed(2)}mm;line-height:1.3}
+.bx{border:.45mm solid #000;border-radius:1.2mm;padding:.5mm 1.2mm;flex:0 0 auto;min-height:${(one ? Math.max(u * 2.2, H * 0.2) : u * 1.6).toFixed(2)}mm;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.bx.one{align-items:center;text-align:center}.bx.one .fit{font-weight:900;white-space:nowrap;letter-spacing:-.02em;line-height:1.05}.bx.one b,.bx.one i{font-style:normal;font-weight:900}
+.i{font-size:${u.toFixed(2)}mm;line-height:1.25;display:flex;gap:1mm;white-space:nowrap;overflow:hidden}.i em{font-style:normal;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.i b{flex:none;max-width:60%;overflow:hidden;text-overflow:ellipsis;font-weight:800}.i i{font-style:normal;flex:none;font-weight:800}.i span{flex:none;margin-left:auto;font-weight:700}
+.ad{border:.25mm dashed #000;border-radius:.8mm;padding:.3mm 1mm;font-size:${(u * 0.85).toFixed(2)}mm;line-height:1.25;flex:none;overflow:hidden}.ad div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th{text-align:center;font-size:${(u * 0.8).toFixed(2)}mm;line-height:1.25;flex:none;border-top:.2mm solid #000;padding-top:.4mm;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.f{display:flex;justify-content:space-between;align-items:flex-end;font-size:${(u * 0.9).toFixed(2)}mm;border-top:.25mm solid #000;padding-top:.3mm;white-space:nowrap;flex:none;gap:1mm}.f b{font-size:${(u * 1.1).toFixed(2)}mm}</style></head>
+<body><div class="l">${store ? `<div class="hd">♥ ${esc(store)} ♥</div>` : ""}${meta}${grB ? `<div class="gr">소중한 고객님</div>` : ""}<div class="nw"><span class="n fitw">${esc(nm)}<small>님</small></span></div>${tagB ? `<div class="tg"><b>${esc(tag)}</b></div>` : ""}${box}${inf && (inf.ph || inf.ad) ? `<div class="ad">${inf.nm ? `<div><b>${esc(inf.nm)}</b> ${esc(inf.ph || "")}</div>` : `<div>${esc(inf.ph || "")}</div>`}${inf.ad ? `<div>${esc(inf.ad)}</div>` : ""}</div>` : ""}${thx ? `<div class="th">${esc(thx)}</div>` : ""}<div class="f"><span>${esc(d)}${j.paid ? " · 입금✓" : ""}</span>${c.price !== false && j.total ? `<b>${won(j.total)}</b>` : `<span>${its.length > 1 ? its.length + "가지" : ""}</span>`}</div></div><script>(function(){function w(n,m){var f=parseFloat(getComputedStyle(n).fontSize),k=0;while(n.scrollWidth>n.clientWidth+1&&f>m&&k++<120){f-=.5;n.style.fontSize=f+"px"}}var n=document.querySelector(".n");n.style.maxWidth=n.parentNode.clientWidth+"px";w(n,6);
+var L=document.querySelector(".l"),q=document.querySelector.bind(document);function ov(){return L.scrollHeight>L.clientHeight+1}
+[".ad",".gr",".th",".tg"].forEach(function(s){var e=q(s);if(e&&ov()){e.remove();if(s===".tg"){var m=q(".mtg");if(m)m.style.display=""}}});
+var bm=q(".bx:not(.one)");if(bm){var is=bm.querySelectorAll(".i:not(.mo)"),tot=+bm.getAttribute("data-n"),k2=is.length;while(ov()&&k2>1){is[--k2].remove();var mo=bm.querySelector(".mo");if(!mo){mo=document.createElement("div");mo.className="i mo";bm.appendChild(mo)}mo.textContent="외 "+(tot-k2)+"개"}var f2=parseFloat(getComputedStyle(bm.querySelector(".i")).fontSize),k3=0;while(ov()&&f2>6&&k3++<40){f2-=.5;bm.querySelectorAll(".i").forEach(function(x){x.style.fontSize=f2+"px"})}}
+var bx=q(".bx");if(bx)bx.style.flexGrow="1";var b=document.querySelector(".bx.one");if(b){var t=b.querySelector(".fit"),h=b.clientHeight,f=Math.max(8,h*0.72),k=0;t.style.fontSize=f+"px";while((t.scrollWidth>b.clientWidth-4||t.offsetHeight>h)&&f>7&&k++<160){f-=.5;t.style.fontSize=f+"px"}}})()<\/script></body></html>`;
   }
   function printJob(j, dialog) {
     return new Promise((res) => {
@@ -4233,9 +4321,10 @@ const LBP = (() => {
     const r = $("#lpRoot"); if (!r || !station) return; const c = cfg(); const ok = live;
     const html = `<div class="lp-bar"><b><i class="ic ic-print"></i>라벨 출력 PC</b><span class="lp-dot ${ok ? "on" : ""}">${ok ? "● 연결됨 — 주문이 오면 바로 찍어요" : "○ 연결 중…"}</span><span style="flex:1"></span><button class="btn sm" data-lps="help">사용법</button><button class="btn sm" data-lps="close"><i class="ic ic-back"></i>주문 화면</button></div>
       <div class="lp-body"><section class="lp-card"><h4>라벨 크기</h4>
-        <div class="lp-sz">${[[40, 30], [50, 30], [60, 40], [70, 50], [100, 50]].map(([w, h]) => `<button type="button" class="btn sm ${+c.w === w && +c.h === h ? "primary" : ""}" data-lpsz="${w}x${h}">${w}×${h}</button>`).join("")}</div>
+        <div class="lp-sz">${[[40, 20], [40, 30], [50, 30], [50, 40], [58, 40], [60, 40], [60, 60], [70, 50], [80, 40], [80, 60], [80, 80], [100, 50], [100, 70], [100, 100], [100, 150]].map(([w, h]) => `<button type="button" class="btn sm ${+c.w === w && +c.h === h ? "primary" : ""}" data-lpsz="${w}x${h}">${w}×${h}</button>`).join("")}</div>
         <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><label>가로 <input class="inp sm" type="number" min="20" max="120" data-lpc="w" value="${c.w}" style="width:70px">mm</label><label>세로 <input class="inp sm" type="number" min="15" max="150" data-lpc="h" value="${c.h}" style="width:70px">mm</label><label>글자 <input class="inp sm" type="number" min="60" max="160" step="10" data-lpc="fs" value="${c.fs}" style="width:70px">%</label></div>
-        <div class="row" style="gap:14px;flex-wrap:wrap;margin-top:8px"><label class="chk" title="처음 산 고객은 「첫 주문」, 아니면 「3번째」처럼 몇 번째 방송인지 + VIP"><input type="checkbox" data-lpb="tag" ${c.tag !== false ? "checked" : ""}>고객 표시 (첫 주문·N번째·VIP)</label><label class="chk"><input type="checkbox" data-lpb="price" ${c.price !== false ? "checked" : ""}>금액 넣기</label></div>
+        <div class="row" style="gap:14px;flex-wrap:wrap;margin-top:8px"><label class="chk" title="처음 산 고객은 「첫 주문」, 아니면 「3번째 주문」처럼 몇 번째 방송인지 + VIP·VVIP"><input type="checkbox" data-lpb="tag" ${c.tag !== false ? "checked" : ""}>고객 표시 (첫 주문·N번째·VIP)</label><label class="chk" title="맨 위 검은 띠에 가게 이름 (⚙ 설정의 가게 이름)"><input type="checkbox" data-lpb="hd" ${c.hd !== false ? "checked" : ""}>가게 이름</label><label class="chk"><input type="checkbox" data-lpb="no" ${c.no !== false ? "checked" : ""}>주문번호·시간</label><label class="chk" title="세로 38mm 이상 라벨에 찍혀요"><input type="checkbox" data-lpb="thx" ${c.thx !== false ? "checked" : ""}>감사 인사</label><label class="chk" title="고객 정보·택배 주소록에 있는 단골은 이름·전화·주소까지 (세로 38mm 이상)"><input type="checkbox" data-lpb="info" ${c.info ? "checked" : ""}>단골 이름·전화·주소</label><label class="chk"><input type="checkbox" data-lpb="price" ${c.price !== false ? "checked" : ""}>금액 넣기</label></div>
+        <details class="lp-thx"><summary>감사 인사 문구 고치기 <small class="muted">({이름} = 닉네임, {N} = 몇 번째)</small></summary>${[["first", "첫 주문"], ["re", "단골 (2번째부터)"], ["vip", "VIP·VVIP"]].map(([k2, l]) => `<label class="lp-tx">${l}<input class="inp sm" data-lpt="${k2}" value="${esc({ ...THX0, ...(S.config.lblThx || {}) }[k2])}"></label>`).join("")}<button type="button" class="btn sm" data-lps="thx0">처음 문구로</button></details>
         <div class="lp-prev"><iframe id="lpPrev" title="라벨 미리보기" style="width:${c.w}mm;height:${c.h}mm"></iframe></div>
         <button class="btn primary always" data-lps="test"><i class="ic ic-print"></i><span class="lbl">테스트 출력</span></button>
       </section>
@@ -4243,7 +4332,7 @@ const LBP = (() => {
     if (r.__h === html) return; r.__h = html; r.innerHTML = html;
     const pv = r.querySelector("#lpPrev"); if (pv) { const d = pv.contentDocument; d.open(); d.write(labelHTML(sample(), c)); d.close(); }
   }
-  const sample = () => ({ id: rid(), kind: "cust", name: "단골고객님", date: toShort(new Date()), items: [{ p: "꽈배기 니트", s: "아이보리", q: 1, a: 29000 }, { p: "기모 맨투맨", s: "L", q: 2, a: 38000 }], total: 67000, paid: true });
+  const sample = () => ({ id: rid(), kind: "cust", name: "단골고객님", date: toShort(new Date()), items: [{ p: "꽈배기 니트", s: "아이보리", q: 2, a: 58000 }], total: 58000, paid: true, tier: { n: 3, vip: false, vvip: false }, tag: "3번째 주문", no: 17, at: Date.now() });
   document.addEventListener("click", (e) => {
     const b = e.target.closest && e.target.closest("[data-lps],[data-lpsz],[data-lpre]"); if (!b || !b.closest("#lpRoot")) return;
     if (b.dataset.lpsz) { const [w, h] = b.dataset.lpsz.split("x").map(Number); setCfg({ w, h }); paintStation(); }
@@ -4251,11 +4340,14 @@ const LBP = (() => {
     else if (b.dataset.lps === "test") enqueue(sample());
     else if (b.dataset.lps === "close") closeStation();
     else if (b.dataset.lps === "help") help();
+    else if (b.dataset.lps === "thx0") { if (!S.canWrite) return toast("사장님 계정에서 바꿀 수 있어요", "warn"); patchConfig({ lblThx: {} }).then(() => { r0(); toast("감사 인사를 처음 문구로 되돌렸어요"); }); }
   });
+  const r0 = () => { const r = $("#lpRoot"); if (r) r.__h = ""; paintStation(); };
   document.addEventListener("change", (e) => {
     const t = e.target; if (!t.closest || !t.closest("#lpRoot")) return;
     if (t.dataset.lpc) { const v = Number(t.value); if (v > 0) { setCfg({ [t.dataset.lpc]: v }); paintStation(); } }
     else if (t.dataset.lpb) { setCfg({ [t.dataset.lpb]: t.checked }); paintStation(); }
+    else if (t.dataset.lpt) { if (!S.canWrite) { toast("사장님 계정에서 바꿀 수 있어요", "warn"); return; } patchConfig({ lblThx: { ...(S.config.lblThx || {}), [t.dataset.lpt]: t.value.trim() } }).then(() => { r0(); toast("감사 인사를 저장했어요 (모든 기기 같이)"); }); }
   });
 
   function init() {
@@ -4273,7 +4365,7 @@ window.LBP = LBP;
 const CMT = (() => {
   const URL0 = "https://orderhye-comments.onrender.com";
   const srv = () => (S.config.cmtUrl || URL0).replace(/\/+$/, "");
-  const LS = "ho-cmt", DEF = { src: "tiktok", mode: "", nameBy: "n", p: "", s: "", q: "1", pr: "", rd: true, only: false, beep: false };
+  const LS = "ho-cmt", DEF = { src: "tiktok", mode: "", nameBy: "n", p: "", s: "", q: "1", pr: "", rd: true, only: false, beep: false, voice: false, vtxt: "{이름}님 주문 고맙습니다!" };
   const cfg = () => { try { return { ...DEF, ...(JSON.parse(localStorage.getItem(LS)) || {}) }; } catch (e) { return { ...DEF }; } };
   const setCfg = (p) => { try { localStorage.setItem(LS, JSON.stringify({ ...cfg(), ...p })); } catch (e) {} };
   const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -4326,19 +4418,35 @@ const CMT = (() => {
     if ((m = t.match(/(\d{1,2})\s*(?:개|장|벌|세트|셋트|팩|켤레|박스|봉|ea|EA|pcs)/))) q = +m[1];
     else if ((m = t.match(/(?:^|\s)[x×X*]\s*(\d{1,2})(?!\d)|(\d{1,2})\s*[x×X*](?![A-Za-z0-9])/))) q = +(m[1] || m[2]);
     else if ((m = t.match(/(한|하나|두|둘|세|셋|네|넷|다섯)\s*(?:개|장|벌|세트|팩|켤레|박스|봉)/))) q = NUMK[m[1]];
-    const t2 = (m ? t.replace(m[0], " ") : t).replace(/[1-9]\s*번/g, " "); const z = t2.match(SZ);
+    // 가격: 「29,000원」「15000원」「250k」「2.5만」
+    let pr = 0, pm, tt = m ? t.replace(m[0], " ") : t;
+    if ((pm = tt.match(/(\d{1,3}(?:,\d{3})+|\d{4,7})\s*원/))) pr = +pm[1].replace(/,/g, "");
+    else if ((pm = tt.match(/(\d{1,4}(?:\.\d)?)\s*[kK](?![A-Za-z])/))) pr = Math.round(+pm[1] * 1000);
+    else if ((pm = tt.match(/(\d{1,3}(?:\.\d)?)\s*만\s*원?/))) pr = Math.round(+pm[1] * 10000);
+    if (pm) tt = tt.replace(pm[0], " ");
+    // 상품: 「2번」 = ⭐ 즐겨찾기 2번 · 「a1」처럼 상품 이름 앞 코드
+    const favs = (S.config.favProds || []).filter((x) => x && x.p); let f = null, fn = 0, fc;
+    const fv = tt.match(/(?:^|[^\d])([1-9])\s*번(?!\s*째)/); if (fv && favs[+fv[1] - 1]) { fn = +fv[1]; f = favs[fn - 1]; tt = tt.replace(fv[0], " "); }
+    if (!f) { const codes = tt.match(/(?:^|[^A-Za-z0-9])([A-Za-z]{1,2}\d{1,3})(?![A-Za-z0-9])/g) || []; for (const raw of codes) { const cd = raw.replace(/^[^A-Za-z0-9]/, "").toLowerCase(); const i = favs.findIndex((x) => codeOf(x.p) === cd); if (i >= 0) { fn = i + 1; f = favs[i]; fc = cd; tt = tt.replace(raw, " "); break; } } }
+    const z = tt.match(SZ);
     let sz = z ? z[1].toUpperCase() : ""; if (sz === "프리" || sz === "F") sz = "FREE";
-    // 「2번」 = ⭐ 즐겨찾기 2번 상품
-    const fv = t.match(/(?:^|[^\d])([1-9])\s*번(?!\s*째)/), favs = (S.config.favProds || []).filter((x) => x && x.p), f = fv ? favs[+fv[1] - 1] : null;
-    return { q: q > 0 && q < 100 ? q : 0, s: sz, f: f ? { n: +fv[1], p: f.p, s: f.s || "", pr: Number(f.pr) || 0 } : null };
+    const cm = tt.match(COLOR); const col = cm ? cm[1] : "";
+    return { q: q > 0 && q < 100 ? q : 0, s: sz, c: col, pr, f: f ? { n: fn, code: fc || "", p: f.p, s: f.s || "", pr: Number(f.pr) || 0 } : null };
   }
+  const COLOR = /(블랙|검정|검은색|화이트|흰색|하양|아이보리|크림|베이지|오트밀|카멜|브라운|갈색|모카|그레이|회색|차콜|멜란지|네이비|곤색|블루|파랑|소라|하늘|스카이|민트|그린|초록|카키|올리브|연두|옐로우|노랑|머스타드|오렌지|주황|레드|빨강|와인|버건디|핑크|분홍|인디핑크|라벤더|퍼플|보라|실버|골드)(?:색)?/;
+  const codeOf = (p) => { const m2 = String(p || "").trim().match(/^([A-Za-z]{1,2}\d{1,3})(?![A-Za-z0-9])/); return m2 ? m2[1].toLowerCase() : ""; };
   const ORDERY = /(주문|구매|살게|살께|사요|살래|할게|할께|주세요|줘요|예약|찜|픽|담아|콜|ㅈㅁ|^\s*\d{1,3}\s*번)/;
-  const orderLike = (c) => { const r = readCmt(c.t); return !!(r.q || r.s || r.f || ORDERY.test(c.t || "")); };
+  const orderLike = (c) => { const r = readCmt(c.t); return !!(r.q || r.s || r.f || r.pr || ORDERY.test(c.t || "")); };
   // 사장님이 정한 사이즈·색 + 댓글 사이즈 합치기 (정한 칸이 사이즈면 댓글 사이즈로 바꾸기)
-  function mergeSize(fixed, cs) {
-    fixed = String(fixed || "").trim(); if (!cs) return fixed; if (!fixed) return cs;
-    return SZ.test(fixed) ? fixed.replace(SZ, (a, b) => a.slice(0, a.length - b.length) + cs).trim() : `${fixed} ${cs}`;
+  // 정한 칸(색·사이즈) + 댓글 색·사이즈: 댓글에 있는 건 댓글 것으로, 없는 건 정한 칸 것으로
+  function mergeSize(fixed, cs, cc) {
+    fixed = String(fixed || "").trim(); if (!cs && !cc) return fixed;
+    let rest = fixed, fs = ""; const z = fixed.match(SZ); if (z) { fs = z[1]; rest = fixed.replace(SZ, (a, b) => a.slice(0, a.length - b.length)).trim(); }
+    if (cc) rest = rest.replace(COLOR, "").trim() ? (COLOR.test(rest) ? rest.replace(COLOR, cc) : `${rest} ${cc}`) : cc;
+    return [rest, cs || fs].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
   }
+  // 목소리 알림: 「○○님 주문 완료!」 (기기 말하기 기능)
+  function speak(name) { try { const c = cfg(); if (!c.voice || !window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(String(c.vtxt || "{이름}님 주문 고맙습니다!").replace(/\{이름\}/g, name)); u.lang = "ko-KR"; u.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
   function beep() { try { const A = beep.a || (beep.a = new (window.AudioContext || window.webkitAudioContext)()); const o = A.createOscillator(), g = A.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(0.12, A.currentTime); g.gain.exponentialRampToValueAtTime(0.001, A.currentTime + 0.18); o.connect(g); g.connect(A.destination); o.start(); o.stop(A.currentTime + 0.2); } catch (e) {} }
 
   // ── 닉네임 누르기 ──
@@ -4346,9 +4454,9 @@ const CMT = (() => {
   async function tap(i) {
     const c = list.find((x) => x.i + "|" + x.ts === i); if (!c) return; const name = nameOf(c); const k = cfg();
     const mode = k.mode || (S.config.printKey ? "both" : "order");
-    const q0 = Math.max(1, Math.min(99, parseInt(($("#cmQ") || {}).value, 10) || 1)), r = k.rd !== false ? readCmt(c.t) : { q: 0, s: "", f: null };
-    const p = r.f ? r.f.p : ($("#cmP") || {}).value || "", s0 = r.f ? r.f.s : ($("#cmS") || {}).value || "", pr = r.f ? r.f.pr : Number(String(($("#cmPr") || {}).value || "").replace(/[^\d.-]/g, "")) || 0;
-    const s = mergeSize(s0, r.s), q = r.q || q0;
+    const q0 = Math.max(1, Math.min(99, parseInt(($("#cmQ") || {}).value, 10) || 1)), r = k.rd !== false ? readCmt(c.t) : { q: 0, s: "", c: "", pr: 0, f: null };
+    const p = r.f ? r.f.p : ($("#cmP") || {}).value || "", s0 = r.f ? r.f.s : ($("#cmS") || {}).value || "", pr = r.pr || (r.f ? r.f.pr : Number(String(($("#cmPr") || {}).value || "").replace(/[^\d.-]/g, "")) || 0);
+    const s = mergeSize(s0, r.s, r.c), q = r.q || q0;
     if (mode !== "label") {
       if (!S.canWrite) { toast("보기 전용 계정이에요", "warn"); return; }
       if (!p.trim()) { toast("위에 상품을 먼저 정해 주세요 (⭐ 즐겨찾기 버튼도 돼요)", "warn"); const e = $("#cmP"); e && e.focus(); return; }
@@ -4357,7 +4465,7 @@ const CMT = (() => {
       const o = { date: fullToShort(S.formDate), customerName: name, productNumber: p.trim(), size: s.trim(), quantity: q, unitPrice: pr, isPaid: false, isCard: false, createdAt: Date.now(), channel: "" };
       if (isKeep(o.customerName)) o.ship = 3;
       done.set(i, (done.get(i) || 0) + 1); saveLog(); paintList();
-      try { await api.addOrder(o); syncExtras([[o.date, o.customerName]]); toast(`✓ ${name} · ${o.productNumber}${o.size ? " " + o.size : ""} ${q}개 ${pr ? won(pr * q) : ""}`, "ok", 1800); if (mode === "both" && window.LBP) LBP.order(o); }
+      try { await api.addOrder(o); syncExtras([[o.date, o.customerName]]); toast(`✓ ${name} · ${o.productNumber}${o.size ? " " + o.size : ""} ${q}개 ${pr ? won(pr * q) : ""}`, "ok", 1800); if (mode === "both" && window.LBP) LBP.order(o); speak(name); }
       catch (e) { done.set(i, Math.max(0, (done.get(i) || 1) - 1)); saveLog(); paintList(); toast(`주문 저장 못 했어요: ${errMsg(e)}`, "err", 5000); }
     } else if (window.LBP) { const dt = fullToShort(S.formDate); LBP.send({ id: rid(), kind: "cmt", name, date: dt, items: [{ p: p.trim() || c.t || "", s: s.trim(), q, a: pr * q }], total: pr * q, paid: false, tag: LBP.tagOf ? LBP.tagOf(name, dt) : "", at: Date.now() }); done.set(i, (done.get(i) || 0) + 1); saveLog(); paintList(); }
   }
@@ -4386,13 +4494,16 @@ const CMT = (() => {
       ${favs.length ? `<div class="cm-favs">${favs.map((x, i) => `<button type="button" class="cm-fv${x.p === c.p && (x.s || "") === c.s && String(x.pr) === String(c.pr) ? " on" : ""}" data-cmf="${i}" title="댓글에 「${i + 1}번」이라고 쓰면 이 상품으로 들어가요">${i + 1}. ${esc(x.p)}${x.s ? ` ${esc(x.s)}` : ""}<small>${won(x.pr)}</small></button>`).join("")}</div>` : ""}
       <div class="cm-mode">닉네임 누르면 <span class="oseg">${[["both", "주문+라벨"], ["order", "주문만"], ["label", "라벨만"]].map(([m, t]) => `<button type="button" class="pmb${mode === m ? " on" : ""}" data-cmm="${m}">${t}</button>`).join("")}</span>
       <label class="chk" title="틱톡: 화면 닉네임 대신 @아이디로 주문 넣기"><input type="checkbox" id="cmNameU" ${c.nameBy === "u" ? "checked" : ""}>틱톡 @아이디로</label></div>
-      <div class="cm-mode"><label class="chk" title="댓글에 「L 2개」처럼 있으면 그 사이즈·수량으로 주문·라벨"><input type="checkbox" id="cmRd" ${c.rd !== false ? "checked" : ""}>댓글 속 사이즈·수량 읽기</label><label class="chk" title="사이즈·수량·「주문」「살게요」 같은 말이 든 댓글만 보기"><input type="checkbox" id="cmOnly" ${c.only ? "checked" : ""}>주문 댓글만</label><label class="chk" title="주문 같은 댓글이 오면 「띵」 소리"><input type="checkbox" id="cmBeep" ${c.beep ? "checked" : ""}>주문 댓글 알림음</label></div>`;
-    const el = $("#cmProd"); if (el && el.__h !== html) { const f = document.activeElement && /^cm(P|S|Q|Pr)$/.test(document.activeElement.id) ? document.activeElement.id : ""; el.innerHTML = html; el.__h = html; if (f) $("#" + f).focus(); }
+      <div class="cm-mode"><label class="chk" title="댓글에 「L 2개」처럼 있으면 그 사이즈·수량으로 주문·라벨"><input type="checkbox" id="cmRd" ${c.rd !== false ? "checked" : ""}>댓글 속 사이즈·수량 읽기</label><label class="chk" title="사이즈·수량·「주문」「살게요」 같은 말이 든 댓글만 보기"><input type="checkbox" id="cmOnly" ${c.only ? "checked" : ""}>주문 댓글만</label><label class="chk" title="주문 같은 댓글이 오면 「띵」 소리"><input type="checkbox" id="cmBeep" ${c.beep ? "checked" : ""}>주문 댓글 알림음</label><label class="chk" title="닉네임을 눌러 주문이 들어가면 목소리로 읽어 줘요 (폰·PC 스피커)"><input type="checkbox" id="cmVoice" ${c.voice ? "checked" : ""}>주문 목소리</label>${c.voice ? `<input class="inp sm cm-vt" id="cmVtxt" value="${esc(c.vtxt)}" title="{이름} 자리에 닉네임이 들어가요" placeholder="{이름}님 주문 고맙습니다!">` : ""}</div>`;
+    const el = $("#cmProd"); if (el && el.__h !== html) { const f = document.activeElement && /^cm(P|S|Q|Pr|Vtxt)$/.test(document.activeElement.id) ? document.activeElement.id : ""; el.innerHTML = html; el.__h = html; if (f) $("#" + f).focus(); }
   }
   function paintList() {
     const el = $("#cmList"); if (!el || !open) return;
-    const cf = cfg(), src = cf.only ? list.filter(orderLike) : list;
-    const rows = src.slice(0, 200).map((c) => { const k = c.i + "|" + c.ts, d = done.get(k) || 0, nm = nameOf(c), r = cf.rd !== false ? readCmt(c.t) : { q: 0, s: "", f: null }; const det = [r.f ? `${r.f.n}번 ${r.f.p}` : "", r.s, r.q ? r.q + "개" : ""].filter(Boolean).join(" · "); return `<div class="cm-row${d ? " done" : ""}${orderLike(c) ? " oy" : ""}"><button type="button" class="cm-nick${isAvoid(nm) ? " avoid" : isCaution(nm) ? " caution" : ""}" data-cmt="${esc(k)}">${esc(nm)}${d ? `<b>✓${d > 1 ? d : ""}</b>` : ""}</button><span class="cm-text">${det ? `<b class="cm-det" title="누르면 이 사이즈·수량으로 들어가요">${esc(det)}</b>` : ""}${esc(c.t)}</span><small>${c.src === "youtube" ? "유튜브" : "틱톡"} · ${new Date(c.ts).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}</small></div>`; });
+    const cf = cfg(), src = cf.only ? list.filter(orderLike) : list, TM = tierMap();
+    const rows = src.slice(0, 200).map((c) => { const k = c.i + "|" + c.ts, d = done.get(k) || 0, nm = nameOf(c), r = cf.rd !== false ? readCmt(c.t) : { q: 0, s: "", c: "", pr: 0, f: null }; const det = [r.f ? (r.f.code ? `${r.f.code.toUpperCase()} ${r.f.p}` : `${r.f.n}번 ${r.f.p}`) : "", r.c, r.s, r.q ? r.q + "개" : "", r.pr ? won(r.pr) : ""].filter(Boolean).join(" · ");
+      const t = TM.get(nm) || { n: 0, vip: false, vvip: false, ret: Number((S.config.returns || {})[nm]) || 0 }, av = isAvoid(nm);
+      const bd = `${av ? '<span class="cm-bd av">🚫 거파</span>' : ""}${t.vvip ? `<span class="cm-bd vv">👑 VVIP ${t.n}</span>` : t.vip ? `<span class="cm-bd vp">💎 VIP ${t.n}</span>` : t.n >= 2 ? `<span class="cm-bd re">♥ ${t.n}</span>` : t.n === 1 ? '<span class="cm-bd re">♥ 1</span>' : '<span class="cm-bd nw">NEW</span>'}${t.ret ? `<span class="cm-bd rt" title="반품 ${t.ret}번">↩ ${t.ret}</span>` : ""}`;
+      return `<div class="cm-row${d ? " done" : ""}${orderLike(c) ? " oy" : ""}${av ? " t-av" : t.vvip ? " t-vv" : t.vip ? " t-vp" : ""}"><button type="button" class="cm-nick${av ? " avoid" : isCaution(nm) ? " caution" : ""}" data-cmt="${esc(k)}">${esc(nm)}${d ? `<b>✓${d > 1 ? d : ""}</b>` : ""}</button><span class="cm-text">${det ? `<b class="cm-det" title="누르면 이 사이즈·수량으로 들어가요">${esc(det)}</b>` : ""}${esc(c.t)}</span><small>${bd}${c.src === "youtube" ? "유튜브" : "틱톡"} · ${new Date(c.ts).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}</small></div>`; });
     const html = rows.length ? rows.join("") : `<div class="empty">${cf.only && list.length ? "주문 같은 댓글이 아직 없어요 (「주문 댓글만」을 끄면 전체가 보여요)" : st.state === "connected" ? "댓글을 기다리는 중이에요…" : "위에서 틱톡 아이디나 유튜브 채널을 넣고 「연결」을 눌러 주세요"}</div>`;
     if (el.__h !== html) { el.innerHTML = html; el.__h = html; }
     const cnt = $("#cmCnt"); if (cnt) cnt.textContent = list.length ? `댓글 ${list.length}` : "";
@@ -4428,6 +4539,7 @@ const CMT = (() => {
   function onInput(e) {
     const t = e.target; if (t.id === "cmP") setCfg({ p: t.value }); else if (t.id === "cmS") setCfg({ s: t.value }); else if (t.id === "cmQ") setCfg({ q: t.value }); else if (t.id === "cmPr") setCfg({ pr: t.value });
     else if (t.id === "cmRd") { setCfg({ rd: t.checked }); paintList(); } else if (t.id === "cmOnly") { setCfg({ only: t.checked }); paintList(); } else if (t.id === "cmBeep") { setCfg({ beep: t.checked }); if (t.checked) beep(); }
+    else if (t.id === "cmVoice") { setCfg({ voice: t.checked }); paintProd(); if (t.checked) speak("단골"); } else if (t.id === "cmVtxt") setCfg({ vtxt: t.value });
     else if (t.id === "cmNameU") { setCfg({ nameBy: t.checked ? "u" : "n" }); paintList(); }
   }
   function help() {
@@ -4440,9 +4552,13 @@ const CMT = (() => {
       <p><b>4. 끝</b><br>라방이 끝나면 자동으로 끊겨요. 폰을 오래 꺼 두면(10분) 서버가 알아서 쉬어요.</p>
       <p class="muted">틱톡은 공식 통로가 없어서 가끔 끊길 수 있어요. 그럴 땐 「연결」을 다시 누르거나 주문 화면에서 손으로 넣어요. 바로 열기 주소: 앱 주소 끝에 <b>#댓글</b></p></div>` });
   }
+  // 댓글 서버(무료 서버)는 15분 쉬면 잠들고 깨는 데 30초쯤 걸려요 → 댓글을 쓰는 가게면 앱을 열 때·화면으로 돌아올 때 미리 깨워 둬요(10분에 한 번만)
+  let wokeAt = 0;
+  function wake() { if (!key() || Date.now() - wokeAt < 600000) return; wokeAt = Date.now(); try { fetch(srv() + "/health", { mode: "no-cors", cache: "no-store" }).catch(() => {}); } catch (e) {} }
   function init() {
     const b = $("#bCmt"); if (b) { b.classList.remove("hide"); b.onclick = openView; }
     connectRT(); if (isHash()) openView();
+    setTimeout(wake, 3000); document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); });
     window.addEventListener("hashchange", () => { if (isHash() && !open) openView(); });
   }
   return { init, open: openView, lights, readCmt, paint: () => { if (key()) connectRT(); }, _inject: (c) => { c = { i: ++lastI, ts: Date.now(), src: "tiktok", ...c }; list.unshift(c); paintList(); }, _st: (x) => { st = { ...st, ...x }; paintHead(); } };
@@ -4530,14 +4646,19 @@ function showLogin(msg = "") {
   setTimeout(() => $("#lgId").focus(), 50);
 }
 function setLive(state) { S.live = state; render(); }
+let SHOP_READY = Promise.resolve();   // 업체 확인이 끝나면 풀려요 (뒷정리용)
 async function startApp(session) {
   if (started) return; started = true;
   $("#login").classList.add("hide"); document.querySelector("header").classList.remove("hide"); $("#loading").classList.remove("hide");
   try {
+    // 업체 확인과 데이터 받기를 동시에 (로그인 빨라짐 · 다른 업체 데이터는 서버 규칙이 막아요)
+    let shopOK; SHOP_READY = new Promise((r) => { shopOK = r; });
+    const dataP = Promise.all(TABLES.map((t) => loaders[t]())); dataP.catch(() => {});
     const m = await q(sb.from("members").select("shop_id, role, login_id").eq("user_id", session.user.id).maybeSingle());
     if (!m) { started = false; await sb.auth.signOut(); showLogin("이 계정은 아직 업체에 연결되지 않았어요. 관리자에게 문의해 주세요."); return; }
-    SHOP = m.shop_id; S.role = m.role; S.isOwner = m.role === "owner"; S.loginId = m.login_id || session.user.email.split("@")[0];
-    await Promise.all(TABLES.map((t) => loaders[t]()));
+    SHOP = m.shop_id; S.role = m.role; S.isOwner = m.role === "owner"; S.loginId = m.login_id || session.user.email.split("@")[0]; shopOK();
+    await dataP;
+    setTimeout(() => { if (window.ohXLSX) ohXLSX(); }, 1500);   // 엑셀 도구는 주문 화면이 뜬 뒤
   } catch (e) { console.error(e); started = false; showLogin("데이터를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 로그인해 주세요."); return; }
   S.mode = "db"; afterFirstOrders(); render();
   PCL.init(); showPwWarn(session);
@@ -4595,6 +4716,24 @@ async function boot() {
   const { data } = await sb.auth.getSession();
   if (data && data.session) startApp(data.session); else showLogin();
 }
+// ohye-news-bar — 새 업데이트가 있으면 주문 화면이 뜬 뒤 한 번 알려 줘요 (scripts/news.py)
+(function () {
+  const ID = "2612091", K = "ohye-news";
+  const seen = () => { try { return localStorage.getItem(K) === ID; } catch (e) { return true; } };
+  const done = () => { try { localStorage.setItem(K, ID); } catch (e) {} const b = document.getElementById("ohNews"); if (b) b.remove(); };
+  let n = 0; const iv = setInterval(() => {
+    if (++n > 180 || seen()) { clearInterval(iv); return; }
+    const app = document.getElementById("app"); if (!app || app.classList.contains("hide") || document.getElementById("ohNews")) return;
+    clearInterval(iv);
+    const b = document.createElement("div"); b.id = "ohNews";
+    b.style.cssText = "position:fixed;left:50%;bottom:62px;transform:translateX(-50%);z-index:290;display:flex;align-items:center;gap:8px;max-width:94vw;box-sizing:border-box;padding:9px 10px 9px 14px;border-radius:14px;background:#2b2236;color:#fff;font:600 13px/1.35 Pretendard,system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.28)";
+    b.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button type="button" data-n="go" style="flex:none;border:0;border-radius:9px;padding:6px 10px;background:#e9789a;color:#fff;font-weight:800;cursor:pointer">자세히</button><button type="button" data-n="x" aria-label="닫기" style="flex:none;border:0;background:none;color:#cfc6dc;font-size:16px;cursor:pointer">✕</button>`;
+    b.firstChild.textContent = "🆕 업데이트 · 12월 9일 · 로그인이 빨라졌어요";
+    b.addEventListener("click", (e) => { const x = e.target.closest("[data-n]"); if (!x) return; done(); if (x.dataset.n === "go") openHelp("news"); });
+    document.body.appendChild(b);
+  }, 1000);
+})();
+// ohye-news-bar-end
 boot();
 })();
 </script>
