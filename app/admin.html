@@ -133,7 +133,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#fafbfc}
 .inlog input{width:100%;margin-bottom:8px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:92vw;text-align:center;font-size:14px}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-.news{background:#fff8e6;border:1px solid #f1d58a;border-radius:12px;padding:12px 14px;margin:10px 0 4px}.news li{margin:8px 0}
+.news{background:#fff8e6;border:1px solid #f1d58a;border-radius:12px;padding:12px 14px;margin:10px 0 4px}.news li{margin:8px 0}.newtag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;background:#e5487a;color:#fff;font-size:11px;font-weight:700;line-height:18px;vertical-align:middle}
 #newsBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:55;display:flex;gap:8px;align-items:center;background:#1f2937;color:#fff;padding:10px 12px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:94vw;font-size:14px}#newsBar button{border:0;border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer;background:#fff;color:#1f2937;min-height:32px}#newsBar #newsX{background:transparent;color:#fff}
 .help h3{margin-top:20px}.help li{margin:4px 0}.help p{margin:6px 0}
 footer{text-align:center;color:var(--sub);font-size:12px;padding:20px 0 30px}
@@ -165,24 +165,33 @@ const SB_KEY='sb_publishable_eKlArOsIwfV7x49EjAV19A_KlU4blFi';
 const ID_DOMAIN='@hyemarket.app';
 const CACHE='crm-cache-v2', OLD_KEY='hye_app_orders_v1';
 const REPO_API='https://api.github.com/repos/hye-market/vendor-order-pro/contents/app/s';
-const VERSION='오더혜 관리 3.2';
-/* 새로 바뀐 점: 관리 화면을 고칠 때마다 맨 앞에 한 줄 추가 + ADMIN_NEWS_ID 바꾸기 (처음 한 번 아래 알림줄로 보여 줌) */
-const ADMIN_NEWS_ID='2026-12-09b';
+const VERSION='오더혜 관리 3.3';
+/* 새로 바뀐 점: 관리 화면을 고칠 때마다 ADMIN_NEWS 맨 앞에 한 줄 + ADMIN_NEWS_ID·ADMIN_NEWS_AT(출시 시각)·VERSION 바꾸기
+   출시 후 24시간 동안은 열 때마다 아래 알림줄 + 메뉴 「사용법」에 NEW 표시 (24시간이 지나도 아직 안 본 기기엔 한 번 더) */
+const ADMIN_NEWS_ID='2026-12-09c';
+const ADMIN_NEWS_AT=Date.parse('2026-12-09T13:10:00Z');
+const NEWS_HOURS=24;
 const ADMIN_NEWS=[
- ['12월 9일','새로 바뀐 점 알림','관리 화면이 바뀌면 처음 열 때 아래에 알림줄이 한 번 떠요. 「사용법」 맨 위에서 언제든 다시 볼 수 있어요.'],
+ ['12월 9일','새 소식 24시간 표시','관리 화면이 바뀌면 24시간 동안 열 때마다 아래 알림줄과 왼쪽 메뉴 「사용법」 옆 NEW 표시가 보여요. ✕를 누르면 이번에 연 동안만 숨겨요.'],
+ ['12월 9일','새로 바뀐 점 알림','「사용법」 맨 위에서 바뀐 점을 언제든 다시 볼 수 있어요.'],
  ['12월 9일','AI직원이 오더혜 관리를 살펴요','AI직원(강아지 콘텐츠 회사)의 「오더혜 관리」 탭에서 고객·청구·입금·체험·앱 주문 건수를 보기만 해요. 고치거나 지우지 않아요. 미납·체험 끝·새 신청이 있으면 지킴이가 알려 줘요.'],
  ['12월 9일','SIMPLE 판·체험 계정','SIMPLE 판과 체험 계정 simple01~simple10 을 쓸 수 있어요. 설치비는 1회 5,000원, 판을 올릴 때 업그레이드 비용은 없어요.'],
  ['12월 9일','무료체험 기본 30일','체험상점을 열면 기본 30일로 잡혀요.'],
  ['12월 8일','3.1 캘린더','캘린더에서 일정을 바로 추가·삭제·완료할 수 있어요.'],
  ['12월 8일','3.0 하나로 합침','예전 앱주문관리(고객·결제)와 관리(앱 업체·체험상점)가 한 화면이 됐어요.']];
 const NEWS_KEY='ohye-admin-news';
-function newsHTML(){return `<div class="news"><h3 style="margin-top:0">🆕 새로 바뀐 점</h3><ul>${ADMIN_NEWS.map(n=>`<li><b>${esc(n[0])} · ${esc(n[1])}</b><br><span class="muted">${esc(n[2])}</span></li>`).join('')}</ul></div>`}
-function newsBar(){let seen='';try{seen=localStorage.getItem(NEWS_KEY)||''}catch(e){}if(seen===ADMIN_NEWS_ID||document.getElementById('newsBar'))return;
+const newsFresh=()=>Date.now()-ADMIN_NEWS_AT<NEWS_HOURS*3600e3&&Date.now()>=ADMIN_NEWS_AT-6*3600e3;
+function newsLeft(){const h=Math.max(0,Math.ceil((ADMIN_NEWS_AT+NEWS_HOURS*3600e3-Date.now())/3600e3));return h}
+function newsHTML(){return `<div class="news"><h3 style="margin-top:0">🆕 새로 바뀐 점 <span class="muted" style="font-size:13px;font-weight:400">${esc(VERSION)}${newsFresh()?` · 업데이트 알림 ${newsLeft()}시간 더 표시`:''}</span></h3><ul>${ADMIN_NEWS.map((n,i)=>`<li><b>${i===0&&newsFresh()?'<span class="newtag">NEW</span> ':''}${esc(n[0])} · ${esc(n[1])}</b><br><span class="muted">${esc(n[2])}</span></li>`).join('')}</ul></div>`}
+function newsMark(){const a=document.querySelector('#nav a[data-r="help"]');if(a&&newsFresh()&&!a.querySelector('.newtag'))a.insertAdjacentHTML('beforeend','<span class="newtag">NEW</span>')}
+function newsBar(){let seen='',hid='';try{seen=localStorage.getItem(NEWS_KEY)||'';hid=sessionStorage.getItem(NEWS_KEY)||''}catch(e){}
+  newsMark();
+  if(document.getElementById('newsBar')||hid===ADMIN_NEWS_ID)return;
+  if(seen===ADMIN_NEWS_ID&&!newsFresh())return;
   const b=document.createElement('div');b.id='newsBar';b.setAttribute('role','status');
-  b.innerHTML=`<span>🆕 <b>${esc(VERSION)}</b> · ${esc(ADMIN_NEWS[0][1])}${ADMIN_NEWS.length>1?' 외 '+(ADMIN_NEWS.length-1)+'가지':''}</span><button type="button" id="newsMore">자세히</button><button type="button" id="newsX" aria-label="닫기">✕</button>`;
-  document.body.appendChild(b);const done=()=>{try{localStorage.setItem(NEWS_KEY,ADMIN_NEWS_ID)}catch(e){}b.remove()};
+  b.innerHTML=`<span>🆕 <b>${esc(VERSION)}</b> · ${esc(ADMIN_NEWS[0][1])}${newsFresh()?` <span style="opacity:.7">(${newsLeft()}시간 표시)</span>`:''}</span><button type="button" id="newsMore">자세히</button><button type="button" id="newsX" aria-label="닫기">✕</button>`;
+  document.body.appendChild(b);const done=()=>{try{localStorage.setItem(NEWS_KEY,ADMIN_NEWS_ID);sessionStorage.setItem(NEWS_KEY,ADMIN_NEWS_ID)}catch(e){}b.remove()};
   b.querySelector('#newsMore').onclick=()=>{done();location.hash='help'};b.querySelector('#newsX').onclick=done}
-
 const DEF_SETTINGS={
   products:[{name:'송금링크',price:0,monthly:0},{name:'오더 SIMPLE',price:5000,monthly:2900},{name:'오더 basics',price:5000,monthly:4900},{name:'오더 PRO',price:5000,monthly:9900},{name:'세무',price:0,monthly:0},{name:'가계부',price:0,monthly:0}],
   statuses:['상담','체험','제작중','납품완료','운영중','보류','해지'],
