@@ -64,6 +64,7 @@ def supa(route, req):
                 else: unpaid += v
             if fn == "ledger_order_unpaid": return fulfill_json(route, unpaid)
             return fulfill_json(route, [{"d": k[0], "pay": k[1], "amount": v[0], "n": v[1]} for k, v in sorted(agg.items())])
+        if fn == "live_sync_order_app": return fulfill_json(route, 2)
         if fn == "storage_usage": return fulfill_json(route, {"db_bytes": 1000000, "orders": len(DB["orders"]), "trash": 0})
         return fulfill_json(route, [])
     t = path.rsplit("/", 1)[1]; LOG["rest"].append(f"{m}:{t}" + (":delta" if "updated_at" in qs else "") + (":ids" if qs.get("select") == ["id"] and m == "GET" else ""))
@@ -109,8 +110,10 @@ CT = {".html": "text/html; charset=utf-8", ".js": "application/javascript", ".cs
 def static(route, path):
     route.fulfill(status=200, headers={"content-type": CT.get(os.path.splitext(path)[1], "application/octet-stream"), "access-control-allow-origin": "*"}, body=open(path, "rb").read())
 
+QRJS = os.environ.get("QRJS", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "order", "qrcode.js"))
 def router(route):
     req = route.request; url = req.url
+    if url.split("?")[0].endswith("/qrcode.js") and os.path.exists(QRJS): return static(route, QRJS)
     if url.startswith(ORIGIN):
         p = urlparse(url).path.lstrip("/") or "index.html"
         f = os.path.join(SHOP_DIR, p)
@@ -283,6 +286,28 @@ with sync_playwright() as p:
         check(f"[{label}] 상품 없으면 안내", "상품을 먼저" in page.locator("#toasts").inner_text())
         if label == "폰": page.fill("#cmP", "꽈배기 니트"); page.screenshot(path=f"{OUT}/comments-phone.png")
         else: page.screenshot(path=f"{OUT}/comments-pc.png")
+        # 🛍 쇼핑몰 · QR (라이브 주문 페이지 = 미니몰) — 혜마켓만 켜져 있어서 시험은 mallUrl 로 켜요
+        if label == "PC":
+            page.click("[data-cma=close]"); page.wait_for_timeout(200)
+            check("[PC] 쇼핑몰 버튼: 주소 없는 가게는 숨김", not page.locator("#bMall").is_visible())
+            DB["shop_config"][0]["data"]["mallUrl"] = "https://hye-market.github.io/live/"
+            DB["live_rooms"] = [{"id": "r-live-1", "shop_id": "ztest", "title": "겨울 니트 라방", "status": "live", "created_at": "2026-12-09T05:00:00Z"}]
+            DB["live_orders"] = [{"id": "o1", "shop_id": "ztest", "status": "pending"}, {"id": "o2", "shop_id": "ztest", "status": "paid"}]
+            page.reload(); page.wait_for_selector("#app:not(.hide)"); page.wait_for_timeout(600)
+            check("[PC] 🛍 쇼핑몰 버튼 보임", page.locator("#bMall").is_visible())
+            page.click("#bMall"); page.wait_for_selector(".ml", timeout=8000); page.wait_for_timeout(300)
+            mt = page.locator(".ml").inner_text()
+            check("[PC] 쇼핑몰 주소 + 방송 주소", "https://hye-market.github.io/live/" in mt and "#/live/r-live-1" in mt and "겨울 니트 라방" in mt, mt[:300])
+            check("[PC] QR 그림 2개 (쇼핑몰·방송)", page.locator(".ml-qr").count() == 2 and page.evaluate("document.querySelector('.ml-qr').naturalWidth") > 200)
+            check("[PC] 안 가져온 미니몰 주문 수", "미니몰 주문 2건" in mt, mt)
+            check("[PC] 48시간 자동 삭제 안내", "48시간 뒤 자동으로 지워져요" in mt)
+            with page.expect_download() as dl: page.locator("[data-ml=save]").first.click()
+            check("[PC] QR 저장 = PNG 그림", dl.value.suggested_filename.endswith(".png"), dl.value.suggested_filename)
+            n0 = len([x for x in LOG["rest"] if x == "rpc:live_sync_order_app"])
+            page.click("[data-ml=pull]"); page.wait_for_timeout(500)
+            check("[PC] 오더혜로 가져오기 → 방송별 가져오기 요청", len([x for x in LOG["rest"] if x == "rpc:live_sync_order_app"]) == n0 + 1 and "2건을 오더혜로" in page.locator("#toasts").inner_text(), page.locator("#toasts").inner_text())
+            page.screenshot(path=f"{OUT}/mall-pc.png")
+            page.click("#mOk"); page.click("#bCmt"); page.wait_for_selector("#cmRoot:not(.hide)"); page.evaluate("CMT._st({ src: 'tiktok', state: 'connected', id: '@hyemarket_live' })")
         check(f"[{label}] 댓글 화면 가로 넘침 없음", page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"))
         page.click("[data-cma=help]"); page.wait_for_timeout(200)
         ht = page.locator("#modalRoot").inner_text()
