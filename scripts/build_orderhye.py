@@ -35,6 +35,13 @@ for a, b in (('href="../app/"', 'href="./app/"'), ('href="../demo/"', 'href="./a
 if "../" in sales: sys.exit("[멈춤] 판매 페이지에 예전 주소(../)가 남았어요")
 sales = sales.replace("<head>", '<head>\n<script>if(/[?&]s=/.test(location.search))location.replace("./app/"+location.search+location.hash);</script>', 1)
 open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(sales)
+# 「준비 중」 칸을 뺀 판매 안내 → orderhye.github.io/simple/ (지금 업체가 쓸 수 있는 기능만, 혜 요청 2026-12-09)
+#   sales/index.html 의 <!--SOON-->…<!--/SOON--> 부분만 빠져요. 나머지는 첫 화면과 똑같아요
+if sales.count("<!--SOON-->") != sales.count("<!--/SOON-->"): sys.exit("[멈춤] SOON 표시 짝이 안 맞아요")
+simple = re.sub(r"<!--SOON-->.*?<!--/SOON-->\n?", "", sales, flags=re.S).replace('"./', '"../')
+if "준비 중" in simple: sys.exit("[멈춤] simple 판매 페이지에 「준비 중」이 남았어요")
+os.makedirs(os.path.join(out, "simple"), exist_ok=True)
+open(os.path.join(out, "simple", "index.html"), "w", encoding="utf-8").write(simple)
 import shutil
 shutil.copy(os.path.join(src, "..", "sales", "promo.png"), os.path.join(out, "promo.png"))
 # 업체용 서버 만들기 5분 안내 → orderhye.github.io/setup/
