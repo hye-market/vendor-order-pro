@@ -44,7 +44,7 @@ export const SOURCES = {
     lc.on("chat", (ci) => emit({ u: ci.author?.channelId || "", n: (ci.author?.name || "").replace(/^@/, ""), t: (ci.message || []).map((m) => m.text ?? m.emojiText ?? "").join("") }));
     lc.on("end", () => emit(null, "ended"));
     lc.on("error", (e) => console.warn("[yt]", String(e && e.message || e)));
-    const ok = await lc.start(); if (!ok) throw new Error("유튜브 라이브를 찾지 못했어요");
+    const ok = await lc.start(); if (!ok) throw new Error("지금 이 유튜브 채널에서 라이브 중이 아니에요 (방송을 켠 뒤 「연결」)");
     return () => lc.stop();
   },
 };
@@ -115,8 +115,8 @@ async function start({ ref, key, room, src, id }) {
 }
 function errText(e, src) {
   const m = String(e && (e.message || e)) || "";
-  if (/offline|not live|UserOffline|isn't live|LIVE has ended/i.test(m) || (e && e.name === "UserOfflineError")) return src === "tiktok" ? "지금 이 틱톡 아이디로 라이브 중이 아니에요" : "지금 라이브 중이 아니에요";
-  if (/알아보지|찾지/.test(m)) return m;
+  if (/offline|not live|not online|isn't online|UserOffline|isn't live|LIVE has ended/i.test(m) || (e && e.name === "UserOfflineError")) return src === "tiktok" ? "지금 이 틱톡 아이디로 라이브 중이 아니에요 (방송을 켠 뒤 「연결」)" : "지금 라이브 중이 아니에요 (방송을 켠 뒤 「연결」)";
+  if (/알아보지|찾지|라이브 중이 아니에요/.test(m)) return m;
   if (/rate|429|limit/i.test(m)) return "잠깐 너무 많이 눌렀어요. 1분 뒤 다시 눌러 주세요";
   return (src === "tiktok" ? "틱톡" : "유튜브") + " 연결 실패: " + m.slice(0, 120);
 }

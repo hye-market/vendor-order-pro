@@ -5,7 +5,7 @@ const M = await import("./server.mjs");
 const sent = []; M.setBroadcast(async (s, msgs) => { for (const m of msgs) sent.push({ room: s.room, ref: s.ref, ...m }); });
 M.setCheckUser(async (ref, key, token) => token === "good");
 let emitT = null, stopped = 0;
-M.SOURCES.tiktok = async (id, emit) => { if (id === "offline") { const e = new Error("User is offline"); e.name = "UserOfflineError"; throw e; } emitT = emit; return () => { stopped++; }; };
+M.SOURCES.tiktok = async (id, emit) => { if (id === "offline") { const e = new Error("User is offline"); e.name = "UserOfflineError"; throw e; } if (id === "notonline") throw new Error("The requested user isn't online :("); emitT = emit; return () => { stopped++; }; };
 M.SOURCES.youtube = async (id, emit) => { M.ytId(id); setTimeout(() => emit({ u: "UC1", n: "@유튜브손님", t: "2번 주세요" }), 20); return () => { stopped++; }; };
 await new Promise((r) => M.server.listen(0, r)); const base = `http://127.0.0.1:${M.server.address().port}`;
 const post = (p, b) => fetch(base + p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) }).then(async (r) => ({ code: r.status, j: await r.json() }));
@@ -18,6 +18,7 @@ await t("모르는 업체 서버 거절", async () => { const r = await post("/s
 await t("로그인 안 됨 거절", async () => { const r = await post("/start", { ...ok, token: "bad", src: "tiktok", id: "a" }); assert.equal(r.code, 401); });
 await t("비밀 키(sb_secret) 거절", async () => { const r = await post("/start", { ...ok, key: "sb_secret_x", src: "tiktok", id: "a" }); assert.equal(r.code, 400); });
 await t("틱톡 라이브 아님 안내", async () => { const r = await post("/start", { ...ok, src: "tiktok", id: "@offline" }); assert.equal(r.j.ok, false); assert.match(r.j.error, /라이브 중이 아니에요/); });
+await t("틱톡 「isn't online」도 라이브 아님 안내", async () => { const r = await post("/start", { ...ok, src: "tiktok", id: "notonline" }); assert.equal(r.j.ok, false); assert.match(r.j.error, /라이브 중이 아니에요/); });
 await t("틱톡 연결 + 댓글 전달", async () => {
   sent.length = 0; const r = await post("/start", { ...ok, src: "tiktok", id: "https://www.tiktok.com/@hyemarket/live" }); assert.equal(r.j.ok, true);
   emitT({ u: "momo_1", n: "모모", t: "니트 아이보리요" }); emitT({ u: "corn", n: "콘칩", t: "저도요" }); await wait(400);
@@ -46,4 +47,4 @@ await t("유튜브 주소 해석", async () => {
   assert.deepEqual(M.ytId("UCabcdefghijklmnopqrstuv"), { channelId: "UCabcdefghijklmnopqrstuv" }); assert.equal(M.ttId("@hye.market_1"), "hye.market_1");
 });
 await t("앱 소식 없으면 자동 정리(10분 → 시험 1.5초)", async () => { await post("/start", { ...ok, src: "tiktok", id: "x" }); await wait(62000); assert.equal((await post("/ping", ok)).j.on, false); });
-const TOTAL = 18; console.log(`\n통과 ${n}/${TOTAL}`); process.exit(n === TOTAL ? 0 : 1);
+const TOTAL = 19; console.log(`\n통과 ${n}/${TOTAL}`); process.exit(n === TOTAL ? 0 : 1);
