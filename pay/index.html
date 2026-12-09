@@ -204,7 +204,7 @@ function renderOrd(){
   const ca=$("#ca");if(ca)ca.textContent="금액 복사 ("+fmt(grand())+"원)";
 }
 // 선택 항목 (체크로 고르기): 심플 · 베이직 · 프로 · 추가(금액은 고객이 직접 입력)
-const PLANS=[["m","오더혜 심플",2900,""],["b","오더혜 베이직",4900,""],["p","오더혜 프로",9900,""],["s","오더혜 프로 설치비",5000,"(처음 1회)"]]; // 금액을 바꾸려면 여기서 고치세요
+const PLANS=[["m","오더혜 심플",2900,""],["b","오더혜 베이직",4900,""],["p","오더혜 프로",9900,""],["s","오더혜 설치비",5000,"(처음 1회 · SIMPLE·basics·PRO 공통)"]]; // 금액을 바꾸려면 여기서 고치세요
 let sel={m:0,b:0,p:0,s:0,e:0},xAmt=0;
 const build=()=>{cur.i=[];PLANS.forEach(([k,n,pr])=>{if(sel[k])cur.i.push({n,q:1,p:pr})});if(sel.e&&xAmt>0)cur.i.push({n:"추가",q:1,p:xAmt})};
 function sumUI(){

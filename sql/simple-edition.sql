@@ -118,3 +118,12 @@ end $$;
 
 -- 데모 계정 만들기 (한 번, SQL Editor에서 — 비밀번호 4자리는 혜가 정해서 넣어요. 앱은 내부에서 lo-<4자리>-pin 으로 보내요)
 --   아래 select 를 쓰지 않고, demo_account 와 같은 방식(auth.users + auth.identities + members(owner, login_id 'simple'))으로 만들었어요.
+
+-- ===== SIMPLE 체험용 계정 simple01~10 (2026-12-09, live-order 마이그레이션 simple_trials) =====
+-- 체험 계정 규칙에 SIMPLE 추가: 아이디 simple01~ · 서버 업체 demo-s01~ (basics 예시 데이터)
+create or replace function public._hub_demo_id(p_id text) returns boolean language sql immutable set search_path to 'public'
+as $function$ select p_id in ('demo','basic','simple') or p_id ~ '^demo-[bps][0-9]{2}$' $function$;
+-- 함수 안의 체험 계정 모양 '^demo-[bp]…' → '^demo-[bps]…', '(basic|pro)[0-9]{2}' → '(basic|pro|simple)[0-9]{2}' 로 바꾼 것:
+--   hub_me · demo_account · demo_reset · hub_demo_reset · hub_demo_cycle · hub_set_trial · hub_add_shop · hub_demo_get(edition simple)
+--   (마이그레이션 simple_trials 가 지금 함수 본문에서 글자만 바꿔 다시 만들어요)
+-- demo-s01~10 은 hub=true · edition='simple' · billing='free'
