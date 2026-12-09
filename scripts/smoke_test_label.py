@@ -211,6 +211,7 @@ with sync_playwright() as p:
         route.fulfill(status=200, headers={"content-type": "application/json", "access-control-allow-origin": "*"}, body=json.dumps(body))
     for vp, label in [({"width": 1366, "height": 900}, "PC"), ({"width": 390, "height": 844}, "폰")]:
         seed(); CM.clear()
+        if label == "PC": DB["shop_config"][:] = [{"shop_id": "ztest", "data": {"cmtTt": ["old_live", "https://www.tiktok.com/@hye_market1?_r=1&_t=x", "https://www.tiktok.com/@hye_market1", "tv_asahi_news"]}, "updated_at": 1}]
         ctx = b.new_context(viewport=vp, service_workers="block", device_scale_factor=2 if label == "폰" else 1); page = ctx.new_page(); page.add_init_script(STUB)
         errs = []; page.on("pageerror", lambda e: errs.append(str(e)))
         ctx.route("**/*", router); ctx.route("https://*.onrender.com/**", cmsrv)
@@ -219,6 +220,12 @@ with sync_playwright() as p:
         check(f"[{label}] 💬 댓글 버튼 보임", page.locator("#bCmt").is_visible())
         page.click("#bCmt"); page.wait_for_selector("#cmRoot:not(.hide)")
         check(f"[{label}] 댓글 화면 + 안내", "「연결」" in page.locator("#cmList").inner_text())
+        if label == "PC":
+            chips = page.locator(".cm-rc").all_inner_texts()
+            check("[PC] 최근 아이디: 주소도 @아이디로 정리·겹침 없음", chips == ["@old_live", "@hye_market1", "@tv_asahi_news"], chips)
+            page.click("[data-cmdel='@tv_asahi_news']"); page.wait_for_timeout(500)
+            chips = page.locator(".cm-rc").all_inner_texts()
+            check("[PC] 최근 아이디 ✕ 지우기", chips == ["@old_live", "@hye_market1"] and DB["shop_config"][0]["data"].get("cmtTt") == ["@old_live", "@hye_market1"], (chips, DB["shop_config"][0]["data"].get("cmtTt")))
         page.fill("#cmId-tiktok", "@hyemarket_live"); page.click("[data-cma=start][data-src=tiktok]"); page.wait_for_timeout(800)
         st = [x for x in CM if x[0] == "/start"]
         check(f"[{label}] 연결 요청: 업체 서버·공개 키·로그인 토큰·비밀 방", len(st) == 1 and st[0][1].get("src") == "tiktok" and st[0][1].get("id") == "@hyemarket_live" and st[0][1].get("key", "").startswith("sb_publishable_") and st[0][1].get("token") and len(st[0][1].get("room", "")) >= 16, st)
