@@ -230,11 +230,18 @@ with sync_playwright() as p:
         lts = page.locator("#cmLights").inner_text()
         check(f"[{label}] 불빛 틱톡·유튜브 따로", "틱톡" in lts and "유튜브" in lts, lts)
         page.evaluate("([n,t]) => CMT._inject({n, t, u: 'UC1', src: 'youtube'})", ["유튭손님", "M 1개요"]); page.wait_for_timeout(150)
+        page.evaluate("([n,t]) => CMT._inject({n, t, u: n + '_id', src: 'tiktok'})", ["틱손님", "L 1개"]); page.wait_for_timeout(150)
+        check(f"[{label}] 나눠 보기: 틱톡 칸 | 유튜브 칸 따로", page.locator(".cm-col.youtube .cm-nick", has_text="유튭손님").count() == 1 and page.locator(".cm-col.tiktok .cm-nick", has_text="틱손님").count() == 1 and page.locator(".cm-col.tiktok .cm-nick", has_text="유튭손님").count() == 0)
+        page.click("[data-cmv=youtube]"); page.wait_for_timeout(100)
+        check(f"[{label}] 유튜브만 보기", page.locator(".cm-nick", has_text="유튭손님").count() == 1 and page.locator(".cm-nick", has_text="틱손님").count() == 0)
+        page.click("[data-cmv=all]"); page.wait_for_timeout(100)
         yb = page.locator(".cm-row", has_text="유튭손님").locator(".cm-sb").inner_text() if page.locator(".cm-row", has_text="유튭손님").count() else ""
-        check(f"[{label}] 유튜브 댓글도 같은 목록 + 「유튜브」 표시", yb == "유튜브", yb)
+        check(f"[{label}] 섞어 보기: 한 목록 + 「유튜브」 표시", yb == "유튜브" and page.locator(".cm-col").count() == 0, yb)
+        page.click("[data-cmv=split]"); page.wait_for_timeout(100)
         if label == "폰":
             for n_, t_, sr in [("모모", "블랙 L 2개요", "tiktok"), ("콩이맘", "2번 주세요", "youtube"), ("콘칩", "저도요!", "tiktok")]: page.evaluate("([n,t,s]) => CMT._inject({n, t, u: n + '_id', src: s})", [n_, t_, sr])
             page.wait_for_timeout(200); page.screenshot(path=f"{OUT}/comments-both-phone.png")
+        if label == "PC": page.screenshot(path=f"{OUT}/comments-both-pc.png")
         page.click("[data-cma=stop][data-src=youtube]"); page.wait_for_timeout(400)
         sp = [x for x in CM if x[0] == "/stop"]
         check(f"[{label}] 유튜브만 끊기 → 틱톡은 계속", sp and sp[-1][1].get("src") == "youtube" and "댓글 받는 중" in page.locator(".cm-conn.cm-tiktok").inner_text() and "댓글 받는 중" not in page.locator(".cm-conn.cm-youtube").inner_text(), sp[-1:])
