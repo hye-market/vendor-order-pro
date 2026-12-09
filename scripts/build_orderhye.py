@@ -30,7 +30,7 @@ shutil.copy(os.path.join(src, "admin.html"), os.path.join(out, "app", "admin.htm
 # 첫 화면 = 판매 안내 (sales/index.html 사본). 업체 코드가 붙어 오면(?s=) 앱으로 보내요
 sales = open(os.path.join(src, "..", "sales", "index.html"), encoding="utf-8").read()
 sales = re.sub(r"<!--REDIRECT-->.*?<!--/REDIRECT-->", "", sales, flags=re.S)
-for a, b in (('href="../app/"', 'href="./app/"'), ('href="../demo/"', 'href="./app/?s=demo"'), ('href="../demo-basics/"', 'href="./app/?s=demo-basics"')):
+for a, b in (('href="../app/"', 'href="./app/"'), ('href="../demo/"', 'href="./app/?s=demo"'), ('href="../demo-basics/"', 'href="./app/?s=demo-basics"'), ('href="../app/?s=demo-simple"', 'href="./app/?s=demo-simple"')):
     sales = sales.replace(a, b)
 if "../" in sales: sys.exit("[멈춤] 판매 페이지에 예전 주소(../)가 남았어요")
 sales = sales.replace("<head>", '<head>\n<script>if(/[?&]s=/.test(location.search))location.replace("./app/"+location.search+location.hash);</script>', 1)

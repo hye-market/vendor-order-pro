@@ -200,7 +200,7 @@ with sync_playwright() as p:
     pg.goto(APP + "?trial=pro&id=pro03"); pg.wait_for_selector("#hbForm")
     check("체험용 링크(?trial=pro) → 「오더 PRO 체험 로그인」 + 아이디 미리 채움", "체험 로그인" in pg.inner_text(".hm-h") and "PRO" in pg.inner_text(".hm-h") and pg.input_value("#hbId") == "pro03")
     pg.goto(APP); pg.wait_for_selector("#hbForm")
-    check("로그인 화면: 데모 PRO·basics 바로가기", pg.get_attribute(".hm-demo a:nth-child(1)", "href") == "./?s=demo" and pg.get_attribute(".hm-demo a:nth-child(2)", "href") == "./?s=demo-basics")
+    check("로그인 화면: 데모 PRO·basics·SIMPLE 바로가기", pg.get_attribute(".hm-demo a:nth-child(1)", "href") == "./?s=demo" and pg.get_attribute(".hm-demo a:nth-child(2)", "href") == "./?s=demo-basics" and pg.get_attribute(".hm-demo a:nth-child(3)", "href") == "./?s=demo-simple")
     pg.fill("#hbId", "gana"); pg.fill("#hbPw", "9999"); pg.click("#hbBtn"); pg.wait_for_timeout(600)
     check("틀린 비밀번호 안내", "맞지 않아요" in pg.inner_text("#hbErr"))
     pg.fill("#hbPw", "1234"); pg.click("#hbBtn")
@@ -453,6 +453,13 @@ with sync_playwright() as p:
     check("basics 데모 로그인 화면: 「데모용」 표시", "데모용" in (pg.text_content("#ohLgDemo") or ""))
     login(pg); pg.wait_for_selector("#fName", state="visible", timeout=15000); pg.wait_for_timeout(1200)
     check("basics 데모: 남은 시간 띠", "데모용" in (pg.text_content("#ohDemo") or ""))
+
+    print("[SIMPLE 데모]")
+    pg.goto(APP + "?s=demo-simple"); pg.wait_for_selector("#lgForm", state="visible", timeout=15000); pg.wait_for_timeout(400)
+    check("SIMPLE 데모 로그인 화면: 「데모용 SIMPLE」 표시", "데모용 SIMPLE" in (pg.text_content("#ohLgDemo") or ""))
+    login(pg); pg.wait_for_selector("#fName", state="visible", timeout=15000); pg.wait_for_timeout(1200)
+    check("SIMPLE 데모: SIMPLE 화면(release/simple) + 남은 시간 띠", "SIMPLE" in pg.inner_text("#brandName") and "데모용" in (pg.text_content("#ohDemo") or "")
+          and not pg.is_visible("#statement") and not pg.is_visible("#costPanel"))
 
     print("[정지 · 업체 바꾸기]")
     pg.goto(APP + "?s=paused-test"); pg.wait_for_selector(".hm-h")

@@ -69,3 +69,6 @@ create policy crm_applications_owner on public.crm_applications for all to authe
 alter table public.crm_applications add column if not exists platforms text not null default '';
 alter table public.crm_applications add column if not exists daily_orders text not null default '';
 -- crm_apply 가 p_platforms·p_orders 를 더 받아요 (예전 8칸 호출도 그대로 동작). daily_orders 는 정해진 4구간만 저장
+
+-- ===== 오더 SIMPLE 신청 (2026-12-09, 마이그레이션 crm_apply_simple_plan) =====
+-- crm_apply 의 종류(p_plan)에 'simple' 추가: ('trial','simple','basics','pro','consult'). 나머지 본문은 그대로
