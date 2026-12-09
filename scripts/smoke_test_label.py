@@ -216,12 +216,29 @@ with sync_playwright() as p:
         check(f"[{label}] 💬 댓글 버튼 보임", page.locator("#bCmt").is_visible())
         page.click("#bCmt"); page.wait_for_selector("#cmRoot:not(.hide)")
         check(f"[{label}] 댓글 화면 + 안내", "「연결」" in page.locator("#cmList").inner_text())
-        page.fill("#cmId", "@hyemarket_live"); page.click("[data-cma=start]"); page.wait_for_timeout(800)
+        page.fill("#cmId-tiktok", "@hyemarket_live"); page.click("[data-cma=start][data-src=tiktok]"); page.wait_for_timeout(800)
         st = [x for x in CM if x[0] == "/start"]
         check(f"[{label}] 연결 요청: 업체 서버·공개 키·로그인 토큰·비밀 방", len(st) == 1 and st[0][1].get("src") == "tiktok" and st[0][1].get("id") == "@hyemarket_live" and st[0][1].get("key", "").startswith("sb_publishable_") and st[0][1].get("token") and len(st[0][1].get("room", "")) >= 16, st)
         cfgrow = (DB["shop_config"] or [{}])[0].get("data", {})
         check(f"[{label}] 틱톡 아이디 기억·방 이름 저장", cfgrow.get("cmtTt", [None])[0] == "@hyemarket_live" and cfgrow.get("cmtKey") == st[0][1].get("room"), cfgrow)
-        check(f"[{label}] 연결됨 표시 + 끊기 버튼", "댓글 받는 중" in page.locator("#cmHead").inner_text() and page.locator("[data-cma=stop]").is_visible())
+        check(f"[{label}] 연결됨 표시 + 끊기 버튼", "댓글 받는 중" in page.locator(".cm-conn.cm-tiktok").inner_text() and page.locator("[data-cma=stop][data-src=tiktok]").is_visible())
+        # 틱톡·유튜브 동시: 유튜브 칸도 연결 → 틱톡은 그대로
+        page.fill("#cmId-youtube", "@hyemarket"); page.press("#cmId-youtube", "Enter"); page.wait_for_timeout(800)
+        st2 = [x for x in CM if x[0] == "/start"]
+        check(f"[{label}] 유튜브도 연결 (엔터) → 두 곳 동시 연결", len(st2) == 2 and st2[1][1].get("src") == "youtube" and st2[1][1].get("id") == "@hyemarket" and "댓글 받는 중" in page.locator(".cm-conn.cm-tiktok").inner_text() and "댓글 받는 중" in page.locator(".cm-conn.cm-youtube").inner_text(), [x[1].get("src") for x in st2])
+        check(f"[{label}] 유튜브 채널 기억", (DB["shop_config"] or [{}])[0].get("data", {}).get("cmtYt") == "@hyemarket")
+        lts = page.locator("#cmLights").inner_text()
+        check(f"[{label}] 불빛 틱톡·유튜브 따로", "틱톡" in lts and "유튜브" in lts, lts)
+        page.evaluate("([n,t]) => CMT._inject({n, t, u: 'UC1', src: 'youtube'})", ["유튭손님", "M 1개요"]); page.wait_for_timeout(150)
+        yb = page.locator(".cm-row", has_text="유튭손님").locator(".cm-sb").inner_text() if page.locator(".cm-row", has_text="유튭손님").count() else ""
+        check(f"[{label}] 유튜브 댓글도 같은 목록 + 「유튜브」 표시", yb == "유튜브", yb)
+        if label == "폰":
+            for n_, t_, sr in [("모모", "블랙 L 2개요", "tiktok"), ("콩이맘", "2번 주세요", "youtube"), ("콘칩", "저도요!", "tiktok")]: page.evaluate("([n,t,s]) => CMT._inject({n, t, u: n + '_id', src: s})", [n_, t_, sr])
+            page.wait_for_timeout(200); page.screenshot(path=f"{OUT}/comments-both-phone.png")
+        page.click("[data-cma=stop][data-src=youtube]"); page.wait_for_timeout(400)
+        sp = [x for x in CM if x[0] == "/stop"]
+        check(f"[{label}] 유튜브만 끊기 → 틱톡은 계속", sp and sp[-1][1].get("src") == "youtube" and "댓글 받는 중" in page.locator(".cm-conn.cm-tiktok").inner_text() and "댓글 받는 중" not in page.locator(".cm-conn.cm-youtube").inner_text(), sp[-1:])
+        page.click("[data-cma=clear]"); page.wait_for_timeout(100)
         page.fill("#cmP", "꽈배기 니트"); page.fill("#cmS", "아이보리"); page.fill("#cmPr", "29000")
         for n_, t_ in [("모모", "아이보리 주세요"), ("콘칩", "저도요!"), ("새손님", "1번")]: page.evaluate("([n,t]) => CMT._inject({n, t, u: n + '_id'})", [n_, t_])
         page.wait_for_timeout(200)
@@ -238,7 +255,7 @@ with sync_playwright() as p:
         page.evaluate("([n,t]) => CMT._inject({n, t, u: n + '_id'})", ["라벨손님", "L 2개 주세요"]); page.wait_for_timeout(150)
         det = page.locator(".cm-row", has_text="라벨손님").locator(".cm-det").inner_text() if page.locator(".cm-row", has_text="라벨손님").locator(".cm-det").count() else ""
         check(f"[{label}] 댓글 속 사이즈·수량 읽어 표시", det == "L · 2개", det)
-        check(f"[{label}] 상단 댓글·라벨 불빛", "댓글" in page.locator("#cmLights").inner_text(), page.locator("#cmLights").inner_text())
+        check(f"[{label}] 상단 댓글·라벨 불빛", "틱톡" in page.locator("#cmLights").inner_text(), page.locator("#cmLights").inner_text())
         page.click("[data-cmm=order]"); page.locator(".cm-nick", has_text="라벨손님").click(); page.wait_for_timeout(900)
         ln = [o for o in DB["orders"] if o.get("customer_name") == "라벨손님"]
         check(f"[{label}] 댓글 사이즈·수량으로 주문 (아이보리 L · 2개)", ln and ln[-1]["size"] == "아이보리 L" and ln[-1]["quantity"] == 2 and ln[-1]["product_number"] == "꽈배기 니트", ln[-1:])
@@ -253,6 +270,7 @@ with sync_playwright() as p:
         check(f"[{label}] 라벨만 모드 → 주문 안 늘고 출력 시도", len([o for o in DB["orders"] if o.get("product_number") == "꽈배기 니트" and o.get("customer_name") != "라벨손님"]) == len(new) and "출력 PC" in page.locator("#toasts").inner_text())
         lt = page.evaluate("(() => { const d = document.createElement('div'); d.innerHTML = LBP.labelHTML(window.__job, { w: 40, h: 30 }).replace(/<script[\\s\\S]*?<\\/script>/, ''); return d.innerText; })()")
         check(f"[{label}] 라벨만 → 닉네임·상품·사이즈·수량 모두 라벨에", all(x in lt for x in ["콘칩", "꽈배기 니트", "아이보리", "1개"]), lt)
+        check(f"[{label}] 라벨에 어디서 온 주문인지(틱톡) 표시", (window_job := page.evaluate("window.__job.via")) == "틱톡" and "틱톡" in lt, window_job)
         page.evaluate("LBP.send = window.__s0")
         page.click("[data-cmm=order]"); page.fill("#cmP", ""); page.locator(".cm-nick", has_text="새손님").first.click(); page.wait_for_timeout(200)
         check(f"[{label}] 상품 없으면 안내", "상품을 먼저" in page.locator("#toasts").inner_text())
@@ -265,8 +283,8 @@ with sync_playwright() as p:
         page.locator("#helpTabs [data-help=label]").click(); page.wait_for_timeout(100)
         check(f"[{label}] 라벨기 사용법: 준비물·안 나올 때", "준비물" in page.locator("#helpBody").inner_text() and "안 나올 때" in page.locator("#helpBody").inner_text())
         page.locator("#mOk").click(); page.wait_for_timeout(100)
-        page.click("[data-cma=stop]"); page.wait_for_timeout(400)
-        check(f"[{label}] 끊기", any(x[0] == "/stop" for x in CM) and page.locator("[data-cma=start]").is_visible())
+        page.click("[data-cma=stop][data-src=tiktok]"); page.wait_for_timeout(400)
+        check(f"[{label}] 끊기", any(x[0] == "/stop" for x in CM) and page.locator("[data-cma=start][data-src=tiktok]").is_visible())
         page.click("[data-cma=close]"); page.wait_for_timeout(200)
         check(f"[{label}] 주문 화면으로", page.locator("#app").is_visible() and not page.locator("#cmRoot").is_visible())
         page.goto(ORIGIN + "#댓글"); page.wait_for_selector("#cmRoot:not(.hide)", timeout=15000)
