@@ -133,6 +133,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:#fafbfc}
 .inlog input{width:100%;margin-bottom:8px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:92vw;text-align:center;font-size:14px}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+.news{background:#fff8e6;border:1px solid #f1d58a;border-radius:12px;padding:12px 14px;margin:10px 0 4px}.news li{margin:8px 0}
+#newsBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:55;display:flex;gap:8px;align-items:center;background:#1f2937;color:#fff;padding:10px 12px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:94vw;font-size:14px}#newsBar button{border:0;border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer;background:#fff;color:#1f2937;min-height:32px}#newsBar #newsX{background:transparent;color:#fff}
 .help h3{margin-top:20px}.help li{margin:4px 0}.help p{margin:6px 0}
 footer{text-align:center;color:var(--sub);font-size:12px;padding:20px 0 30px}
 .scrim{display:none}
@@ -163,7 +165,23 @@ const SB_KEY='sb_publishable_eKlArOsIwfV7x49EjAV19A_KlU4blFi';
 const ID_DOMAIN='@hyemarket.app';
 const CACHE='crm-cache-v2', OLD_KEY='hye_app_orders_v1';
 const REPO_API='https://api.github.com/repos/hye-market/vendor-order-pro/contents/app/s';
-const VERSION='오더혜 관리 3.1';
+const VERSION='오더혜 관리 3.2';
+/* 새로 바뀐 점: 관리 화면을 고칠 때마다 맨 앞에 한 줄 추가 + ADMIN_NEWS_ID 바꾸기 (처음 한 번 아래 알림줄로 보여 줌) */
+const ADMIN_NEWS_ID='2026-12-09b';
+const ADMIN_NEWS=[
+ ['12월 9일','새로 바뀐 점 알림','관리 화면이 바뀌면 처음 열 때 아래에 알림줄이 한 번 떠요. 「사용법」 맨 위에서 언제든 다시 볼 수 있어요.'],
+ ['12월 9일','AI직원이 오더혜 관리를 살펴요','AI직원(강아지 콘텐츠 회사)의 「오더혜 관리」 탭에서 고객·청구·입금·체험·앱 주문 건수를 보기만 해요. 고치거나 지우지 않아요. 미납·체험 끝·새 신청이 있으면 지킴이가 알려 줘요.'],
+ ['12월 9일','SIMPLE 판·체험 계정','SIMPLE 판과 체험 계정 simple01~simple10 을 쓸 수 있어요. 설치비는 1회 5,000원, 판을 올릴 때 업그레이드 비용은 없어요.'],
+ ['12월 9일','무료체험 기본 30일','체험상점을 열면 기본 30일로 잡혀요.'],
+ ['12월 8일','3.1 캘린더','캘린더에서 일정을 바로 추가·삭제·완료할 수 있어요.'],
+ ['12월 8일','3.0 하나로 합침','예전 앱주문관리(고객·결제)와 관리(앱 업체·체험상점)가 한 화면이 됐어요.']];
+const NEWS_KEY='ohye-admin-news';
+function newsHTML(){return `<div class="news"><h3 style="margin-top:0">🆕 새로 바뀐 점</h3><ul>${ADMIN_NEWS.map(n=>`<li><b>${esc(n[0])} · ${esc(n[1])}</b><br><span class="muted">${esc(n[2])}</span></li>`).join('')}</ul></div>`}
+function newsBar(){let seen='';try{seen=localStorage.getItem(NEWS_KEY)||''}catch(e){}if(seen===ADMIN_NEWS_ID||document.getElementById('newsBar'))return;
+  const b=document.createElement('div');b.id='newsBar';b.setAttribute('role','status');
+  b.innerHTML=`<span>🆕 <b>${esc(VERSION)}</b> · ${esc(ADMIN_NEWS[0][1])}${ADMIN_NEWS.length>1?' 외 '+(ADMIN_NEWS.length-1)+'가지':''}</span><button type="button" id="newsMore">자세히</button><button type="button" id="newsX" aria-label="닫기">✕</button>`;
+  document.body.appendChild(b);const done=()=>{try{localStorage.setItem(NEWS_KEY,ADMIN_NEWS_ID)}catch(e){}b.remove()};
+  b.querySelector('#newsMore').onclick=()=>{done();location.hash='help'};b.querySelector('#newsX').onclick=done}
 
 const DEF_SETTINGS={
   products:[{name:'송금링크',price:0,monthly:0},{name:'오더 SIMPLE',price:5000,monthly:2900},{name:'오더 basics',price:5000,monthly:4900},{name:'오더 PRO',price:5000,monthly:9900},{name:'세무',price:0,monthly:0},{name:'가계부',price:0,monthly:0}],
@@ -604,7 +622,7 @@ async function start(){
   shell();if(crmOK&&cacheLoad())shadowAll();render();
   await Promise.all([crmStart(),hubLoad()]);
   if(!crmOK&&!H.ok&&!hubSess()){loginView('다시 로그인해 주세요');return}
-  render();
+  render();newsBar();
   loadShops().then(()=>{if(['dash','cust','shops'].includes(route))render()});
 }
 const NAV=[['주문관리',[['dash','대시보드','◧'],['cust','고객','☰'],['cal','캘린더','▦'],['con','상담·진행','◔'],['pay','결제','₩'],['stat','통계','▤']]],
@@ -1237,6 +1255,7 @@ function exportCSV(){
 function vHelp(){
   $('#main').innerHTML=`<div class="box help">
   <h2>오더혜 관리 사용법</h2>
+  ${newsHTML()}
   <p>예전 <b>앱주문관리</b>(고객·결제 장부)와 <b>오더혜 관리</b>(앱 업체·체험상점)를 한 프로그램으로 합쳤어요. 왼쪽 메뉴 위쪽이 <b>주문관리</b>, 아래쪽이 <b>관리</b>예요. 폰에서는 왼쪽 위 ☰ 를 누르면 메뉴가 열려요. 어느 화면에서든 오른쪽 위 <b>? 사용법</b>을 누르면 이 화면이 나와요.</p>
   <h3>1. 들어가기</h3><ul>
    <li>주소: <b>orderhye.github.io/app/admin.html</b> 또는 <b>hye-market.github.io/vendor-order-pro/app/admin.html</b> (예전 앱주문관리 주소 …/admin/ 으로 들어와도 여기로 와요). 폰은 홈 화면에 추가해 두면 앱처럼 열려요.</li>

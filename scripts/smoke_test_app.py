@@ -268,6 +268,12 @@ with sync_playwright() as p:
     check("관리: 앱 로그인 그대로 바로 열림 · 왼쪽 메뉴(주문관리·관리)", "가나상회" in pg2.inner_text("#main") and all(x in pg2.inner_text("#side") for x in ("대시보드", "고객", "앱 업체", "체험상점")))
     check("관리: 서버 공간·이용료 표시", "3.8%" in pg2.inner_text("#main") and "9,900원" in pg2.inner_text("#main"))
     check("관리: 체험용 계정은 앱 업체 목록에 안 나옴", "pro01" not in pg2.inner_text("#main"))
+    # 🆕 새로 바뀐 점: 처음 한 번 아래 알림줄 → 「자세히」 = 사용법 맨 위 → 다시 열면 안 떠요
+    check("관리: 새로 바뀐 점 알림줄 한 번 뜸", pg2.is_visible("#newsBar") and "오더혜 관리 3." in pg2.inner_text("#newsBar"))
+    pg2.click("#newsMore"); pg2.wait_for_timeout(400)
+    check("「자세히」 → 사용법 맨 위 「🆕 새로 바뀐 점」", "새로 바뀐 점" in pg2.inner_text("#main .news") and "AI직원" in pg2.inner_text("#main .news"))
+    pg2.reload(); pg2.wait_for_selector("#side", timeout=15000); pg2.wait_for_timeout(800)
+    check("한 번 본 알림줄은 다시 안 뜸", pg2.query_selector("#newsBar") is None)
     pg2.goto(APP + "admin.html#srv"); pg2.wait_for_timeout(400)
     check("서버·백업: 보안 점검 통과", "보안 점검 통과" in pg2.inner_text("#main"))
     pg2.goto(APP + "admin.html#dash"); pg2.wait_for_selector("#ilf")
