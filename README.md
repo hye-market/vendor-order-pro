@@ -59,7 +59,7 @@
 
 등록 후 커밋·푸시하면 1~2분 뒤 적용. 업체에게는 `app/?s=코드` 주소만 보내면 돼요.
 
-**등록된 업체**: tomato(토마토) · jjinune(찌누네) · loveyourlook(러브유어룩) = basics **무료** / demo(PRO 체험) · demo-basics(basics 체험) = 무료
+**등록된 업체**: tomato(토마토) = **SIMPLE 무료** (2026-12-09 혜 요청, `add_shop.py tomato --simple` — 데이터·로그인 그대로) · jjinune(찌누네) · loveyourlook(러브유어룩) = basics **무료** / demo(PRO 체험) · demo-basics(basics 체험) = 무료
 - 기존 3업체가 PRO로 올라가면 `--pro` 와 함께 PRO 요금을 받을지 정해서 `--monthly` (무료 업체를 `--pro` 하면 스크립트가 알려 줘요)
 - 예전 주소(`hye-market.github.io/tomato-order/` 등)는 앱 주소로 자동 이동, 로그인 그대로. 비상시 예전 화면: 각 저장소 `old.html`
 - 서버 깨우기(7일 정지 방지): `.github/workflows/keepalive.yml` 이 3일마다 `app/s/` 모든 업체를 깨워요 (새 업체 자동 포함)
