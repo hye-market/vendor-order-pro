@@ -4,17 +4,24 @@
   python3 scripts/news.py <파일> [<파일> ...]
 
 - 사용법 창 맨 앞에 「🆕 업데이트」 탭: 최근 바뀐 것을 날짜와 함께 쉬운 말로
-- 업데이트가 새로 나오면(NEWS_ID 가 바뀌면) 주문 화면이 뜬 뒤 아래쪽에 한 번 알림
-  「🆕 업데이트 · (첫 줄 제목)  [자세히] [닫기]」 → 「자세히」 = 사용법 「🆕 업데이트」 탭. 한 번 보거나 닫으면 그 기기에선 다시 안 떠요.
+- 업데이트가 새로 나오면(NEWS_ID 가 바뀌면) **24시간 동안** 주문 화면이 뜰 때마다 아래쪽에 알림 (혜 요청 2026-12-09)
+  「🆕 업데이트 · (첫 줄 제목)  [자세히] [✕]」 → 「자세히」 = 사용법 「🆕 업데이트」 탭
+  - 24시간은 그 기기에서 새 업데이트를 처음 본 때부터 (며칠 만에 앱을 연 기기도 24시간 볼 수 있게)
+  - ✕ / 자세히 = 이번에만 닫기 (앱을 다시 열면 24시간 안에는 또 보여요)
+  - 24시간 동안 위쪽 「사용법」 버튼에 빨간 NEW 표시 + 사용법 창이 「🆕 업데이트」 탭으로 먼저 열려요
+- 다른 작업에서 화면 코드의 소식 줄에 직접 넣은 소식·번호(ID)는 그대로 두고, 여기 NEWS 중 빠진 것만 더해요(번호는 큰 쪽)
 - 새 업데이트를 알릴 때: 아래 NEWS 맨 앞에 한 줄 넣고 NEWS_ID 를 바꾼 뒤 틀 빌드(brand_ohye.py 가 자동으로 불러요)
   혜마켓 오더(hye-market/order)는 이 스크립트를 index.html 에 직접 한 번 돌려요.
 - 줄마다 조건(need)이 있으면 그 기능이 있는 화면에만 들어가요 (예: 라방 댓글은 혜마켓 오더만)
 """
 import json, re, sys
 
-NEWS_ID = "2612091"
+NEWS_ID = "2612096"
 # (제목, 설명, 이 글자가 화면 코드에 있어야만 넣기)
 NEWS = [
+    ("12월 9일 · 업데이트 소식 24시간 표시",
+     "업데이트가 나오면 24시간 동안 앱을 열 때마다 아래쪽에 「🆕 업데이트」 알림이 뜨고, 위쪽 「사용법」 버튼에 빨간 NEW 표시가 붙어요. "
+     "사용법 창도 이 「🆕 업데이트」 탭이 먼저 열려요. ✕를 누르면 이번에만 닫혀요. 24시간이 지나면 알림은 사라지고 이 탭에 기록으로 남아요.", None),
     ("12월 9일 · 로그인이 빨라졌어요",
      "로그인하거나 앱을 다시 열면 주문 화면이 더 빨리 떠요. 가게 확인과 주문·고객 불러오기를 한꺼번에 하고, 주문이 많아도 나눠서 동시에 받아요. "
      "폰 신호가 약할 때 「서버 연결 도구를 불러오지 못했어요」가 뜨던 것도 막았어요. 화면·데이터는 그대로예요.", None),
@@ -33,22 +40,30 @@ LINE_MARK = "/*ohye-news*/"
 BAR_START, BAR_END = "// ohye-news-bar", "// ohye-news-bar-end"
 
 
-def _bar(title):
+def _bar(title, nid):
     t = json.dumps("🆕 업데이트 · " + title, ensure_ascii=False)
-    return (BAR_START + " — 새 업데이트가 있으면 주문 화면이 뜬 뒤 한 번 알려 줘요 (scripts/news.py)\n"
+    return (BAR_START + " — 새 업데이트가 있으면 24시간 동안 주문 화면이 뜰 때마다 알려 줘요 (scripts/news.py)\n"
             "(function () {\n"
-            "  const ID = \"" + NEWS_ID + "\", K = \"ohye-news\";\n"
-            "  const seen = () => { try { return localStorage.getItem(K) === ID; } catch (e) { return true; } };\n"
-            "  const done = () => { try { localStorage.setItem(K, ID); } catch (e) {} const b = document.getElementById(\"ohNews\"); if (b) b.remove(); };\n"
+            "  const ID = \"" + nid + "\", K = \"ohye-news\", DAY = 86400000;\n"
+            "  // 이 기기가 이 업데이트를 처음 본 때부터 24시간\n"
+            "  let at = 0; try { const v = JSON.parse(localStorage.getItem(K + \"-at\") || \"null\"); if (v && v.id === ID && v.at > 0) at = v.at; else { at = Date.now(); localStorage.setItem(K + \"-at\", JSON.stringify({ id: ID, at })); } } catch (e) {}\n"
+            "  const live = () => at > 0 && Date.now() - at < DAY;\n"
+            "  window.__ohNewsLive = live;   // 사용법 창: 24시간 동안 「🆕 업데이트」 탭이 먼저\n"
+            "  const shut = () => { try { return sessionStorage.getItem(K + \"-x\") === ID; } catch (e) { return false; } };\n"
+            "  const close = () => { try { sessionStorage.setItem(K + \"-x\", ID); } catch (e) {} const b = document.getElementById(\"ohNews\"); if (b) b.remove(); };\n"
+            "  const badge = () => { const hb = document.getElementById(\"bHelp\"); if (!hb) return; let d = document.getElementById(\"ohNewsDot\");\n"
+            "    if (!live()) { if (d) d.remove(); return; }\n"
+            "    if (!d) { d = document.createElement(\"b\"); d.id = \"ohNewsDot\"; d.textContent = \"NEW\"; d.style.cssText = \"position:absolute;top:-6px;right:-6px;padding:1px 4px;border-radius:7px;background:#e5484d;color:#fff;font:800 9px/1.2 system-ui,sans-serif;pointer-events:none\"; if (getComputedStyle(hb).position === \"static\") hb.style.position = \"relative\"; hb.appendChild(d); } };\n"
             "  let n = 0; const iv = setInterval(() => {\n"
-            "    if (++n > 180 || seen()) { clearInterval(iv); return; }\n"
-            "    const app = document.getElementById(\"app\"); if (!app || app.classList.contains(\"hide\") || document.getElementById(\"ohNews\")) return;\n"
-            "    clearInterval(iv);\n"
+            "    if (++n > 180 || !live()) { clearInterval(iv); badge(); return; }\n"
+            "    const app = document.getElementById(\"app\"); if (!app || app.classList.contains(\"hide\")) return;\n"
+            "    clearInterval(iv); badge(); setInterval(badge, 600000);\n"
+            "    if (shut() || document.getElementById(\"ohNews\")) return;\n"
             "    const b = document.createElement(\"div\"); b.id = \"ohNews\";\n"
             "    b.style.cssText = \"position:fixed;left:50%;bottom:62px;transform:translateX(-50%);z-index:290;display:flex;align-items:center;gap:8px;max-width:94vw;box-sizing:border-box;padding:9px 10px 9px 14px;border-radius:14px;background:#2b2236;color:#fff;font:600 13px/1.35 Pretendard,system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.28)\";\n"
             "    b.innerHTML = `<span style=\"overflow:hidden;text-overflow:ellipsis;white-space:nowrap\"></span><button type=\"button\" data-n=\"go\" style=\"flex:none;border:0;border-radius:9px;padding:6px 10px;background:#e9789a;color:#fff;font-weight:800;cursor:pointer\">자세히</button><button type=\"button\" data-n=\"x\" aria-label=\"닫기\" style=\"flex:none;border:0;background:none;color:#cfc6dc;font-size:16px;cursor:pointer\">✕</button>`;\n"
             "    b.firstChild.textContent = " + t + ";\n"
-            "    b.addEventListener(\"click\", (e) => { const x = e.target.closest(\"[data-n]\"); if (!x) return; done(); if (x.dataset.n === \"go\") openHelp(\"news\"); });\n"
+            "    b.addEventListener(\"click\", (e) => { const x = e.target.closest(\"[data-n]\"); if (!x) return; close(); if (x.dataset.n === \"go\") openHelp(\"news\"); });\n"
             "    document.body.appendChild(b);\n"
             "  }, 1000);\n"
             "})();\n" + BAR_END + "\n")
@@ -57,17 +72,30 @@ def _bar(title):
 def news(s):
     if "const HELP = [\n" not in s or "\nboot();\n" not in s or "function openHelp(" not in s:
         return s   # 사용법 창이 없는 파일(가계부 등)은 그대로
-    base = re.sub(r"  \{ id: \"news\".*?" + re.escape(LINE_MARK) + r"\n", "", s, count=1)   # 조건은 소식 줄을 뺀 화면 코드로 봐요
-    items = [(t, d) for t, d, need in NEWS if not need or need in base]
-    line = "  { id: \"news\", tab: \"🆕 업데이트\", steps: " + json.dumps([list(x) for x in items], ensure_ascii=False) + " },   " + LINE_MARK + "\n"
-    if LINE_MARK in s:
-        s = re.sub(r"  \{ id: \"news\".*?" + re.escape(LINE_MARK) + r"\n", lambda m: line, s, count=1)
+    line_re = r"  \{ id: \"news\", tab: \"🆕 업데이트\", steps: (\[.*?\]) \},   " + re.escape(LINE_MARK) + r"\n"
+    m = re.search(line_re, s)
+    base = re.sub(line_re, "", s, count=1)   # 조건은 소식 줄을 뺀 화면 코드로 봐요
+    mine = [[t, d] for t, d, need in NEWS if not need or need in base]
+    if m:   # 다른 작업이 넣은 소식은 그대로 두고, 빠진 것만 더해요 (새 것은 앞, 옛것은 뒤)
+        have = json.loads(m.group(1)); titles = {x[0] for x in have}
+        first = next((i for i, x in enumerate(mine) if x[0] in titles), len(mine))
+        items = [x for x in mine[:first] if x[0] not in titles] + have + [x for x in mine[first:] if x[0] not in titles]
+    else:
+        items = mine
+    line = "  { id: \"news\", tab: \"🆕 업데이트\", steps: " + json.dumps(items, ensure_ascii=False) + " },   " + LINE_MARK + "\n"
+    if m:
+        s = re.sub(line_re, lambda _: line, s, count=1)
     else:
         s = s.replace("const HELP = [\n", "const HELP = [\n" + line, 1)
     # 사용법 창을 「🆕 업데이트」 탭으로 바로 열 수 있게
     s = s.replace('function openHelp() {\n  let cur = "during";',
                   'function openHelp(tab) {\n  let cur = typeof tab === "string" && HELP.some((h) => h.id === tab) ? tab : "during";', 1)
-    bar = _bar(items[0][0])
+    # 24시간 동안은 사용법 창이 「🆕 업데이트」 탭으로 먼저 열려요
+    s = s.replace('HELP.some((h) => h.id === tab) ? tab : "during";',
+                  'HELP.some((h) => h.id === tab) ? tab : (window.__ohNewsLive && window.__ohNewsLive() ? "news" : "during");', 1)
+    old = re.search(r'const ID = "(\d+)", K = "ohye-news"', s)
+    nid = max(NEWS_ID, old.group(1), key=int) if old else NEWS_ID
+    bar = _bar(items[0][0], nid)
     if BAR_START in s:
         s = re.sub(re.escape(BAR_START) + r".*?" + re.escape(BAR_END) + r"\n", lambda m: bar, s, count=1, flags=re.S)
     else:

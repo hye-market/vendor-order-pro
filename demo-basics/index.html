@@ -1488,7 +1488,7 @@ function pickFile(accept, cb) {
   document.body.appendChild(inp); inp.click();
 }
 const HELP = [
-  { id: "news", tab: "🆕 업데이트", steps: [["12월 9일 · 로그인이 빨라졌어요", "로그인하거나 앱을 다시 열면 주문 화면이 더 빨리 떠요. 가게 확인과 주문·고객 불러오기를 한꺼번에 하고, 주문이 많아도 나눠서 동시에 받아요. 폰 신호가 약할 때 「서버 연결 도구를 불러오지 못했어요」가 뜨던 것도 막았어요. 화면·데이터는 그대로예요."], ["12월 9일 · 엑셀 도구는 화면이 뜬 뒤에", "엑셀 도구는 주문 화면이 뜬 다음에 받아요(그만큼 로그인이 빨라요). 앱을 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."], ["12월 9일 · 입금 차액 고객 칸", "「₩ 입금 차액 고객」 칸이 비어 있어도 다른 칸처럼 「데이터 없음」으로 보여요."], ["12월 9일 · 폰·태블릿 입력칸 확대 막기", "아이폰·아이패드에서 이름·상품·가격 칸을 눌러도 화면이 저절로 커지지 않아요. 두 손가락으로 크게 보기는 그대로 돼요."]] },   /*ohye-news*/
+  { id: "news", tab: "🆕 업데이트", steps: [["12월 9일 · 업데이트 소식 24시간 표시", "업데이트가 나오면 24시간 동안 앱을 열 때마다 아래쪽에 「🆕 업데이트」 알림이 뜨고, 위쪽 「사용법」 버튼에 빨간 NEW 표시가 붙어요. 사용법 창도 이 「🆕 업데이트」 탭이 먼저 열려요. ✕를 누르면 이번에만 닫혀요. 24시간이 지나면 알림은 사라지고 이 탭에 기록으로 남아요."], ["12월 9일 · 로그인이 빨라졌어요", "로그인하거나 앱을 다시 열면 주문 화면이 더 빨리 떠요. 가게 확인과 주문·고객 불러오기를 한꺼번에 하고, 주문이 많아도 나눠서 동시에 받아요. 폰 신호가 약할 때 「서버 연결 도구를 불러오지 못했어요」가 뜨던 것도 막았어요. 화면·데이터는 그대로예요."], ["12월 9일 · 엑셀 도구는 화면이 뜬 뒤에", "엑셀 도구는 주문 화면이 뜬 다음에 받아요(그만큼 로그인이 빨라요). 앱을 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."], ["12월 9일 · 입금 차액 고객 칸", "「₩ 입금 차액 고객」 칸이 비어 있어도 다른 칸처럼 「데이터 없음」으로 보여요."], ["12월 9일 · 폰·태블릿 입력칸 확대 막기", "아이폰·아이패드에서 이름·상품·가격 칸을 눌러도 화면이 저절로 커지지 않아요. 두 손가락으로 크게 보기는 그대로 돼요."]] },   /*ohye-news*/
   { id: "before", tab: "라방 전", steps: [
     ["앱 열기", "컴퓨터·태블릿·폰 중 쓸 기기에서 이 앱을 열고 아이디·비밀번호로 로그인해요. 위쪽에 「● 실시간 동기화」가 보이면 모든 기기가 같은 주문을 봐요. 로그인하면 가게 확인과 주문·고객 불러오기를 한꺼번에 해서 바로 열려요(주문이 많거나 폰 신호가 약해도 빨라요). 엑셀 도구는 주문 화면이 뜬 뒤에 받아요 — 막 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."],
     ["날짜 확인", "「주문 입력」 옆 날짜가 오늘인지 봐요. 달력에서 굵은 날짜는 주문이 있는 날이에요."],
@@ -1561,7 +1561,7 @@ function openUpgrade() {
     onMount: (r) => { r.querySelector(".modal").style.maxWidth = "520px"; } });
 }
 function openHelp(tab) {
-  let cur = typeof tab === "string" && HELP.some((h) => h.id === tab) ? tab : "during";
+  let cur = typeof tab === "string" && HELP.some((h) => h.id === tab) ? tab : (window.__ohNewsLive && window.__ohNewsLive() ? "news" : "during");
   const draw = (r) => {
     const sec = HELP.find((h) => h.id === cur);
     r.querySelector("#helpTabs").innerHTML = HELP.map((h) => `<button type="button" class="btn sm ${h.id === cur ? "primary" : ""}" data-help="${h.id}"><span class="always" style="display:inline">${h.tab}</span></button>`).join("");
@@ -2276,20 +2276,28 @@ async function boot() {
   if (data && data.session) startApp(data.session);
   else showLogin();
 }
-// ohye-news-bar — 새 업데이트가 있으면 주문 화면이 뜬 뒤 한 번 알려 줘요 (scripts/news.py)
+// ohye-news-bar — 새 업데이트가 있으면 24시간 동안 주문 화면이 뜰 때마다 알려 줘요 (scripts/news.py)
 (function () {
-  const ID = "2612091", K = "ohye-news";
-  const seen = () => { try { return localStorage.getItem(K) === ID; } catch (e) { return true; } };
-  const done = () => { try { localStorage.setItem(K, ID); } catch (e) {} const b = document.getElementById("ohNews"); if (b) b.remove(); };
+  const ID = "2612096", K = "ohye-news", DAY = 86400000;
+  // 이 기기가 이 업데이트를 처음 본 때부터 24시간
+  let at = 0; try { const v = JSON.parse(localStorage.getItem(K + "-at") || "null"); if (v && v.id === ID && v.at > 0) at = v.at; else { at = Date.now(); localStorage.setItem(K + "-at", JSON.stringify({ id: ID, at })); } } catch (e) {}
+  const live = () => at > 0 && Date.now() - at < DAY;
+  window.__ohNewsLive = live;   // 사용법 창: 24시간 동안 「🆕 업데이트」 탭이 먼저
+  const shut = () => { try { return sessionStorage.getItem(K + "-x") === ID; } catch (e) { return false; } };
+  const close = () => { try { sessionStorage.setItem(K + "-x", ID); } catch (e) {} const b = document.getElementById("ohNews"); if (b) b.remove(); };
+  const badge = () => { const hb = document.getElementById("bHelp"); if (!hb) return; let d = document.getElementById("ohNewsDot");
+    if (!live()) { if (d) d.remove(); return; }
+    if (!d) { d = document.createElement("b"); d.id = "ohNewsDot"; d.textContent = "NEW"; d.style.cssText = "position:absolute;top:-6px;right:-6px;padding:1px 4px;border-radius:7px;background:#e5484d;color:#fff;font:800 9px/1.2 system-ui,sans-serif;pointer-events:none"; if (getComputedStyle(hb).position === "static") hb.style.position = "relative"; hb.appendChild(d); } };
   let n = 0; const iv = setInterval(() => {
-    if (++n > 180 || seen()) { clearInterval(iv); return; }
-    const app = document.getElementById("app"); if (!app || app.classList.contains("hide") || document.getElementById("ohNews")) return;
-    clearInterval(iv);
+    if (++n > 180 || !live()) { clearInterval(iv); badge(); return; }
+    const app = document.getElementById("app"); if (!app || app.classList.contains("hide")) return;
+    clearInterval(iv); badge(); setInterval(badge, 600000);
+    if (shut() || document.getElementById("ohNews")) return;
     const b = document.createElement("div"); b.id = "ohNews";
     b.style.cssText = "position:fixed;left:50%;bottom:62px;transform:translateX(-50%);z-index:290;display:flex;align-items:center;gap:8px;max-width:94vw;box-sizing:border-box;padding:9px 10px 9px 14px;border-radius:14px;background:#2b2236;color:#fff;font:600 13px/1.35 Pretendard,system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.28)";
     b.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button type="button" data-n="go" style="flex:none;border:0;border-radius:9px;padding:6px 10px;background:#e9789a;color:#fff;font-weight:800;cursor:pointer">자세히</button><button type="button" data-n="x" aria-label="닫기" style="flex:none;border:0;background:none;color:#cfc6dc;font-size:16px;cursor:pointer">✕</button>`;
-    b.firstChild.textContent = "🆕 업데이트 · 12월 9일 · 로그인이 빨라졌어요";
-    b.addEventListener("click", (e) => { const x = e.target.closest("[data-n]"); if (!x) return; done(); if (x.dataset.n === "go") openHelp("news"); });
+    b.firstChild.textContent = "🆕 업데이트 · 12월 9일 · 업데이트 소식 24시간 표시";
+    b.addEventListener("click", (e) => { const x = e.target.closest("[data-n]"); if (!x) return; close(); if (x.dataset.n === "go") openHelp("news"); });
     document.body.appendChild(b);
   }, 1000);
 })();
