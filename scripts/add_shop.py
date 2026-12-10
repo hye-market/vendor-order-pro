@@ -4,6 +4,7 @@
   새 업체:   python3 add_shop.py <업체코드> <업체명> <Supabase ref> <publishable 키> [--pro] [--auth-key=이름]
   PRO로:     python3 add_shop.py <업체코드> --pro
   basics로:  python3 add_shop.py <업체코드> --basics
+  SIMPLE로:  python3 add_shop.py <업체코드> --simple   (데이터·로그인 그대로, 화면만 SIMPLE)
   정지:      python3 add_shop.py <업체코드> --pause      (이용료 미납 등 — 데이터는 그대로)
   다시 열기: python3 add_shop.py <업체코드> --resume
   요금:      python3 add_shop.py <업체코드> --free      (월정액 없이 무료 — 기존 3업체 basics)
@@ -52,6 +53,7 @@ elif d is None:
 
 if "--pro" in flags: d["edition"] = "pro"
 if "--basics" in flags: d["edition"] = "basics"
+if "--simple" in flags: d["edition"] = "simple"
 if "--pause" in flags: d["paused"] = True
 if "--resume" in flags: d.pop("paused", None)
 if "--free" in flags: d["billing"] = "free"
@@ -69,5 +71,5 @@ order = ["name", "ref", "key", "edition", "billing", "authKey", "paused"]
 d = {k: d[k] for k in order if k in d}
 os.makedirs(HERE, exist_ok=True)
 open(path, "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
-fee = "무료" if d["billing"] == "free" else ("월 9,900원" if d["edition"] == "pro" else "월 4,900원")
+fee = "무료" if d["billing"] == "free" else {"pro": "월 9,900원", "simple": "월 2,900원"}.get(d["edition"], "월 4,900원")
 print(f"저장: app/s/{code}.json  ({d['edition']} · {fee}{', 정지' if d.get('paused') else ''})\n업체 주소: {OLD_APP if code in ('tomato','jjinune','loveyourlook') else APP}{code}")
