@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="오더혜 세무">
 <script>window.HUB_CONFIG={url:"https://qiftxoamhjptmxrhnqnd.supabase.co",key:"sb_publishable_eKlArOsIwfV7x49EjAV19A_KlU4blFi"};</script>
-<title>라이브커머스 판매허브 · 세무</title>
+<title>오더혜 판매 · 세무</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -305,18 +305,18 @@ tr.lock td{color:var(--ink3)}
 <aside class="side" id="side">
   <div class="logo">
     <span class="ohlogo" aria-label="오더혜">오더<b>혜</b></span>
-    <div><b>판매허브 세무</b><small>라이브커머스 세무관리</small></div>
+    <div><b>오더혜 세무</b><small>오더혜 판매 전용 장부</small></div>
   </div>
   <div class="grp" id="grp0">메인</div>
   <ul class="nav" id="navMain"></ul>
   <div style="padding:10px 12px 0;margin-top:auto"><div id="userBox" class="hide"></div><a class="modebtn" href="./hub-books.html" onclick="return ohyeGo('books','./hub-books.html')" style="display:block;text-align:center;text-decoration:none;margin-bottom:6px">📒 가계부 열기</a><button class="modebtn" id="modeBtn" onclick="toggleMode()"></button></div>
-  <div class="side-foot" id="foot" onclick="footTap()" style="margin-top:8px">© 혜마켓라이브 · HAVE A GOODDAY ♡<br>v6.0 · 예상 세액은 참고용이에요</div>
+  <div class="side-foot" id="foot" onclick="footTap()" style="margin-top:8px">© 오더혜 · HAVE A GOODDAY ♡<br>v6.0 · 예상 세액은 참고용이에요</div>
 </aside>
 
 <div>
   <div class="topbar">
     <button class="hamb" onclick="menu(true)" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <span class="biz" id="bizLine">혜마켓라이브</span>
+    <span class="biz" id="bizLine">오더혜</span>
     <span class="sp"></span>
     <span id="sync" class="sync">이 기기에 저장 중</span>
   </div>
@@ -324,7 +324,7 @@ tr.lock td{color:var(--ink3)}
 
 <!-- ============ 대시보드 ============ -->
 <section class="view" id="v-dash">
-  <div class="ph"><div><h1 id="dTitle">대시보드</h1><p id="dSub">라이브커머스 세무 현황</p></div><span class="sp"></span>
+  <div class="ph"><div><h1 id="dTitle">대시보드</h1><p id="dSub">오더혜 판매 세무 현황</p></div><span class="sp"></span>
     <select id="dYear" class="auto" onchange="renderDash()"></select><select id="dMonth" class="auto" onchange="renderDash()"></select>
     <button class="btn dsk" onclick="go('sales');openForm('s')"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>매출 추가</button>
   </div>
@@ -608,7 +608,7 @@ tr.lock td{color:var(--ink3)}
   <div class="grid g2">
     <div class="card">
       <h3>엑셀·CSV 파일 가져오기</h3>
-      <p class="muted" style="margin-top:0">혜마켓오더 주문 엑셀, 스마트스토어·쿠팡 정산 엑셀, 은행 거래내역, 카드 사용내역 등</p>
+      <p class="muted" style="margin-top:0">스마트스토어·쿠팡 정산 엑셀, 은행 거래내역, 카드 사용내역 등</p>
       <input type="file" id="fileIn" accept=".xlsx,.xls,.csv" onchange="readFile(this)">
     </div>
     <div class="card">
@@ -748,7 +748,7 @@ tr.lock td{color:var(--ink3)}
 <div class="login" id="login">
   <div class="lgbox">
     <div style="text-align:center;margin-bottom:10px"><span class="ohlogo big" aria-label="오더혜">오더<b>혜</b></span></div>
-    <h2 style="text-align:center;margin:0">판매허브 세무</h2>
+    <h2 style="text-align:center;margin:0">오더혜 세무</h2><p class="muted" style="text-align:center;margin:4px 0 0">오더혜 판매 전용 장부</p>
     <p class="muted" style="text-align:center;margin:4px 0 18px" id="lgTitle">로그인</p>
     <div id="lgMain">
     <label class="f">아이디<input type="text" id="lgId" autocomplete="username" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter')$('lgPw').focus()"></label>
@@ -767,7 +767,7 @@ tr.lock td{color:var(--ink3)}
       <button class="btn ghost" onclick="localOnly()" style="width:100%;justify-content:center;margin-top:8px">연결 없이 이 기기에서만 쓰기</button>
     </div>
     <p id="lgMsg" style="text-align:center;font-size:13px;color:var(--bad);min-height:18px;margin:10px 0 0"></p>
-    <p class="muted" style="text-align:center;margin:8px 0 0">© 혜마켓라이브 · HAVE A GOODDAY</p>
+    <p class="muted" style="text-align:center;margin:8px 0 0">© 오더혜 · HAVE A GOODDAY</p>
   </div>
 </div>
 <div class="modal-bg" id="mm" onclick="if(event.target===this)this.className='modal-bg'"><div class="modal" style="max-width:520px">
@@ -858,15 +858,15 @@ var EDIT=null, FROMTX=null;
 var MAP={rows:[],type:'sale',head:[]};
 
 function defSettings(){
-  return {bizName:'혜마켓라이브',owner:'',bizNo:'',bizCode:'525104',taxType:'general',prevRevenue:0,newBiz:false,
+  return {bizName:'오더혜',owner:'',bizNo:'',bizCode:'525104',taxType:'general',prevRevenue:0,newBiz:false,
     simpleRate:86.0,basicRate:11.4,cardRate:1.3,simValue:15,feeVat:true,hasEmp:false,
     deemedOn:false,deemedN:2,deemedD:102,deemedLim:50,
     persons:1,yellow:0,pension:0,otherD:0,otherC:0,prepaid:0,
     accounts:['주거래 계좌','운영비 계좌','사업용 카드'],openBal:{},vatHist:[],
-    whRate:3.3,lockUntil:'',stock:{},simpleMode:true,settleDays:{'네이버':3,'카카오':5,'쿠팡':15,'토스':3},recurring:[],
-    rules:['CJ대한통운=택배·배송비','우체국=택배·배송비','한진택배=택배·배송비','로젠=택배·배송비','편의점택배=택배·배송비','다이소=소모품','SKT=통신비','KT=통신비','LG유플러스=통신비','주유=차량·유류비','GS칼텍스=차량·유류비','SK에너지=차량·유류비','메타=광고·마케팅','페이스북=광고·마케팅','네이버광고=광고·마케팅','쿠팡광고=광고·마케팅','건강보험=4대보험','국민연금=4대보험'],
-    channels:['라방(계좌이체)','네이버','카카오','쿠팡','토스','인스타/DM','오프라인','기타'],
-    cats:['상품매입','택배·배송비','포장재','플랫폼수수료','광고·마케팅','촬영·방송장비','통신비','차량·유류비','임차료','인건비','4대보험','복리후생비','소모품','세금과공과','이자비용','기타']};
+    whRate:3.3,lockUntil:'',stock:{},simpleMode:true,settleDays:{},recurring:[],
+    rules:['Supabase=서버·호스팅','GitHub=도메인·구독료','Anthropic=도메인·구독료','Claude=도메인·구독료','OpenAI=도메인·구독료','메타=광고·마케팅','페이스북=광고·마케팅','네이버광고=광고·마케팅','카카오광고=광고·마케팅','SKT=통신비','KT=통신비','LG유플러스=통신비','다이소=소모품'],
+    channels:['오더혜 이용료','설치비','추가기능','예치금 입금','기타'],
+    cats:['서버·호스팅','도메인·구독료','광고·마케팅','카드·결제수수료','통신비','외주·인건비','교육·도서','소모품','세금과공과','이자비용','기타']};
 }
 
 /* ---------- 아이콘 ---------- */
@@ -963,20 +963,20 @@ function makeSbDB(){
   var rows={}, cbs=[], ready=false, chan=null;
   function emit(){ var docs=[], id; for(id in rows) if(rows.hasOwnProperty(id)) (function(x){ docs.push({id:x,exists:true,data:function(){ return rows[x]; }}); })(id);
     for(var i=0;i<cbs.length;i++) cbs[i]({docs:docs,metadata:{fromCache:!ready,hasPendingWrites:false}}); }
-  function loadAll(from,acc){ return SB.from('hub_docs').select('id,body').order('id').range(from,from+499).then(function(r){ if(r.error) throw r.error; acc=acc.concat(r.data||[]); return (r.data||[]).length===500?loadAll(from+500,acc):acc; }); }
-  function refetch(id){ SB.from('hub_docs').select('id,body').eq('id',id).then(function(r){ if(r.error) return; if(r.data&&r.data.length) rows[id]=r.data[0].body; else delete rows[id]; emit(); }); }
+  function loadAll(from,acc){ return SB.from('ohye_docs').select('id,body').order('id').range(from,from+499).then(function(r){ if(r.error) throw r.error; acc=acc.concat(r.data||[]); return (r.data||[]).length===500?loadAll(from+500,acc):acc; }); }
+  function refetch(id){ SB.from('ohye_docs').select('id,body').eq('id',id).then(function(r){ if(r.error) return; if(r.data&&r.data.length) rows[id]=r.data[0].body; else delete rows[id]; emit(); }); }
   return {
     collection:function(){ return { onSnapshot:function(cb,err){ cbs.push(cb);
       loadAll(0,[]).then(function(list){ rows={}; for(var i=0;i<list.length;i++) rows[list[i].id]=list[i].body; ready=true; emit(); },function(){ if(err) err({code:'unavailable'}); });
-      try{ chan=SB.channel('hub_docs_live').on('postgres_changes',{event:'*',schema:'public',table:'hub_docs'},function(p){ var id=(p.new&&p.new.id)||(p.old&&p.old.id); if(!id) return; if(p.eventType==='DELETE'){ delete rows[id]; emit(); } else refetch(id); }).subscribe(); }catch(e){}
+      try{ chan=SB.channel('ohye_docs_live').on('postgres_changes',{event:'*',schema:'public',table:'ohye_docs'},function(p){ var id=(p.new&&p.new.id)||(p.old&&p.old.id); if(!id) return; if(p.eventType==='DELETE'){ delete rows[id]; emit(); } else refetch(id); }).subscribe(); }catch(e){}
       return function(){ try{ if(chan) SB.removeChannel(chan); }catch(e){} }; } }; },
     doc:function(path){ var id=path.split('/').pop(); return {
-      set:function(body){ return SB.from('hub_docs').upsert({id:id,body:body,updated_by:SBUSER.id,updated_at:new Date().toISOString()}).then(function(r){ if(r.error) throw {code:/row-level|permission/i.test(r.error.message||'')?'invalid_argument':'unavailable',message:r.error.message}; rows[id]=body; }); },
-      delete:function(){ return SB.from('hub_docs').delete().eq('id',id).then(function(r){ if(r.error) throw {code:'unavailable',message:r.error.message}; delete rows[id]; }); } }; } };
+      set:function(body){ return SB.from('ohye_docs').upsert({id:id,body:body,updated_by:SBUSER.id,updated_at:new Date().toISOString()}).then(function(r){ if(r.error) throw {code:/row-level|permission/i.test(r.error.message||'')?'invalid_argument':'unavailable',message:r.error.message}; rows[id]=body; }); },
+      delete:function(){ return SB.from('ohye_docs').delete().eq('id',id).then(function(r){ if(r.error) throw {code:'unavailable',message:r.error.message}; delete rows[id]; }); } }; } };
 }
 /* ---- 영수증 어댑터: Supabase Storage 'receipts' 버킷 ---- */
 function makeSbAssets(){ return {
-  upload:function(blob,opt){ var ext=(opt&&opt.type==='application/pdf')?'.pdf':'.jpg', path=today().slice(0,7)+'/'+newId()+ext;
+  upload:function(blob,opt){ var ext=(opt&&opt.type==='application/pdf')?'.pdf':'.jpg', path='ohye/'+today().slice(0,7)+'/'+newId()+ext;
     return SB.storage.from('receipts').upload(path,blob,{contentType:(opt&&opt.type)||'image/jpeg',upsert:false}).then(function(r){ if(r.error) throw {code:'upstream_error',message:r.error.message}; return {id:path,url:'',sizeBytes:blob.size,contentType:(opt&&opt.type)||'image/jpeg'}; }); },
   list:function(){ return SB.rpc('hub_receipts_usage').then(function(r){ var d=(r.data&&r.data[0])||{files:0,bytes:0}; return {assets:[],usage:{files:+d.files||0,bytes:+d.bytes||0,maxFiles:0,maxBytes:1073741824}}; }); } }; }
 function openReceipt(id){ if(!SB_MODE) return true; var w=window.open('','_blank'); SB.storage.from('receipts').createSignedUrl(id,600).then(function(r){ if(r.data&&r.data.signedUrl){ if(w) w.location=r.data.signedUrl; else location.href=r.data.signedUrl; } else { if(w) w.close(); toast('영수증을 열지 못했어요'); } }); return false; }
@@ -1067,12 +1067,12 @@ function ledgerInject(){ var k,i;
   for(k in S.months) if(S.months.hasOwnProperty(k)){ var m=monthObj(k); m.sales=noLedger(m.sales); m.buys=noLedger(m.buys); }
   for(i=0;i<LEDGER.rows.length;i++){ var r=LEDGER.rows[i]; if(!r||!r.d) continue; var x=ledgerToRec(r); monthObj(r.d.slice(0,7))[x.list].push(x.rec); } }
 function ledgerLoad(){ if(!SB) return; var acc=[];
-  function page(from){ SB.from('ledger').select('id,d,kind,cat,amount,memo,pay,proof,vendor,free,fixed_id').order('d').range(from,from+999).then(function(r){
+  function page(from){ SB.from('ohye_ledger').select('id,d,kind,cat,amount,memo,pay,proof,vendor,free,fixed_id').order('d').range(from,from+999).then(function(r){
     if(r.error){ return; } acc=acc.concat(r.data||[]); if((r.data||[]).length===1000){ page(from+1000); return; }
     LEDGER.rows=acc; LEDGER.loaded=true; ledgerInject(); try{ renderAll(); }catch(e){} }); }
   page(0); }
 function ledgerStart(){ if(!SB||LEDGER.chan) return; ledgerLoad();
-  try{ LEDGER.chan=SB.channel('ledger_live').on('postgres_changes',{event:'*',schema:'public',table:'ledger'},function(){ clearTimeout(LEDGER.t); LEDGER.t=setTimeout(ledgerLoad,400); }).subscribe(); }catch(e){} }
+  try{ LEDGER.chan=SB.channel('ohye_ledger_live').on('postgres_changes',{event:'*',schema:'public',table:'ohye_ledger'},function(){ clearTimeout(LEDGER.t); LEDGER.t=setTimeout(ledgerLoad,400); }).subscribe(); }catch(e){} }
 function ledgerOnly(){ toast('📒 가계부에서 넣은 내역이에요 · 고치거나 지우려면 가계부에서 해주세요'); }
 function monthObj(k){ var m=S.months[k]; if(!m) m=S.months[k]={}; if(!m.sales) m.sales=[]; if(!m.buys) m.buys=[]; if(!m.tx) m.tx=[]; if(!m.pays) m.pays=[]; return m; }
 function isLocked(d){ var L=S.settings.lockUntil; return !!(L&&d&&d<=L); }
@@ -1343,7 +1343,7 @@ function renderCur(){ var v=viewOf(CUR);
   else if(v==='vat') renderVat(); else if(v==='pl') renderPl(); else if(v==='inc') renderInc(); else if(v==='inv') renderInv();
   else if(v==='sched') renderSched(); else if(v==='set') renderSet(); else if(v==='io') fillYear('xYear');
   else if(v==='settle') renderSettle(); else if(v==='pay') renderPay(); else if(v==='margin') renderMargin(); }
-function renderAll(){ var st=S.settings; $('bizLine').textContent=(st.bizName||'혜마켓라이브')+' · '+(isGen()?'일반과세자':'간이과세자'); renderChips(); renderCur(); }
+function renderAll(){ var st=S.settings; $('bizLine').textContent=(st.bizName||'오더혜')+' · '+(isGen()?'일반과세자':'간이과세자'); renderChips(); renderCur(); }
 function yearsList(){ var ys={},y=curYear(); ys[y]=1; ys[y-1]=1; for(var k in S.months) if(S.months.hasOwnProperty(k)) ys[k.slice(0,4)]=1; return Object.keys(ys).sort().reverse(); }
 function fillYear(id){ var el=$(id),v=el.value||String(curYear()),ys=yearsList(),h=''; for(var i=0;i<ys.length;i++) h+='<option'+(ys[i]===v?' selected':'')+'>'+ys[i]+'</option>'; el.innerHTML=h; if(!el.value) el.value=String(curYear()); }
 function segOn(id,idx){ var b=$(id).getElementsByTagName('button'); for(var i=0;i<b.length;i++) b[i].className=i===idx?'on':''; }
@@ -1944,7 +1944,7 @@ function setSet(){ var st=S.settings;
   st.whRate=num($('tWh').value)||3.3; st.lockUntil=$('tLock').value||'';
   st.feeVat=$('tFeeVat').checked; st.hasEmp=$('tEmp').checked; st.deemedOn=$('tDeemed').checked; st.deemedN=num($('tDn').value)||2; st.deemedD=num($('tDd').value)||102; st.deemedLim=num($('tDl').value)||50;
   $('tDeemedBox').className='grid g3'+(st.deemedOn?'':' hide');
-  saveLocal(); clearTimeout(_setT); _setT=setTimeout(function(){ persist('settings'); $('bizLine').textContent=(st.bizName||'혜마켓라이브')+' · '+(isGen()?'일반과세자':'간이과세자'); },700); }
+  saveLocal(); clearTimeout(_setT); _setT=setTimeout(function(){ persist('settings'); $('bizLine').textContent=(st.bizName||'오더혜')+' · '+(isGen()?'일반과세자':'간이과세자'); },700); }
 function setOpen(el){ S.settings.openBal[el.getAttribute('data-a')]=num(el.value); saveLocal(); clearTimeout(_setT); _setT=setTimeout(function(){ persist('settings'); },700); }
 function setType(t){ S.settings.taxType=t; persist('settings'); renderAll(); toast(t==='general'?'일반과세자로 설정했어요':'간이과세자로 설정했어요'); }
 function splitList(s){ var a=s.split(','),o=[]; for(var i=0;i<a.length;i++){ var x=a[i].trim(); if(x&&o.indexOf(x)<0) o.push(x); } return o; }
@@ -2027,7 +2027,7 @@ function rowsFor(type,y){ var out=[],ks=keysSorted(),i,j; for(i=0;i<ks.length;i+
 function toCsv(rows){ var o=[]; for(var i=0;i<rows.length;i++){ var l=[]; for(var j=0;j<rows[i].length;j++){ var v=String(rows[i][j]); l.push(/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v); } o.push(l.join(',')); } return '﻿'+o.join('\r\n'); }
 function saveFile(name,data){ if(DL){ DL.save({filename:name,data:data}).then(function(){ toast('파일을 저장했어요'); },function(e){ if(e&&e.code==='declined') return; fallbackSave(name,data); }); return; } fallbackSave(name,data); }
 function fallbackSave(name,data){ try{ var blob=data instanceof Blob?data:new Blob([data]); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){ document.body.removeChild(a); },500); }catch(e){ toast('이 화면에서는 파일 저장이 안 돼요'); } }
-function exportCsv(t){ var y=$('xYear').value; saveFile((S.settings.bizName||'혜마켓')+'_'+y+'_'+(t==='sale'?'매출장부':(t==='buy'?'매입장부':'거래내역'))+'.csv',toCsv(rowsFor(t,y))); }
+function exportCsv(t){ var y=$('xYear').value; saveFile((S.settings.bizName||'오더혜')+'_'+y+'_'+(t==='sale'?'매출장부':(t==='buy'?'매입장부':'거래내역'))+'.csv',toCsv(rowsFor(t,y))); }
 function exportXlsx(){ var y=$('xYear').value;
   loadXlsx(function(ok){ if(!ok){ toast('엑셀 도구를 못 불러와서 CSV로 받아주세요'); return; }
     var wb=XLSX.utils.book_new(), add=function(rows,name){ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),name); };
@@ -2049,7 +2049,7 @@ function exportXlsx(){ var y=$('xYear').value;
     var ic=incCalc(y), is=[['방식','적용가능','소득금액','과세표준','산출세액','결정세액','지방소득세','납부예상']];
     for(i=0;i<ic.M.length;i++){ var r=ic.M[i].res; is.push([ic.M[i].name,ic.M[i].ok?'O':'X',r0(r.inc),r0(r.base),r0(r.calc),r0(r.det),r0(r.local),r0(r.pay)]); }
     is.push([]); is.push(['수입금액',r0(ic.rev)]); is.push(['장부상 필요경비',r0(ic.a.expense)]); is.push(['※ 예상치입니다. 실제 신고 전 세무사·홈택스로 확인하세요.']); add(is,'종합소득세');
-    saveFile((S.settings.bizName||'혜마켓')+'_'+y+'_세무자료.xlsx',new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})])); }); }
+    saveFile((S.settings.bizName||'오더혜')+'_'+y+'_세무자료.xlsx',new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})])); }); }
 function exportJson(){ var d=today(); saveFile('세무허브_백업_'+d+'.json',JSON.stringify({app:'hyeTaxHub',v:2,at:d,settings:S.settings,months:mNoLedger(S.months)})); }
 function importJson(inp){ var file=inp.files&&inp.files[0]; if(!file) return; var rd=new FileReader();
   rd.onload=function(){ try{ var o=JSON.parse(String(rd.result)); if(!o||!o.months) throw 0;

@@ -166,14 +166,14 @@ const SB_KEY='sb_publishable_eKlArOsIwfV7x49EjAV19A_KlU4blFi';
 const ID_DOMAIN='@hyemarket.app';
 const CACHE='crm-cache-v2', OLD_KEY='hye_app_orders_v1';
 const REPO_API='https://api.github.com/repos/hye-market/vendor-order-pro/contents/app/s';
-const VERSION='오더혜 관리 3.4';
+const VERSION='오더혜 관리 3.5';
 /* 새로 바뀐 점: 관리 화면을 고칠 때마다 ADMIN_NEWS 맨 앞에 한 줄 + ADMIN_NEWS_ID·ADMIN_NEWS_AT(출시 시각)·VERSION 바꾸기
    출시 후 24시간 동안은 열 때마다 아래 알림줄 + 메뉴 「사용법」에 NEW 표시 (24시간이 지나도 아직 안 본 기기엔 한 번 더) */
-const ADMIN_NEWS_ID='2026-12-10b';
-const ADMIN_NEWS_AT=Date.parse('2026-12-10T12:00:00Z');
+const ADMIN_NEWS_ID='2026-12-10c';
+const ADMIN_NEWS_AT=Date.parse('2026-12-10T11:50:00Z');
 const NEWS_HOURS=24;
 const ADMIN_NEWS=[
- ['12월 10일','3.4 가계부·세무','왼쪽 메뉴 「돈 관리」에 가계부·세무가 들어왔어요. 판매허브 가계부·세무와 같은 장부라 따로 로그인하지 않아도 바로 열려요.'],
+ ['12월 10일','3.5 오더혜 판매 전용 가계부·세무','왼쪽 메뉴 「오더혜 장부」의 가계부·세무는 오더혜 판매만 적는 따로 장부예요 (혜마켓 장부와 섞이지 않아요). 주문관리 고객 입금이 가계부 매출로 저절로 들어가요.'],
  ['12월 10일','무료체험 기본 7일','무료체험 고객의 체험 기간이 기본 7일로 잡혀요 (판매 안내와 같음).'],
  ['12월 9일','새 소식 24시간 표시','관리 화면이 바뀌면 24시간 동안 열 때마다 아래 알림줄과 왼쪽 메뉴 「사용법」 옆 NEW 표시가 보여요. ✕를 누르면 이번에 연 동안만 숨겨요.'],
  ['12월 9일','새로 바뀐 점 알림','「사용법」 맨 위에서 바뀐 점을 언제든 다시 볼 수 있어요.'],
@@ -350,11 +350,11 @@ async function saveCustomer(c,quiet,noSync){
   setSync('저장 중…');
   const {error}=await sb.from('crm_customers').upsert({id:c.id,data:c});
   if(error){pending.add(c.id);cacheSave();setSync(`못 올린 ${pending.size}건`,true);toast('인터넷이 불안정해요. 이 기기에 보관했다가 다시 올릴게요');return false}
-  pending.delete(c.id);cacheSave();setSync('저장됨 ✓');if(!quiet)toast('저장했어요');return true;
+  pending.delete(c.id);cacheSave();setSync('저장됨 ✓');booksSoon();if(!quiet)toast('저장했어요');return true;
 }
 async function deleteCustomer(id){
   C.delete(id);pending.delete(id);cacheSave();
-  if(mode==='cloud'){const {error}=await sb.from('crm_customers').delete().eq('id',id);if(error)toast('삭제를 서버에 못 올렸어요: '+error.message)}
+  if(mode==='cloud'){const {error}=await sb.from('crm_customers').delete().eq('id',id);if(error)toast('삭제를 서버에 못 올렸어요: '+error.message);else booksSoon()}
 }
 async function saveSettings(quiet){
   cacheSave();
@@ -626,7 +626,7 @@ async function crmStart(){
   const {data}=await sb.auth.getSession();crmOK=!!(data&&data.session);
   if(!crmOK){setSync('주문관리 로그인 필요',true);return}
   try{await loadAll()}catch(e){setSync('서버 연결 안 됨 · 이 기기 내용',true);toast('주문관리 서버에 연결하지 못했어요: '+(e.message||e))}
-  shadowAll();await runAuto();subscribe();setTimeout(embPrefetch,3000);
+  shadowAll();await runAuto();subscribe();booksSoon();setTimeout(embPrefetch,3000);
 }
 async function start(){
   const {data}=await sb.auth.getSession();crmOK=!!(data&&data.session);
@@ -638,13 +638,13 @@ async function start(){
 }
 const NAV=[['주문관리',[['dash','대시보드','◧'],['cust','고객','☰'],['cal','캘린더','▦'],['con','상담·진행','◔'],['pay','결제','₩'],['stat','통계','▤']]],
            ['관리',[['shops','앱 업체','▣'],['trial','체험상점','◇'],['srv','서버·백업','⛁']]],
-           ['돈 관리',[['books','가계부','▥'],['tax','세무','%']]],
+           ['오더혜 장부',[['books','가계부','▥'],['tax','세무','%']]],
            ['설정',[['set','설정·백업','⚙'],['help','사용법','?']]]];
 const TITLES=Object.fromEntries(NAV.flatMap(g=>g[1]).map(([k,t])=>[k,t]));
 const CRM_VIEWS=['dash','cust','cal','con','pay','stat','set','books','tax'],HUB_VIEWS=['shops','trial','srv'];
-/* 돈 관리: 판매허브 가계부·세무 (app/hub-books.html·hub-tax.html = scripts/build_hub_apps.py 사본)
+/* 오더혜 장부: 오더혜 판매 전용 가계부·세무 (app/hub-books.html·hub-tax.html = scripts/build_hub_apps.py, 표 ohye_* — 혜마켓 장부와 따로)
    같은 주소 iframe · 같은 로그인(crm-hye-auth) → 따로 로그인 없음. 한 번 연 화면은 메뉴를 옮겨도 그대로 두어 다시 열 때 바로 보여요 */
-const EMB={books:['./hub-books.html','가계부'],tax:['./hub-tax.html','세무']};
+const EMB={books:['./hub-books.html','오더혜 가계부'],tax:['./hub-tax.html','오더혜 세무']};
 function embShow(r){
   const box=$('#emb'),m=$('#main'),f=document.querySelector('footer');if(!box)return;
   const on=!!EMB[r]&&crmOK;box.hidden=!on;m.hidden=on;if(f)f.hidden=on;
@@ -652,6 +652,28 @@ function embShow(r){
   if(!on||box.querySelector(`iframe[data-r="${r}"]`))return;
   const x=document.createElement('iframe');x.dataset.r=r;x.src=EMB[r][0];x.title=EMB[r][1];box.appendChild(x);
 }
+/* 오더혜 판매 가계부 매출 = 주문관리 입금 (현금이 들어온 날 기준)
+   입금(예치금 차감분 빼고) + 예치금 충전 → ohye_ledger (source='order', ref로 한 줄씩, 서버가 통째로 맞춤: 고치면 고쳐지고 지우면 지워짐) */
+const BOOK_CAT={'월정액':'오더혜 이용료','기본':'설치비','추가':'추가기능','기타':'기타'},BOOK_PAY={'카드':'카드','현금':'현금(무증빙)','계좌이체':'계좌이체'};
+function bookRows(list){
+  const out=[];
+  for(const c of (list||C.values())){const v=(c.company||c.name||'').slice(0,60);
+    c.payments.forEach((p,i)=>{const a=N(p.amount);if(!a||p.method==='예치금'||!/^\d{4}-\d{2}-\d{2}$/.test(p.date||''))return;
+      out.push({ref:'pay:'+c.id+':'+(p.id||i),d:p.date,cat:BOOK_CAT[p.kind]||'오더혜 이용료',amount:a,pay:BOOK_PAY[p.method]||'계좌이체',vendor:v,memo:[v,p.memo].filter(Boolean).join(' · ')})});
+    c.deposits.forEach((d,i)=>{const a=N(d.amount);if(a<=0||!/^\d{4}-\d{2}-\d{2}$/.test(d.date||''))return;
+      out.push({ref:'dep:'+c.id+':'+(d.id||i),d:d.date,cat:'예치금 입금',amount:a,pay:'계좌이체',vendor:v,memo:[v,d.memo||'예치금 충전'].filter(Boolean).join(' · ')})})}
+  return out.sort((a,b)=>a.ref.localeCompare(b.ref));
+}
+async function ohyeBooksSync(force){
+  if(!crmOK||mode!=='cloud')throw new Error('주문관리 서버에 로그인돼 있어야 해요');
+  const rows=bookRows(),unpaid=[...C.values()].reduce((s,c)=>s+Math.max(0,alloc(c).unpaid),0),sig=JSON.stringify([rows,unpaid]);
+  const ds=rows.map(r=>r.d).sort(),info={from:ds[0]||today(),to:ds[ds.length-1]||today()};
+  if(!force&&ohyeBooksSync.sig===sig)return {ok:true,skipped:true,...info};
+  const {data,error}=await sb.rpc('ohye_books_sync',{p_rows:rows,p_unpaid:unpaid});
+  if(error)throw new Error(error.message);ohyeBooksSync.sig=sig;return {...data,...info};
+}
+window.ohyeBooksSync=ohyeBooksSync;window.ohyeBookRows=bookRows;
+function booksSoon(){clearTimeout(booksSoon.t);booksSoon.t=setTimeout(()=>ohyeBooksSync().catch(()=>{}),1500)}
 function embReset(){const b=$('#emb');if(b)b.innerHTML=''}
 function embPrefetch(){if(embPrefetch.done)return;embPrefetch.done=1;Object.values(EMB).forEach(([u])=>{const l=document.createElement('link');l.rel='prefetch';l.href=u;document.head.appendChild(l)})}
 function shell(){
@@ -1322,12 +1344,12 @@ function vHelp(){
   <h3>8. 관리 → 서버·백업 · 설정</h3><ul>
    <li>보안 점검(초록 = 다른 업체 데이터를 서로 못 봄), 자동 백업(매일 새벽 3시 17분, 14일), 전체 내려받기, 서버 공간(70% 넘으면 Claude에게).</li>
    <li>설정·백업: 상품 가격, 체험 인원·기간, 입금 계좌, 문자 틀, 체험 계정 비밀번호, 고객 장부 백업·불러오기.</li></ul>
-  <h3>9. 돈 관리 → 가계부 · 세무</h3><ul>
-   <li>왼쪽 메뉴 <b>돈 관리</b>의 「가계부」「세무」를 누르면 관리 화면 안에서 바로 열려요. <b>판매허브 가계부·세무와 같은 장부</b>예요 (예전 주소 hye-market.github.io/hyemarket-tax/ 에서 넣은 것도 그대로 보이고, 여기서 넣은 것도 거기서 보여요).</li>
-   <li>주문관리에 로그인돼 있으면 <b>따로 로그인하지 않아요</b>. 주문관리 로그인이 안 돼 있으면 로그인 칸이 먼저 나와요.</li>
-   <li>가계부: 월간 대시보드·입력·고정비·연간·항목 설정·CSV. 혜마켓 오더 입금은 30분마다 저절로 매출로 들어와요. 세무: 매출·경비·부가세·종합소득세·정산·원천세, 세무 화면의 「📒 가계부 열기」를 누르면 가계부 메뉴로 넘어가요.</li>
-   <li>한 번 연 가계부·세무는 다른 메뉴에 갔다 와도 그대로라 다시 누르면 바로 보여요. 로그아웃은 관리 위쪽 ⏻ 하나로 함께 나가요 (가계부·세무 안의 로그아웃은 숨겨요).</li>
-   <li>오더혜 관리 고객 결제(이용료)는 가계부에 저절로 들어가지 않아요. 넣고 싶으면 가계부 「입력」에서 직접 넣어요.</li></ul>
+  <h3>9. 오더혜 장부 → 가계부 · 세무 (오더혜 판매 전용)</h3><ul>
+   <li>왼쪽 메뉴 <b>오더혜 장부</b>의 「가계부」「세무」는 <b>오더혜 앱을 팔아서 들어오고 나간 돈만</b> 적는 따로 장부예요. 혜마켓 라방·오더 PRO 정산 장부(판매허브 가계부·세무)와 <b>섞이지 않아요</b>.</li>
+   <li><b>매출은 저절로</b>: 고객 창 「결제·예치금」에 넣은 입금(월 이용료·설치비·추가기능)과 예치금 충전이 가계부 매출로 들어가요. 고치거나 지우면 가계부도 같이 바뀌고, 두 번 들어가지 않아요. 예치금에서 빠지는 월정액은 충전할 때 이미 매출이라 다시 안 넣어요. 가계부 「관리 입금 반영」으로 바로 맞출 수도 있어요.</li>
+   <li><b>지출</b>(서버비·구독료·광고비 등)은 가계부 「입력·내역」·「고정비」에 넣어요. 가계부 내용은 세무(부가세·종합소득세 미리 보기)에 바로 반영돼요.</li>
+   <li>세무 → 설정에서 상호·사업자번호·과세 유형·업종코드를 오더혜 사업에 맞게 한 번 넣어 주세요 (업종코드는 세무사와 확인).</li>
+   <li>주문관리에 로그인돼 있으면 따로 로그인하지 않아요. 한 번 연 화면은 다른 메뉴에 갔다 와도 그대로예요. 로그아웃은 위쪽 ⏻ 하나로 함께 나가요.</li></ul>
   <h3>10. 알아 두기</h3><ul><li>위쪽 「저장됨 ✓」이면 주문관리 서버에 올라간 거예요. 인터넷이 끊기면 이 기기에 보관했다가 다시 연결되면 자동으로 올려요.</li><li>관리 쪽 바꾸기(업체·체험상점)는 인터넷이 연결돼 있어야 해요. 실패하면 빨간 안내가 떠요.</li></ul>
   </div>`;
 }
