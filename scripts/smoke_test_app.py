@@ -31,6 +31,7 @@ HUB_SHOPS = [{"id": "gana", "name": "가나상회", "edition": "pro", "billing":
              {"id": "demo-p01", "name": "체험상점", "edition": "pro", "billing": "free", "paused": False, "note": "체험", "paid_until": None,
               "created_at": "2026-12-03T00:00:00Z", "demo": True, "logins": "pro01", "last_login": None, "orders": 72, "orders_30d": 0, "last_order_ms": None}]
 ADMIN_CALLS = []
+BOOKS = {"rows": []}   # 오더혜 가계부로 보낸 입금
 def _adm(name, fn):
     def h(route, body): ADMIN_CALLS.append((name, body)); return jf(route, fn(body))
     return h
@@ -117,6 +118,9 @@ def supa(route, req, ref):
         if fn == "crm_apply":
             CRM_CALLS.append((ref, json.loads(req.post_data or "{}"))); return jf(route, {"ok": True})
         if fn in ADMIN_FN: return ADMIN_FN[fn](route, json.loads(req.post_data or "{}"))
+        if fn == "ohye_books_sync":
+            rows = json.loads(req.post_data or "{}").get("p_rows") or []; BOOKS["rows"] = rows
+            return jf(route, {"ok": True, "rows": len(rows), "total": sum(r["amount"] for r in rows), "unpaid": 0})
         return jf(route, [] if fn not in ("my_shop", "my_role") else "shop1")
     if ref == HUB_REF and "/rest/v1/" in path and not req.headers.get("x-ohye-device"): DEMO["no_hdr"] += 1
     t = path.split("/rest/v1/")[1]
@@ -304,15 +308,27 @@ with sync_playwright() as p:
     check("위쪽 「사용법」 → 합친 사용법", all(x in pg2.inner_text("#main") for x in ("자동 맞추기", "업체 삭제", "체험상점")))
     # 돈 관리: 판매허브 가계부·세무 (같은 주소 iframe · 주문관리 로그인 그대로)
     DB[("qiftxoamhjptmxrhnqnd", "hub_members")] = [{"user_id": UID, "role": "owner", "login_id": "hye-market", "name": "혜", "menus": None}]
-    check("왼쪽 메뉴 「돈 관리」 가계부·세무", all(x in pg2.inner_text("#side") for x in ("돈 관리", "가계부", "세무")))
+    check("왼쪽 메뉴 「오더혜 장부」 가계부·세무", all(x in pg2.inner_text("#side") for x in ("오더혜 장부", "가계부", "세무")))
+    sy = [r for r in REQ if r.endswith("/rpc/ohye_books_sync")]
+    check("주문관리 입금 → 오더혜 가계부 매출 자동 반영(서버 함수)", len(sy) >= 1)
+    br = pg2.evaluate("""(()=>{const c={id:'t9',company:'시험상회',payments:[{id:'p1',date:'2026-12-01',kind:'월정액',method:'계좌이체',amount:9900},{id:'p2',date:'2026-12-02',kind:'월정액',method:'예치금',amount:9900},{id:'p3',date:'2026-12-03',kind:'기본',method:'카드',amount:5000}],deposits:[{id:'d1',date:'2026-11-30',amount:30000},{id:'d2',date:'2026-12-02',amount:-9900}]};return window.ohyeBookRows([c])})()""")
+    check("가계부 매출 = 실제 받은 돈만 (예치금 차감 빼고 · 충전은 넣고 · 설치비/카드 구분)", sorted((r["cat"], r["amount"], r["pay"]) for r in br) == sorted([("오더혜 이용료", 9900, "계좌이체"), ("설치비", 5000, "카드"), ("예치금 입금", 30000, "계좌이체")]))
     pg2.click('#nav a[data-r="books"]'); fb = pg2.frame_locator('#emb iframe[data-r="books"]')
     fb.locator("#app:not(.hide)").wait_for(timeout=15000)
     check("가계부: 관리 안에서 로그인 없이 바로 열림", pg2.is_visible('#emb iframe[data-r="books"]') and not pg2.is_visible("#main") and "혜" in fb.locator("#who").inner_text() and "hide" in (fb.locator("#login").get_attribute("class") or ""))
     check("가계부: 안쪽 로그아웃 숨김 (관리 로그아웃 하나)", not fb.locator("header .out").is_visible()); shot(pg2, "admin_books")
+    q = [r for r in REQ if r.startswith("qiftxoamhjptmxrhnqnd GET /rest/v1/")]
+    check("가계부: 오더혜 전용 장부만 읽음 (혜마켓 ledger·hub_docs 안 읽음)", any("/ohye_ledger" in r for r in q) and not any(r.endswith(("/ledger", "/ledger_fixed", "/hub_docs")) for r in q))
+    check("가계부: 오더혜 판매 항목·이름", "오더혜 가계부" in fb.locator("header").inner_text() and "혜마켓" not in fb.locator("body").inner_text())
+    n0 = len([r for r in REQ if r.endswith("/rpc/ohye_books_sync")])
+    next(f for f in pg2.frames if "hub-books" in f.url).evaluate("go('entry')"); fb.locator('button:has-text("관리 입금 반영")').click(); fb.locator("text=지금 바로 맞추기").click(); pg2.wait_for_timeout(800)
+    check("가계부 「관리 입금 반영」 → 관리가 바로 맞춤", len([r for r in REQ if r.endswith("/rpc/ohye_books_sync")]) > n0 and "반영했어요" in fb.locator("#o_body").inner_text())
     pg2.click('#nav a[data-r="tax"]'); ft = pg2.frame_locator('#emb iframe[data-r="tax"]')
     ft.locator("#userBox.userbox").wait_for(timeout=15000)
     check("세무: 관리 안에서 로그인 없이 바로 열림 (관리자)", "관리자" in ft.locator("#userBox").inner_text() and "on" not in (ft.locator("#login").get_attribute("class") or "") and not pg2.is_visible('#emb iframe[data-r="books"]'))
     check("세무: 안쪽 로그아웃 숨김", not ft.locator('#userBox button[onclick="logout()"]').is_visible()); shot(pg2, "admin_tax")
+    q = [r for r in REQ if r.startswith("qiftxoamhjptmxrhnqnd GET /rest/v1/")]
+    check("세무: 오더혜 전용 장부(ohye_docs)", any("/ohye_docs" in r for r in q) and not any(r.endswith("/hub_docs") for r in q) and "혜마켓" not in ft.locator("body").inner_text())
     ft.locator('a.modebtn[href="./hub-books.html"]').click(); pg2.wait_for_timeout(500)
     check("세무 「📒 가계부 열기」 → 관리의 가계부 메뉴 (다시 안 불러옴)", pg2.url.endswith("#books") and pg2.is_visible('#emb iframe[data-r="books"]') and pg2.locator("#emb iframe").count() == 2)
     pg2.click('#nav a[data-r="dash"]'); pg2.wait_for_timeout(300)
