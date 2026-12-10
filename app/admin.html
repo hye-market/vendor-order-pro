@@ -138,6 +138,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#fafbfc}
 .help h3{margin-top:20px}.help li{margin:4px 0}.help p{margin:6px 0}
 footer{text-align:center;color:var(--sub);font-size:12px;padding:20px 0 30px}
 .scrim{display:none}
+#emb{height:calc(100dvh - 57px);background:#fff}#emb iframe{display:block;width:100%;height:100%;border:0}#emb iframe[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-width:860px){
  .app{grid-template-columns:minmax(0,1fr)}
@@ -165,13 +166,14 @@ const SB_KEY='sb_publishable_eKlArOsIwfV7x49EjAV19A_KlU4blFi';
 const ID_DOMAIN='@hyemarket.app';
 const CACHE='crm-cache-v2', OLD_KEY='hye_app_orders_v1';
 const REPO_API='https://api.github.com/repos/hye-market/vendor-order-pro/contents/app/s';
-const VERSION='오더혜 관리 3.3';
+const VERSION='오더혜 관리 3.4';
 /* 새로 바뀐 점: 관리 화면을 고칠 때마다 ADMIN_NEWS 맨 앞에 한 줄 + ADMIN_NEWS_ID·ADMIN_NEWS_AT(출시 시각)·VERSION 바꾸기
    출시 후 24시간 동안은 열 때마다 아래 알림줄 + 메뉴 「사용법」에 NEW 표시 (24시간이 지나도 아직 안 본 기기엔 한 번 더) */
-const ADMIN_NEWS_ID='2026-12-09c';
-const ADMIN_NEWS_AT=Date.parse('2026-12-09T13:10:00Z');
+const ADMIN_NEWS_ID='2026-12-10a';
+const ADMIN_NEWS_AT=Date.parse('2026-12-10T12:00:00Z');
 const NEWS_HOURS=24;
 const ADMIN_NEWS=[
+ ['12월 10일','3.4 가계부·세무','왼쪽 메뉴 「돈 관리」에 가계부·세무가 들어왔어요. 판매허브 가계부·세무와 같은 장부라 따로 로그인하지 않아도 바로 열려요.'],
  ['12월 9일','새 소식 24시간 표시','관리 화면이 바뀌면 24시간 동안 열 때마다 아래 알림줄과 왼쪽 메뉴 「사용법」 옆 NEW 표시가 보여요. ✕를 누르면 이번에 연 동안만 숨겨요.'],
  ['12월 9일','새로 바뀐 점 알림','「사용법」 맨 위에서 바뀐 점을 언제든 다시 볼 수 있어요.'],
  ['12월 9일','AI직원이 오더혜 관리를 살펴요','AI직원(강아지 콘텐츠 회사)의 「오더혜 관리」 탭에서 고객·청구·입금·체험·앱 주문 건수를 보기만 해요. 고치거나 지우지 않아요. 미납·체험 끝·새 신청이 있으면 지킴이가 알려 줘요.'],
@@ -624,7 +626,7 @@ async function crmStart(){
   const {data}=await sb.auth.getSession();crmOK=!!(data&&data.session);
   if(!crmOK){setSync('주문관리 로그인 필요',true);return}
   try{await loadAll()}catch(e){setSync('서버 연결 안 됨 · 이 기기 내용',true);toast('주문관리 서버에 연결하지 못했어요: '+(e.message||e))}
-  shadowAll();await runAuto();subscribe();
+  shadowAll();await runAuto();subscribe();setTimeout(embPrefetch,3000);
 }
 async function start(){
   const {data}=await sb.auth.getSession();crmOK=!!(data&&data.session);
@@ -636,9 +638,22 @@ async function start(){
 }
 const NAV=[['주문관리',[['dash','대시보드','◧'],['cust','고객','☰'],['cal','캘린더','▦'],['con','상담·진행','◔'],['pay','결제','₩'],['stat','통계','▤']]],
            ['관리',[['shops','앱 업체','▣'],['trial','체험상점','◇'],['srv','서버·백업','⛁']]],
+           ['돈 관리',[['books','가계부','▥'],['tax','세무','%']]],
            ['설정',[['set','설정·백업','⚙'],['help','사용법','?']]]];
 const TITLES=Object.fromEntries(NAV.flatMap(g=>g[1]).map(([k,t])=>[k,t]));
-const CRM_VIEWS=['dash','cust','cal','con','pay','stat','set'],HUB_VIEWS=['shops','trial','srv'];
+const CRM_VIEWS=['dash','cust','cal','con','pay','stat','set','books','tax'],HUB_VIEWS=['shops','trial','srv'];
+/* 돈 관리: 판매허브 가계부·세무 (app/hub-books.html·hub-tax.html = scripts/build_hub_apps.py 사본)
+   같은 주소 iframe · 같은 로그인(crm-hye-auth) → 따로 로그인 없음. 한 번 연 화면은 메뉴를 옮겨도 그대로 두어 다시 열 때 바로 보여요 */
+const EMB={books:['./hub-books.html','가계부'],tax:['./hub-tax.html','세무']};
+function embShow(r){
+  const box=$('#emb'),m=$('#main'),f=document.querySelector('footer');if(!box)return;
+  const on=!!EMB[r]&&crmOK;box.hidden=!on;m.hidden=on;if(f)f.hidden=on;
+  box.querySelectorAll('iframe').forEach(x=>x.hidden=x.dataset.r!==r);
+  if(!on||box.querySelector(`iframe[data-r="${r}"]`))return;
+  const x=document.createElement('iframe');x.dataset.r=r;x.src=EMB[r][0];x.title=EMB[r][1];box.appendChild(x);
+}
+function embReset(){const b=$('#emb');if(b)b.innerHTML=''}
+function embPrefetch(){if(embPrefetch.done)return;embPrefetch.done=1;Object.values(EMB).forEach(([u])=>{const l=document.createElement('link');l.rel='prefetch';l.href=u;document.head.appendChild(l)})}
 function shell(){
   const A=$('#app');A.className='app';
   A.innerHTML=`<aside class="side" id="side"><div class="brand"><span class="logo">오더<b>혜</b></span>관리</div>
@@ -647,9 +662,9 @@ function shell(){
    <div class="scrim" id="scrim"></div>
    <div><div class="top"><button class="btn gh sm menu" id="menuB" aria-label="메뉴 열기">☰</button><h1 id="ttl"></h1><span class="chip" id="sync">…</span>
     <a class="btn sm gh" href="#help" id="helpBtn">?<span class="t"> 사용법</span></a><button class="btn sm gh" id="out" aria-label="로그아웃">⏻<span class="t"> 로그아웃</span></button></div>
-    <main id="main"></main><footer>${VERSION} · by 오더혜 · <a href="${KAKAO}" target="_blank" rel="noopener" style="color:inherit">문의</a></footer></div>`;
+    <main id="main"></main><div id="emb" hidden></div><footer>${VERSION} · by 오더혜 · <a href="${KAKAO}" target="_blank" rel="noopener" style="color:inherit">문의</a></footer></div>`;
   $('#menuB').onclick=()=>A.classList.add('nav-on');$('#scrim').onclick=()=>A.classList.remove('nav-on');
-  $('#out').onclick=async()=>{if(!await ask('로그아웃할까요?\n(이 기기에 보관한 내용도 지워요. 서버에는 그대로예요)'))return;await sb.auth.signOut().catch(()=>{});hubLogout();try{localStorage.removeItem(CACHE)}catch(e){}C=new Map();SH.clear();crmOK=false;location.hash='';loginView()};
+  $('#out').onclick=async()=>{if(!await ask('로그아웃할까요?\n(이 기기에 보관한 내용도 지워요. 서버에는 그대로예요)'))return;await sb.auth.signOut().catch(()=>{});hubLogout();try{localStorage.removeItem(CACHE)}catch(e){}C=new Map();SH.clear();crmOK=false;location.hash='';embReset();loginView()};
 }
 function updSide(){
   const sc=$('#stC'),sh=$('#stH');if(!sc)return;
@@ -673,14 +688,16 @@ document.addEventListener('click',e=>{
 
 function render(){
   route=(location.hash.slice(1)||(crmOK||!H.ok?'dash':'shops'));
-  const views={dash:vDash,cust:vCust,cal:vCal,con:vCon,pay:vPay,stat:vStat,set:vSet,help:vHelp,shops:vShops,trial:vTrial,srv:vSrv};
+  const views={books:()=>{},tax:()=>{},dash:vDash,cust:vCust,cal:vCal,con:vCon,pay:vPay,stat:vStat,set:vSet,help:vHelp,shops:vShops,trial:vTrial,srv:vSrv};
   if(!views[route])route='dash';
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===route));
   const t=$('#ttl');if(t)t.textContent=TITLES[route]||'';
   const A=$('#app');if(A)A.classList.remove('nav-on');
   if(!crmOK)setSync(H.ok?'관리만 연결됨':'로그인 필요',!H.ok);
   updSide();
+  embShow(route);
   if(CRM_VIEWS.includes(route)&&!crmOK){$('#main').innerHTML=inlineLogin('crm');bindInline('crm');return}
+  if(EMB[route])return;
   if(HUB_VIEWS.includes(route)&&!H.ok&&hubSess()&&!H.err&&!H.loaded){$('#main').innerHTML='<div class="empty">관리 서버에서 불러오는 중…</div>';return}
   if(HUB_VIEWS.includes(route)&&!H.ok){$('#main').innerHTML=inlineLogin('hub');bindInline('hub');return}
   views[route]();
@@ -1305,7 +1322,13 @@ function vHelp(){
   <h3>8. 관리 → 서버·백업 · 설정</h3><ul>
    <li>보안 점검(초록 = 다른 업체 데이터를 서로 못 봄), 자동 백업(매일 새벽 3시 17분, 14일), 전체 내려받기, 서버 공간(70% 넘으면 Claude에게).</li>
    <li>설정·백업: 상품 가격, 체험 인원·기간, 입금 계좌, 문자 틀, 체험 계정 비밀번호, 고객 장부 백업·불러오기.</li></ul>
-  <h3>9. 알아 두기</h3><ul><li>위쪽 「저장됨 ✓」이면 주문관리 서버에 올라간 거예요. 인터넷이 끊기면 이 기기에 보관했다가 다시 연결되면 자동으로 올려요.</li><li>관리 쪽 바꾸기(업체·체험상점)는 인터넷이 연결돼 있어야 해요. 실패하면 빨간 안내가 떠요.</li></ul>
+  <h3>9. 돈 관리 → 가계부 · 세무</h3><ul>
+   <li>왼쪽 메뉴 <b>돈 관리</b>의 「가계부」「세무」를 누르면 관리 화면 안에서 바로 열려요. <b>판매허브 가계부·세무와 같은 장부</b>예요 (예전 주소 hye-market.github.io/hyemarket-tax/ 에서 넣은 것도 그대로 보이고, 여기서 넣은 것도 거기서 보여요).</li>
+   <li>주문관리에 로그인돼 있으면 <b>따로 로그인하지 않아요</b>. 주문관리 로그인이 안 돼 있으면 로그인 칸이 먼저 나와요.</li>
+   <li>가계부: 월간 대시보드·입력·고정비·연간·항목 설정·CSV. 혜마켓 오더 입금은 30분마다 저절로 매출로 들어와요. 세무: 매출·경비·부가세·종합소득세·정산·원천세, 세무 화면의 「📒 가계부 열기」를 누르면 가계부 메뉴로 넘어가요.</li>
+   <li>한 번 연 가계부·세무는 다른 메뉴에 갔다 와도 그대로라 다시 누르면 바로 보여요. 로그아웃은 관리 위쪽 ⏻ 하나로 함께 나가요 (가계부·세무 안의 로그아웃은 숨겨요).</li>
+   <li>오더혜 관리 고객 결제(이용료)는 가계부에 저절로 들어가지 않아요. 넣고 싶으면 가계부 「입력」에서 직접 넣어요.</li></ul>
+  <h3>10. 알아 두기</h3><ul><li>위쪽 「저장됨 ✓」이면 주문관리 서버에 올라간 거예요. 인터넷이 끊기면 이 기기에 보관했다가 다시 연결되면 자동으로 올려요.</li><li>관리 쪽 바꾸기(업체·체험상점)는 인터넷이 연결돼 있어야 해요. 실패하면 빨간 안내가 떠요.</li></ul>
   </div>`;
 }
 /* ================= 고객 창 ================= */
