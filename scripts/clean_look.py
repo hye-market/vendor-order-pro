@@ -137,8 +137,15 @@ body:not(.light) .pmb.gg.on{color:#f08ad6}
 .ck-st.zero b{color:var(--ck-sub);opacity:.75}
 .ck-sub{font-size:11px;color:var(--success);font-weight:600;white-space:nowrap}
 
+/* 태블릿·폰: 위쪽 버튼을 같은 종류끼리 묶음 (업무 · 돈 · 자료 · 설정 · 오더혜) — 혜 요청 12-14 */
+.ck-grp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;padding:3px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.ck-grp:not(:has(> :not(.hide))){display:none}
+.hbtns:has(.ck-grp){gap:8px;align-items:center}
+.ck-grp .btn,.ck-grp #bLedger{box-shadow:none}
+.ck-grp.g-oh{background:transparent;border-color:transparent;padding:0}
 /* 컴퓨터: 왼쪽 남색 메뉴 */
 @media(min-width:1100px){
+  .ck-grp,.ck-grp.g-oh{display:contents}
   body{padding-left:88px}
   header{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--card)}
   .hbtns{position:fixed;left:0;top:0;bottom:0;width:88px;z-index:60;flex-direction:column;flex-wrap:nowrap;gap:2px;padding:14px 8px;background:var(--ck-nav);overflow-y:auto;scrollbar-width:none}
@@ -180,6 +187,14 @@ STYLE = '<style ' + MARK + '>' + CSS.strip() + '\n</style>'
 OLD = re.compile(r'<style ' + MARK + r'>.*?</style>', re.S)
 
 
+GRP_JS = ('<script data-ck-grp>(function(){var h=document.querySelector("header .hbtns");if(!h||h.querySelector(".ck-grp"))return;'
+          'var G=[["g-work","bParcel bCrm bAi bCmt bMall bLbl"],["g-money","bLedger bBooks"],["g-data","bExcel bImport bBackup bReset"],'
+          '["g-set","bHelp bTheme bSettings bPw bLogout bMore"],["g-oh","bAsk bPay"]];'
+          'G.forEach(function(g){var w=document.createElement("span");w.className="ck-grp "+g[0];'
+          'g[1].split(" ").forEach(function(id){var b=document.getElementById(id);if(b&&b.parentNode===h)w.appendChild(b)});if(w.children.length)h.appendChild(w)})})()</script>')
+GRP_OLD = re.compile(r'<script data-ck-grp>.*?</script>')
+
+
 def cleanlook(s):
     if PRO_MARK not in s or 'class="hbtns"' not in s:
         return s
@@ -195,6 +210,12 @@ def cleanlook(s):
     s = s.replace('id="fProd" placeholder="상품명·번호" list="prodList" autocomplete="off"', 'id="fProd" placeholder="상품명·번호" autocomplete="off"')
     if '["🧭 현황판"' not in s and '    ["출고 방법", ' in s:   # 사용법 한 줄
         s = s.replace('    ["출고 방법", ', HELP + '    ["출고 방법", ', 1)
+    if "data-ck-grp" in s:   # 위쪽 버튼 묶음 (header 바로 뒤에서 한 번)
+        s = GRP_OLD.sub(lambda m: GRP_JS, s, count=1)
+    else:
+        i = s.find("</header>")
+        if i > -1:
+            s = s[:i + 9] + "\n" + GRP_JS + s[i + 9:]
     if MARK in s:
         return OLD.sub(lambda m: STYLE, s, count=1)
     i = s.find("</head>")   # 첫 </head> (화면 코드 안 인쇄용 문자열의 </head> 말고)
