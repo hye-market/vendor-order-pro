@@ -12,7 +12,7 @@
 <meta name="app-version" content="PRO 1.2">
 <title>__SHOP_NAME__ 오더 PRO</title>
 <script>try{if(/^#(parcel|택배)$/.test(decodeURIComponent(location.hash))){document.documentElement.classList.add("pc-only");document.title="__SHOP_NAME__ 택배센터 PRO";}}catch(e){}</script>
-<meta name="theme-color" content="#11151b">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="오더 PRO">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -639,6 +639,143 @@ table thead th{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacin
 .stab{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;cursor:pointer;white-space:nowrap}
 .lgask,.lgpay{display:flex;width:100%;height:40px;margin-top:2px;font-size:13.5px;justify-content:center;align-items:center;gap:6px}.lgpay svg,.lgask svg{width:16px;height:16px}.btn.pay.lgpay{background:transparent;color:#17b679;border-color:#17b679}.btn.pay.lgpay:hover{background:rgba(23,182,121,.1);filter:none}
 .btn.pay{background:#12a36b;border-color:#12a36b;color:#fff;font-weight:700;text-decoration:none}.btn.pay:hover{background:#12a36b;filter:brightness(1.07)}.hbtns .btn.pay{width:auto;padding:0 10px}.btn.pay .payS{display:none}@media(max-width:639px){.hbtns .btn.pay{padding:0 9px}.btn.pay .payL{display:none}.btn.pay .payS{display:inline}}
+</style>
+<style id="ohye-clean">/* ══ 오더혜 깔끔한 화면 (scripts/clean_look.py) ══ */
+body.light{--bg:#f3f5f8;--card:#fff;--card2:#f7f8fa;--border:#e5e8ed;--line:#eef0f3;--text:#191f28;--muted:#6b7684;--success:#0f9d6b;--danger:#e5484d;--warn:#c2850c;--shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.03);
+  --ck-acc:#2f5bea;--ck-soft:#edf2ff;--ck-hov:#f2f4f7;--ck-nav:#17213a;--ck-nav2:#202c4a;--ck-sub:#8b95a1}
+body:not(.light){--bg:#0e131c;--card:#151b26;--card2:#1a2130;--border:#252e3e;--line:#1f2735;--text:#e9edf3;--muted:#8a94a4;--success:#3cc48a;--danger:#ff6b6b;
+  --ck-acc:#7c9cff;--ck-soft:rgba(124,156,255,.14);--ck-hov:rgba(255,255,255,.05);--ck-nav:#0a0f18;--ck-nav2:#161e2d;--ck-sub:#7d8796}
+body{--r-lg:14px;--r-md:9px;--r-sm:7px;letter-spacing:-.01em}
+
+/* 위쪽 줄: 흰 바탕 · 얇은 선 */
+header{background:color-mix(in srgb,var(--card) 94%,transparent);border-bottom:1px solid var(--border);box-shadow:none}
+.hbar{padding:10px 0;min-height:56px}
+.brand h1{font-size:17px;font-weight:750}
+.pro{border-radius:5px;background:var(--ck-acc);color:#fff}
+.badge{border-radius:999px;border-color:var(--border);background:var(--card2);padding:3px 9px}
+.badge.live{background:color-mix(in srgb,var(--success) 9%,transparent);border-color:transparent}
+.badge.local{background:color-mix(in srgb,var(--warn) 10%,transparent);border-color:transparent}
+
+/* 버튼: 얇은 선 · 둥근 모서리 */
+.btn{height:34px;border-radius:var(--r-md);border-color:var(--border);background:var(--card);font-weight:600;color:var(--text);box-shadow:none}
+.btn:hover{background:var(--ck-hov)}
+.btn.sm{height:30px;border-radius:8px}
+.btn.ghost{background:transparent}
+.hbtns{gap:2px}
+.hbtns .btn{border-color:transparent;background:transparent;color:var(--muted)}
+.hbtns .btn:hover{background:var(--ck-hov);color:var(--text)}
+.hbtns .btn.ask{background:#fee500;color:#191600;border-color:#fee500}
+.hbtns .btn.pay{background:#12a36b;color:#fff;border-color:#12a36b}
+
+/* 카드·제목 */
+main{gap:16px}
+@media(min-width:640px){main{gap:20px}}
+.card{border-radius:var(--r-lg);border-color:var(--border);box-shadow:var(--shadow)}
+@media(min-width:640px){.pad{padding:20px 22px}}
+.ttl{font-size:16px;font-weight:750;letter-spacing:-.02em}
+.ttl::before{display:none}
+.notice,.pwwarn{border-radius:12px;box-shadow:var(--shadow)}
+
+/* 숫자 카드: 회색 제목 + 큰 파란 숫자 */
+.metric{border-radius:var(--r-lg);border-color:var(--border);box-shadow:var(--shadow)}
+@media(min-width:640px){.metric{padding:18px 20px}}
+.metric .lab{color:var(--ck-sub);font-weight:600}
+.metric .val{color:var(--ck-acc);font-weight:750;letter-spacing:-.03em}
+.metric .val.c-primary{color:var(--ck-acc)}
+.metric .val.c-success{color:var(--success)}
+.metric .val.c-danger{color:var(--danger)}
+@media(min-width:640px){.metric .val{font-size:28px;margin-top:6px}}
+
+/* 입력칸 */
+.inp{border-radius:var(--r-md);border-color:var(--border);background:var(--card)}
+.inp:focus{outline:none;border-color:var(--ck-acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--ck-acc) 16%,transparent)}
+.field label{color:var(--ck-sub);font-weight:600}
+.payseg,.qb{border-color:var(--border)}
+.ofm-foot{border-top-color:var(--line)}
+
+/* 표 */
+th{background:var(--card2);color:var(--ck-sub);font-size:12px;font-weight:600;border-bottom:1px solid var(--line)}
+td{border-bottom-color:var(--line)!important}
+tbody tr:not(.grp):hover td{background:color-mix(in srgb,var(--ck-acc) 3%,transparent)}
+
+/* 고객별 줄: 조용한 글자 버튼, 켜진 것만 연한 색 */
+tr.grp td{background:var(--card2)!important;border-bottom:1px solid var(--line)!important;padding:7px 12px 8px!important}
+.gname{font-weight:750}
+.pmb{border-color:transparent;background:transparent;color:var(--muted);border-radius:7px;font-weight:600}
+.pmb:hover{background:var(--ck-hov);color:var(--text)}
+.oseg .pmb{margin-left:0;border-radius:7px!important}
+.gsep{background:var(--line)}
+.pmb.on,.pmb.tb.on,.pmb.dr.on{background:var(--ck-soft);border-color:transparent;color:var(--ck-acc);font-weight:700}
+.pmb.kp.on,.pmb.hd.on{background:color-mix(in srgb,#127a66 12%,transparent);border-color:transparent;color:#0f7a65}
+.pmb.cs.on{background:color-mix(in srgb,#5b4bc4 12%,transparent);border-color:transparent;color:#5b4bc4}
+.pmb.av.on{background:color-mix(in srgb,#e5484d 11%,transparent);border-color:transparent;color:#d33b40}
+.pmb.gg.on{background:color-mix(in srgb,#b5179e 11%,transparent);border-color:transparent;color:#a3168f}
+body:not(.light) .pmb.kp.on,body:not(.light) .pmb.hd.on{color:#5fd0bd}
+body:not(.light) .pmb.cs.on{color:#a99cff}
+body:not(.light) .pmb.av.on{color:#ff8a8a}
+body:not(.light) .pmb.gg.on{color:#f08ad6}
+.pmb.dep.warn{border-color:transparent;background:color-mix(in srgb,var(--danger) 9%,transparent)}
+.ssb{border-color:var(--border);border-radius:8px;font-weight:600}
+.shsel,.chsel{border-radius:999px}
+
+/* 현황판 (오늘의 집계 · 이번 달 · 주문 현황) */
+.ck-sum{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:12px}
+@media(min-width:900px){.ck-sum{grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}}
+.ck-box,.ck-flow{padding:16px 18px}
+@media(min-width:640px){.ck-box,.ck-flow{padding:18px 22px}}
+.ck-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.ck-t{font-size:16px;font-weight:750;letter-spacing:-.02em}
+.ck-h small{color:var(--ck-sub);font-size:12px;font-weight:500}
+.ck-chips{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.ck-ks3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ck-k{padding:2px 12px;border-left:1px solid var(--line);min-width:0}
+.ck-k:first-child{border-left:0;padding-left:0}
+.ck-kl{font-size:12.5px;color:var(--ck-sub);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck-kv{font-size:16px;font-weight:750;letter-spacing:-.03em;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ck-acc)}
+@media(min-width:420px){.ck-kv{font-size:18px}}@media(min-width:640px){.ck-kv{font-size:25px}}
+@media(max-width:639px){.ck-k{padding:2px 8px}}
+.ck-kv.c-success{color:var(--success)}.ck-kv.c-danger{color:var(--danger)}
+.ck-ks{font-size:11px;color:var(--ck-sub);margin-top:3px;line-height:1.35}
+.ck-box.mo{background:var(--card)}
+.ck-steps{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:900px){.ck-steps{grid-template-columns:3fr auto 1fr auto 4fr;gap:10px;align-items:stretch}}
+.ck-g{min-width:0}
+.ck-gl{font-size:12px;font-weight:650;color:var(--ck-sub);margin:0 0 8px 2px}
+.ck-gi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+@media(min-width:900px){.ck-gi{display:flex;gap:8px}.ck-gi>.ck-st{flex:1 1 0}}
+.ck-arr{display:none}
+@media(min-width:900px){.ck-arr{display:grid;place-items:center;color:var(--border);font-size:26px;padding-top:20px}}
+.ck-st{display:flex;align-items:center;gap:8px;min-width:0;font:inherit;text-align:left;cursor:pointer;border:1px solid transparent;border-radius:12px;background:var(--card2);color:var(--text);padding:11px 12px;transition:background .12s,border-color .12s}
+@media(min-width:900px){.ck-st{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;padding:14px 6px 12px}}
+.ck-st:hover{background:var(--ck-hov);border-color:var(--border)}
+.ck-st.on{border-color:var(--ck-acc);background:var(--ck-soft)}
+.ck-st .ic{width:20px;height:20px;color:var(--ck-acc);flex:none}
+.ck-st .ck-l{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:900px){.ck-st .ck-l{flex:none}}
+.ck-st b{font-size:17px;font-weight:750;color:var(--ck-acc);letter-spacing:-.02em;white-space:nowrap}
+@media(min-width:900px){.ck-st b{font-size:22px}}
+.ck-st b small{font-size:12px;font-weight:600;margin-left:1px;color:var(--ck-sub)}
+.ck-st.red .ic,.ck-st.red b{color:var(--danger)}
+.ck-st.zero b{color:var(--ck-sub);opacity:.75}
+.ck-sub{font-size:11px;color:var(--success);font-weight:600;white-space:nowrap}
+
+/* 컴퓨터: 왼쪽 남색 메뉴 */
+@media(min-width:1100px){
+  body{padding-left:88px}
+  header{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--card)}
+  .hbtns{position:fixed;left:0;top:0;bottom:0;width:88px;z-index:60;flex-direction:column;flex-wrap:nowrap;gap:2px;padding:14px 8px;background:var(--ck-nav);overflow-y:auto;scrollbar-width:none}
+  .hbtns::-webkit-scrollbar{display:none}
+  .hbtns .btn,.hbtns .btn.pay,.hbtns .btn.ask,.hbtns #bLedger{flex-direction:column;height:auto;min-height:56px;width:100%;padding:8px 2px;gap:5px;border:0;border-radius:10px;background:transparent;color:rgba(255,255,255,.66);font-size:11.5px;font-weight:600;line-height:1.2;text-align:center;white-space:normal;flex:none}
+  .hbtns .btn svg{width:20px;height:20px;margin:0}
+  .hbtns .btn .lbl,.hbtns .btn.pay .payS{display:inline!important}
+  .hbtns .btn.pay .payL{display:none!important}
+  .hbtns .btn:hover,.hbtns #bLedger:hover{background:var(--ck-nav2);color:#fff;filter:none}
+  .hbtns .btn.ask{order:98;margin-top:auto;color:#fee500}
+  .hbtns .btn.pay{order:99;color:#3fd69a}
+  .hbtns .btn.ask .lbl{font-size:0}.hbtns .btn.ask .lbl::after{content:"문의";font-size:11.5px}
+  #bTheme::after{content:"화면";font-size:11.5px}
+  .hbtns .btn .bdg,.hbtns .btn .nb{right:10px}
+}
 </style>
 </head>
 <body class="notranslate" translate="no">
@@ -1535,8 +1672,21 @@ function renderMetrics(D) {
   const dm = S.config.depAmt || {}; const difN = S.config.depOn === false ? 0 : [...new Set(S.orders.filter((o) => o.date === S.dateFilter).map((o) => o.customerName))].filter((n) => { const dv = dm[depKey(S.dateFilter, n)]; if (dv == null) return false; const t = S.orders.filter((o) => o.date === S.dateFilter && o.customerName === n).reduce((s, o) => s + amt(o), 0); return Number(dv) !== t; }).length;
   const dChip = difN ? `<button type="button" class="ssb sd" data-act="difjump" title="입금액이 상품액과 다른 고객"><span class="dif neg" style="padding:0 4px">₩</span>입금 차액 <b>${difN}</b>명</button>` : "";
   const shipBar = od.length || gChip || kChip || dChip ? `<div class="shipsum"><span class="ssl">출고 요약 <small>${esc(S.dateFilter)}</small></span><button type="button" class="ssb s0" data-act="shipfilter" data-v="parcel"><i class="ic ic-truck"></i>택배 <b>${os[0].size}</b>건${isToday && os[0].size ? ` <small>송장✓ ${inv}</small>` : ""}</button><button type="button" class="ssb s1" data-act="shipfilter" data-v="consign"><i class="ic ic-consign"></i>위탁 <b>${os[1].size}</b>건</button><button type="button" class="ssb s2" data-act="shipfilter" data-v="direct"><i class="ic ic-direct"></i>바로출고 <b>${os[2].size}</b>건</button>${os[3].size ? `<button type="button" class="ssb s3" data-act="shipfilter" data-v="hold"><i class="ic ic-keep"></i>보관 <b>${os[3].size}</b>건</button>` : ""}${gChip}${kChip}${dChip}</div>` : "";
-  setHTML($("#metrics"), shipBar + `<div class="metrics m6">
-    ${card("당일 판매총액", m.dTotal, "c-primary", "📈")}${card("당일 입금액", m.dPaid, "c-success", "✔")}${card("당일 미입금", m.dUnpaid, "c-danger", "⚠")}${card("월 판매총액", m.mTotal, "c-primary", "🗓", "", "", " mo")}${card("월 순매출(입금)", m.mPaid, "c-success", "💳", "", "", " mo")}${card("월 순이익(추정)", m.mProfit, "c-primary", "🐷", pSub, pTip, " mo")}</div>`);
+  { // 🧭 오더혜 현황판 (scripts/clean_look.py) — 오늘의 집계 · 이번 달 · 주문 현황(누르면 그 고객만 보기)
+    const pv = S.payFilter, cs = new Map(); void shipBar;
+    od.forEach((o) => { const r = cs.get(o.customerName) || (cs.set(o.customerName, { u: 0, c: 0 }), cs.get(o.customerName)); if (!o.isPaid && !o.isCard) r.u = 1; else if (o.isCard) r.c = 1; });
+    let nU = 0, nP = 0, nC = 0; cs.forEach((r) => { if (r.u) nU++; else if (r.c) nC++; else nP++; });
+    const cell = (v, ic, lab, n, cls = "", sub = "") => `<button type="button" class="ck-st${cls}${n ? "" : " zero"}${pv === v ? " on" : ""}" data-act="shipfilter" data-v="${v}" title="${lab} 고객만 주문 리스트에 보기 (한 번 더 누르면 전체)"><i class="ic ${ic}"></i><span class="ck-l">${lab}</span><b>${n}<small>명</small></b>${sub}</button>`;
+    const stat = (lab, val, cls, sub = "", tip = "") => `<div class="ck-k"${tip ? ` title="${esc(tip)}" style="cursor:help"` : ""}><div class="ck-kl">${lab}</div><div class="ck-kv ${cls}">${won(val)}</div>${fxOn() ? `<div class="ck-ks usd">≈ ${usd(val)}</div>` : ""}${sub ? `<div class="ck-ks">${sub}</div>` : ""}</div>`;
+    const chips = gChip + kChip + dChip, ym = new Date();
+    setHTML($("#metrics"), `<div class="ck-sum"><div class="card ck-box"><div class="ck-h"><span class="ck-t">오늘의 집계</span><small>${esc(S.dateFilter)}</small></div><div class="ck-ks3">${stat("판매총액", m.dTotal, "c-primary")}${stat("입금액", m.dPaid, "c-success")}${stat("미입금", m.dUnpaid, "c-danger")}</div></div>`
+      + `<div class="card ck-box mo"><div class="ck-h"><span class="ck-t">이번 달</span><small>${ym.getFullYear()}년 ${ym.getMonth() + 1}월</small></div><div class="ck-ks3">${stat("판매총액", m.mTotal, "c-primary")}${stat("순매출(입금)", m.mPaid, "c-success")}${stat("순이익(추정)", m.mProfit, "c-primary", pSub, pTip)}</div></div></div>`
+      + `<div class="card ck-flow"><div class="ck-h"><span class="ck-t">주문 현황</span><small>${esc(S.dateFilter)} · 고객 ${cs.size}명</small>${chips ? `<span class="ck-chips">${chips}</span>` : ""}</div><div class="ck-steps">`
+      + `<div class="ck-g"><div class="ck-gl">① 입금 확인</div><div class="ck-gi">${cell("unpaid", "ic-receipt", "미입금", nU, nU ? " red" : "")}${cell("paid", "ic-check", "입금 완료", nP)}${cell("card", "ic-card", "카드", nC)}</div></div><div class="ck-arr">›</div>`
+      + `<div class="ck-g"><div class="ck-gl">② 출고 준비</div><div class="ck-gi">${cell("ready", "ic-checksq", "출고 대기", nP + nC)}</div></div><div class="ck-arr">›</div>`
+      + `<div class="ck-g"><div class="ck-gl">③ 출고 방법</div><div class="ck-gi">${cell("parcel", "ic-truck", "택배", os[0].size, "", isToday && os[0].size ? `<small class="ck-sub">송장✓ ${inv}</small>` : "")}${cell("consign", "ic-consign", "위탁", os[1].size)}${cell("direct", "ic-direct", "바로출고", os[2].size)}${cell("hold", "ic-box", "보관", os[3].size)}</div></div>`
+      + `</div></div>`);
+  }
 }
 function renderFormMeta() {
   renderFavs();
@@ -2662,7 +2812,7 @@ function openParcelHelp() {
     onMount: (r) => { r.querySelector(".modal").style.maxWidth = "560px"; } });
 }
 const HELP = [
-  { id: "news", tab: "🆕 업데이트", steps: [["12월 11일 · 고객 정산서 카톡 문구는 그날 주문만", "당일 주문 화면에서 「고객 정산서」로 고객을 골라 「카톡용 복사」를 누르면 이제 그날 주문만 담겨요(예전엔 그 달 주문이 모두 나왔어요). 엑셀·달러 정산서도 같아요. 제목 옆에 「📅 날짜 주문만」이 보여요. 여러 날 주문을 한꺼번에 보내려면 「전체 날짜」를 켜고 복사하면 돼요."], ["12월 9일 · 업데이트 소식 24시간 표시", "업데이트가 나오면 24시간 동안 앱을 열 때마다 아래쪽에 「🆕 업데이트」 알림이 뜨고, 위쪽 「사용법」 버튼에 빨간 NEW 표시가 붙어요. 사용법 창도 이 「🆕 업데이트」 탭이 먼저 열려요. ✕를 누르면 이번에만 닫혀요. 24시간이 지나면 알림은 사라지고 이 탭에 기록으로 남아요."], ["12월 9일 · 로그인이 빨라졌어요", "로그인하거나 앱을 다시 열면 주문 화면이 더 빨리 떠요. 가게 확인과 주문·고객 불러오기를 한꺼번에 하고, 주문이 많아도 나눠서 동시에 받아요. 폰 신호가 약할 때 「서버 연결 도구를 불러오지 못했어요」가 뜨던 것도 막았어요. 화면·데이터는 그대로예요."], ["12월 9일 · 엑셀 도구는 화면이 뜬 뒤에", "엑셀 도구는 주문 화면이 뜬 다음에 받아요(그만큼 로그인이 빨라요). 앱을 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."], ["12월 9일 · 새 버전 확인이 가벼워졌어요", "새 버전이 나왔는지 볼 때 파일 앞부분만 확인해요. 라방 중 카톡에 다녀올 때마다 쓰던 데이터(약 0.5MB)가 거의 없어졌어요. 새 버전이 나오면 아래쪽에 「새로고침」 알림이 떠요."], ["12월 9일 · 입금 차액 고객 칸", "「₩ 입금 차액 고객」 칸이 비어 있어도 다른 칸처럼 「데이터 없음」으로 보여요."], ["12월 9일 · 폰·태블릿 입력칸 확대 막기", "아이폰·아이패드에서 이름·상품·가격 칸을 눌러도 화면이 저절로 커지지 않아요. 두 손가락으로 크게 보기는 그대로 돼요."]] },   /*ohye-news*/
+  { id: "news", tab: "🆕 업데이트", steps: [["12월 14일 · 화면이 깔끔해졌어요 + 🧭 주문 현황판", "밝은 화면이 기본이 되고, 컴퓨터에서는 위쪽 버튼들이 왼쪽 남색 메뉴로 옮겨졌어요(버튼은 그대로). 맨 위에 「오늘의 집계」·「이번 달」 숫자와 「주문 현황」 판이 생겼어요: ① 입금 확인(미입금·입금 완료·카드) → ② 출고 준비(출고 대기) → ③ 출고 방법(택배·위탁·바로출고·보관) 고객 수가 한눈에 보이고, 칸을 누르면 주문 리스트가 그 고객만 보여요(한 번 더 누르면 전체). 고객 줄 버튼들도 테두리를 없애 조용해졌어요. 어두운 화면이 좋으면 메뉴 「화면」(🌙)을 누르면 돼요."], ["12월 11일 · 고객 정산서 카톡 문구는 그날 주문만", "당일 주문 화면에서 「고객 정산서」로 고객을 골라 「카톡용 복사」를 누르면 이제 그날 주문만 담겨요(예전엔 그 달 주문이 모두 나왔어요). 엑셀·달러 정산서도 같아요. 제목 옆에 「📅 날짜 주문만」이 보여요. 여러 날 주문을 한꺼번에 보내려면 「전체 날짜」를 켜고 복사하면 돼요."], ["12월 9일 · 업데이트 소식 24시간 표시", "업데이트가 나오면 24시간 동안 앱을 열 때마다 아래쪽에 「🆕 업데이트」 알림이 뜨고, 위쪽 「사용법」 버튼에 빨간 NEW 표시가 붙어요. 사용법 창도 이 「🆕 업데이트」 탭이 먼저 열려요. ✕를 누르면 이번에만 닫혀요. 24시간이 지나면 알림은 사라지고 이 탭에 기록으로 남아요."], ["12월 9일 · 로그인이 빨라졌어요", "로그인하거나 앱을 다시 열면 주문 화면이 더 빨리 떠요. 가게 확인과 주문·고객 불러오기를 한꺼번에 하고, 주문이 많아도 나눠서 동시에 받아요. 폰 신호가 약할 때 「서버 연결 도구를 불러오지 못했어요」가 뜨던 것도 막았어요. 화면·데이터는 그대로예요."], ["12월 9일 · 엑셀 도구는 화면이 뜬 뒤에", "엑셀 도구는 주문 화면이 뜬 다음에 받아요(그만큼 로그인이 빨라요). 앱을 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."], ["12월 9일 · 새 버전 확인이 가벼워졌어요", "새 버전이 나왔는지 볼 때 파일 앞부분만 확인해요. 라방 중 카톡에 다녀올 때마다 쓰던 데이터(약 0.5MB)가 거의 없어졌어요. 새 버전이 나오면 아래쪽에 「새로고침」 알림이 떠요."], ["12월 9일 · 입금 차액 고객 칸", "「₩ 입금 차액 고객」 칸이 비어 있어도 다른 칸처럼 「데이터 없음」으로 보여요."], ["12월 9일 · 폰·태블릿 입력칸 확대 막기", "아이폰·아이패드에서 이름·상품·가격 칸을 눌러도 화면이 저절로 커지지 않아요. 두 손가락으로 크게 보기는 그대로 돼요."]] },   /*ohye-news*/
   { id: "before", tab: "라방 전", steps: [
     ["앱 열기", "컴퓨터·태블릿·폰 중 쓸 기기에서 이 앱을 열고 아이디·비밀번호로 로그인해요. 위쪽에 「● 실시간 동기화」가 보이면 모든 기기가 같은 주문을 봐요. 로그인하면 가게 확인과 주문·고객 불러오기를 한꺼번에 해서 바로 열려요(주문이 많거나 폰 신호가 약해도 빨라요). 엑셀 도구는 주문 화면이 뜬 뒤에 받아요 — 막 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."],
     ["날짜 확인", "「주문 입력」 옆 날짜가 오늘인지 봐요. 달력에서 굵은 날짜는 주문이 있는 날이에요."],
@@ -2695,6 +2845,7 @@ const HELP = [
     ["주문내역 카톡", "「당일 고객별 구매·입금」에서 고객 옆 말풍선을 누르면 그 고객 주문내역이 복사돼요(폰은 공유창 → 카카오톡). 「카드링크」 버튼으로 문구에 카드결제 링크를 넣고 빼요."],
     ["입금 들어오면", "주문 리스트에서 그 고객 「입금」을 체크하거나 묶음 줄 「계좌」를 눌러요. 검색칸에 이름을 쓰면 빨리 찾아요. 체크하면 여러 주문을 「입금」「카드」「미입금」「날짜 변경」「채널 변경」「출고 변경」으로 한꺼번에 바꿀 수 있어요."],
     ["포장 준비", "「일 상품/품목별 수량」에서 오늘 나간 상품 개수를 봐요. 상품 이름을 누르면 그 상품을 산 고객과 입금 상태가 나오고 「고객 이름 복사」도 돼요. 「당일 고객별 구매·입금」에서 포장 끝난 고객을 체크해요."],
+    ["🧭 현황판", "맨 위 「오늘의 집계」는 보고 있는 날짜의 판매총액·입금액·미입금, 「이번 달」은 이번 달 판매총액·순매출(입금)·순이익(추정)이에요. 「주문 현황」은 보고 있는 날짜의 고객 수를 단계별로 보여 줘요: ① 입금 확인(미입금·입금 완료·카드) → ② 출고 준비(입금·카드가 끝나 보낼 수 있는 고객) → ③ 출고 방법(택배·위탁·바로출고·보관, 택배는 오늘이면 송장✓ 수도). 칸을 누르면 아래 주문 리스트가 그 고객만 보이고, 같은 칸을 한 번 더 누르면 전체로 돌아와요. 킵 기한·입금 차액이 있으면 「주문 현황」 제목 오른쪽에 버튼으로 떠요. 컴퓨터에서는 왼쪽 남색 메뉴에 사용법·백업·엑셀·설정 등이 모여 있고, 「화면」을 누르면 밝게/어둡게가 바뀌어요."],
     ["출고 방법", "출고 방법은 상품(주문)마다 따로예요. 처음엔 모두 「택배」(택배출고)가 기본이라 송장이 없어도 택배로 잡혀요. 같은 날 같은 고객이라도 상품 옆 「택배 ▾」를 눌러 그 상품만 「위탁」(업체 직접 발송)이나 「바로출고」(송장 없이 바로 전달)로 바꿔요. 고객 묶음 줄의 「택배 | 위탁 | 바로출고」는 그 고객 상품을 한꺼번에 바꾸고(여러 고객 상품은 체크한 뒤 「출고 변경」), 섞여 있으면 「택배 1 · 위탁 1」처럼 보여요. 택배 상품이 하나라도 있으면 택배센터 송장 목록에 들어가고, 모두 위탁·바로출고면 빠져요. 위쪽 「출고 요약」에서 택배·위탁·바로출고 고객 수를 보고, 누르면 그 출고만 걸러 보여요. 📦 「보관」은 킵처럼 아직 보내지 않는 상품이에요 — 택배센터 송장 목록에서 빠지고, 보낼 때 「택배」로 바꾸면 다시 들어가요. 킵 고객은 새 주문이 자동으로 「보관」, 묶음 줄 「킵」을 켜면 그날 상품이 「보관」으로, 끄면 다시 「택배」로 바뀌어요. 목록 필터·출고 요약의 「보관」으로 모아 봐요."],
     ["정산서 보내기", "「고객 정산서」에서 고객을 골라 「카톡용 복사」나 「엑셀」로 보내요. 당일 화면에서는 그날 주문만 담겨요(제목 옆 「📅 날짜 주문만」). 여러 날 주문을 한꺼번에 보내려면 「전체 날짜」를 켜고 복사해요."],
     ["하루 정리", "주문 리스트의 「일 리스트 삭제」나 위쪽 「초기화」를 누르면 정리 창이 열려요. 「하루 정리」(기록 남기고 비우기)는 매출표·고객 누적·상품 순위에 보관하고 그날 리스트를 비워요. 「휴지통으로 옮기기」는 잘못 넣은 주문용이에요(30일 안에 되돌리기 가능). 지우기 전 「백업 엑셀 받기」가 기본으로 켜져 있어서, 정리할 주문이 엑셀로 먼저 저장돼요(저장이 안 되면 멈춰요)."],
@@ -4176,7 +4327,7 @@ async function logout() {
   location.reload();
 }
 async function boot() {
-  if (lsGet("lo-theme", "dark") === "light") document.body.classList.add("light");
+  if (lsGet("lo-theme", "light") === "light") document.body.classList.add("light");
   $("#lgTitle").innerHTML = `${esc(CFG.title || "라이브")} 오더<span class="pro">PRO</span>`; $("#lgBrand").textContent = `${CFG.title || "라이브"} 오더`;
   { const d = new Date(); $("#lgDate").textContent = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`; $("#lgDow").textContent = "오늘 · " + "일월화수목금토"[d.getDay()] + "요일"; }
   document.title = (CFG.title || "라이브") + " 오더 PRO";
@@ -4205,7 +4356,7 @@ async function boot() {
 }
 // ohye-news-bar — 새 업데이트가 있으면 24시간 동안 주문 화면이 뜰 때마다 알려 줘요 (scripts/news.py)
 (function () {
-  const ID = "2612111", K = "ohye-news", DAY = 86400000;
+  const ID = "2612141", K = "ohye-news", DAY = 86400000;
   // 이 기기가 이 업데이트를 처음 본 때부터 24시간
   let at = 0; try { const v = JSON.parse(localStorage.getItem(K + "-at") || "null"); if (v && v.id === ID && v.at > 0) at = v.at; else { at = Date.now(); localStorage.setItem(K + "-at", JSON.stringify({ id: ID, at })); } } catch (e) {}
   const live = () => at > 0 && Date.now() - at < DAY;
@@ -4223,7 +4374,7 @@ async function boot() {
     const b = document.createElement("div"); b.id = "ohNews";
     b.style.cssText = "position:fixed;left:50%;bottom:62px;transform:translateX(-50%);z-index:290;display:flex;align-items:center;gap:8px;max-width:94vw;box-sizing:border-box;padding:9px 10px 9px 14px;border-radius:14px;background:#2b2236;color:#fff;font:600 13px/1.35 Pretendard,system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.28)";
     b.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button type="button" data-n="go" style="flex:none;border:0;border-radius:9px;padding:6px 10px;background:#e9789a;color:#fff;font-weight:800;cursor:pointer">자세히</button><button type="button" data-n="x" aria-label="닫기" style="flex:none;border:0;background:none;color:#cfc6dc;font-size:16px;cursor:pointer">✕</button>`;
-    b.firstChild.textContent = "🆕 업데이트 · 12월 11일 · 고객 정산서 카톡 문구는 그날 주문만";
+    b.firstChild.textContent = "🆕 업데이트 · 12월 14일 · 화면이 깔끔해졌어요 + 🧭 주문 현황판";
     b.addEventListener("click", (e) => { const x = e.target.closest("[data-n]"); if (!x) return; close(); if (x.dataset.n === "go") openHelp("news"); });
     document.body.appendChild(b);
   }, 1000);

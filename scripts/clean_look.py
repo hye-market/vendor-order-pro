@@ -39,9 +39,9 @@ header{background:color-mix(in srgb,var(--card) 94%,transparent);border-bottom:1
 .btn:hover{background:var(--ck-hov)}
 .btn.sm{height:30px;border-radius:8px}
 .btn.ghost{background:transparent}
-.hbtns{gap:2px}
-.hbtns .btn{border-color:transparent;background:transparent;color:var(--muted)}
-.hbtns .btn:hover{background:var(--ck-hov);color:var(--text)}
+.hbtns{gap:6px}
+.hbtns .btn,.hbtns #bLedger{border:1px solid var(--border);background:var(--card);color:var(--text);box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.hbtns .btn:hover,.hbtns #bLedger:hover{background:var(--ck-hov);color:var(--text)}
 .hbtns .btn.ask{background:#fee500;color:#191600;border-color:#fee500}
 .hbtns .btn.pay{background:#12a36b;color:#fff;border-color:#12a36b}
 
@@ -190,6 +190,9 @@ def cleanlook(s):
         if not n[1]:
             raise SystemExit("clean_look: 숫자 카드 그리는 줄을 못 찾았어요 (renderMetrics 가 바뀜)")
         s = n[0]
+    # 혜 요청(12-14): 주문 입력 고객명·상품/품목 자동완성(아래로 뜨는 목록·브라우저 기억) 없애기
+    s = s.replace('id="fName" placeholder="이름" list="custList" enterkeyhint', 'id="fName" placeholder="이름" autocomplete="off" enterkeyhint')
+    s = s.replace('id="fProd" placeholder="상품명·번호" list="prodList" autocomplete="off"', 'id="fProd" placeholder="상품명·번호" autocomplete="off"')
     if '["🧭 현황판"' not in s and '    ["출고 방법", ' in s:   # 사용법 한 줄
         s = s.replace('    ["출고 방법", ', HELP + '    ["출고 방법", ', 1)
     if MARK in s:
