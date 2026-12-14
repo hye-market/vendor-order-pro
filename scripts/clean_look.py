@@ -7,15 +7,20 @@
 - 밝은 화면이 기본 (흰 카드 + 연한 회색 바탕). 어둡게 버튼을 눌러 둔 기기는 그대로 어둡게(어두운 화면도 같은 정돈).
 - 컴퓨터(넓은 화면): 위쪽 버튼 줄 → 왼쪽 남색 메뉴(아이콘 + 이름). 폰·태블릿은 위쪽 그대로, 테두리 없는 아이콘 버튼.
 - 숫자 카드: 작은 회색 제목 + 큰 파란 숫자 (미입금은 빨강, 입금은 초록 그대로).
-- 고객별 줄의 버튼(계좌·카드·택배·위탁…): 테두리 없앤 글자 버튼, 켜진 것만 연한 색 바탕 → 줄이 훨씬 조용해져요.
+- 고객별 줄의 버튼(계좌·카드·택배·위탁…): 모든 화면에서 칸(테두리), 켜진 것만 연한 색 바탕.
+  폰·태블릿은 결제 / 출고 방법 / 고객 표시 를 한 줄씩 같은 너비 4칸으로 (12-15 혜 요청: 「3줄로 들쭉날쭉」).
+- 폰·태블릿 「주문 현황」은 2줄 목록(아이콘 · 이름 · 오른쪽 숫자)으로 (판매자센터 폰 화면처럼).
 - 표·입력칸·카드: 둥근 모서리 · 얇은 선 · 넓은 여백으로 통일.
 기능·버튼 위치·아이디(id)는 하나도 안 바뀌어요 (모양만). 업체 브랜드 색은 「주문 추가」 같은 큰 버튼에 그대로 써요.
-brand_ohye.py 가 PRO 틀에만 자동으로 넣어요 (basics·SIMPLE·혜마켓 order 는 그대로).
+brand_ohye.py 가 틀마다 자동으로 넣어요. PRO = 모양 + 현황판, basics·SIMPLE(기존 3업체 포함) = 모양(밝은 화면·왼쪽 메뉴·버튼 묶음·카드)만.
+혜마켓 order 는 이 스크립트를 직접 돌려요.
 """
 import re, sys
 
 MARK = 'id="ohye-clean"'
-PRO_MARK = 'class="pro">PRO</span></h1>'   # PRO 틀만 (basics·SIMPLE 은 ed 표시)
+PRO_MARK = 'class="pro">PRO</span></h1>'   # PRO 틀 (현황판까지)
+BASIC_MARKS = ('class="ed">BASIC</span></h1>', 'class="ed">SIMPLE</span></h1>')   # basics·SIMPLE (모양만, 2026-12-15 혜 요청)
+BASIC_META = '<meta name="ohye-clean" content="basic">'
 
 CSS = r"""
 /* ══ 오더혜 깔끔한 화면 (scripts/clean_look.py) ══ */
@@ -27,7 +32,8 @@ body{--r-lg:14px;--r-md:9px;--r-sm:7px;letter-spacing:-.01em}
 
 /* 위쪽 줄: 흰 바탕 · 얇은 선 */
 header{background:color-mix(in srgb,var(--card) 94%,transparent);border-bottom:1px solid var(--border);box-shadow:none}
-.hbar{padding:10px 0;min-height:56px}
+.hbar{padding:10px 12px;min-height:56px}
+@media(min-width:640px){.hbar{padding:10px 18px}}
 .brand h1{font-size:17px;font-weight:750}
 .pro{border-radius:5px;background:var(--ck-acc);color:#fff}
 .badge{border-radius:999px;border-color:var(--border);background:var(--card2);padding:3px 9px}
@@ -44,6 +50,10 @@ header{background:color-mix(in srgb,var(--card) 94%,transparent);border-bottom:1
 .hbtns .btn:hover,.hbtns #bLedger:hover{background:var(--ck-hov);color:var(--text)}
 .hbtns .btn.ask{background:#fee500;color:#191600;border-color:#fee500}
 .hbtns .btn.pay{background:#12a36b;color:#fff;border-color:#12a36b}
+.hbtns .btn.upg{background:linear-gradient(135deg,#5b4fd6,#9a45d6);color:#fff;border-color:transparent}
+.btn.pay .payS{display:none}
+@media(max-width:639px){.btn.pay .payL{display:none}.btn.pay .payS{display:inline}}
+@media(max-width:1099px){.ck-grp>.btn{flex:none}}
 
 /* 카드·제목 */
 main{gap:16px}
@@ -79,20 +89,30 @@ tbody tr:not(.grp):hover td{background:color-mix(in srgb,var(--ck-acc) 3%,transp
 /* 고객별 줄: 조용한 글자 버튼, 켜진 것만 연한 색 */
 tr.grp td{background:var(--card2)!important;border-bottom:1px solid var(--line)!important;padding:7px 12px 8px!important}
 .gname{font-weight:750}
-.pmb{border-color:transparent;background:transparent;color:var(--muted);border-radius:7px;font-weight:600}
-.pmb:hover{background:var(--ck-hov);color:var(--text)}
-.oseg .pmb{margin-left:0;border-radius:7px!important}
-.gsep{background:var(--line)}
-.pmb.on,.pmb.tb.on,.pmb.dr.on{background:var(--ck-soft);border-color:transparent;color:var(--ck-acc);font-weight:700}
-.pmb.kp.on,.pmb.hd.on{background:color-mix(in srgb,#127a66 12%,transparent);border-color:transparent;color:#0f7a65}
-.pmb.cs.on{background:color-mix(in srgb,#5b4bc4 12%,transparent);border-color:transparent;color:#5b4bc4}
-.pmb.av.on{background:color-mix(in srgb,#e5484d 11%,transparent);border-color:transparent;color:#d33b40}
-.pmb.gg.on{background:color-mix(in srgb,#b5179e 11%,transparent);border-color:transparent;color:#a3168f}
+/* 주문 리스트 고객 줄 버튼: 모든 화면에서 칸(테두리) — 혜 요청 12-15 */
+.pmb{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;font-weight:600}
+.pmb:hover{background:var(--ck-hov);border-color:color-mix(in srgb,var(--ck-acc) 45%,var(--border))}
+.oseg{gap:4px}.oseg .pmb{margin-left:0;border-radius:8px!important}
+.gpm .pmb{justify-content:center;gap:4px}
+.gsep{background:var(--border)}
+.pmb.on,.pmb.tb.on,.pmb.dr.on{background:var(--ck-soft);border-color:color-mix(in srgb,var(--ck-acc) 55%,transparent);color:var(--ck-acc);font-weight:700}
+.pmb.kp.on,.pmb.hd.on{background:color-mix(in srgb,#127a66 12%,transparent);border-color:color-mix(in srgb,#127a66 50%,transparent);color:#0f7a65}
+.pmb.cs.on{background:color-mix(in srgb,#5b4bc4 12%,transparent);border-color:color-mix(in srgb,#5b4bc4 50%,transparent);color:#5b4bc4}
+.pmb.av.on{background:color-mix(in srgb,#e5484d 11%,transparent);border-color:color-mix(in srgb,#e5484d 50%,transparent);color:#d33b40}
+.pmb.gg.on{background:color-mix(in srgb,#b5179e 11%,transparent);border-color:color-mix(in srgb,#b5179e 50%,transparent);color:#a3168f}
 body:not(.light) .pmb.kp.on,body:not(.light) .pmb.hd.on{color:#5fd0bd}
 body:not(.light) .pmb.cs.on{color:#a99cff}
 body:not(.light) .pmb.av.on{color:#ff8a8a}
 body:not(.light) .pmb.gg.on{color:#f08ad6}
-.pmb.dep.warn{border-color:transparent;background:color-mix(in srgb,var(--danger) 9%,transparent)}
+/* 폰·태블릿: 결제 / 출고 방법 / 고객 표시 를 한 줄씩, 같은 너비 칸 4개로 반듯하게 */
+@media(max-width:1099px){
+  .grpin .gpm,.ogrp .gpm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;margin-left:0}
+  .gpm>.oseg{display:contents}
+  .gpm>.gsep{display:none}
+  .gpm .oseg[aria-label="출고 방법"]>.pmb:first-child,.gpm .oseg[aria-label="고객 표시"]>.pmb:first-child{grid-column-start:1}
+  .gpm .pmb{height:34px;min-width:0;padding:0 4px;font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+}
+.pmb.dep.warn{border-color:color-mix(in srgb,var(--danger) 45%,transparent);background:color-mix(in srgb,var(--danger) 9%,transparent)}
 .ssb{border-color:var(--border);border-radius:8px;font-weight:600}
 .shsel,.chsel{border-radius:999px}
 
@@ -135,6 +155,18 @@ body:not(.light) .pmb.gg.on{color:#f08ad6}
 .ck-st b small{font-size:12px;font-weight:600;margin-left:1px;color:var(--ck-sub)}
 .ck-st.red .ic,.ck-st.red b{color:var(--danger)}
 .ck-st.zero b{color:var(--ck-sub);opacity:.75}
+/* 폰·태블릿: 주문 현황을 2줄 목록으로 (아이콘 · 이름 · 오른쪽 숫자) — 혜 요청 12-15 */
+@media(max-width:899px){
+  .ck-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+  .ck-g,.ck-gi{display:contents}
+  .ck-gl,.ck-arr{display:none}
+  .ck-st{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:13px 2px;gap:10px;flex-wrap:wrap}
+  .ck-st:hover{background:var(--ck-hov);border-color:var(--line)}
+  .ck-st.on{background:var(--ck-soft);border-radius:8px;border-bottom-color:transparent;padding-left:8px;padding-right:8px}
+  .ck-st .ck-l{color:var(--text);font-weight:600}
+  .ck-st b{font-size:15px}
+  .ck-st .ck-sub{flex-basis:100%;padding-left:30px;margin-top:-6px}
+}
 .ck-sub{font-size:11px;color:var(--success);font-weight:600;white-space:nowrap}
 
 /* 태블릿·폰: 위쪽 버튼을 같은 종류끼리 묶음 (업무 · 돈 · 자료 · 설정 · 오더혜) — 혜 요청 12-14 */
@@ -150,13 +182,15 @@ body:not(.light) .pmb.gg.on{color:#f08ad6}
   header{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--card)}
   .hbtns{position:fixed;left:0;top:0;bottom:0;width:88px;z-index:60;flex-direction:column;flex-wrap:nowrap;gap:2px;padding:14px 8px;background:var(--ck-nav);overflow-y:auto;scrollbar-width:none}
   .hbtns::-webkit-scrollbar{display:none}
-  .hbtns .btn,.hbtns .btn.pay,.hbtns .btn.ask,.hbtns #bLedger{flex-direction:column;height:auto;min-height:56px;width:100%;padding:8px 2px;gap:5px;border:0;border-radius:10px;background:transparent;color:rgba(255,255,255,.66);font-size:11.5px;font-weight:600;line-height:1.2;text-align:center;white-space:normal;flex:none}
+  .hbtns .btn,.hbtns .btn.pay,.hbtns .btn.ask,.hbtns .btn.upg,.hbtns #bLedger{flex-direction:column;height:auto;min-height:56px;width:100%;padding:8px 2px;gap:5px;border:0;border-radius:10px;background:transparent;color:rgba(255,255,255,.66);font-size:11.5px;font-weight:600;line-height:1.2;text-align:center;white-space:normal;flex:none}
   .hbtns .btn svg{width:20px;height:20px;margin:0}
   .hbtns .btn .lbl,.hbtns .btn.pay .payS{display:inline!important}
   .hbtns .btn.pay .payL{display:none!important}
   .hbtns .btn:hover,.hbtns #bLedger:hover{background:var(--ck-nav2);color:#fff;filter:none}
   .hbtns .btn.ask{order:98;margin-top:auto;color:#fee500}
   .hbtns .btn.pay{order:99;color:#3fd69a}
+  .hbtns .btn.upg{order:97;margin-top:auto;color:#c9b8ff}.hbtns .btn.upg~.btn.ask{margin-top:0}
+  .hbtns .btn.upg b{font-size:11.5px}
   .hbtns .btn.ask .lbl{font-size:0}.hbtns .btn.ask .lbl::after{content:"문의";font-size:11.5px}
   #bTheme::after{content:"화면";font-size:11.5px}
   .hbtns .btn .bdg,.hbtns .btn .nb{right:10px}
@@ -188,19 +222,24 @@ OLD = re.compile(r'<style ' + MARK + r'>.*?</style>', re.S)
 
 
 GRP_JS = ('<script data-ck-grp>(function(){var h=document.querySelector("header .hbtns");if(!h||h.querySelector(".ck-grp"))return;'
-          'var G=[["g-work","bParcel bCrm bAi bCmt bMall bLbl"],["g-money","bLedger bBooks"],["g-data","bExcel bImport bBackup bReset"],'
-          '["g-set","bHelp bTheme bSettings bPw bLogout bMore"],["g-oh","bAsk bPay"]];'
+          'var G=[["g-work","bParcel bCrm bAi bCmt bMall bLbl"],["g-money","bLedger bBooks"],["g-data","bExcel bImport bBackup bMonth bSales bReset"],'
+          '["g-set","bHelp bTheme bSettings bPw bLogout bMore"],["g-oh","bAsk bPay bUpg"]];'
           'G.forEach(function(g){var w=document.createElement("span");w.className="ck-grp "+g[0];'
           'g[1].split(" ").forEach(function(id){var b=document.getElementById(id);if(b&&b.parentNode===h)w.appendChild(b)});if(w.children.length)h.appendChild(w)})})()</script>')
 GRP_OLD = re.compile(r'<script data-ck-grp>.*?</script>')
 
 
 def cleanlook(s):
-    if PRO_MARK not in s or 'class="hbtns"' not in s:
+    if 'class="hbtns"' not in s:
+        return s
+    pro = PRO_MARK in s
+    if not pro and not any(m in s for m in BASIC_MARKS):
         return s
     s = s.replace('lsGet("lo-theme", "dark") === "light"', 'lsGet("lo-theme", "light") === "light"')   # 처음 여는 기기는 밝은 화면
     s = s.replace('<meta name="theme-color" content="#11151b">', '<meta name="theme-color" content="#ffffff">')
-    if "🧭 오더혜 현황판" not in s:
+    if not pro and BASIC_META not in s:   # basics·SIMPLE 표시 (업데이트 소식이 이걸 보고 들어가요)
+        s = s.replace('<meta name="viewport"', BASIC_META + '\n<meta name="viewport"', 1)
+    if pro and "🧭 오더혜 현황판" not in s:
         n = OLD_JS.subn(lambda m: BOARD_JS, s, count=1)
         if not n[1]:
             raise SystemExit("clean_look: 숫자 카드 그리는 줄을 못 찾았어요 (renderMetrics 가 바뀜)")
