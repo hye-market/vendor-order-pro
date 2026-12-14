@@ -759,8 +759,15 @@ body:not(.light) .pmb.gg.on{color:#f08ad6}
 .ck-st.zero b{color:var(--ck-sub);opacity:.75}
 .ck-sub{font-size:11px;color:var(--success);font-weight:600;white-space:nowrap}
 
+/* 태블릿·폰: 위쪽 버튼을 같은 종류끼리 묶음 (업무 · 돈 · 자료 · 설정 · 오더혜) — 혜 요청 12-14 */
+.ck-grp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;padding:3px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.ck-grp:not(:has(> :not(.hide))){display:none}
+.hbtns:has(.ck-grp){gap:8px;align-items:center}
+.ck-grp .btn,.ck-grp #bLedger{box-shadow:none}
+.ck-grp.g-oh{background:transparent;border-color:transparent;padding:0}
 /* 컴퓨터: 왼쪽 남색 메뉴 */
 @media(min-width:1100px){
+  .ck-grp,.ck-grp.g-oh{display:contents}
   body{padding-left:88px}
   header{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--card)}
   .hbtns{position:fixed;left:0;top:0;bottom:0;width:88px;z-index:60;flex-direction:column;flex-wrap:nowrap;gap:2px;padding:14px 8px;background:var(--ck-nav);overflow-y:auto;scrollbar-width:none}
@@ -829,6 +836,7 @@ body:not(.light) .pmb.gg.on{color:#f08ad6}
     </div>
   </div>
 </header>
+<script data-ck-grp>(function(){var h=document.querySelector("header .hbtns");if(!h||h.querySelector(".ck-grp"))return;var G=[["g-work","bParcel bCrm bAi bCmt bMall bLbl"],["g-money","bLedger bBooks"],["g-data","bExcel bImport bBackup bReset"],["g-set","bHelp bTheme bSettings bPw bLogout bMore"],["g-oh","bAsk bPay"]];G.forEach(function(g){var w=document.createElement("span");w.className="ck-grp "+g[0];g[1].split(" ").forEach(function(id){var b=document.getElementById(id);if(b&&b.parentNode===h)w.appendChild(b)});if(w.children.length)h.appendChild(w)})})()</script>
 
 <div id="loading" class="loading container"><div class="spinner"></div><div>주문을 불러오는 중…</div></div>
 
