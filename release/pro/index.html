@@ -1640,9 +1640,24 @@ function applyTheme() {
    · render(): 같은 순간에 여러 번 불러도 다음 화면 프레임에 1번만 그려요
    · setHTML(): 내용이 그대로면 다시 그리지 않아요 */
 let RENDER_PENDING = false, HTML_V = 0;
-function render() {
+function render() {   /*ohye-smooth-start*/
   if (RENDER_PENDING) return; RENDER_PENDING = true;
+  // 로그인 직후 2.5초는 서버 답이 올 때마다 그리지 않고 0.25초씩 모아서 (사람이 누르면 바로)
+  if (SETTLE.until && performance.now() < SETTLE.until && performance.now() - SETTLE.input > 600) { setTimeout(() => requestAnimationFrame(() => { if (RENDER_PENDING) renderNow(); }), 250); return; }
   requestAnimationFrame(() => { if (RENDER_PENDING) renderNow(); });
+}
+const SETTLE = { until: 0, input: 0 };
+["pointerdown", "keydown"].forEach((t) => addEventListener(t, () => { SETTLE.input = performance.now(); }, { capture: true, passive: true }));
+// 그래프 칸 너비: 화면을 다 놓은 뒤 브라우저가 알려 주는 값을 기억 (그리는 도중에 재면 화면 전체를 한 번 더 배치해요)
+const PANEL_W = new Map(); let PANEL_RO = null;
+function panelW(el) {
+  if (!el) return 0;
+  if (!PANEL_RO) {
+    if (!window.ResizeObserver) return el.clientWidth;
+    PANEL_RO = new ResizeObserver((es) => { let ch = false; es.forEach((e) => { const w = e.target.clientWidth; if (w > 0 && Math.abs(w - (PANEL_W.get(e.target) || 0)) >= 4) { ch = ch || PANEL_W.has(e.target); PANEL_W.set(e.target, w); } }); if (ch) { invalidateHTML(); render(); } });
+  }
+  if (!PANEL_W.has(el)) { PANEL_W.set(el, 0); PANEL_RO.observe(el); }
+  return PANEL_W.get(el) || 0;
 }
 function invalidateHTML() { HTML_V++; }
 function setHTML(el, html) { if (!el) return false; const k = HTML_V + "\u0000" + html; if (el.__html === k) return false; el.__html = k; el.innerHTML = html; return true; }
@@ -2210,7 +2225,7 @@ async function chartImage() {
 }
 function stackSVG(cols, chans, label, avg) {
   // 그래프 크기 = 실제 칸 너비(1칸=1px)라서 글자가 커지지 않아요 · 높이는 낮게 고정
-  const pw = ($("#chPanel") && $("#chPanel").clientWidth) || 640, side = pw >= 560 ? Math.round(chartH(pw) * 0.9) + 24 : 0; const W = Math.round(Math.max(280, Math.min(900, pw - 36 - side))), H = chartH(W), L = 40, Rr = 6, T = 16, B = 22, n = cols.length || 1;
+  const pw = panelW($("#chPanel")) || 640, side = pw >= 560 ? Math.round(chartH(pw) * 0.9) + 24 : 0; const W = Math.round(Math.max(280, Math.min(900, pw - 36 - side))), H = chartH(W), L = 40, Rr = 6, T = 16, B = 22, n = cols.length || 1;
   const tot = cols.map((c) => chans.reduce((s, ch) => s + Math.max(0, c.v[ch] || 0), 0));
   const max = Math.max(...tot, 1) * 1.15, bw = Math.min(30, ((W - L - Rr) / n) * 0.56);
   const X = (i) => L + ((i + 0.5) / n) * (W - L - Rr), Y = (v) => T + (1 - v / max) * (H - T - B);
@@ -2260,7 +2275,7 @@ function chTrendHTML() {
   const foldBtn = imgBtn + `<button type="button" class="btn sm ghost" data-act="chfold" aria-expanded="${!fold}" title="${fold ? "그래프 펼치기" : "그래프 접기 (합계 한 줄만)"}">${fold ? "펼치기 ▾" : "접기 ▴"}</button>`;
   const head2 = head.replace('<span class="row" style="gap:6px;flex-wrap:nowrap">', `<span class="row" style="gap:6px;flex-wrap:nowrap">${fold ? "" : ""}`).replace(/<\/span><\/div>$/, `${foldBtn}</span></div>`);
   if (fold) return `<div class="chtr folded">${head2}${yoyRow}</div>`;
-  const pw = ($("#chPanel") && $("#chPanel").clientWidth) || 640, dz = pw >= 560 ? Math.round(chartH(pw) * 0.9) : Math.min(150, chartH(pw));
+  const pw = panelW($("#chPanel")) || 640, dz = pw >= 560 ? Math.round(chartH(pw) * 0.9) : Math.min(150, chartH(pw));
   // 🍩 원그래프 범위: 그래프 기간(올해/전체) ↔ 이번 달
   const dsc = S.donutScope === "m" ? "m" : "p", thisM = m.get(`${p2(cy)}-${p2(cm)}`) || {};
   const dparts = chans.map((ch) => ({ k: ch, v: dsc === "m" ? thisM[ch] || 0 : sumBy[ch] || 0, c: chColor(ch) }));
@@ -2325,7 +2340,7 @@ function renderChart() {
   if (dfold) { setHTML(el, h + `<div class="muted" style="font-size:12.5px">${isCur ? "이번달" : `${mo + 1}월`} 합계 <b class="c-primary">${won(dsum)}</b> · 매출 있는 날 ${Object.keys(day).length}일</div>`); return; }
   h = h + (notLoaded || partly ? `<div class="row muted" style="font-size:11.5px;gap:6px;margin:4px 0">${notLoaded ? "이 달 주문은 아직 불러오지 않았어요" : `${esc(S.cutoff)} 이전 날은 불러오지 않았어요`} ${loadBtn}</div>` : "");
   if (!pts.length) { setHTML(el, h + `<p class="muted" style="text-align:center;padding:30px 0;margin:0">${isCur ? "이번달" : `${mo + 1}월`} 매출 데이터 없음</p>`); return; }
-  const pw = el.clientWidth || 640, W = Math.round(Math.max(280, Math.min(900, pw - 36))), H = chartH(W), L = 44, R = 10, T = 14, B = 24, last = new Date(y, mo + 1, 0).getDate();
+  const pw = panelW(el) || 640, W = Math.round(Math.max(280, Math.min(900, pw - 36))), H = chartH(W), L = 44, R = 10, T = 14, B = 24, last = new Date(y, mo + 1, 0).getDate();
   const max = Math.max(...pts.map((p) => p.t), 1) * 1.1;
   const X = (d) => L + ((d - 1) / Math.max(last - 1, 1)) * (W - L - R), Y = (t) => T + (1 - t / max) * (H - T - B);
   const line = pts.map((p, i) => `${i ? "L" : "M"}${X(p.d).toFixed(1)},${Y(p.t).toFixed(1)}`).join(" ");
@@ -2820,7 +2835,7 @@ function openParcelHelp() {
     onMount: (r) => { r.querySelector(".modal").style.maxWidth = "560px"; } });
 }
 const HELP = [
-  { id: "news", tab: "🆕 업데이트", steps: [["12월 14일 · 화면이 깔끔해졌어요 + 🧭 주문 현황판", "밝은 화면이 기본이 되고, 컴퓨터에서는 위쪽 버튼들이 왼쪽 남색 메뉴로 옮겨졌어요(버튼은 그대로). 맨 위에 「오늘의 집계」·「이번 달」 숫자와 「주문 현황」 판이 생겼어요: ① 입금 확인(미입금·입금 완료·카드) → ② 출고 준비(출고 대기) → ③ 출고 방법(택배·위탁·바로출고·보관) 고객 수가 한눈에 보이고, 칸을 누르면 주문 리스트가 그 고객만 보여요(한 번 더 누르면 전체). 고객 줄 버튼들도 테두리를 없애 조용해졌어요. 어두운 화면이 좋으면 메뉴 「화면」(🌙)을 누르면 돼요."], ["12월 11일 · 고객 정산서 카톡 문구는 그날 주문만", "당일 주문 화면에서 「고객 정산서」로 고객을 골라 「카톡용 복사」를 누르면 이제 그날 주문만 담겨요(예전엔 그 달 주문이 모두 나왔어요). 엑셀·달러 정산서도 같아요. 제목 옆에 「📅 날짜 주문만」이 보여요. 여러 날 주문을 한꺼번에 보내려면 「전체 날짜」를 켜고 복사하면 돼요."], ["12월 9일 · 업데이트 소식 24시간 표시", "업데이트가 나오면 24시간 동안 앱을 열 때마다 아래쪽에 「🆕 업데이트」 알림이 뜨고, 위쪽 「사용법」 버튼에 빨간 NEW 표시가 붙어요. 사용법 창도 이 「🆕 업데이트」 탭이 먼저 열려요. ✕를 누르면 이번에만 닫혀요. 24시간이 지나면 알림은 사라지고 이 탭에 기록으로 남아요."], ["12월 9일 · 로그인이 빨라졌어요", "로그인하거나 앱을 다시 열면 주문 화면이 더 빨리 떠요. 가게 확인과 주문·고객 불러오기를 한꺼번에 하고, 주문이 많아도 나눠서 동시에 받아요. 폰 신호가 약할 때 「서버 연결 도구를 불러오지 못했어요」가 뜨던 것도 막았어요. 화면·데이터는 그대로예요."], ["12월 9일 · 엑셀 도구는 화면이 뜬 뒤에", "엑셀 도구는 주문 화면이 뜬 다음에 받아요(그만큼 로그인이 빨라요). 앱을 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."], ["12월 9일 · 새 버전 확인이 가벼워졌어요", "새 버전이 나왔는지 볼 때 파일 앞부분만 확인해요. 라방 중 카톡에 다녀올 때마다 쓰던 데이터(약 0.5MB)가 거의 없어졌어요. 새 버전이 나오면 아래쪽에 「새로고침」 알림이 떠요."], ["12월 9일 · 입금 차액 고객 칸", "「₩ 입금 차액 고객」 칸이 비어 있어도 다른 칸처럼 「데이터 없음」으로 보여요."], ["12월 9일 · 폰·태블릿 입력칸 확대 막기", "아이폰·아이패드에서 이름·상품·가격 칸을 눌러도 화면이 저절로 커지지 않아요. 두 손가락으로 크게 보기는 그대로 돼요."]] },   /*ohye-news*/
+  { id: "news", tab: "🆕 업데이트", steps: [["12월 15일 · 로그인 직후 버벅임 줄였어요", "로그인하면 주문 화면이 뜬 뒤 1~2초 동안 화면이 「툭툭」 끊기던 것을 줄였어요. 예전엔 서버 답이 하나 올 때마다 화면 전체를 다시 그리고, 그때마다 매출 그래프 칸 너비를 다시 재느라 폰·태블릿이 바빴어요. 이제 그래프 너비는 미리 기억해 두고, 로그인 직후 2.5초 동안 오는 답은 모아서 한 번에 그려요(사람이 누른 건 바로). 화면·데이터는 그대로예요."], ["12월 14일 · 화면이 깔끔해졌어요 + 🧭 주문 현황판", "밝은 화면이 기본이 되고, 컴퓨터에서는 위쪽 버튼들이 왼쪽 남색 메뉴로 옮겨졌어요(버튼은 그대로). 맨 위에 「오늘의 집계」·「이번 달」 숫자와 「주문 현황」 판이 생겼어요: ① 입금 확인(미입금·입금 완료·카드) → ② 출고 준비(출고 대기) → ③ 출고 방법(택배·위탁·바로출고·보관) 고객 수가 한눈에 보이고, 칸을 누르면 주문 리스트가 그 고객만 보여요(한 번 더 누르면 전체). 고객 줄 버튼들도 테두리를 없애 조용해졌어요. 어두운 화면이 좋으면 메뉴 「화면」(🌙)을 누르면 돼요."], ["12월 11일 · 고객 정산서 카톡 문구는 그날 주문만", "당일 주문 화면에서 「고객 정산서」로 고객을 골라 「카톡용 복사」를 누르면 이제 그날 주문만 담겨요(예전엔 그 달 주문이 모두 나왔어요). 엑셀·달러 정산서도 같아요. 제목 옆에 「📅 날짜 주문만」이 보여요. 여러 날 주문을 한꺼번에 보내려면 「전체 날짜」를 켜고 복사하면 돼요."], ["12월 9일 · 업데이트 소식 24시간 표시", "업데이트가 나오면 24시간 동안 앱을 열 때마다 아래쪽에 「🆕 업데이트」 알림이 뜨고, 위쪽 「사용법」 버튼에 빨간 NEW 표시가 붙어요. 사용법 창도 이 「🆕 업데이트」 탭이 먼저 열려요. ✕를 누르면 이번에만 닫혀요. 24시간이 지나면 알림은 사라지고 이 탭에 기록으로 남아요."], ["12월 9일 · 로그인이 빨라졌어요", "로그인하거나 앱을 다시 열면 주문 화면이 더 빨리 떠요. 가게 확인과 주문·고객 불러오기를 한꺼번에 하고, 주문이 많아도 나눠서 동시에 받아요. 폰 신호가 약할 때 「서버 연결 도구를 불러오지 못했어요」가 뜨던 것도 막았어요. 화면·데이터는 그대로예요."], ["12월 9일 · 엑셀 도구는 화면이 뜬 뒤에", "엑셀 도구는 주문 화면이 뜬 다음에 받아요(그만큼 로그인이 빨라요). 앱을 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."], ["12월 9일 · 새 버전 확인이 가벼워졌어요", "새 버전이 나왔는지 볼 때 파일 앞부분만 확인해요. 라방 중 카톡에 다녀올 때마다 쓰던 데이터(약 0.5MB)가 거의 없어졌어요. 새 버전이 나오면 아래쪽에 「새로고침」 알림이 떠요."], ["12월 9일 · 입금 차액 고객 칸", "「₩ 입금 차액 고객」 칸이 비어 있어도 다른 칸처럼 「데이터 없음」으로 보여요."], ["12월 9일 · 폰·태블릿 입력칸 확대 막기", "아이폰·아이패드에서 이름·상품·가격 칸을 눌러도 화면이 저절로 커지지 않아요. 두 손가락으로 크게 보기는 그대로 돼요."]] },   /*ohye-news*/
   { id: "before", tab: "라방 전", steps: [
     ["앱 열기", "컴퓨터·태블릿·폰 중 쓸 기기에서 이 앱을 열고 아이디·비밀번호로 로그인해요. 위쪽에 「● 실시간 동기화」가 보이면 모든 기기가 같은 주문을 봐요. 로그인하면 가게 확인과 주문·고객 불러오기를 한꺼번에 해서 바로 열려요(주문이 많거나 폰 신호가 약해도 빨라요). 엑셀 도구는 주문 화면이 뜬 뒤에 받아요 — 막 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."],
     ["날짜 확인", "「주문 입력」 옆 날짜가 오늘인지 봐요. 달력에서 굵은 날짜는 주문이 있는 날이에요."],
@@ -4308,7 +4323,7 @@ async function startApp(session) {
     await dataP;
     setTimeout(() => { if (window.ohXLSX) ohXLSX(); }, 1500);   // 엑셀 도구는 주문 화면이 뜬 뒤
   } catch (e) { console.error(e); started = false; showLogin("데이터를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 로그인해 주세요."); return; }
-  S.mode = "db"; afterFirstOrders(); render();
+  S.mode = "db"; afterFirstOrders(); SETTLE.until = performance.now() + 2500; render();
   PCL.init(); showPwWarn(session);
   // 30일 지난 휴지통 정리
   const old = S.trash.filter((t) => Date.now() - (t.deletedAt || 0) > TRASH_DAYS * 86400000);
@@ -4364,7 +4379,7 @@ async function boot() {
 }
 // ohye-news-bar — 새 업데이트가 있으면 24시간 동안 주문 화면이 뜰 때마다 알려 줘요 (scripts/news.py)
 (function () {
-  const ID = "2612141", K = "ohye-news", DAY = 86400000;
+  const ID = "2612154", K = "ohye-news", DAY = 86400000;
   // 이 기기가 이 업데이트를 처음 본 때부터 24시간
   let at = 0; try { const v = JSON.parse(localStorage.getItem(K + "-at") || "null"); if (v && v.id === ID && v.at > 0) at = v.at; else { at = Date.now(); localStorage.setItem(K + "-at", JSON.stringify({ id: ID, at })); } } catch (e) {}
   const live = () => at > 0 && Date.now() - at < DAY;
@@ -4382,7 +4397,7 @@ async function boot() {
     const b = document.createElement("div"); b.id = "ohNews";
     b.style.cssText = "position:fixed;left:50%;bottom:62px;transform:translateX(-50%);z-index:290;display:flex;align-items:center;gap:8px;max-width:94vw;box-sizing:border-box;padding:9px 10px 9px 14px;border-radius:14px;background:#2b2236;color:#fff;font:600 13px/1.35 Pretendard,system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.28)";
     b.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button type="button" data-n="go" style="flex:none;border:0;border-radius:9px;padding:6px 10px;background:#e9789a;color:#fff;font-weight:800;cursor:pointer">자세히</button><button type="button" data-n="x" aria-label="닫기" style="flex:none;border:0;background:none;color:#cfc6dc;font-size:16px;cursor:pointer">✕</button>`;
-    b.firstChild.textContent = "🆕 업데이트 · 12월 14일 · 화면이 깔끔해졌어요 + 🧭 주문 현황판";
+    b.firstChild.textContent = "🆕 업데이트 · 12월 15일 · 로그인 직후 버벅임 줄였어요";
     b.addEventListener("click", (e) => { const x = e.target.closest("[data-n]"); if (!x) return; close(); if (x.dataset.n === "go") openHelp("news"); });
     document.body.appendChild(b);
   }, 1000);

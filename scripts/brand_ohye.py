@@ -12,6 +12,7 @@
 - 로그인·첫 화면 빨리: 서버에 한꺼번에 묻기 · 엑셀 도구는 화면 뜬 뒤 받기 (scripts/fast_start.py)
 - 🆕 업데이트 소식: 사용법 맨 앞 탭 + 새 업데이트 한 번 알림 (scripts/news.py)
 - 깔끔한 화면 + 🧭 현황판 (PRO 틀만, scripts/clean_look.py)
+- 로그인 직후 버벅임 줄이기: 그래프 너비 기억 · 첫 2.5초 다시 그리기 모으기 (PRO 틀만, scripts/smooth_start.py)
 - 로그인 화면 「이용료 송금 (오더혜 송금링크)」: basics는 「오더혜 문의」 아래, PRO는 「오더혜 문의」와 함께 개인정보 안내 위
 build_template.py · build_ledger.py · build_basics.py 가 끝날 때 자동으로 불러요 → 틀을 다시 뽑아도 유지
 """
@@ -20,6 +21,7 @@ from no_zoom import nozoom   # 폰·태블릿 입력칸 저절로 확대 막기
 from fast_start import faststart   # 로그인·첫 화면 빨리 (한꺼번에 받기 · 엑셀 도구는 화면 뜬 뒤)
 from news import news   # 🆕 업데이트 소식 (사용법 탭 + 한 번 알림)
 from clean_look import cleanlook   # 깔끔한 화면 + 현황판 (PRO 틀만)
+from smooth_start import smooth   # 로그인 직후 버벅임 줄이기 (PRO 틀만)
 
 KAKAO = "https://pf.kakao.com/_xnwteX"
 PAY = "https://orderhye.github.io/pay/"
@@ -77,6 +79,7 @@ def brand(s, is_html):
         return s
     s = nozoom(s)
     s = faststart(s)
+    s = smooth(s)
     s = cleanlook(s)   # 현황판이 먼저 있어야 news 의 「현황판」 소식이 들어가요
     s = news(s)
     s = DIAMOND.sub(LOGO, s)
