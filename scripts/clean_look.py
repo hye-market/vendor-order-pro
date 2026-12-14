@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""오더혜 PRO 「깔끔한 화면」 (여러 번 돌려도 같은 결과)
+
+  python3 scripts/clean_look.py <파일> [<파일> ...]
+
+혜 요청(2026-12-14): 「지금 오더혜는 전문가스럽지 않고 지저분하고 정신없어 보여 → 판매자센터처럼 깔끔하게」
+- 밝은 화면이 기본 (흰 카드 + 연한 회색 바탕). 어둡게 버튼을 눌러 둔 기기는 그대로 어둡게(어두운 화면도 같은 정돈).
+- 컴퓨터(넓은 화면): 위쪽 버튼 줄 → 왼쪽 남색 메뉴(아이콘 + 이름). 폰·태블릿은 위쪽 그대로, 테두리 없는 아이콘 버튼.
+- 숫자 카드: 작은 회색 제목 + 큰 파란 숫자 (미입금은 빨강, 입금은 초록 그대로).
+- 고객별 줄의 버튼(계좌·카드·택배·위탁…): 테두리 없앤 글자 버튼, 켜진 것만 연한 색 바탕 → 줄이 훨씬 조용해져요.
+- 표·입력칸·카드: 둥근 모서리 · 얇은 선 · 넓은 여백으로 통일.
+기능·버튼 위치·아이디(id)는 하나도 안 바뀌어요 (모양만). 업체 브랜드 색은 「주문 추가」 같은 큰 버튼에 그대로 써요.
+brand_ohye.py 가 PRO 틀에만 자동으로 넣어요 (basics·SIMPLE·혜마켓 order 는 그대로).
+"""
+import re, sys
+
+MARK = 'id="ohye-clean"'
+PRO_MARK = 'class="pro">PRO</span></h1>'   # PRO 틀만 (basics·SIMPLE 은 ed 표시)
+
+CSS = r"""
+/* ══ 오더혜 깔끔한 화면 (scripts/clean_look.py) ══ */
+body.light{--bg:#f3f5f8;--card:#fff;--card2:#f7f8fa;--border:#e5e8ed;--line:#eef0f3;--text:#191f28;--muted:#6b7684;--success:#0f9d6b;--danger:#e5484d;--warn:#c2850c;--shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.03);
+  --ck-acc:#2f5bea;--ck-soft:#edf2ff;--ck-hov:#f2f4f7;--ck-nav:#17213a;--ck-nav2:#202c4a;--ck-sub:#8b95a1}
+body:not(.light){--bg:#0e131c;--card:#151b26;--card2:#1a2130;--border:#252e3e;--line:#1f2735;--text:#e9edf3;--muted:#8a94a4;--success:#3cc48a;--danger:#ff6b6b;
+  --ck-acc:#7c9cff;--ck-soft:rgba(124,156,255,.14);--ck-hov:rgba(255,255,255,.05);--ck-nav:#0a0f18;--ck-nav2:#161e2d;--ck-sub:#7d8796}
+body{--r-lg:14px;--r-md:9px;--r-sm:7px;letter-spacing:-.01em}
+
+/* 위쪽 줄: 흰 바탕 · 얇은 선 */
+header{background:color-mix(in srgb,var(--card) 94%,transparent);border-bottom:1px solid var(--border);box-shadow:none}
+.hbar{padding:10px 0;min-height:56px}
+.brand h1{font-size:17px;font-weight:750}
+.pro{border-radius:5px;background:var(--ck-acc);color:#fff}
+.badge{border-radius:999px;border-color:var(--border);background:var(--card2);padding:3px 9px}
+.badge.live{background:color-mix(in srgb,var(--success) 9%,transparent);border-color:transparent}
+.badge.local{background:color-mix(in srgb,var(--warn) 10%,transparent);border-color:transparent}
+
+/* 버튼: 얇은 선 · 둥근 모서리 */
+.btn{height:34px;border-radius:var(--r-md);border-color:var(--border);background:var(--card);font-weight:600;color:var(--text);box-shadow:none}
+.btn:hover{background:var(--ck-hov)}
+.btn.sm{height:30px;border-radius:8px}
+.btn.ghost{background:transparent}
+.hbtns{gap:2px}
+.hbtns .btn{border-color:transparent;background:transparent;color:var(--muted)}
+.hbtns .btn:hover{background:var(--ck-hov);color:var(--text)}
+.hbtns .btn.ask{background:#fee500;color:#191600;border-color:#fee500}
+.hbtns .btn.pay{background:#12a36b;color:#fff;border-color:#12a36b}
+
+/* 카드·제목 */
+main{gap:16px}
+@media(min-width:640px){main{gap:20px}}
+.card{border-radius:var(--r-lg);border-color:var(--border);box-shadow:var(--shadow)}
+@media(min-width:640px){.pad{padding:20px 22px}}
+.ttl{font-size:16px;font-weight:750;letter-spacing:-.02em}
+.ttl::before{display:none}
+.notice,.pwwarn{border-radius:12px;box-shadow:var(--shadow)}
+
+/* 숫자 카드: 회색 제목 + 큰 파란 숫자 */
+.metric{border-radius:var(--r-lg);border-color:var(--border);box-shadow:var(--shadow)}
+@media(min-width:640px){.metric{padding:18px 20px}}
+.metric .lab{color:var(--ck-sub);font-weight:600}
+.metric .val{color:var(--ck-acc);font-weight:750;letter-spacing:-.03em}
+.metric .val.c-primary{color:var(--ck-acc)}
+.metric .val.c-success{color:var(--success)}
+.metric .val.c-danger{color:var(--danger)}
+@media(min-width:640px){.metric .val{font-size:28px;margin-top:6px}}
+
+/* 입력칸 */
+.inp{border-radius:var(--r-md);border-color:var(--border);background:var(--card)}
+.inp:focus{outline:none;border-color:var(--ck-acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--ck-acc) 16%,transparent)}
+.field label{color:var(--ck-sub);font-weight:600}
+.payseg,.qb{border-color:var(--border)}
+.ofm-foot{border-top-color:var(--line)}
+
+/* 표 */
+th{background:var(--card2);color:var(--ck-sub);font-size:12px;font-weight:600;border-bottom:1px solid var(--line)}
+td{border-bottom-color:var(--line)!important}
+tbody tr:not(.grp):hover td{background:color-mix(in srgb,var(--ck-acc) 3%,transparent)}
+
+/* 고객별 줄: 조용한 글자 버튼, 켜진 것만 연한 색 */
+tr.grp td{background:var(--card2)!important;border-bottom:1px solid var(--line)!important;padding:7px 12px 8px!important}
+.gname{font-weight:750}
+.pmb{border-color:transparent;background:transparent;color:var(--muted);border-radius:7px;font-weight:600}
+.pmb:hover{background:var(--ck-hov);color:var(--text)}
+.oseg .pmb{margin-left:0;border-radius:7px!important}
+.gsep{background:var(--line)}
+.pmb.on,.pmb.tb.on,.pmb.dr.on{background:var(--ck-soft);border-color:transparent;color:var(--ck-acc);font-weight:700}
+.pmb.kp.on,.pmb.hd.on{background:color-mix(in srgb,#127a66 12%,transparent);border-color:transparent;color:#0f7a65}
+.pmb.cs.on{background:color-mix(in srgb,#5b4bc4 12%,transparent);border-color:transparent;color:#5b4bc4}
+.pmb.av.on{background:color-mix(in srgb,#e5484d 11%,transparent);border-color:transparent;color:#d33b40}
+.pmb.gg.on{background:color-mix(in srgb,#b5179e 11%,transparent);border-color:transparent;color:#a3168f}
+body:not(.light) .pmb.kp.on,body:not(.light) .pmb.hd.on{color:#5fd0bd}
+body:not(.light) .pmb.cs.on{color:#a99cff}
+body:not(.light) .pmb.av.on{color:#ff8a8a}
+body:not(.light) .pmb.gg.on{color:#f08ad6}
+.pmb.dep.warn{border-color:transparent;background:color-mix(in srgb,var(--danger) 9%,transparent)}
+.ssb{border-color:var(--border);border-radius:8px;font-weight:600}
+.shsel,.chsel{border-radius:999px}
+
+/* 현황판 (오늘의 집계 · 이번 달 · 주문 현황) */
+.ck-sum{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:12px}
+@media(min-width:900px){.ck-sum{grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}}
+.ck-box,.ck-flow{padding:16px 18px}
+@media(min-width:640px){.ck-box,.ck-flow{padding:18px 22px}}
+.ck-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.ck-t{font-size:16px;font-weight:750;letter-spacing:-.02em}
+.ck-h small{color:var(--ck-sub);font-size:12px;font-weight:500}
+.ck-chips{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.ck-ks3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ck-k{padding:2px 12px;border-left:1px solid var(--line);min-width:0}
+.ck-k:first-child{border-left:0;padding-left:0}
+.ck-kl{font-size:12.5px;color:var(--ck-sub);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck-kv{font-size:16px;font-weight:750;letter-spacing:-.03em;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ck-acc)}
+@media(min-width:420px){.ck-kv{font-size:18px}}@media(min-width:640px){.ck-kv{font-size:25px}}
+@media(max-width:639px){.ck-k{padding:2px 8px}}
+.ck-kv.c-success{color:var(--success)}.ck-kv.c-danger{color:var(--danger)}
+.ck-ks{font-size:11px;color:var(--ck-sub);margin-top:3px;line-height:1.35}
+.ck-box.mo{background:var(--card)}
+.ck-steps{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:900px){.ck-steps{grid-template-columns:3fr auto 1fr auto 4fr;gap:10px;align-items:stretch}}
+.ck-g{min-width:0}
+.ck-gl{font-size:12px;font-weight:650;color:var(--ck-sub);margin:0 0 8px 2px}
+.ck-gi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+@media(min-width:900px){.ck-gi{display:flex;gap:8px}.ck-gi>.ck-st{flex:1 1 0}}
+.ck-arr{display:none}
+@media(min-width:900px){.ck-arr{display:grid;place-items:center;color:var(--border);font-size:26px;padding-top:20px}}
+.ck-st{display:flex;align-items:center;gap:8px;min-width:0;font:inherit;text-align:left;cursor:pointer;border:1px solid transparent;border-radius:12px;background:var(--card2);color:var(--text);padding:11px 12px;transition:background .12s,border-color .12s}
+@media(min-width:900px){.ck-st{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;padding:14px 6px 12px}}
+.ck-st:hover{background:var(--ck-hov);border-color:var(--border)}
+.ck-st.on{border-color:var(--ck-acc);background:var(--ck-soft)}
+.ck-st .ic{width:20px;height:20px;color:var(--ck-acc);flex:none}
+.ck-st .ck-l{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:900px){.ck-st .ck-l{flex:none}}
+.ck-st b{font-size:17px;font-weight:750;color:var(--ck-acc);letter-spacing:-.02em;white-space:nowrap}
+@media(min-width:900px){.ck-st b{font-size:22px}}
+.ck-st b small{font-size:12px;font-weight:600;margin-left:1px;color:var(--ck-sub)}
+.ck-st.red .ic,.ck-st.red b{color:var(--danger)}
+.ck-st.zero b{color:var(--ck-sub);opacity:.75}
+.ck-sub{font-size:11px;color:var(--success);font-weight:600;white-space:nowrap}
+
+/* 컴퓨터: 왼쪽 남색 메뉴 */
+@media(min-width:1100px){
+  body{padding-left:88px}
+  header{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--card)}
+  .hbtns{position:fixed;left:0;top:0;bottom:0;width:88px;z-index:60;flex-direction:column;flex-wrap:nowrap;gap:2px;padding:14px 8px;background:var(--ck-nav);overflow-y:auto;scrollbar-width:none}
+  .hbtns::-webkit-scrollbar{display:none}
+  .hbtns .btn,.hbtns .btn.pay,.hbtns .btn.ask,.hbtns #bLedger{flex-direction:column;height:auto;min-height:56px;width:100%;padding:8px 2px;gap:5px;border:0;border-radius:10px;background:transparent;color:rgba(255,255,255,.66);font-size:11.5px;font-weight:600;line-height:1.2;text-align:center;white-space:normal;flex:none}
+  .hbtns .btn svg{width:20px;height:20px;margin:0}
+  .hbtns .btn .lbl,.hbtns .btn.pay .payS{display:inline!important}
+  .hbtns .btn.pay .payL{display:none!important}
+  .hbtns .btn:hover,.hbtns #bLedger:hover{background:var(--ck-nav2);color:#fff;filter:none}
+  .hbtns .btn.ask{order:98;margin-top:auto;color:#fee500}
+  .hbtns .btn.pay{order:99;color:#3fd69a}
+  .hbtns .btn.ask .lbl{font-size:0}.hbtns .btn.ask .lbl::after{content:"문의";font-size:11.5px}
+  #bTheme::after{content:"화면";font-size:11.5px}
+  .hbtns .btn .bdg,.hbtns .btn .nb{right:10px}
+}
+"""
+OLD_JS = re.compile(r'  setHTML\(\$\("#metrics"\), shipBar \+ `<div class="metrics m6">\n.*?</div>`\);\n', re.S)
+BOARD_JS = r"""  { // 🧭 오더혜 현황판 (scripts/clean_look.py) — 오늘의 집계 · 이번 달 · 주문 현황(누르면 그 고객만 보기)
+    const pv = S.payFilter, cs = new Map(); void shipBar;
+    od.forEach((o) => { const r = cs.get(o.customerName) || (cs.set(o.customerName, { u: 0, c: 0 }), cs.get(o.customerName)); if (!o.isPaid && !o.isCard) r.u = 1; else if (o.isCard) r.c = 1; });
+    let nU = 0, nP = 0, nC = 0; cs.forEach((r) => { if (r.u) nU++; else if (r.c) nC++; else nP++; });
+    const cell = (v, ic, lab, n, cls = "", sub = "") => `<button type="button" class="ck-st${cls}${n ? "" : " zero"}${pv === v ? " on" : ""}" data-act="shipfilter" data-v="${v}" title="${lab} 고객만 주문 리스트에 보기 (한 번 더 누르면 전체)"><i class="ic ${ic}"></i><span class="ck-l">${lab}</span><b>${n}<small>명</small></b>${sub}</button>`;
+    const stat = (lab, val, cls, sub = "", tip = "") => `<div class="ck-k"${tip ? ` title="${esc(tip)}" style="cursor:help"` : ""}><div class="ck-kl">${lab}</div><div class="ck-kv ${cls}">${won(val)}</div>${fxOn() ? `<div class="ck-ks usd">≈ ${usd(val)}</div>` : ""}${sub ? `<div class="ck-ks">${sub}</div>` : ""}</div>`;
+    const chips = gChip + kChip + dChip, ym = new Date();
+    setHTML($("#metrics"), `<div class="ck-sum"><div class="card ck-box"><div class="ck-h"><span class="ck-t">오늘의 집계</span><small>${esc(S.dateFilter)}</small></div><div class="ck-ks3">${stat("판매총액", m.dTotal, "c-primary")}${stat("입금액", m.dPaid, "c-success")}${stat("미입금", m.dUnpaid, "c-danger")}</div></div>`
+      + `<div class="card ck-box mo"><div class="ck-h"><span class="ck-t">이번 달</span><small>${ym.getFullYear()}년 ${ym.getMonth() + 1}월</small></div><div class="ck-ks3">${stat("판매총액", m.mTotal, "c-primary")}${stat("순매출(입금)", m.mPaid, "c-success")}${stat("순이익(추정)", m.mProfit, "c-primary", pSub, pTip)}</div></div></div>`
+      + `<div class="card ck-flow"><div class="ck-h"><span class="ck-t">주문 현황</span><small>${esc(S.dateFilter)} · 고객 ${cs.size}명</small>${chips ? `<span class="ck-chips">${chips}</span>` : ""}</div><div class="ck-steps">`
+      + `<div class="ck-g"><div class="ck-gl">① 입금 확인</div><div class="ck-gi">${cell("unpaid", "ic-receipt", "미입금", nU, nU ? " red" : "")}${cell("paid", "ic-check", "입금 완료", nP)}${cell("card", "ic-card", "카드", nC)}</div></div><div class="ck-arr">›</div>`
+      + `<div class="ck-g"><div class="ck-gl">② 출고 준비</div><div class="ck-gi">${cell("ready", "ic-checksq", "출고 대기", nP + nC)}</div></div><div class="ck-arr">›</div>`
+      + `<div class="ck-g"><div class="ck-gl">③ 출고 방법</div><div class="ck-gi">${cell("parcel", "ic-truck", "택배", os[0].size, "", isToday && os[0].size ? `<small class="ck-sub">송장✓ ${inv}</small>` : "")}${cell("consign", "ic-consign", "위탁", os[1].size)}${cell("direct", "ic-direct", "바로출고", os[2].size)}${cell("hold", "ic-box", "보관", os[3].size)}</div></div>`
+      + `</div></div>`);
+  }
+"""
+HELP = ('    ["🧭 현황판", "맨 위 「오늘의 집계」는 보고 있는 날짜의 판매총액·입금액·미입금, 「이번 달」은 이번 달 판매총액·순매출(입금)·순이익(추정)이에요. '
+        '「주문 현황」은 보고 있는 날짜의 고객 수를 단계별로 보여 줘요: ① 입금 확인(미입금·입금 완료·카드) → ② 출고 준비(입금·카드가 끝나 보낼 수 있는 고객) → '
+        '③ 출고 방법(택배·위탁·바로출고·보관, 택배는 오늘이면 송장✓ 수도). 칸을 누르면 아래 주문 리스트가 그 고객만 보이고, 같은 칸을 한 번 더 누르면 전체로 돌아와요. '
+        '킵 기한·입금 차액이 있으면 「주문 현황」 제목 오른쪽에 버튼으로 떠요. 컴퓨터에서는 왼쪽 남색 메뉴에 사용법·백업·엑셀·설정 등이 모여 있고, 「화면」을 누르면 밝게/어둡게가 바뀌어요."],\n')
+STYLE = '<style ' + MARK + '>' + CSS.strip() + '\n</style>'
+OLD = re.compile(r'<style ' + MARK + r'>.*?</style>', re.S)
+
+
+def cleanlook(s):
+    if PRO_MARK not in s or 'class="hbtns"' not in s:
+        return s
+    s = s.replace('lsGet("lo-theme", "dark") === "light"', 'lsGet("lo-theme", "light") === "light"')   # 처음 여는 기기는 밝은 화면
+    s = s.replace('<meta name="theme-color" content="#11151b">', '<meta name="theme-color" content="#ffffff">')
+    if "🧭 오더혜 현황판" not in s:
+        n = OLD_JS.subn(lambda m: BOARD_JS, s, count=1)
+        if not n[1]:
+            raise SystemExit("clean_look: 숫자 카드 그리는 줄을 못 찾았어요 (renderMetrics 가 바뀜)")
+        s = n[0]
+    if '["🧭 현황판"' not in s and '    ["출고 방법", ' in s:   # 사용법 한 줄
+        s = s.replace('    ["출고 방법", ', HELP + '    ["출고 방법", ', 1)
+    if MARK in s:
+        return OLD.sub(lambda m: STYLE, s, count=1)
+    i = s.rfind("</head>")
+    return s if i < 0 else s[:i] + STYLE + "\n" + s[i:]
+
+
+if __name__ == "__main__":
+    for f in sys.argv[1:]:
+        t = open(f, encoding="utf-8").read()
+        n = cleanlook(t)
+        if n != t:
+            open(f, "w", encoding="utf-8").write(n)
+            print("깔끔한 화면 적용:", f)
