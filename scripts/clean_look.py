@@ -194,7 +194,7 @@ def cleanlook(s):
         s = s.replace('    ["출고 방법", ', HELP + '    ["출고 방법", ', 1)
     if MARK in s:
         return OLD.sub(lambda m: STYLE, s, count=1)
-    i = s.rfind("</head>")
+    i = s.find("</head>")   # 첫 </head> (화면 코드 안 인쇄용 문자열의 </head> 말고)
     return s if i < 0 else s[:i] + STYLE + "\n" + s[i:]
 
 
