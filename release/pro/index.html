@@ -661,9 +661,9 @@ header{background:color-mix(in srgb,var(--card) 94%,transparent);border-bottom:1
 .btn:hover{background:var(--ck-hov)}
 .btn.sm{height:30px;border-radius:8px}
 .btn.ghost{background:transparent}
-.hbtns{gap:2px}
-.hbtns .btn{border-color:transparent;background:transparent;color:var(--muted)}
-.hbtns .btn:hover{background:var(--ck-hov);color:var(--text)}
+.hbtns{gap:6px}
+.hbtns .btn,.hbtns #bLedger{border:1px solid var(--border);background:var(--card);color:var(--text);box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.hbtns .btn:hover,.hbtns #bLedger:hover{background:var(--ck-hov);color:var(--text)}
 .hbtns .btn.ask{background:#fee500;color:#191600;border-color:#fee500}
 .hbtns .btn.pay{background:#12a36b;color:#fff;border-color:#12a36b}
 
@@ -867,8 +867,8 @@ body:not(.light) .pmb.gg.on{color:#f08ad6}
       <form id="orderForm" class="ofm" autocomplete="off">
         <div class="ofm-grid">
           <div class="field f-ch"><label for="fCh">채널</label><select class="inp" id="fCh" title="판매채널 — 고른 채널이 다음 주문에도 그대로 유지돼요"></select></div>
-          <div class="field f-name"><label for="fName">고객명</label><input class="inp" id="fName" placeholder="이름" list="custList" enterkeyhint="next"><datalist id="custList"></datalist></div>
-          <div class="field f-prod"><label for="fProd">상품/품목</label><input class="inp" id="fProd" placeholder="상품명·번호" list="prodList" autocomplete="off" enterkeyhint="next"><datalist id="prodList"></datalist></div>
+          <div class="field f-name"><label for="fName">고객명</label><input class="inp" id="fName" placeholder="이름" autocomplete="off" enterkeyhint="next"><datalist id="custList"></datalist></div>
+          <div class="field f-prod"><label for="fProd">상품/품목</label><input class="inp" id="fProd" placeholder="상품명·번호" autocomplete="off" enterkeyhint="next"><datalist id="prodList"></datalist></div>
           <div class="field f-size"><label for="fSize">사이즈</label><input class="inp" id="fSize" placeholder="FREE" enterkeyhint="next"></div>
           <div class="field f-qty"><label for="fQty">수량</label><div class="qstep"><button type="button" class="qb" data-q="-1" tabindex="-1" aria-label="수량 빼기">−</button><input class="inp num" id="fQty" type="number" min="1" value="1" inputmode="numeric" enterkeyhint="next"><button type="button" class="qb" data-q="1" tabindex="-1" aria-label="수량 더하기">+</button></div></div>
           <div class="field f-price"><label for="fPrice">단가</label><div class="affix"><input class="inp num" id="fPrice" type="text" placeholder="0" inputmode="numeric" enterkeyhint="done" autocomplete="off"><span>원</span></div></div>
