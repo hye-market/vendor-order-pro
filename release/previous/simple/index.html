@@ -5,12 +5,13 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css; font-src 'self' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/woff2-dynamic-subset/ data:; img-src 'self' data: blob:; connect-src 'self' https://__SUPABASE_REF__.supabase.co wss://__SUPABASE_REF__.supabase.co https://open.er-api.com https://api.frankfurter.dev; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; worker-src 'self' blob:">
 <meta name="referrer" content="no-referrer">
 <script>/* 다른 사이트 안에 몰래 넣어 띄우는 것(클릭재킹) 막기 */if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location = window.self.location.href; } catch (e) {} }</script>
+<meta name="ohye-clean" content="basic">
 <meta name="app-edition" content="simple">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script data-nozoom>(function(n,m){if(m&&/iPhone|iPad|iPod|Macintosh/.test(n.userAgent)&&(n.maxTouchPoints>1||!/Macintosh/.test(n.userAgent)))m.setAttribute("content",m.getAttribute("content").replace(/,\s*maximum-scale=[\d.]+/g,"")+",maximum-scale=1")})(navigator,document.querySelector('meta[name="viewport"]'))</script>
 <meta name="google" content="notranslate">
 <title>__SHOP_NAME__ 오더</title>
-<meta name="theme-color" content="#11151b">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="라이브오더">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -355,7 +356,179 @@ table thead th{font-size:11.5px;font-weight:600;color:var(--muted)}
 .stab{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;cursor:pointer;white-space:nowrap}
 .bfoot{border-top:0;padding-top:4px}
 .lgask,.lgpay{display:flex;width:100%;height:40px;margin-top:2px;font-size:13.5px;justify-content:center;align-items:center;gap:6px}.lgpay svg,.lgask svg{width:16px;height:16px}.btn.pay.lgpay{background:transparent;color:#17b679;border-color:#17b679}.btn.pay.lgpay:hover{background:rgba(23,182,121,.1);filter:none}
-.btn.pay{background:#12a36b;border-color:#12a36b;color:#fff;font-weight:700;text-decoration:none}.btn.pay:hover{background:#12a36b;filter:brightness(1.07)}.hbtns .btn.pay{width:auto;padding:0 10px}.btn.pay .payS{display:none}@media(max-width:639px){.hbtns .btn.pay{padding:0 9px}.btn.pay .payL{display:none}.btn.pay .payS{display:inline}}
+</style>
+<style id="ohye-clean">/* ══ 오더혜 깔끔한 화면 (scripts/clean_look.py) ══ */
+body.light{--bg:#f3f5f8;--card:#fff;--card2:#f7f8fa;--border:#e5e8ed;--line:#eef0f3;--text:#191f28;--muted:#6b7684;--success:#0f9d6b;--danger:#e5484d;--warn:#c2850c;--shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.03);
+  --ck-acc:#2f5bea;--ck-soft:#edf2ff;--ck-hov:#f2f4f7;--ck-nav:#17213a;--ck-nav2:#202c4a;--ck-sub:#8b95a1}
+body:not(.light){--bg:#0e131c;--card:#151b26;--card2:#1a2130;--border:#252e3e;--line:#1f2735;--text:#e9edf3;--muted:#8a94a4;--success:#3cc48a;--danger:#ff6b6b;
+  --ck-acc:#7c9cff;--ck-soft:rgba(124,156,255,.14);--ck-hov:rgba(255,255,255,.05);--ck-nav:#0a0f18;--ck-nav2:#161e2d;--ck-sub:#7d8796}
+body{--r-lg:14px;--r-md:9px;--r-sm:7px;letter-spacing:-.01em}
+
+/* 위쪽 줄: 흰 바탕 · 얇은 선 */
+header{background:color-mix(in srgb,var(--card) 94%,transparent);border-bottom:1px solid var(--border);box-shadow:none}
+.hbar{padding:10px 12px;min-height:56px}
+@media(min-width:640px){.hbar{padding:10px 18px}}
+.brand h1{font-size:17px;font-weight:750}
+.pro{border-radius:5px;background:var(--ck-acc);color:#fff}
+.badge{border-radius:999px;border-color:var(--border);background:var(--card2);padding:3px 9px}
+.badge.live{background:color-mix(in srgb,var(--success) 9%,transparent);border-color:transparent}
+.badge.local{background:color-mix(in srgb,var(--warn) 10%,transparent);border-color:transparent}
+
+/* 버튼: 얇은 선 · 둥근 모서리 */
+.btn{height:34px;border-radius:var(--r-md);border-color:var(--border);background:var(--card);font-weight:600;color:var(--text);box-shadow:none}
+.btn:hover{background:var(--ck-hov)}
+.btn.sm{height:30px;border-radius:8px}
+.btn.ghost{background:transparent}
+.hbtns{gap:6px}
+.hbtns .btn,.hbtns #bLedger{border:1px solid var(--border);background:var(--card);color:var(--text);box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.hbtns .btn:hover,.hbtns #bLedger:hover{background:var(--ck-hov);color:var(--text)}
+.hbtns .btn.ask{background:#fee500;color:#191600;border-color:#fee500}
+.hbtns .btn.pay{background:#12a36b;color:#fff;border-color:#12a36b}
+.hbtns .btn.upg{background:linear-gradient(135deg,#5b4fd6,#9a45d6);color:#fff;border-color:transparent}
+.btn.pay .payS{display:none}
+@media(max-width:639px){.btn.pay .payL{display:none}.btn.pay .payS{display:inline}}
+@media(max-width:1099px){.ck-grp>.btn{flex:none}}
+
+/* 카드·제목 */
+main{gap:16px}
+@media(min-width:640px){main{gap:20px}}
+.card{border-radius:var(--r-lg);border-color:var(--border);box-shadow:var(--shadow)}
+@media(min-width:640px){.pad{padding:20px 22px}}
+.ttl{font-size:16px;font-weight:750;letter-spacing:-.02em}
+.ttl::before{display:none}
+.notice,.pwwarn{border-radius:12px;box-shadow:var(--shadow)}
+
+/* 숫자 카드: 회색 제목 + 큰 파란 숫자 */
+.metric{border-radius:var(--r-lg);border-color:var(--border);box-shadow:var(--shadow)}
+@media(min-width:640px){.metric{padding:18px 20px}}
+.metric .lab{color:var(--ck-sub);font-weight:600}
+.metric .val{color:var(--ck-acc);font-weight:750;letter-spacing:-.03em}
+.metric .val.c-primary{color:var(--ck-acc)}
+.metric .val.c-success{color:var(--success)}
+.metric .val.c-danger{color:var(--danger)}
+@media(min-width:640px){.metric .val{font-size:28px;margin-top:6px}}
+
+/* 입력칸 */
+.inp{border-radius:var(--r-md);border-color:var(--border);background:var(--card)}
+.inp:focus{outline:none;border-color:var(--ck-acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--ck-acc) 16%,transparent)}
+.field label{color:var(--ck-sub);font-weight:600}
+.payseg,.qb{border-color:var(--border)}
+.ofm-foot{border-top-color:var(--line)}
+
+/* 표 */
+th{background:var(--card2);color:var(--ck-sub);font-size:12px;font-weight:600;border-bottom:1px solid var(--line)}
+td{border-bottom-color:var(--line)!important}
+tbody tr:not(.grp):hover td{background:color-mix(in srgb,var(--ck-acc) 3%,transparent)}
+
+/* 고객별 줄: 조용한 글자 버튼, 켜진 것만 연한 색 */
+tr.grp td{background:var(--card2)!important;border-bottom:1px solid var(--line)!important;padding:7px 12px 8px!important}
+.gname{font-weight:750}
+/* 주문 리스트 고객 줄 버튼: 모든 화면에서 칸(테두리) — 혜 요청 12-15 */
+.pmb{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;font-weight:600}
+.pmb:hover{background:var(--ck-hov);border-color:color-mix(in srgb,var(--ck-acc) 45%,var(--border))}
+.oseg{gap:4px}.oseg .pmb{margin-left:0;border-radius:8px!important}
+.gpm .pmb{justify-content:center;gap:4px}
+.gsep{background:var(--border)}
+.pmb.on,.pmb.tb.on,.pmb.dr.on{background:var(--ck-soft);border-color:color-mix(in srgb,var(--ck-acc) 55%,transparent);color:var(--ck-acc);font-weight:700}
+.pmb.kp.on,.pmb.hd.on{background:color-mix(in srgb,#127a66 12%,transparent);border-color:color-mix(in srgb,#127a66 50%,transparent);color:#0f7a65}
+.pmb.cs.on{background:color-mix(in srgb,#5b4bc4 12%,transparent);border-color:color-mix(in srgb,#5b4bc4 50%,transparent);color:#5b4bc4}
+.pmb.av.on{background:color-mix(in srgb,#e5484d 11%,transparent);border-color:color-mix(in srgb,#e5484d 50%,transparent);color:#d33b40}
+.pmb.gg.on{background:color-mix(in srgb,#b5179e 11%,transparent);border-color:color-mix(in srgb,#b5179e 50%,transparent);color:#a3168f}
+body:not(.light) .pmb.kp.on,body:not(.light) .pmb.hd.on{color:#5fd0bd}
+body:not(.light) .pmb.cs.on{color:#a99cff}
+body:not(.light) .pmb.av.on{color:#ff8a8a}
+body:not(.light) .pmb.gg.on{color:#f08ad6}
+/* 폰·태블릿: 결제 / 출고 방법 / 고객 표시 를 한 줄씩, 같은 너비 칸 4개로 반듯하게 */
+@media(max-width:1099px){
+  .grpin .gpm,.ogrp .gpm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;margin-left:0}
+  .gpm>.oseg{display:contents}
+  .gpm>.gsep{display:none}
+  .gpm .oseg[aria-label="출고 방법"]>.pmb:first-child,.gpm .oseg[aria-label="고객 표시"]>.pmb:first-child{grid-column-start:1}
+  .gpm .pmb{height:34px;min-width:0;padding:0 4px;font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+}
+.pmb.dep.warn{border-color:color-mix(in srgb,var(--danger) 45%,transparent);background:color-mix(in srgb,var(--danger) 9%,transparent)}
+.ssb{border-color:var(--border);border-radius:8px;font-weight:600}
+.shsel,.chsel{border-radius:999px}
+
+/* 현황판 (오늘의 집계 · 이번 달 · 주문 현황) */
+.ck-sum{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:12px}
+@media(min-width:900px){.ck-sum{grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}}
+.ck-box,.ck-flow{padding:16px 18px}
+@media(min-width:640px){.ck-box,.ck-flow{padding:18px 22px}}
+.ck-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.ck-t{font-size:16px;font-weight:750;letter-spacing:-.02em}
+.ck-h small{color:var(--ck-sub);font-size:12px;font-weight:500}
+.ck-chips{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.ck-ks3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ck-k{padding:2px 12px;border-left:1px solid var(--line);min-width:0}
+.ck-k:first-child{border-left:0;padding-left:0}
+.ck-kl{font-size:12.5px;color:var(--ck-sub);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck-kv{font-size:16px;font-weight:750;letter-spacing:-.03em;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ck-acc)}
+@media(min-width:420px){.ck-kv{font-size:18px}}@media(min-width:640px){.ck-kv{font-size:25px}}
+@media(max-width:639px){.ck-k{padding:2px 8px}}
+.ck-kv.c-success{color:var(--success)}.ck-kv.c-danger{color:var(--danger)}
+.ck-ks{font-size:11px;color:var(--ck-sub);margin-top:3px;line-height:1.35}
+.ck-box.mo{background:var(--card)}
+.ck-steps{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:900px){.ck-steps{grid-template-columns:3fr auto 1fr auto 4fr;gap:10px;align-items:stretch}}
+.ck-g{min-width:0}
+.ck-gl{font-size:12px;font-weight:650;color:var(--ck-sub);margin:0 0 8px 2px}
+.ck-gi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+@media(min-width:900px){.ck-gi{display:flex;gap:8px}.ck-gi>.ck-st{flex:1 1 0}}
+.ck-arr{display:none}
+@media(min-width:900px){.ck-arr{display:grid;place-items:center;color:var(--border);font-size:26px;padding-top:20px}}
+.ck-st{display:flex;align-items:center;gap:8px;min-width:0;font:inherit;text-align:left;cursor:pointer;border:1px solid transparent;border-radius:12px;background:var(--card2);color:var(--text);padding:11px 12px;transition:background .12s,border-color .12s}
+@media(min-width:900px){.ck-st{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;padding:14px 6px 12px}}
+.ck-st:hover{background:var(--ck-hov);border-color:var(--border)}
+.ck-st.on{border-color:var(--ck-acc);background:var(--ck-soft)}
+.ck-st .ic{width:20px;height:20px;color:var(--ck-acc);flex:none}
+.ck-st .ck-l{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:900px){.ck-st .ck-l{flex:none}}
+.ck-st b{font-size:17px;font-weight:750;color:var(--ck-acc);letter-spacing:-.02em;white-space:nowrap}
+@media(min-width:900px){.ck-st b{font-size:22px}}
+.ck-st b small{font-size:12px;font-weight:600;margin-left:1px;color:var(--ck-sub)}
+.ck-st.red .ic,.ck-st.red b{color:var(--danger)}
+.ck-st.zero b{color:var(--ck-sub);opacity:.75}
+/* 폰·태블릿: 주문 현황을 2줄 목록으로 (아이콘 · 이름 · 오른쪽 숫자) — 혜 요청 12-15 */
+@media(max-width:899px){
+  .ck-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+  .ck-g,.ck-gi{display:contents}
+  .ck-gl,.ck-arr{display:none}
+  .ck-st{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:13px 2px;gap:10px;flex-wrap:wrap}
+  .ck-st:hover{background:var(--ck-hov);border-color:var(--line)}
+  .ck-st.on{background:var(--ck-soft);border-radius:8px;border-bottom-color:transparent;padding-left:8px;padding-right:8px}
+  .ck-st .ck-l{color:var(--text);font-weight:600}
+  .ck-st b{font-size:15px}
+  .ck-st .ck-sub{flex-basis:100%;padding-left:30px;margin-top:-6px}
+}
+.ck-sub{font-size:11px;color:var(--success);font-weight:600;white-space:nowrap}
+
+/* 태블릿·폰: 위쪽 버튼을 같은 종류끼리 묶음 (업무 · 돈 · 자료 · 설정 · 오더혜) — 혜 요청 12-14 */
+.ck-grp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;padding:3px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.ck-grp:not(:has(> :not(.hide))){display:none}
+.hbtns:has(.ck-grp){gap:8px;align-items:center}
+.ck-grp .btn,.ck-grp #bLedger{box-shadow:none}
+.ck-grp.g-oh{background:transparent;border-color:transparent;padding:0}
+/* 컴퓨터: 왼쪽 남색 메뉴 */
+@media(min-width:1100px){
+  .ck-grp,.ck-grp.g-oh{display:contents}
+  body{padding-left:88px}
+  header{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--card)}
+  .hbtns{position:fixed;left:0;top:0;bottom:0;width:88px;z-index:60;flex-direction:column;flex-wrap:nowrap;gap:2px;padding:14px 8px;background:var(--ck-nav);overflow-y:auto;scrollbar-width:none}
+  .hbtns::-webkit-scrollbar{display:none}
+  .hbtns .btn,.hbtns .btn.pay,.hbtns .btn.ask,.hbtns .btn.upg,.hbtns #bLedger{flex-direction:column;height:auto;min-height:56px;width:100%;padding:8px 2px;gap:5px;border:0;border-radius:10px;background:transparent;color:rgba(255,255,255,.66);font-size:11.5px;font-weight:600;line-height:1.2;text-align:center;white-space:normal;flex:none}
+  .hbtns .btn svg{width:20px;height:20px;margin:0}
+  .hbtns .btn .lbl,.hbtns .btn.pay .payS{display:inline!important}
+  .hbtns .btn.pay .payL{display:none!important}
+  .hbtns .btn:hover,.hbtns #bLedger:hover{background:var(--ck-nav2);color:#fff;filter:none}
+  .hbtns .btn.ask{order:98;margin-top:auto;color:#fee500}
+  .hbtns .btn.pay{order:99;color:#3fd69a}
+  .hbtns .btn.upg{order:97;margin-top:auto;color:#c9b8ff}.hbtns .btn.upg~.btn.ask{margin-top:0}
+  .hbtns .btn.upg b{font-size:11.5px}
+  .hbtns .btn.ask .lbl{font-size:0}.hbtns .btn.ask .lbl::after{content:"문의";font-size:11.5px}
+  #bTheme::after{content:"화면";font-size:11.5px}
+  .hbtns .btn .bdg,.hbtns .btn .nb{right:10px}
+}
 </style>
 <style id="simple-cut">/* 오더 SIMPLE: basics 에서 숨긴 것 (scripts/build_simple.py) */#bBackup,#bImport,#bMonth,#bSales,#bReset,#favBar,#usdIn,#fTotalUsd,#ring,#usageTxt,#statement,#panels2,#costPanel,#chartPanel,.sx-cut{display:none!important}@media (min-width:701px){#bUpg .upS{display:none}}</style>
 </head>
@@ -410,6 +583,7 @@ table thead th{font-size:11.5px;font-weight:600;color:var(--muted)}
     </div>
   </div>
 </header>
+<script data-ck-grp>(function(){var h=document.querySelector("header .hbtns");if(!h||h.querySelector(".ck-grp"))return;var G=[["g-work","bParcel bCrm bAi bCmt bMall bLbl"],["g-money","bLedger bBooks"],["g-data","bExcel bImport bBackup bMonth bSales bReset"],["g-set","bHelp bTheme bSettings bPw bLogout bMore"],["g-oh","bAsk bPay bUpg"]];G.forEach(function(g){var w=document.createElement("span");w.className="ck-grp "+g[0];g[1].split(" ").forEach(function(id){var b=document.getElementById(id);if(b&&b.parentNode===h)w.appendChild(b)});if(w.children.length)h.appendChild(w)})})()</script>
 
 <div id="loading" class="loading container"><div class="spinner"></div><div>주문을 불러오는 중…</div></div>
 
@@ -440,7 +614,7 @@ table thead th{font-size:11.5px;font-weight:600;color:var(--muted)}
         </div>
       </div>
       <form id="orderForm" class="fields" autocomplete="off">
-        <div class="field"><label>고객명</label><input class="inp" id="fName" placeholder="이름" list="custList" enterkeyhint="next"><datalist id="custList"></datalist></div>
+        <div class="field"><label>고객명</label><input class="inp" id="fName" placeholder="이름" autocomplete="off" enterkeyhint="next"><datalist id="custList"></datalist></div>
         <div class="field"><label>상품/품목</label><input class="inp" id="fProd" placeholder="상품명·번호" enterkeyhint="next"></div>
         <div class="field"><label>사이즈</label><input class="inp" id="fSize" placeholder="FREE" enterkeyhint="next"></div>
         <div class="field"><label>수량</label><input class="inp" id="fQty" type="number" min="1" value="1" inputmode="numeric"></div>
@@ -542,7 +716,7 @@ const COLORS = { gold: "#b88a2a", pink: "#c9547e", mint: "#1f9483", blue: "#3563
 const INKS = { gold: "#ffffff", pink: "#ffffff", mint: "#ffffff", blue: "#ffffff", green: "#ffffff", purple: "#ffffff", coral: "#ffffff" };
 const DEFAULT_TEMPLATE = "{고객}님 안녕하세요 😊\n{날짜} 주문하신 내역이에요.\n{내역}\n\n총 {금액} 입금 부탁드려요 🙏\n{계좌}";
 const DEFAULT_YEAR_TEMPLATE = "{고객}님 안녕하세요.\n거파금액이 확인되어 앞으로 거래가 제한됨을 알려드립니다.\n\n{내역}\n\n거파금액 합계: {금액}\n{계좌}";
-const BASICS_VER = "1.0", BASICS_BUILD = "2612111509";   // 🏷 화면 맨 아래 버전 (빌드 번호는 build_basics.py 가 찍어요)
+const BASICS_VER = "1.0", BASICS_BUILD = "2612150807";   // 🏷 화면 맨 아래 버전 (빌드 번호는 build_basics.py 가 찍어요)
 const DEFAULT_CONFIG = { usdOn: false, fxRate: 0, fxAt: 0, fxAuto: true, usdIn: true, usdNotice: false, depOn: true, depAmt: {}, favProds: [], favSets: [], difSent: {}, abroadNames: [], storeName: "", color: "gold", profitRate: 20, vipLine: 500000, cardFee: 0, shipFee: 0, packFee: 0, bank: "", account: "", holder: "", template: DEFAULT_TEMPLATE, templateYear: DEFAULT_YEAR_TEMPLATE };
 
 /* ───────── state ───────── */
@@ -1494,7 +1668,7 @@ function pickFile(accept, cb) {
   document.body.appendChild(inp); inp.click();
 }
 const HELP = [
-  { id: "news", tab: "🆕 업데이트", steps: [["12월 11일 · 고객 정산서 카톡 문구는 그날 주문만", "당일 주문 화면에서 「고객 정산서」로 고객을 골라 「카톡용 복사」를 누르면 이제 그날 주문만 담겨요(예전엔 그 달 주문이 모두 나왔어요). 엑셀·달러 정산서도 같아요. 제목 옆에 「📅 날짜 주문만」이 보여요. 여러 날 주문을 한꺼번에 보내려면 「전체 날짜」를 켜고 복사하면 돼요."], ["12월 9일 · 업데이트 소식 24시간 표시", "업데이트가 나오면 24시간 동안 앱을 열 때마다 아래쪽에 「🆕 업데이트」 알림이 뜨고, 위쪽 「사용법」 버튼에 빨간 NEW 표시가 붙어요. 사용법 창도 이 「🆕 업데이트」 탭이 먼저 열려요. ✕를 누르면 이번에만 닫혀요. 24시간이 지나면 알림은 사라지고 이 탭에 기록으로 남아요."], ["12월 9일 · 로그인이 빨라졌어요", "로그인하거나 앱을 다시 열면 주문 화면이 더 빨리 떠요. 가게 확인과 주문·고객 불러오기를 한꺼번에 하고, 주문이 많아도 나눠서 동시에 받아요. 폰 신호가 약할 때 「서버 연결 도구를 불러오지 못했어요」가 뜨던 것도 막았어요. 화면·데이터는 그대로예요."], ["12월 9일 · 엑셀 도구는 화면이 뜬 뒤에", "엑셀 도구는 주문 화면이 뜬 다음에 받아요(그만큼 로그인이 빨라요). 앱을 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."], ["12월 9일 · 입금 차액 고객 칸", "「₩ 입금 차액 고객」 칸이 비어 있어도 다른 칸처럼 「데이터 없음」으로 보여요."], ["12월 9일 · 폰·태블릿 입력칸 확대 막기", "아이폰·아이패드에서 이름·상품·가격 칸을 눌러도 화면이 저절로 커지지 않아요. 두 손가락으로 크게 보기는 그대로 돼요."]] },   /*ohye-news*/
+  { id: "news", tab: "🆕 업데이트", steps: [["12월 15일 · 화면이 깔끔해졌어요", "PRO 와 같은 깔끔한 화면이 됐어요: 밝은 화면이 기본(어두운 화면이 좋으면 「화면」/🌙 버튼), 컴퓨터에서는 위쪽 버튼들이 왼쪽 남색 메뉴로, 폰·태블릿에서는 버튼이 같은 종류끼리 묶여 칸으로 보여요(설정·사용법 / 엑셀·백업 / 오더혜 문의·송금). 숫자 카드도 더 읽기 쉬워졌어요. 기능·버튼은 그대로예요."], ["12월 11일 · 고객 정산서 카톡 문구는 그날 주문만", "당일 주문 화면에서 「고객 정산서」로 고객을 골라 「카톡용 복사」를 누르면 이제 그날 주문만 담겨요(예전엔 그 달 주문이 모두 나왔어요). 엑셀·달러 정산서도 같아요. 제목 옆에 「📅 날짜 주문만」이 보여요. 여러 날 주문을 한꺼번에 보내려면 「전체 날짜」를 켜고 복사하면 돼요."], ["12월 9일 · 업데이트 소식 24시간 표시", "업데이트가 나오면 24시간 동안 앱을 열 때마다 아래쪽에 「🆕 업데이트」 알림이 뜨고, 위쪽 「사용법」 버튼에 빨간 NEW 표시가 붙어요. 사용법 창도 이 「🆕 업데이트」 탭이 먼저 열려요. ✕를 누르면 이번에만 닫혀요. 24시간이 지나면 알림은 사라지고 이 탭에 기록으로 남아요."], ["12월 9일 · 로그인이 빨라졌어요", "로그인하거나 앱을 다시 열면 주문 화면이 더 빨리 떠요. 가게 확인과 주문·고객 불러오기를 한꺼번에 하고, 주문이 많아도 나눠서 동시에 받아요. 폰 신호가 약할 때 「서버 연결 도구를 불러오지 못했어요」가 뜨던 것도 막았어요. 화면·데이터는 그대로예요."], ["12월 9일 · 엑셀 도구는 화면이 뜬 뒤에", "엑셀 도구는 주문 화면이 뜬 다음에 받아요(그만큼 로그인이 빨라요). 앱을 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."], ["12월 9일 · 입금 차액 고객 칸", "「₩ 입금 차액 고객」 칸이 비어 있어도 다른 칸처럼 「데이터 없음」으로 보여요."], ["12월 9일 · 폰·태블릿 입력칸 확대 막기", "아이폰·아이패드에서 이름·상품·가격 칸을 눌러도 화면이 저절로 커지지 않아요. 두 손가락으로 크게 보기는 그대로 돼요."]] },   /*ohye-news*/
   { id: "before", tab: "라방 전", steps: [
     ["앱 열기", "컴퓨터·태블릿·폰에서 앱을 열고 아이디·비밀번호로 로그인해요. 위쪽에 「● 실시간 동기화」가 보이면 모든 기기가 같은 주문을 봐요."],
     ["처음 한 번: 설정", "위쪽 ⚙ 설정에서 업체명과 입금 계좌(은행·예금주·계좌번호)를 넣어요. 계좌는 미입금·차액 안내 문구에 자동으로 들어가요."],
@@ -2232,7 +2406,7 @@ async function logout() {
   location.reload();
 }
 async function boot() {
-  if (lsGet("lo-theme", "dark") === "light") document.body.classList.add("light");
+  if (lsGet("lo-theme", "light") === "light") document.body.classList.add("light");
   $("#lgTitle").innerHTML = `${esc(CFG.title || "라이브")} 오더<span class="ed">SIMPLE</span>`; $("#lgBrand").textContent = `${CFG.title || "라이브"} 오더`;
   { const d = new Date(); $("#lgDate").textContent = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`; $("#lgDow").textContent = "오늘 · " + "일월화수목금토"[d.getDay()] + "요일"; }
   document.title = (CFG.title || "라이브") + " 오더";
@@ -2262,7 +2436,7 @@ async function boot() {
 }
 // ohye-news-bar — 새 업데이트가 있으면 24시간 동안 주문 화면이 뜰 때마다 알려 줘요 (scripts/news.py)
 (function () {
-  const ID = "2612111", K = "ohye-news", DAY = 86400000;
+  const ID = "2612155", K = "ohye-news", DAY = 86400000;
   // 이 기기가 이 업데이트를 처음 본 때부터 24시간
   let at = 0; try { const v = JSON.parse(localStorage.getItem(K + "-at") || "null"); if (v && v.id === ID && v.at > 0) at = v.at; else { at = Date.now(); localStorage.setItem(K + "-at", JSON.stringify({ id: ID, at })); } } catch (e) {}
   const live = () => at > 0 && Date.now() - at < DAY;
@@ -2280,7 +2454,7 @@ async function boot() {
     const b = document.createElement("div"); b.id = "ohNews";
     b.style.cssText = "position:fixed;left:50%;bottom:62px;transform:translateX(-50%);z-index:290;display:flex;align-items:center;gap:8px;max-width:94vw;box-sizing:border-box;padding:9px 10px 9px 14px;border-radius:14px;background:#2b2236;color:#fff;font:600 13px/1.35 Pretendard,system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.28)";
     b.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button type="button" data-n="go" style="flex:none;border:0;border-radius:9px;padding:6px 10px;background:#e9789a;color:#fff;font-weight:800;cursor:pointer">자세히</button><button type="button" data-n="x" aria-label="닫기" style="flex:none;border:0;background:none;color:#cfc6dc;font-size:16px;cursor:pointer">✕</button>`;
-    b.firstChild.textContent = "🆕 업데이트 · 12월 11일 · 고객 정산서 카톡 문구는 그날 주문만";
+    b.firstChild.textContent = "🆕 업데이트 · 12월 15일 · 화면이 깔끔해졌어요";
     b.addEventListener("click", (e) => { const x = e.target.closest("[data-n]"); if (!x) return; close(); if (x.dataset.n === "go") openHelp("news"); });
     document.body.appendChild(b);
   }, 1000);

@@ -14,6 +14,10 @@
    화면 전체를 다시 그리던 것을 0.25초씩 모아서 한 번에 그려요 (폰·태블릿에서 첫 화면 뒤 「툭툭」 끊기던 것).
    손님 주문 입력처럼 사람이 누른 건 원래대로 바로 그려요 (모으는 건 첫 2.5초 + 누르지 않았을 때만).
 
+3) 엑셀 도구(약 880KB)는 로그인 1.5초 뒤 「파일만 미리 받아 두고」, 실행은 8초 뒤 손님 입력이 3초 이상 없을 때(브라우저가 한가할 때) 해요.
+   예전: 로그인 1.5초 뒤 바로 실행 → 태블릿에서 첫 화면 직후 0.1~0.2초 멈칫 (시험 환경 측정: 멈칫 합계의 약 45%).
+   엑셀 버튼을 그 전에 누르면 원래대로 바로 받기 시작하고 「준비하고 있어요」 안내.
+
 build_template.py 는 brand_ohye.py 를 거치면서 자동으로 넣어요. 혜마켓 오더 원본(hye-market/order)에는 직접 돌려요.
 """
 import re, sys
@@ -55,13 +59,26 @@ START_OLD = '  S.mode = "db"; afterFirstOrders(); render();\n'
 START_NEW = '  S.mode = "db"; afterFirstOrders(); SETTLE.until = performance.now() + 2500; render();\n'
 
 
+XL_MARK = "/*ohye-xlsx-idle*/"
+XL_OLD = 'setTimeout(() => { if (window.ohXLSX) ohXLSX(); }, 1500);   // 엑셀 도구는 주문 화면이 뜬 뒤'
+XL_NEW = ('setTimeout(() => { try { const l = document.createElement("link"); l.rel = "prefetch"; l.href = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; document.head.appendChild(l); } catch (e) {} }, 1500);   ' + XL_MARK + ' // 엑셀 도구: 파일만 미리 받고\n'
+          '    setTimeout(function idleX() { if (!window.ohXLSX || window.XLSX) return; if (performance.now() - SETTLE.input < 3000) { setTimeout(idleX, 3000); return; } (window.requestIdleCallback || setTimeout)(() => ohXLSX(), { timeout: 4000 }); }, 8000);   // 실행은 손님 입력이 없고 한가할 때')
+XL_LOAD_OLD = 'setTimeout(window.ohXLSX,10000)'
+XL_LOAD_NEW = 'setTimeout(window.ohXLSX,30000)'
+
+
+def xlsx_idle(s):
+    if XL_MARK in s or s.count(XL_OLD) != 1 or "const SETTLE = " not in s: return s
+    return s.replace(XL_OLD, XL_NEW, 1).replace(XL_LOAD_OLD, XL_LOAD_NEW, 1)
+
+
 def smooth(s):
-    if MARK in s: return s
+    if MARK in s: return xlsx_idle(s)
     if RENDER_OLD not in s or START_OLD not in s or s.count(CH_OLD) != 2 or s.count(DAY_OLD) != 1:
         return s   # PRO 화면이 아니거나 모양이 달라요 (basics·SIMPLE 은 해당 없음)
     s = s.replace(RENDER_OLD, RENDER_NEW, 1).replace(START_OLD, START_NEW, 1)
     s = s.replace(CH_OLD, CH_NEW).replace(DAY_OLD, DAY_NEW, 1)
-    return s
+    return xlsx_idle(s)
 
 
 if __name__ == "__main__":
