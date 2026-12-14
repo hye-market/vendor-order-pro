@@ -175,6 +175,17 @@ body:not(.light) .pmb.gg.on{color:#f08ad6}
 .hbtns:has(.ck-grp){gap:8px;align-items:center}
 .ck-grp .btn,.ck-grp #bLedger{box-shadow:none}
 .ck-grp.g-oh{background:transparent;border-color:transparent;padding:0}
+/* 폰·태블릿: 첫 화면 = 📊 현황판, 「✏️ 주문 작업」 = 예전 작업 화면 (혜 요청 12-15) */
+.ck-tabs{display:none}
+@media(max-width:1099px){
+  .ck-tabs{display:flex;gap:6px;padding-top:0;padding-bottom:10px}
+  .ck-tabs button{flex:1;height:42px;border-radius:11px;border:1px solid var(--border);background:var(--card2);font:inherit;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer}
+  .ck-tabs button.on{background:var(--ck-acc);border-color:var(--ck-acc);color:#fff;box-shadow:0 2px 6px color-mix(in srgb,var(--ck-acc) 30%,transparent)}
+  body.ck-home main>:not(#metrics):not(.notice){display:none!important}
+  body.ck-work #metrics>:not(.ck-sum){display:none!important}
+  body.ck-work #metrics .ck-sum>.mo{display:none!important}
+  body.ck-work #metrics .ck-sum{margin-bottom:0}
+}
 /* 컴퓨터: 왼쪽 남색 메뉴 */
 @media(min-width:1100px){
   .ck-grp,.ck-grp.g-oh{display:contents}
@@ -216,7 +227,8 @@ BOARD_JS = r"""  { // 🧭 오더혜 현황판 (scripts/clean_look.py) — 오�
 HELP = ('    ["🧭 현황판", "맨 위 「오늘의 집계」는 보고 있는 날짜의 판매총액·입금액·미입금, 「이번 달」은 이번 달 판매총액·순매출(입금)·순이익(추정)이에요. '
         '「주문 현황」은 보고 있는 날짜의 고객 수를 단계별로 보여 줘요: ① 입금 확인(미입금·입금 완료·카드) → ② 출고 준비(입금·카드가 끝나 보낼 수 있는 고객) → '
         '③ 출고 방법(택배·위탁·바로출고·보관, 택배는 오늘이면 송장✓ 수도). 칸을 누르면 아래 주문 리스트가 그 고객만 보이고, 같은 칸을 한 번 더 누르면 전체로 돌아와요. '
-        '킵 기한·입금 차액이 있으면 「주문 현황」 제목 오른쪽에 버튼으로 떠요. 컴퓨터에서는 왼쪽 남색 메뉴에 사용법·백업·엑셀·설정 등이 모여 있고, 「화면」을 누르면 밝게/어둡게가 바뀌어요."],\n')
+        '킵 기한·입금 차액이 있으면 「주문 현황」 제목 오른쪽에 버튼으로 떠요. 컴퓨터에서는 왼쪽 남색 메뉴에 사용법·백업·엑셀·설정 등이 모여 있고, 「화면」을 누르면 밝게/어둡게가 바뀌어요. '
+        '폰·태블릿은 처음 열면 「📊 현황판」 화면이 먼저 나와요. 위쪽 「✏️ 주문 작업」을 누르면 주문 입력·거파·주의·주문 리스트 화면으로 가요(맨 위 「오늘의 집계」는 그대로 보여요). 현황판의 칸을 누르면 주문 작업 화면으로 넘어가 그 고객만 보여요."],\n')
 STYLE = '<style ' + MARK + '>' + CSS.strip() + '\n</style>'
 OLD = re.compile(r'<style ' + MARK + r'>.*?</style>', re.S)
 
@@ -225,7 +237,20 @@ GRP_JS = ('<script data-ck-grp>(function(){var h=document.querySelector("header 
           'var G=[["g-work","bParcel bCrm bAi bCmt bMall bLbl"],["g-money","bLedger bBooks"],["g-data","bExcel bImport bBackup bMonth bSales bReset"],'
           '["g-set","bHelp bTheme bSettings bPw bLogout bMore"],["g-oh","bAsk bPay bUpg"]];'
           'G.forEach(function(g){var w=document.createElement("span");w.className="ck-grp "+g[0];'
-          'g[1].split(" ").forEach(function(id){var b=document.getElementById(id);if(b&&b.parentNode===h)w.appendChild(b)});if(w.children.length)h.appendChild(w)})})()</script>')
+          'g[1].split(" ").forEach(function(id){var b=document.getElementById(id);if(b&&b.parentNode===h)w.appendChild(b)});if(w.children.length)h.appendChild(w)})})()')
+TABS_JS = (  # 폰·태블릿 첫 화면 = 현황판, 「주문 작업」을 누르면 예전 작업 화면 (혜 요청 12-15). PRO 현황판(#metrics 안 .ck-sum)이 있을 때만
+          ';(function(){var hd=document.querySelector("header"),B=document.body;if(!hd||document.getElementById("ckTabs"))return;'
+          'var t=document.createElement("div");t.id="ckTabs";t.className="container ck-tabs";t.setAttribute("role","tablist");'
+          't.innerHTML=\'<button type="button" data-ckv="home" role="tab">📊 현황판</button><button type="button" data-ckv="work" role="tab">✏️ 주문 작업</button>\';hd.appendChild(t);'
+          'var go=function(v,top){B.classList.toggle("ck-home",v==="home");B.classList.toggle("ck-work",v!=="home");'
+          't.querySelectorAll("button").forEach(function(b){var on=b.dataset.ckv===v;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});'
+          'try{sessionStorage.setItem("ck-view",v)}catch(e){}if(top!==false)window.scrollTo(0,0)};'
+          'var v0="home";try{v0=sessionStorage.getItem("ck-view")||"home"}catch(e){}go(v0,false);'
+          't.addEventListener("click",function(e){var b=e.target.closest("[data-ckv]");if(b)go(b.dataset.ckv)});'
+          'var narrow=function(){return window.matchMedia("(max-width:1099px)").matches};'
+          'document.addEventListener("click",function(e){if(!narrow()||!B.classList.contains("ck-home"))return;var b=e.target.closest("#metrics [data-act]");if(!b)return;'
+          'setTimeout(function(){go("work",false);var c=document.getElementById("tableCard");if(c)c.scrollIntoView({block:"start"});else window.scrollTo(0,0)},0)});'
+          'window.ckGo=go})()')
 GRP_OLD = re.compile(r'<script data-ck-grp>.*?</script>')
 
 
@@ -247,14 +272,17 @@ def cleanlook(s):
     # 혜 요청(12-14): 주문 입력 고객명·상품/품목 자동완성(아래로 뜨는 목록·브라우저 기억) 없애기
     s = s.replace('id="fName" placeholder="이름" list="custList" enterkeyhint', 'id="fName" placeholder="이름" autocomplete="off" enterkeyhint')
     s = s.replace('id="fProd" placeholder="상품명·번호" list="prodList" autocomplete="off"', 'id="fProd" placeholder="상품명·번호" autocomplete="off"')
-    if '["🧭 현황판"' not in s and '    ["출고 방법", ' in s:   # 사용법 한 줄
+    if '["🧭 현황판"' in s:   # 사용법 한 줄 (새 설명으로 바꾸기)
+        s = re.sub(r'    \["🧭 현황판", .*?"\],\n', lambda m: HELP, s, count=1)
+    elif '    ["출고 방법", ' in s:
         s = s.replace('    ["출고 방법", ', HELP + '    ["출고 방법", ', 1)
+    js = GRP_JS + (TABS_JS if pro else "") + "</script>"   # 현황판 탭은 PRO 만
     if "data-ck-grp" in s:   # 위쪽 버튼 묶음 (header 바로 뒤에서 한 번)
-        s = GRP_OLD.sub(lambda m: GRP_JS, s, count=1)
+        s = GRP_OLD.sub(lambda m: js, s, count=1)
     else:
         i = s.find("</header>")
         if i > -1:
-            s = s[:i + 9] + "\n" + GRP_JS + s[i + 9:]
+            s = s[:i + 9] + "\n" + js + s[i + 9:]
     if MARK in s:
         return OLD.sub(lambda m: STYLE, s, count=1)
     i = s.find("</head>")   # 첫 </head> (화면 코드 안 인쇄용 문자열의 </head> 말고)
