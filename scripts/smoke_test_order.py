@@ -27,6 +27,9 @@ with sync_playwright() as p:
         pg.goto(g["ORIGIN"]); pg.fill("#lgId", "boss"); pg.fill("#lgPw", "1234"); pg.click("#lgBtn")
         pg.wait_for_selector("#app:not(.hide)"); pg.wait_for_timeout(3500)
         tag = f'{vp["width"]}px'
+        if vp["width"] < 1100:   # 폰·태블릿: 첫 화면 = 📊 현황판 → 「✏️ 주문 작업」 (12-15 혜 요청)
+            chk(f"{tag} 첫 화면은 현황판 (주문 입력 숨김)", pg.is_visible("#ckTabs") and pg.is_visible("#metrics") and not pg.is_visible("#formCard"))
+            pg.click("#ckTabs [data-ckv=work]"); pg.wait_for_timeout(500)
         chk(f"{tag} 로그인 → 주문 화면", pg.is_visible("#tableCard"))
         sw = pg.evaluate("()=>{const s=document.querySelector('#chartPanel svg');const p=document.querySelector('#chartPanel');return s?[+s.getAttribute('viewBox').split(' ')[2],p.clientWidth]:null}")
         chk(f"{tag} 일별 매출 그래프 너비가 칸에 맞음", sw and abs(sw[0] - max(280, min(900, sw[1]-36))) <= 4, sw)
@@ -35,6 +38,7 @@ with sync_playwright() as p:
         chk(f"{tag} 주문 입력 → 표에 바로 보임", "새손님" in pg.inner_text("#tableCard"))
         if vp["width"] > 1000:
             pg.set_viewport_size({"width": 1000, "height": 900}); pg.wait_for_timeout(900)
+            if pg.is_visible("#ckTabs"): pg.click("#ckTabs [data-ckv=work]"); pg.wait_for_timeout(600)
             sw2 = pg.evaluate("()=>{const s=document.querySelector('#chartPanel svg');const p=document.querySelector('#chartPanel');return s?[+s.getAttribute('viewBox').split(' ')[2],p.clientWidth]:null}")
             chk(f"창 줄이면 그래프도 맞춰짐", sw2 and abs(sw2[0] - max(280, min(900, sw2[1]-36))) <= 4 and sw2 != sw, (sw, sw2))
         chk(f"{tag} 화면 오류 없음", not errs, errs[:3])
