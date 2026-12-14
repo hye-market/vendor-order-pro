@@ -1467,10 +1467,13 @@ const OIC = { box: '<i class="ic ic-box"></i>' };
 const tagsOf = (name) => `${isAvoid(name) ? ' <span class="ctag avoid" title="거파 고객"><i class="ic ic-avoid"></i>거파</span>' : ""}${isCaution(name) ? ` <span class="ctag caut" title="주의 고객${cmemo(name) ? " — " + esc(cmemo(name)) : ""}"><i class="ic ic-warn"></i>주의</span>` : ""}${isKeep(name) ? ' <span class="ctag keep" title="킵 고객"><i class="ic ic-keep"></i>킵</span>' : ""}${isGroup(name) ? ` <span class="ctag grp" title="공구 고객${ginfo(name).sd ? " — 출고일 " + ymd2(ginfo(name).sd) : ""}"><i class="ic ic-group"></i>공구</span>` : ""}`;
 const isAbroad = (n) => !!n && (S.config.abroadNames || []).includes(n);
 // 🌐 해외 고객용 정산서 (영어 + 달러, 원화 함께)
+// 고객 정산서: 당일 화면이면 그날 주문만, 「전체 날짜」면 전체 (카톡 복사·엑셀·달러 정산서 모두 같은 범위)
+const stOrders = () => (S.showAll || !S.dateFilter ? S.orders : S.orders.filter((o) => o.date === S.dateFilter));
+const stScope = () => (S.showAll || !S.dateFilter ? "전체 날짜" : S.dateFilter);
 function stInvoice(name) {
-  const list = S.orders.filter((o) => o.customerName === name).sort((a, b) => cmp(a.date, b.date));
+  const list = stOrders().filter((o) => o.customerName === name).sort((a, b) => cmp(a.date, b.date));
   const total = list.reduce((s, o) => s + amt(o), 0), paid = list.filter((o) => o.isPaid || o.isCard).reduce((s, o) => s + amt(o), 0);
-  const lines = [`[INVOICE] ${name}`, `${S.config.storeName || "LIVE"} · ${toFull(new Date())}`, `Exchange rate: 1 USD = ${(Number(S.config.fxRate) || 0).toLocaleString("en-US")} KRW`, "",
+  const lines = [`[INVOICE] ${name}`, `${S.config.storeName || "LIVE"} · ${S.showAll || !S.dateFilter ? toFull(new Date()) : "Order date " + S.dateFilter}`, `Exchange rate: 1 USD = ${(Number(S.config.fxRate) || 0).toLocaleString("en-US")} KRW`, "",
     ...list.map((o) => `${o.date}  ${o.productNumber || "Item"}${o.size ? " / " + o.size : ""} x${o.quantity}  ${usd(amt(o))} (${won(amt(o))}) ${o.isPaid || o.isCard ? "PAID" : "DUE"}`), "",
     `Total: ${usd(total)} (${won(total)})`, `Paid: ${usd(paid)} (${won(paid)})`, `Balance due: ${usd(total - paid)} (${won(total - paid)})`];
   if (total - paid > 0 && accountLine()) lines.push("", `Bank transfer: ${accountLine()}`);
@@ -2131,13 +2134,13 @@ function renderCosts(D) {
     : `<p class="muted" style="font-size:12.5px;margin:12px 0 0">아직 등록된 원가가 없어요. 원가가 없는 상품은 설정의 순이익 비율로 계산돼요.</p>`);
 }
 function renderStatement() {
-  const customers = [...new Set(S.orders.map((o) => o.customerName))].sort(cmp);
+  const customers = [...new Set(stOrders().map((o) => o.customerName))].sort(cmp);
   const el = $("#statement");
   if (!customers.length) { el.classList.add("hide"); return; }
   el.classList.remove("hide");
   if (S.statementCustomer && !customers.includes(S.statementCustomer)) S.statementCustomer = "";
   if (document.activeElement && document.activeElement.id === "stSel") return;
-  setHTML(el, `<div class="row"><h2 class="ttl" style="margin-right:6px">고객 정산서</h2>
+  setHTML(el, `<div class="row"><h2 class="ttl" style="margin-right:6px">고객 정산서</h2><span class="muted" style="font-size:12px;margin-right:4px" title="당일 화면이면 그날 주문만 — 「전체 날짜」를 켜면 전체 주문">📅 ${esc(stScope())}${S.showAll || !S.dateFilter ? "" : " 주문만"}</span>
     <select class="inp" id="stSel" style="width:auto;min-width:150px;height:32px"><option value="">고객 선택</option>${customers.map((c) => `<option ${c === S.statementCustomer ? "selected" : ""} value="${esc(c)}">${isAbroad(c) ? "🌐 " : ""}${esc(c)}</option>`).join("")}</select>
     ${S.statementCustomer ? `<label class="stab" title="해외 고객으로 표시하면 이 고객 정산서(카톡 복사·엑셀)가 자동으로 달러(영문)로 만들어져요"><input type="checkbox" data-act="abroad" ${isAbroad(S.statementCustomer) ? "checked" : ""}>🌐 해외 고객</label>` : ""}
     <button class="btn sm primary" data-act="stexcel" ${S.statementCustomer ? "" : "disabled"}><span class="always" style="display:inline"><i class="ic ic-down"></i>엑셀</span></button>
@@ -2659,7 +2662,7 @@ function openParcelHelp() {
     onMount: (r) => { r.querySelector(".modal").style.maxWidth = "560px"; } });
 }
 const HELP = [
-  { id: "news", tab: "🆕 업데이트", steps: [["12월 9일 · 업데이트 소식 24시간 표시", "업데이트가 나오면 24시간 동안 앱을 열 때마다 아래쪽에 「🆕 업데이트」 알림이 뜨고, 위쪽 「사용법」 버튼에 빨간 NEW 표시가 붙어요. 사용법 창도 이 「🆕 업데이트」 탭이 먼저 열려요. ✕를 누르면 이번에만 닫혀요. 24시간이 지나면 알림은 사라지고 이 탭에 기록으로 남아요."], ["12월 9일 · 로그인이 빨라졌어요", "로그인하거나 앱을 다시 열면 주문 화면이 더 빨리 떠요. 가게 확인과 주문·고객 불러오기를 한꺼번에 하고, 주문이 많아도 나눠서 동시에 받아요. 폰 신호가 약할 때 「서버 연결 도구를 불러오지 못했어요」가 뜨던 것도 막았어요. 화면·데이터는 그대로예요."], ["12월 9일 · 엑셀 도구는 화면이 뜬 뒤에", "엑셀 도구는 주문 화면이 뜬 다음에 받아요(그만큼 로그인이 빨라요). 앱을 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."], ["12월 9일 · 새 버전 확인이 가벼워졌어요", "새 버전이 나왔는지 볼 때 파일 앞부분만 확인해요. 라방 중 카톡에 다녀올 때마다 쓰던 데이터(약 0.5MB)가 거의 없어졌어요. 새 버전이 나오면 아래쪽에 「새로고침」 알림이 떠요."], ["12월 9일 · 입금 차액 고객 칸", "「₩ 입금 차액 고객」 칸이 비어 있어도 다른 칸처럼 「데이터 없음」으로 보여요."], ["12월 9일 · 폰·태블릿 입력칸 확대 막기", "아이폰·아이패드에서 이름·상품·가격 칸을 눌러도 화면이 저절로 커지지 않아요. 두 손가락으로 크게 보기는 그대로 돼요."]] },   /*ohye-news*/
+  { id: "news", tab: "🆕 업데이트", steps: [["12월 11일 · 고객 정산서 카톡 문구는 그날 주문만", "당일 주문 화면에서 「고객 정산서」로 고객을 골라 「카톡용 복사」를 누르면 이제 그날 주문만 담겨요(예전엔 그 달 주문이 모두 나왔어요). 엑셀·달러 정산서도 같아요. 제목 옆에 「📅 날짜 주문만」이 보여요. 여러 날 주문을 한꺼번에 보내려면 「전체 날짜」를 켜고 복사하면 돼요."], ["12월 9일 · 업데이트 소식 24시간 표시", "업데이트가 나오면 24시간 동안 앱을 열 때마다 아래쪽에 「🆕 업데이트」 알림이 뜨고, 위쪽 「사용법」 버튼에 빨간 NEW 표시가 붙어요. 사용법 창도 이 「🆕 업데이트」 탭이 먼저 열려요. ✕를 누르면 이번에만 닫혀요. 24시간이 지나면 알림은 사라지고 이 탭에 기록으로 남아요."], ["12월 9일 · 로그인이 빨라졌어요", "로그인하거나 앱을 다시 열면 주문 화면이 더 빨리 떠요. 가게 확인과 주문·고객 불러오기를 한꺼번에 하고, 주문이 많아도 나눠서 동시에 받아요. 폰 신호가 약할 때 「서버 연결 도구를 불러오지 못했어요」가 뜨던 것도 막았어요. 화면·데이터는 그대로예요."], ["12월 9일 · 엑셀 도구는 화면이 뜬 뒤에", "엑셀 도구는 주문 화면이 뜬 다음에 받아요(그만큼 로그인이 빨라요). 앱을 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."], ["12월 9일 · 새 버전 확인이 가벼워졌어요", "새 버전이 나왔는지 볼 때 파일 앞부분만 확인해요. 라방 중 카톡에 다녀올 때마다 쓰던 데이터(약 0.5MB)가 거의 없어졌어요. 새 버전이 나오면 아래쪽에 「새로고침」 알림이 떠요."], ["12월 9일 · 입금 차액 고객 칸", "「₩ 입금 차액 고객」 칸이 비어 있어도 다른 칸처럼 「데이터 없음」으로 보여요."], ["12월 9일 · 폰·태블릿 입력칸 확대 막기", "아이폰·아이패드에서 이름·상품·가격 칸을 눌러도 화면이 저절로 커지지 않아요. 두 손가락으로 크게 보기는 그대로 돼요."]] },   /*ohye-news*/
   { id: "before", tab: "라방 전", steps: [
     ["앱 열기", "컴퓨터·태블릿·폰 중 쓸 기기에서 이 앱을 열고 아이디·비밀번호로 로그인해요. 위쪽에 「● 실시간 동기화」가 보이면 모든 기기가 같은 주문을 봐요. 로그인하면 가게 확인과 주문·고객 불러오기를 한꺼번에 해서 바로 열려요(주문이 많거나 폰 신호가 약해도 빨라요). 엑셀 도구는 주문 화면이 뜬 뒤에 받아요 — 막 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."],
     ["날짜 확인", "「주문 입력」 옆 날짜가 오늘인지 봐요. 달력에서 굵은 날짜는 주문이 있는 날이에요."],
@@ -2693,7 +2696,7 @@ const HELP = [
     ["입금 들어오면", "주문 리스트에서 그 고객 「입금」을 체크하거나 묶음 줄 「계좌」를 눌러요. 검색칸에 이름을 쓰면 빨리 찾아요. 체크하면 여러 주문을 「입금」「카드」「미입금」「날짜 변경」「채널 변경」「출고 변경」으로 한꺼번에 바꿀 수 있어요."],
     ["포장 준비", "「일 상품/품목별 수량」에서 오늘 나간 상품 개수를 봐요. 상품 이름을 누르면 그 상품을 산 고객과 입금 상태가 나오고 「고객 이름 복사」도 돼요. 「당일 고객별 구매·입금」에서 포장 끝난 고객을 체크해요."],
     ["출고 방법", "출고 방법은 상품(주문)마다 따로예요. 처음엔 모두 「택배」(택배출고)가 기본이라 송장이 없어도 택배로 잡혀요. 같은 날 같은 고객이라도 상품 옆 「택배 ▾」를 눌러 그 상품만 「위탁」(업체 직접 발송)이나 「바로출고」(송장 없이 바로 전달)로 바꿔요. 고객 묶음 줄의 「택배 | 위탁 | 바로출고」는 그 고객 상품을 한꺼번에 바꾸고(여러 고객 상품은 체크한 뒤 「출고 변경」), 섞여 있으면 「택배 1 · 위탁 1」처럼 보여요. 택배 상품이 하나라도 있으면 택배센터 송장 목록에 들어가고, 모두 위탁·바로출고면 빠져요. 위쪽 「출고 요약」에서 택배·위탁·바로출고 고객 수를 보고, 누르면 그 출고만 걸러 보여요. 📦 「보관」은 킵처럼 아직 보내지 않는 상품이에요 — 택배센터 송장 목록에서 빠지고, 보낼 때 「택배」로 바꾸면 다시 들어가요. 킵 고객은 새 주문이 자동으로 「보관」, 묶음 줄 「킵」을 켜면 그날 상품이 「보관」으로, 끄면 다시 「택배」로 바뀌어요. 목록 필터·출고 요약의 「보관」으로 모아 봐요."],
-    ["정산서 보내기", "「고객 정산서」에서 고객을 골라 「카톡용 복사」나 「엑셀」로 보내요."],
+    ["정산서 보내기", "「고객 정산서」에서 고객을 골라 「카톡용 복사」나 「엑셀」로 보내요. 당일 화면에서는 그날 주문만 담겨요(제목 옆 「📅 날짜 주문만」). 여러 날 주문을 한꺼번에 보내려면 「전체 날짜」를 켜고 복사해요."],
     ["하루 정리", "주문 리스트의 「일 리스트 삭제」나 위쪽 「초기화」를 누르면 정리 창이 열려요. 「하루 정리」(기록 남기고 비우기)는 매출표·고객 누적·상품 순위에 보관하고 그날 리스트를 비워요. 「휴지통으로 옮기기」는 잘못 넣은 주문용이에요(30일 안에 되돌리기 가능). 지우기 전 「백업 엑셀 받기」가 기본으로 켜져 있어서, 정리할 주문이 엑셀로 먼저 저장돼요(저장이 안 되면 멈춰요)."],
     ["백업", "위쪽 「백업 → 오늘 백업」으로 하루 한 번 받아 두면 안심이에요. 주문·고객별·상품별·채널이 한 파일에 들어가요. (폰은 ⋯ 더보기 안에 있어요)"],
     ["가계부", "위쪽 「가계부」를 누르면 오더 화면 안에서 가계부가 바로 열려요(로그인 없이, 폰 홈 화면 앱에서도). 다 보면 가계부 위쪽 「← 오더 PRO」로 돌아와요. 오더에서 입금·카드로 체크한 주문은 가계부 매출로 바로 들어가고, 하루 정리·당월초기화로 지워도 가계부에는 남아요(휴지통으로 옮긴 실수 주문은 빠져요). 가계부에서는 사입비·택배비·고정비 같은 지출만 넣으면 월·연 순이익이 보여요."],
@@ -3464,18 +3467,18 @@ function bind() {
       const ws = XLSX.utils.json_to_sheet(rows); XLSX.utils.sheet_add_aoa(ws, [[""], ["합계", "", rows.reduce((s, r) => s + r.수량, 0)]], { origin: `A${rows.length + 2}` });
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "상품별수량"); saveWorkbook(wb, `${fileTag()}_상품별_수량.xlsx`);
     } else if (act === "stexcel") {
-      const list = S.orders.filter((o) => o.customerName === S.statementCustomer).sort((a, b) => cmp(a.date, b.date));
-      if (list.length) saveWorkbook(ordersWorkbook(list, S.statementCustomer, isAbroad(S.statementCustomer)), `${S.statementCustomer}_주문내역.xlsx`);
+      const list = stOrders().filter((o) => o.customerName === S.statementCustomer).sort((a, b) => cmp(a.date, b.date));
+      if (list.length) saveWorkbook(ordersWorkbook(list, S.statementCustomer, isAbroad(S.statementCustomer)), `${S.statementCustomer}_${S.showAll || !S.dateFilter ? "" : S.dateFilter + "_"}주문내역.xlsx`);
     } else if (act === "abroad") {
       const n = S.statementCustomer; if (!n || !S.canWrite) return; const on = b.checked;
       setNameFlag("abroadNames", n, on).then(() => toast(on ? (Number(S.config.fxRate) > 0 ? `🌐 ${n}님은 해외 고객 — 정산서가 자동으로 달러(영문)로 만들어져요` : `🌐 ${n}님 해외 고객 표시 — ⚙ 설정 「달러·환율」에서 환율을 넣으면 달러 정산서가 돼요`) : `${n}님 해외 고객 표시를 풀었어요`, on && !(Number(S.config.fxRate) > 0) ? "warn" : "ok", 4500));
     } else if (act === "stcopy" && isAbroad(S.statementCustomer) && Number(S.config.fxRate) > 0) {
       copyText(stInvoice(S.statementCustomer), "🌐 해외 고객이라 달러 정산서(영문)로 복사했어요");
     } else if (act === "stcopy") {
-      const list = S.orders.filter((o) => o.customerName === S.statementCustomer).sort((a, b) => cmp(a.date, b.date));
+      const list = stOrders().filter((o) => o.customerName === S.statementCustomer).sort((a, b) => cmp(a.date, b.date));
       const total = list.reduce((s, o) => s + amt(o), 0), paid = list.filter((o) => o.isPaid || o.isCard).reduce((s, o) => s + amt(o), 0);
       const ux = (w) => (fxOn() ? ` (≈ ${usd(w)})` : "");
-      const lines = [`[${S.statementCustomer}] 정산서`, `${S.config.storeName || "LIVE"} LIVE ORDER`, "", ...list.map((o) => `${o.date} ${o.productNumber}${o.size ? " / " + o.size : ""} ×${o.quantity} = ${won(amt(o))}${ux(amt(o))} ${o.isPaid || o.isCard ? "✅" : "❌"}`), "", `총합계: ${won(total)}${ux(total)}`, `입금액: ${won(paid)}${ux(paid)}`, `미입금액: ${won(total - paid)}${ux(total - paid)}`];
+      const lines = [`[${S.statementCustomer}] 정산서${S.showAll || !S.dateFilter ? "" : ` (${S.dateFilter})`}`, `${S.config.storeName || "LIVE"} LIVE ORDER`, "", ...list.map((o) => `${o.date} ${o.productNumber}${o.size ? " / " + o.size : ""} ×${o.quantity} = ${won(amt(o))}${ux(amt(o))} ${o.isPaid || o.isCard ? "✅" : "❌"}`), "", `총합계: ${won(total)}${ux(total)}`, `입금액: ${won(paid)}${ux(paid)}`, `미입금액: ${won(total - paid)}${ux(total - paid)}`];
       if (fxOn()) lines.push(`(환율 1달러 = ${fxRateTxt(S.config.fxRate)})`);
       if (total - paid > 0 && accountLine()) lines.push("", accountLine());
       copyText(lines.join("\n"), "정산서를 복사했어요. 카톡에 붙여넣기 하세요");
@@ -4202,7 +4205,7 @@ async function boot() {
 }
 // ohye-news-bar — 새 업데이트가 있으면 24시간 동안 주문 화면이 뜰 때마다 알려 줘요 (scripts/news.py)
 (function () {
-  const ID = "2612096", K = "ohye-news", DAY = 86400000;
+  const ID = "2612111", K = "ohye-news", DAY = 86400000;
   // 이 기기가 이 업데이트를 처음 본 때부터 24시간
   let at = 0; try { const v = JSON.parse(localStorage.getItem(K + "-at") || "null"); if (v && v.id === ID && v.at > 0) at = v.at; else { at = Date.now(); localStorage.setItem(K + "-at", JSON.stringify({ id: ID, at })); } } catch (e) {}
   const live = () => at > 0 && Date.now() - at < DAY;
@@ -4220,7 +4223,7 @@ async function boot() {
     const b = document.createElement("div"); b.id = "ohNews";
     b.style.cssText = "position:fixed;left:50%;bottom:62px;transform:translateX(-50%);z-index:290;display:flex;align-items:center;gap:8px;max-width:94vw;box-sizing:border-box;padding:9px 10px 9px 14px;border-radius:14px;background:#2b2236;color:#fff;font:600 13px/1.35 Pretendard,system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.28)";
     b.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button type="button" data-n="go" style="flex:none;border:0;border-radius:9px;padding:6px 10px;background:#e9789a;color:#fff;font-weight:800;cursor:pointer">자세히</button><button type="button" data-n="x" aria-label="닫기" style="flex:none;border:0;background:none;color:#cfc6dc;font-size:16px;cursor:pointer">✕</button>`;
-    b.firstChild.textContent = "🆕 업데이트 · 12월 9일 · 업데이트 소식 24시간 표시";
+    b.firstChild.textContent = "🆕 업데이트 · 12월 11일 · 고객 정산서 카톡 문구는 그날 주문만";
     b.addEventListener("click", (e) => { const x = e.target.closest("[data-n]"); if (!x) return; close(); if (x.dataset.n === "go") openHelp("news"); });
     document.body.appendChild(b);
   }, 1000);

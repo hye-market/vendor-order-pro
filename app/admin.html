@@ -139,6 +139,22 @@ tr.click{cursor:pointer}tr.click:hover td{background:#fafbfc}
 footer{text-align:center;color:var(--sub);font-size:12px;padding:20px 0 30px}
 .scrim{display:none}
 #emb{height:calc(100dvh - 57px);background:#fff}#emb iframe{display:block;width:100%;height:100%;border:0}#emb iframe[hidden]{display:none}
+/* 🧭 진행·결제 현황판 (판매자센터처럼 단계별 건수, 누르면 그 고객만) */
+.ckf{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:16px}
+.ckf-h{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}.ckf-h b{font-size:16px;font-weight:750}.ckf-h small{color:var(--sub);font-size:12.5px}
+.ckf-s{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+@media(min-width:1000px){.ckf-s{display:flex;align-items:stretch;gap:8px}.ckf-s>.ckst{flex:1 1 0}}
+.ckf-a{display:none}@media(min-width:1000px){.ckf-a{display:grid;place-items:center;color:#c9ccd3;font-size:24px;flex:none}}
+.ckf-x{display:contents}@media(min-width:1000px){.ckf-x{display:flex;gap:8px;flex:1.4 1 0;padding-left:12px;margin-left:4px;border-left:1px solid var(--line)}.ckf-x>.ckst{flex:1 1 0}}
+.ckst{display:flex;align-items:center;gap:8px;font:inherit;text-align:left;cursor:pointer;border:1px solid transparent;border-radius:12px;background:#f7f8fa;color:var(--ink);padding:11px 12px;min-height:auto}
+@media(min-width:1000px){.ckst{flex-direction:column;justify-content:center;text-align:center;gap:4px;padding:14px 6px 12px}}
+.ckst:hover{border-color:var(--line);background:#f1f3f6}
+.ckst .i{font-size:18px;line-height:1}.ckst .l{font-size:13px;font-weight:650;color:var(--sub);flex:1;white-space:nowrap}@media(min-width:1000px){.ckst .l{flex:none}}
+.ckst b{font-size:18px;font-weight:800;color:var(--blue);letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}@media(min-width:1000px){.ckst b{font-size:23px}}
+.ckst b small{font-size:12px;font-weight:600;color:var(--sub);margin-left:1px}
+.ckst.r b{color:var(--red)}.ckst.p b{color:var(--pink)}.ckst.m b{color:var(--mint)}.ckst.z b{color:#b4b8c0}
+.ckst.dim{background:#fbfbfc}
+@media(min-width:1180px){.cards{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-width:860px){
  .app{grid-template-columns:minmax(0,1fr)}
@@ -166,13 +182,14 @@ const SB_KEY='sb_publishable_eKlArOsIwfV7x49EjAV19A_KlU4blFi';
 const ID_DOMAIN='@hyemarket.app';
 const CACHE='crm-cache-v2', OLD_KEY='hye_app_orders_v1';
 const REPO_API='https://api.github.com/repos/hye-market/vendor-order-pro/contents/app/s';
-const VERSION='오더혜 관리 3.5';
+const VERSION='오더혜 관리 3.6';
 /* 새로 바뀐 점: 관리 화면을 고칠 때마다 ADMIN_NEWS 맨 앞에 한 줄 + ADMIN_NEWS_ID·ADMIN_NEWS_AT(출시 시각)·VERSION 바꾸기
    출시 후 24시간 동안은 열 때마다 아래 알림줄 + 메뉴 「사용법」에 NEW 표시 (24시간이 지나도 아직 안 본 기기엔 한 번 더) */
-const ADMIN_NEWS_ID='2026-12-10c';
-const ADMIN_NEWS_AT=Date.parse('2026-12-10T11:50:00Z');
+const ADMIN_NEWS_ID='2026-12-14a';
+const ADMIN_NEWS_AT=Date.parse('2026-12-14T16:42:00Z');
 const NEWS_HOURS=24;
 const ADMIN_NEWS=[
+ ['12월 14일','3.6 🧭 고객 진행·결제 현황판','대시보드 숫자 카드 아래에 「고객 진행 현황」(상담 → 체험 → 제작중 → 납품완료 → 운영중 · 보류 · 해지)과 「결제 현황」(미입금·부분입금·결제 지남·완납) 판이 생겼어요. 칸을 누르면 고객 목록이 그 고객만 보여요. 업체 PRO 앱도 같은 날 깔끔한 화면 + 주문 현황판으로 바뀌었어요.'],
  ['12월 10일','3.5 오더혜 판매 전용 가계부·세무','왼쪽 메뉴 「오더혜 장부」의 가계부·세무는 오더혜 판매만 적는 따로 장부예요 (혜마켓 장부와 섞이지 않아요). 주문관리 고객 입금이 가계부 매출로 저절로 들어가요.'],
  ['12월 10일','무료체험 기본 7일','무료체험 고객의 체험 기간이 기본 7일로 잡혀요 (판매 안내와 같음).'],
  ['12월 9일','새 소식 24시간 표시','관리 화면이 바뀌면 24시간 동안 열 때마다 아래 알림줄과 왼쪽 메뉴 「사용법」 옆 NEW 표시가 보여요. ✕를 누르면 이번에 연 동안만 숨겨요.'],
@@ -952,6 +969,12 @@ function vDash(){
     <div class="card"><div class="k">총 미수금</div><div class="v ${unpaid?'red':''}">${won(unpaid)}</div><div class="s">결제 지남 ${overdue.length}명</div></div>
     <div class="card"><div class="k">예치금 합계</div><div class="v">${won(dep)}</div><div class="s">고객이 미리 맡긴 돈</div></div>
   </div>
+  ${(()=>{const st=x=>cs.filter(c=>c.status===x).length,ic={'상담':'💬','체험':'🧪','제작중':'🛠','납품완료':'📦','운영중':'✅','보류':'⏸','해지':'🚫'};
+    const cell=(k,v,lab,n,cls='')=>`<button class="ckst${cls}${n?'':' z'}" data-ck="${k}" data-v="${esc(v)}" title="${esc(lab)} 고객만 보기"><span class="i">${ic[lab]||''}</span><span class="l">${esc(lab)}</span><b>${n}<small>명</small></b></button>`;
+    const main=SET.statuses.filter(x=>!['보류','해지'].includes(x)),side=SET.statuses.filter(x=>['보류','해지'].includes(x));
+    const ps=k=>cs.filter(c=>payState(c,al.get(c.id))===k).length,od=cs.filter(c=>al.get(c.id).overdue.length).length;
+    return `<div class="ckf"><div class="ckf-h"><b>고객 진행 현황</b><small>전체 ${cs.length}명 · 누르면 그 고객만 보여요</small></div><div class="ckf-s">${main.map((x,i)=>(i?'<span class="ckf-a">›</span>':'')+cell('status',x,x,st(x),x==='운영중'?' p':'')).join('')}${side.length?`<span class="ckf-x">${side.map(x=>cell('status',x,x,st(x),' dim')).join('')}</span>`:''}</div></div>
+    <div class="ckf"><div class="ckf-h"><b>결제 현황</b><small>${ymNow} · 이번 달 입금 ${won(monthPay)}</small></div><div class="ckf-s">${cell('pay','미입금','미입금',ps('미입금'),' r').replace('<span class="i"></span>','<span class="i">🧾</span>')}${cell('pay','부분입금','부분입금',ps('부분입금')).replace('<span class="i"></span>','<span class="i">🌓</span>')}${cell('pay','결제지남','결제 지남',od,' r').replace('<span class="i"></span>','<span class="i">⏰</span>')}${cell('pay','완납','완납',ps('완납'),' m').replace('<span class="i"></span>','<span class="i">💳</span>')}</div></div>`})()}
   ${mode==='local'?'<div class="notice">서버 표가 아직 준비되지 않아 <b>이 기기에만</b> 저장하고 있어요. 준비가 끝나면 다음에 열 때 자동으로 서버에 올라가요.</div>':''}
   <h2>오늘 챙길 일</h2>
   <div class="alerts" style="margin-bottom:8px">
@@ -979,6 +1002,7 @@ function vDash(){
   document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=e=>{e.stopPropagation();copy(b.dataset.cmd)});
   document.querySelectorAll('[data-clean]').forEach(b=>b.onclick=async()=>{const a=acc(b.dataset.clean);if(a){a.dirty=false;await saveSettings(true);toast(a.id+' 초기화 완료로 표시했어요');render()}});
   const el=$('#emptyLine');if(el)el.innerHTML=EMPTY.length?'문제 없음: '+EMPTY.map(t=>`<span class="b b-gray">${esc(t)} 0</span>`).join(' '):'';
+  document.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{F={...F,q:'',type:'',ed:'',status:'',pay:''};F[b.dataset.ck]=b.dataset.v;location.hash='cust'});
   bindCommon();
   const rs=$('#reShops');if(rs)rs.onclick=async()=>{rs.disabled=true;await loadShops(true);render();toast('새로고침했어요')};
 }
@@ -1317,6 +1341,7 @@ function vHelp(){
    <li>고객 창 「앱 상태」에서 <b>앱 정지 / 다시 열기</b>, <b>관리에서 보기</b>를 바로 눌러요. 업체코드가 없는 고객은 「이 고객 앱 업체 만들기」로 관리 업체 추가 화면이 채워진 채로 열려요.</li>
    <li>한쪽에서 바꾼 것만 다른 쪽으로 보내요. 그래서 서로 덮어쓰지 않아요.</li></ul>
   <h3>3. 대시보드 — 오늘 챙길 일</h3><ul>
+   <li><b>🧭 현황판</b>: 「고객 진행 현황」은 상태별(상담 → 체험 → 제작중 → 납품완료 → 운영중, 옆에 보류·해지) 고객 수, 「결제 현황」은 미입금·부분입금·결제 지남·완납 고객 수예요. 칸을 누르면 「고객」 화면이 그 고객만 걸러서 열려요.</li>
    <li>새 신청, 결제일 지난 고객, 납기(지남·오늘·○일 안), 미입금·부분입금, 만료 예정, 초기화가 필요한 체험 계정, 체험 종료 임박이 모여요. 없는 항목은 맨 아래 「문제 없음」 줄로만 보여요.</li>
    <li><b>오더혜 사용현황</b>: 앱 아이디로 들어오는 업체(관리)와 예전 주소 업체(토마토·찌누네·러브유어룩)를 함께 보여줘요. 「방식」 칸에 어느 쪽인지 나와요. 고객과 연결 안 된 업체는 「고객 등록」 한 번으로 만들어요.</li></ul>
   <h3>4. 고객 · 고객 창</h3><ul>
