@@ -45,6 +45,12 @@ with sync_playwright() as p:
         n0 = pg.evaluate("document.querySelectorAll('#tableCard tbody tr').length")
         pg.fill("#fName", "새손님"); pg.fill("#fProd", "77"); pg.fill("#fPrice", "12000"); pg.press("#fPrice", "Enter"); pg.wait_for_timeout(600)
         chk(f"{tag} 주문 입력 → 표에 바로 보임", "새손님" in pg.inner_text("#tableCard"))
+        if vp["width"] >= 1100:   # 주문 줄 ↩ → 고객·상품 채워진 등록 창 · 불량 많은 상품 · 엑셀 (12-15 혜 요청)
+            pg.locator("#tableCard tr:has-text('새손님') [data-rxo]").first.click(); pg.wait_for_selector("#rxN")
+            chk("주문 줄 ↩ → 고객·상품 채워진 등록 창", pg.input_value("#rxN") == "새손님" and "77" in pg.input_value("#rxP"))
+            pg.select_option("#rxT", "불량"); pg.click("#mOk"); pg.wait_for_timeout(600); pg.click("#ckTabs [data-ckv=home]"); pg.wait_for_timeout(300)
+            chk("불량 많은 상품 칸 + 엑셀 버튼", pg.is_visible("#ckRx .rx-bp") and pg.is_visible("#ckRx [data-rx=xlsx]"))
+            pg.click("#ckTabs [data-ckv=work]"); pg.wait_for_timeout(300)
         if vp["width"] > 1000:
             pg.click("#ckTabs [data-ckv=home]"); pg.set_viewport_size({"width": 700, "height": 900}); pg.wait_for_timeout(900)   # 현황판(그래프) 화면에서 창 줄이기
             sw2 = pg.evaluate("()=>{const s=document.querySelector('#chartPanel svg');const p=document.querySelector('#chartPanel');return s?[+s.getAttribute('viewBox').split(' ')[2],p.clientWidth]:null}")
