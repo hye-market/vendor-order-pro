@@ -195,7 +195,7 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={"width": 1280, "height": 900}, service_workers="block"); ctx.route("**/*", handler); ctx.add_init_script("try{localStorage.setItem('hm-welcomed','1')}catch(e){}"); ctx.add_init_script("try{sessionStorage.setItem('ck-view','work')}catch(e){}")  # 주문 작업 화면부터 (현황판 첫 화면은 폰 시험에서 확인)
 
     print("[셀러헬퍼식: 아이디로 로그인 → 업체 자동 연결]")
-    pg = page(ctx); pg.goto(APP); pg.wait_for_selector("#hbForm")
+    pg = page(ctx); pg.goto(APP + "?login=1"); pg.wait_for_selector("#hbForm")
     check("코드 없으면 오더혜 로그인 화면", pg.title() == "오더혜" and pg.is_visible("#hbId"))
     check("📲 로그인 화면 「앱으로 설치」 버튼 + 앱 정보(manifest)", pg.is_visible("#hmInst") and pg.locator("link[rel=manifest]").count() == 1)
     pg.click(".hm-help summary"); pg.wait_for_timeout(150)
@@ -204,7 +204,7 @@ with sync_playwright() as p:
     check("로그인 화면: 체험용·데모용 구분 표시", "체험용" in kd and "데모용" in kd and "1시간" in kd)
     pg.goto(APP + "?trial=pro&id=pro03"); pg.wait_for_selector("#hbForm")
     check("체험용 링크(?trial=pro) → 「오더 PRO 체험 로그인」 + 아이디 미리 채움", "체험 로그인" in pg.inner_text(".hm-h") and "PRO" in pg.inner_text(".hm-h") and pg.input_value("#hbId") == "pro03")
-    pg.goto(APP); pg.wait_for_selector("#hbForm")
+    pg.goto(APP + "?login=1"); pg.wait_for_selector("#hbForm")
     check("로그인 화면: 데모 PRO·basics·SIMPLE 바로가기", pg.get_attribute(".hm-demo a:nth-child(1)", "href") == "./?s=demo" and pg.get_attribute(".hm-demo a:nth-child(2)", "href") == "./?s=demo-basics" and pg.get_attribute(".hm-demo a:nth-child(3)", "href") == "./?s=demo-simple")
     pg.fill("#hbId", "gana"); pg.fill("#hbPw", "9999"); pg.click("#hbBtn"); pg.wait_for_timeout(600)
     check("틀린 비밀번호 안내", "맞지 않아요" in pg.inner_text("#hbErr"))
@@ -268,7 +268,7 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_selector(".hm-h", timeout=15000)
     check("정지하면 「잠시 멈춰 있어요」", "멈춰" in pg.inner_text(".hm-h"))
     HUBME["v"] = dict(HUBME["v"], paused=False, edition="pro")
-    pg.evaluate("localStorage.removeItem('orderhye-hub-auth')"); pg.reload(); pg.wait_for_selector("#hbForm")
+    pg.evaluate("localStorage.removeItem('orderhye-hub-auth')"); pg.goto(APP + "?login=1"); pg.wait_for_selector("#hbForm")
     check("로그아웃(로그인 기록 없음) → 오더혜 로그인 화면", pg.is_visible("#hbId"))
     HUBME["v"] = {"shop": "hyemarket", "name": "혜마켓", "edition": None, "hub": False, "paused": False, "admin": True}
     pg.fill("#hbId", "hye-market@naver.com"); pg.fill("#hbPw", "1234"); pg.click("#hbBtn"); pg.wait_for_selector(".hm-h")
@@ -559,7 +559,7 @@ with sync_playwright() as p:
 
     print("[폰]")
     ctx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, service_workers="block"); ctx.route("**/*", handler); ctx.add_init_script("try{localStorage.setItem('hm-welcomed','1')}catch(e){}")
-    pg = page(ctx); pg.goto(APP); pg.wait_for_selector("#hbForm")
+    pg = page(ctx); pg.goto(APP + "?login=1"); pg.wait_for_selector("#hbForm")
     shot(pg, "hub_login_phone")
     check("폰 로그인 화면 가로 넘침 없음", pg.evaluate("document.documentElement.scrollWidth") <= 391)
     pg.goto(APP + "?code=1"); pg.wait_for_selector("#hmCode")
@@ -579,7 +579,7 @@ with sync_playwright() as p:
             ("안드로이드", "Mozilla/5.0 (Linux; Android 14; SM-S921N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36", True, False)):
         ctx = b.new_context(viewport={"width": 820 if kind == "아이패드" else 390, "height": 1000}, user_agent=ua, is_mobile=kind != "아이패드", has_touch=touch, service_workers="block"); ctx.route("**/*", handler); ctx.add_init_script("try{localStorage.setItem('hm-welcomed','1')}catch(e){}")
         if touch: ctx.add_init_script("Object.defineProperty(Navigator.prototype,'maxTouchPoints',{get:()=>5})")   # 실제 아이폰·아이패드 = 손가락 5개
-        pg = page(ctx); pg.goto(APP); pg.wait_for_selector("#hbForm")
+        pg = page(ctx); pg.goto(APP + "?login=1"); pg.wait_for_selector("#hbForm")
         a = pg.evaluate(VP)
         pg.goto(APP + "?s=jjinune"); login(pg); pg.wait_for_selector("#metrics .metric", state="visible", timeout=15000)
         c = pg.evaluate(VP)

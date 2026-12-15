@@ -59,8 +59,9 @@ with sync_playwright() as p:
     check("첫 화면 「로그인」 → 로그인 화면", pg.locator("#hbForm").count() == 1)
     check("로그인 화면 「카카오톡으로 아이디 받기」 = 오더혜 채널 대화창", pg.locator("a[href='https://pf.kakao.com/_xnwteX/chat']").count() == 1)
     check("로그인 화면 「요금 안내 · 3일 무료체험」", pg.locator("a[href='./?plans=1']").count() == 1)
-    pg.goto(APP, wait_until="load"); pg.wait_for_selector("#hbForm", timeout=10000)
-    check("두 번째부터는 첫 화면 없이 바로 로그인", pg.locator("#wcLogin").count() == 0)
+    pg.goto(APP, wait_until="load"); pg.wait_for_selector("#wcLogin", timeout=10000)
+    check("로그인 전이면 PC에서도 다시 열 때 첫 화면 「라방 주문을 한 화면에서」", pg.locator("#wcLogin").count() == 1)
+    pg.goto(APP + "?login=1", wait_until="load"); pg.wait_for_selector("#hbForm", timeout=10000)
     check("로그인 화면이 떠요", pg.locator("#hbForm").count() == 1)
     check("로그인 화면에 「앱으로 설치」 버튼(로고 아이콘)", pg.locator("#hmInst").is_visible() and pg.evaluate("document.querySelector('#hmInst img').naturalWidth > 0"))
     if os.environ.get("SHOT_DIR"): pg.screenshot(path=os.path.join(os.environ["SHOT_DIR"], "login-install.png"))
@@ -78,7 +79,7 @@ with sync_playwright() as p:
         r = ctx.request.get(APP + ic["src"])
         check(f"아이콘 {ic['src']} 받아짐", r.ok and r.headers.get("content-type", "").startswith("image/png"), r.status)
     # 크롬이 보는 「설치 막는 문제」 (0개여야 설치 버튼·「앱 설치」 메뉴가 나와요)
-    pg.reload(wait_until="load"); pg.wait_for_selector("#hbForm", timeout=10000)
+    pg.reload(wait_until="load"); pg.wait_for_selector("#hbForm, #wcLogin", timeout=10000)
     ctl = pg.evaluate("!!navigator.serviceWorker.controller")
     check("새로 열면 빠른 시작 파일이 화면을 맡아요", ctl)
     inst = cdp.send("Page.getInstallabilityErrors").get("installabilityErrors", [])
@@ -86,7 +87,7 @@ with sync_playwright() as p:
     # 끊김: 인터넷이 없어도 앱 입구 + loader 가 열려요
     ctx.set_offline(True)
     pg.reload(wait_until="load")
-    try: pg.wait_for_selector("#hbForm", timeout=10000); off = True
+    try: pg.wait_for_selector("#hbForm, #wcLogin", timeout=10000); off = True
     except Exception: off = False
     check("인터넷이 끊겨도 앱 아이콘을 누르면 열려요 (입구·loader 보관본)", off)
     ctx.set_offline(False)
