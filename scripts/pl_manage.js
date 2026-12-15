@@ -165,15 +165,15 @@ function plBarHTML(withCh) {
     + (withCh ? `<select class="inp pl-sel" id="plCh"><option value="">모든 채널</option>${chList().map((c) => `<option ${PL.ch === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>` : "") + `</div>`
     + (cut ? `<div class="pl-warn">⚠ ${shortToFull(S.cutoff)} 이전 주문은 아직 안 불러왔어요 — 주문 화면 아래 「이전 주문 불러오기」 후 다시 보면 정확해요.</div>` : "");
 }
-const plTile = (lab, val, sub, cls) => `<div class="metric pl-tile${cls ? " " + cls : ""}"><div class="lab">${lab}</div><div class="val">${val}</div>${sub ? `<div class="sub">${sub}</div>` : ""}</div>`;
+const plTile = (lab, val, sub) => `<div class="pl-tile"><div class="lab">${lab}</div><div class="val">${val}</div>${sub ? `<div class="sub">${sub}</div>` : ""}</div>`;
 function plDashHTML() {
   const [a, b, lab] = plRange(), R = plPeriod(a, b, PL.ch), T = R.T, P = R.P;
   const sts = P.st.filter((s) => s.a >= a && s.b <= b && (!PL.ch || s.ch === PL.ch)), cRv = sts.reduce((s, x) => s + x.exp.rv, 0), cOpE = sts.reduce((s, x) => s + x.exp.op, 0), cOp = sts.reduce((s, x) => s + x.exp.op + (x.net - x.exp.E), 0);
   const sell = T.fee + T.ship - T.shipIn + T.disc, estP = plPct(T.est, T.rv);
   const tiles = plTile("매출", plW(T.rv), `${T.n}건 · ${T.q}개`) + plTile("매출총이익", plW(T.gp), `마진 ${T.m}% · 매입원가 −${plW(T.cogs)}`)
     + plTile("판매비", plW(sell + T.opx), `수수료 ${plW(T.fee)} · 택배·포장 ${plW(T.ship - T.shipIn)}${T.disc ? ` · 할인 ${plW(T.disc)}` : ""}${T.opx ? ` · 광고 등 ${plW(T.opx)}` : ""}`)
-    + plTile("예상 영업이익", plSign(T.op2, "up"), `영업이익률 ${plPct(T.op2, T.rv)}%`, "pl-hi")
-    + plTile("예상 순이익", plSign(T.net, "up"), `수익률 ${T.nm}%${T.etc ? ` · 기타 −${plW(T.etc)}` : ""}${T.ref ? ` · 환불 −${plW(T.ref)}` : ""}`, "pl-hi")
+    + plTile("예상 영업이익", plSign(T.op2, "up"), `영업이익률 ${plPct(T.op2, T.rv)}%`)
+    + plTile("예상 순이익", plSign(T.net, "up"), `수익률 ${T.nm}%${T.etc ? ` · 기타 −${plW(T.etc)}` : ""}${T.ref ? ` · 환불 −${plW(T.ref)}` : ""}`)
     + plTile("확정 영업이익", sts.length ? plSign(cOp, "up") : `<span class="muted">정산 전</span>`, sts.length ? `정산 끝난 매출 ${plW(cRv)} · 예상보다 ${cOp - cOpE >= 0 ? "+" : ""}${plW(cOp - cOpE)}` : `「✅ 정산·확정」에서 정산금액을 넣으면 보여요`);
   const bk = plAgg(R.lines, (r) => plBucket(r.d)); R.ex.forEach((e) => { const k = plBucket(e.d), x = bk.get(k) || (bk.set(k, plZero(k)), bk.get(k)); if (PL_OPX.has(e.k)) x.opx += Number(e.amt) || 0; else x.etc += Number(e.amt) || 0; }); R.refs.forEach((r) => { const k = plBucket(r.d), x = bk.get(k) || (bk.set(k, plZero(k)), bk.get(k)); x.ref += Number(r.amt) || 0; });
   const B = [...bk.values()].map(plFin).sort((x, y) => (x.k < y.k ? -1 : 1)), mx = Math.max(1, ...B.map((x) => Math.max(x.rv, Math.abs(x.net))));
@@ -464,13 +464,16 @@ function plXlsx() {
 #plRoot .card.pad{padding:14px}#plRoot .ttl{font-size:15px;margin:0}
 .pl-per{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pl-chip{font:inherit;font-size:13px;padding:6px 11px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer}.pl-chip.on{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:700}
 .pl-d{width:auto;min-width:130px}.pl-sel{width:auto;min-width:120px}.pl-rg{font-size:12px}
-.pl-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.pl-tile .val{font-size:19px;font-weight:800}.pl-tile .sub{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4}.pl-tile.pl-hi{border-color:var(--primary)}
+.pl-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:1fr;gap:10px;align-items:stretch}@media(max-width:1100px){.pl-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pl-tile{background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:14px 16px;min-width:0;min-height:118px;box-sizing:border-box;display:flex;flex-direction:column}
+.pl-tile .lab{font-size:12.5px;font-weight:600;color:var(--muted)}.pl-tile .val{font-size:21px;font-weight:800;letter-spacing:-.02em;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl-tile .sub{font-size:11.5px;color:var(--muted);margin-top:auto;padding-top:6px;line-height:1.45}
 .pl-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.pl-h .ttl{margin-right:auto}
 .pl-seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}.pl-seg button{font:inherit;font-size:12.5px;padding:5px 10px;border:0;background:var(--card);color:var(--muted);cursor:pointer}.pl-seg button.on{background:var(--primary);color:#fff;font-weight:700}
 .pl-tw{overflow-x:auto;-webkit-overflow-scrolling:touch}.pl-t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.pl-t th{text-align:right;font-weight:600;color:var(--muted);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap}.pl-t td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap;vertical-align:top}.pl-t th:first-child,.pl-t td:first-child,.pl-t .pl-k{text-align:left}.pl-t td small{font-size:11px}.pl-t tr:hover td{background:var(--ck-hov,rgba(0,0,0,.03))}
 .pl-k{max-width:240px;overflow:hidden;text-overflow:ellipsis}.pl-how{white-space:normal!important;min-width:160px;font-size:11.5px;text-align:left!important}
 .pl-edit .inp{padding:5px 7px;font-size:13px;min-width:0}.pl-edit .pl-num{width:86px;text-align:right}.pl-edit select.inp{width:auto}.pl-edit tr.pl-dirty td{background:rgba(47,91,234,.07)}
-.pl-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:1000px){.pl-2{grid-template-columns:1fr}}
+.pl-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.pl-2>*{min-width:0}@media(max-width:1000px){.pl-2{grid-template-columns:minmax(0,1fr)}}
+#plRoot .fv-in>*{min-width:0;width:100%;box-sizing:border-box;margin:0}#plRoot .card{max-width:none}
 .pl-bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:6px 0;overflow-x:auto}.pl-bc{flex:1 0 18px;display:flex;flex-direction:column;align-items:center;height:100%}.pl-bw{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:2px}.pl-bc small{font-size:10px;color:var(--muted);white-space:nowrap}
 i.pl-b1,i.pl-b2{display:inline-block;width:42%;max-width:16px;border-radius:3px 3px 0 0}i.pl-b1{background:#c7d4fb}i.pl-b2{background:#2f5bea}i.pl-b2.neg{background:#e5484d}
 .pl-leg{display:flex;gap:12px;font-size:12px;color:var(--muted);margin:2px 0 8px}.pl-leg i{width:10px;height:10px;margin-right:4px;vertical-align:-1px;border-radius:2px}
@@ -482,7 +485,7 @@ i.pl-b1,i.pl-b2{display:inline-block;width:42%;max-width:16px;border-radius:3px 
 .pl-form{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.pl-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}.pl-form.col{flex-direction:column;align-items:stretch}.pl-form .pl-num{width:120px}
 .pl-kpis{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:8px 0}.pl-det{font-size:12.5px;margin-top:8px}.pl-det ul{margin:6px 0 0;padding-left:18px;line-height:1.6}
 .pl-expbox{font-size:13px;line-height:1.7;padding:8px 10px;border-radius:8px;background:var(--ck-soft,#edf2ff)}.pl-log{display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.5}.pl-pg{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
-@media(max-width:640px){#plRoot .fv-in{padding:8px}.pl-tiles{grid-template-columns:1fr 1fr;gap:8px}.pl-tile .val{font-size:16px}.pl-t{font-size:12px}.pl-q{min-width:0;flex:1}}`;
+@media(max-width:640px){#plRoot .fv-in{padding:8px}.pl-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pl-tile{padding:11px 12px;min-height:104px}.pl-tile .val{font-size:17px}.pl-t{font-size:12px}.pl-q{min-width:0;flex:1}}`;
   document.head.appendChild(s);
 })();
 // 버튼 · 주소(#손익) · Esc
