@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.orderhye.app",
+    "sha256_cert_fingerprints": [
+      "90:6A:67:28:C8:53:EA:1A:DF:9D:F7:AB:89:6B:E0:AD:06:CF:06:C7:29:85:0D:99:C4:E7:D6:C1:0D:07:68:EF"
+    ]
+  }
+}]
