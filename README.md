@@ -483,3 +483,9 @@ python3 scripts/make_shop.py 체험상점 pderfthftwkemhyxwrzx <키> /tmp/demo -
 ## 혜마켓 자체 프로그램 로고 (2026-12-03)
 - 혜마켓 오더(`hye-market/order`, PRO 원본) · 판매허브 세무/가계부(`hye-market/hyemarket-tax`) · 혜마켓 라이브(`hye-market/live`) 모두 위쪽·로그인 화면에 **오더혜** 로고. 이름(혜마켓·판매허브)은 그대로
 - 라이브 셀러 스튜디오 안내 문구도 「혜마켓오더」→「오더혜」
+
+## 갤럭시 앱 (구글 플레이, TWA) — 2026-12-15
+- `android/` = orderhye.github.io/app/ 을 주소창 없이 여는 껍데기(패키지 `com.orderhye.app`). 기능은 웹 출시로 자동, 이 폴더는 이름·아이콘·권한 바꿀 때만(versionCode +1).
+- 빌드: GitHub Actions `android-app`(android/** 푸시 또는 수동) → Artifacts 「orderhye-android-unsigned」(AAB·APK). 서명은 업로드 키(혜 보관, 저장소에 없음)로 `jarsigner` 해서 Play 콘솔에 올려요.
+- 연결 확인 파일: `android/assetlinks.json` → `build_orderhye.py` 가 orderhye.github.io/.well-known/assetlinks.json 으로. Play 콘솔 「앱 무결성 → 앱 서명」의 SHA-256 을 이 파일 배열에 꼭 더해야 주소창이 사라져요.
+- 스토어 자료: `android/store/` (아이콘·대표 그림·스크린샷·설명 listing.md).
