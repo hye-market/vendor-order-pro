@@ -23,13 +23,16 @@ function rxBoard() {
   const L = rxList(), ym = toShort(new Date()).slice(0, 5), all = el.dataset.all === "1";
   const mon = L.filter((r) => String(r.d || "").slice(0, 5) === ym), nS = (s) => L.filter((r) => (r.st || 0) === s).length;
   const tc = RX_T.map((t, i) => `<span class="rx-tc t${i}">${t} <b>${mon.filter((r) => r.t === t).length}</b></span>`).join("");
-  const rows = L.filter((r) => all || (r.st || 0) < 2).sort((a, b) => String(b.d).localeCompare(String(a.d)) || (b.at || 0) - (a.at || 0)).slice(0, all ? 80 : 30);
+  const bad = new Map(); L.forEach((r) => { if (r.t === "불량" && r.p) bad.set(r.p, (bad.get(r.p) || 0) + 1); });
+  const badTop = [...bad].sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const rows = L.filter((r) => (el.dataset.bp ? r.p === el.dataset.bp : all || (r.st || 0) < 2)).sort((a, b) => String(b.d).localeCompare(String(a.d)) || (b.at || 0) - (a.at || 0)).slice(0, all ? 80 : 30);
   const row = (r) => `<div class="rx-row${(r.st || 0) === 2 ? " done" : ""}"${r.m ? ` title="${esc(r.m)}"` : ""}><span class="rx-d">${esc(String(r.d || "").slice(3))}</span><span class="rx-t t${Math.max(0, RX_T.indexOf(r.t))}">${esc(r.t)}</span><b class="rx-n">${esc(r.n)}</b><span class="rx-p">${esc(r.p || "")}${r.m ? ` <small>· ${esc(r.m)}</small>` : ""}</span>`
     + `<button type="button" class="rx-st s${r.st || 0}" data-rx="next" data-id="${esc(r.id)}" title="누르면 다음 단계 (접수 → 회수 중 → 완료)">${RX_S[r.st || 0]} ›</button><button type="button" class="rx-x" data-rx="del" data-id="${esc(r.id)}" aria-label="지우기" title="지우기">✕</button></div>`;
   setHTML(el, `<div class="card rx-card"><div class="ck-h"><span class="ck-t">↩ 반품·교환·불량</span><small>${ym.replace("-", "년 ")}월 ${tc}</small><button type="button" class="btn sm primary rx-add" data-rx="add">+ 등록</button></div>`
     + `<div class="rx-sum"><div class="rx-k${nS(0) ? " hot" : ""}"><span>접수</span><b>${nS(0)}</b></div><div class="rx-k"><span>회수 중</span><b>${nS(1)}</b></div><div class="rx-k"><span>이번 달 완료</span><b>${mon.filter((r) => r.st === 2).length}</b></div></div>`
+    + (badTop.length ? `<div class="rx-bad"><span>🔧 불량 많은 상품</span>${badTop.map(([k, n]) => `<button type="button" class="rx-bp" data-rx="bp" data-p="${esc(k)}" title="누르면 이 상품 기록만 보기">${esc(k)} <b>${n}</b></button>`).join("")}${el.dataset.bp ? `<button type="button" class="linkbtn" data-rx="bp" data-p="">전체 보기</button>` : ""}</div>` : "")
     + (rows.length ? `<div class="rx-list">${rows.map(row).join("")}</div>` : `<div class="muted rx-empty">${all ? "기록이 없어요" : "처리할 반품·교환이 없어요"} · 「+ 등록」으로 적어 두면 접수 → 회수 중 → 완료로 챙겨 줘요</div>`)
-    + `<div class="rx-foot"><button type="button" class="linkbtn" data-rx="all">${all ? "처리할 것만 보기" : "완료까지 모두 보기"}</button></div></div>`);
+    + `<div class="rx-foot">${L.length ? `<button type="button" class="linkbtn" data-rx="xlsx" title="반품·교환·불량 기록 전체를 엑셀 파일로">📥 엑셀로 받기</button> · ` : ""}<button type="button" class="linkbtn" data-rx="all">${all ? "처리할 것만 보기" : "완료까지 모두 보기"}</button></div></div>`);
   if (!el.__rx) { el.__rx = 1; el.addEventListener("click", rxClick); }
 }
 async function rxClick(e) {
@@ -37,18 +40,35 @@ async function rxClick(e) {
   const el = $("#ckRx"), k = b.dataset.rx, L = rxList();
   if (k === "all") { el.dataset.all = el.dataset.all === "1" ? "" : "1"; rxBoard(); return; }
   if (k === "add") { rxAdd(); return; }
+  if (k === "bp") { el.dataset.bp = el.dataset.bp === b.dataset.p ? "" : b.dataset.p; rxBoard(); return; }
+  if (k === "xlsx") { rxXlsx(); return; }
   const i = L.findIndex((r) => r.id === b.dataset.id); if (i < 0) return;
   if (k === "next") { const n = L.slice(); n[i] = { ...n[i], st: ((n[i].st || 0) + 1) % 3 }; await rxSave(n); return; }
   if (k === "del") { const r = L[i]; if (!(await modal({ title: "이 기록을 지울까요?", message: `${r.d} · ${r.n} · ${r.t}${r.p ? " · " + r.p : ""}`, okText: "지우기", danger: true }))) return; await rxSave(L.filter((x) => x.id !== r.id)); }
 }
-async function rxAdd() {
+async function rxXlsx() {
+  if (!window.XLSX && window.ohXLSX) { window.ohXLSX(); for (let i = 0; i < 30 && !window.XLSX; i++) await new Promise((r) => setTimeout(r, 200)); }
+  if (!window.XLSX) { toast("엑셀 기능을 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요", "err"); return; }
+  const L = rxList().slice().sort((a, b) => String(b.d).localeCompare(String(a.d)));
+  const ws = XLSX.utils.json_to_sheet(L.map((r) => ({ 날짜: r.d, 종류: r.t, 고객: r.n, 상품: r.p || "", 메모: r.m || "", 단계: RX_S[r.st || 0] })));
+  ws["!cols"] = [{ wch: 10 }, { wch: 6 }, { wch: 14 }, { wch: 24 }, { wch: 30 }, { wch: 8 }];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "반품교환불량");
+  const name = `${typeof fileTag === "function" ? fileTag() : "오더혜"}_반품교환불량_${toShort(new Date())}.xlsx`;
+  if (typeof saveWorkbook === "function") saveWorkbook(wb, name); else XLSX.writeFile(wb, name);
+}
+// 10: 주문 리스트 줄의 ↩ 버튼 → 그 고객·상품이 채워진 등록 창
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-rxo]"); if (!b) return; e.preventDefault(); e.stopPropagation();
+  const o = S.orders.find((x) => String(x.id) === b.dataset.rxo); if (!o) return;
+  rxAdd({ n: o.customerName, p: [o.productNumber, o.size && o.size !== "FREE" ? o.size : ""].filter(Boolean).join(" ") }); }, true);
+async function rxAdd(pre) {
+  pre = pre || {};
   const sel = (id, arr) => `<select class="inp" id="${id}">${arr.map((t) => `<option>${t}</option>`).join("")}</select>`;
   const v = await modal({ title: "↩ 반품·교환·불량 등록", okText: "등록",
     bodyHTML: `<div class="rx-form"><label>종류${sel("rxT", RX_T)}</label><label>날짜<input class="inp" id="rxD" value="${toShort(new Date())}" maxlength="8" placeholder="26-12-15"></label>`
-      + `<label class="w">고객 이름<input class="inp" id="rxN" maxlength="30" autocomplete="off" placeholder="이름"></label><label class="w">상품<input class="inp" id="rxP" maxlength="40" autocomplete="off" placeholder="상품명·번호 (선택)"></label>`
+      + `<label class="w">고객 이름<input class="inp" id="rxN" maxlength="30" autocomplete="off" placeholder="이름" value="${esc(pre.n || "")}"></label><label class="w">상품<input class="inp" id="rxP" maxlength="40" autocomplete="off" placeholder="상품명·번호 (선택)" value="${esc(pre.p || "")}"></label>`
       + `<label class="w">메모<input class="inp" id="rxM" maxlength="60" autocomplete="off" placeholder="예: 사이즈 교환 M→L, 박음질 불량 (선택)"></label>`
       + (RX_RET ? `<label class="w ck"><input type="checkbox" id="rxR" checked> 반품이면 고객 「↩ 반품 횟수」도 +1</label>` : "") + `</div>`,
-    onMount: () => setTimeout(() => $("#rxN") && $("#rxN").focus(), 40),
+    onMount: () => setTimeout(() => { const f = pre.n ? $("#rxM") : $("#rxN"); if (f) f.focus(); }, 40),
     validate: () => { const n = $("#rxN").value.trim(), d = $("#rxD").value.trim(); if (!n) { $("#rxN").focus(); return false; } if (!/^\d\d-\d\d-\d\d$/.test(d)) { $("#rxD").focus(); return false; }
       return { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), d, n, p: $("#rxP").value.trim(), t: $("#rxT").value, m: $("#rxM").value.trim(), st: 0, at: Date.now(), r: !!($("#rxR") && $("#rxR").checked) }; } });
   if (!v) return;
@@ -82,6 +102,9 @@ RX_CSS = """<style data-rx>
 .rx-st{flex:none;font:inherit;font-size:12px;font-weight:700;border:1px solid var(--border);border-radius:9px;padding:5px 9px;background:var(--card);color:var(--text);cursor:pointer}
 .rx-st.s0{border-color:var(--danger);color:var(--danger)}.rx-st.s1{border-color:var(--ck-acc,var(--primary));color:var(--ck-acc,var(--primary))}.rx-st.s2{color:var(--muted)}
 .rx-x{flex:none;font:inherit;border:0;background:transparent;color:var(--muted);cursor:pointer;padding:4px 6px;border-radius:7px}.rx-x:hover{background:var(--card2)}
+.rx-bad{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:12px}.rx-bad>span{color:var(--muted);font-weight:700}
+.rx-bp{font:inherit;font-size:12px;border:1px solid #fcc2d7;background:#fff0f6;color:#c2255c;border-radius:999px;padding:3px 9px;cursor:pointer}.rx-bp b{font-variant-numeric:tabular-nums}
+.rxb{font-weight:800;color:#d9480f!important}.xrow .rxb{display:none}
 .rx-empty{font-size:12px;margin-top:10px}
 .rx-foot{margin-top:8px;text-align:right;font-size:12px}
 .rx-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px}.rx-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
@@ -180,8 +203,21 @@ def rx(s):
     return s[:i] + RX_CSS + "\n" + s[i:]
 
 
+RXB = '<button type="button" class="ib w rxb" data-rxo="${id}" title="↩ 반품·교환·불량 등록 (이 고객·상품이 채워져요)" aria-label="반품·교환·불량 등록">↩</button>'
+MEDIT = 'data-act="medit" data-id="${id}" title="수정" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>'
+EDIT = '<button class="ib w" data-act="edit" data-id="${id}"'
+
+
+def rxrow(s):
+    if MARK not in s or 'data-rxo="${id}"' in s:
+        return s
+    if s.count(MEDIT) != 1 or s.count(EDIT) != 1:
+        raise SystemExit("board_more: 주문 줄 버튼 자리를 못 찾았어요")
+    return s.replace(MEDIT, MEDIT + RXB, 1).replace(EDIT, RXB + EDIT, 1)
+
+
 def more(s):
-    return rx(b30(s))
+    return rxrow(rx(b30(s)))
 
 
 if __name__ == "__main__":
