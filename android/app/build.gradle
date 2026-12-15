@@ -1,0 +1,27 @@
+// 오더혜 갤럭시 앱 = orderhye.github.io/app/ 을 감싼 TWA (주소창 없는 크롬 화면)
+// 기능은 웹 출시로 자동 업데이트. 이 파일은 이름·아이콘·권한을 바꿀 때만 고쳐요 (versionCode +1).
+def HOST = "orderhye.github.io"
+plugins { id "com.android.application" }
+android {
+    namespace "com.orderhye.app"
+    compileSdk 36
+    defaultConfig {
+        applicationId "com.orderhye.app"
+        minSdk 23
+        targetSdk 36
+        versionCode 1
+        versionName "1.0.0"
+        manifestPlaceholders = [
+            hostName: HOST,
+            defaultUrl: "https://" + HOST + "/app/?src=twa",
+            launcherName: "오더혜",
+            assetStatements: '[{ "relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "web", "site": "https://' + HOST + '"}}]'
+        ]
+        resValue "string", "appName", "오더혜"
+    }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0" }
