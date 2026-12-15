@@ -16,6 +16,9 @@ MARK = "/* ↩ 반품·교환 판 (scripts/board_more.py) */"
 
 RX_JS = r"""/* ↩ 반품·교환 판 (scripts/board_more.py) */
 const RX_T = ["반품", "교환", "불량", "취소"], RX_S = ["접수", "회수 중", "완료"], RX_RET = __RET__, RX_PLUS = __PLUS__;   // RX_PLUS: 환불 금액·안내 문구·고객 창 기록 (혜마켓 오더만, 혜 요청 12-15)
+const RX_LATE = 3;   // 「회수 중」 이 날 수를 넘으면 ⏰
+function rxLateDays(r) { if (!RX_PLUS || (r.st || 0) !== 1) return 0; const d = Math.floor((Date.now() - (r.s1 || r.at || Date.now())) / 864e5); return d > RX_LATE ? d : 0; }
+function rxRefund() { if (!RX_PLUS) return 0; const ym = toShort(new Date()).slice(0, 5); return rxList().reduce((a, r) => a + (String(r.d || "").slice(0, 5) === ym ? Number(r.amt) || 0 : 0), 0); }
 function rxList() { return Array.isArray(S.config.rx) ? S.config.rx : []; }
 function rxSave(list, extra) { const p = { rx: list, ...(extra || {}) }; return (typeof patchConfig === "function" ? patchConfig : saveConfig)(p); }
 function rxBoard() {
@@ -23,14 +26,15 @@ function rxBoard() {
   const L = rxList(), ym = toShort(new Date()).slice(0, 5), all = el.dataset.all === "1";
   const mon = L.filter((r) => String(r.d || "").slice(0, 5) === ym), nS = (s) => L.filter((r) => (r.st || 0) === s).length;
   const tc = RX_T.map((t, i) => `<span class="rx-tc t${i}">${t} <b>${mon.filter((r) => r.t === t).length}</b></span>`).join("");
+  const nLate = L.filter((r) => rxLateDays(r)).length;
   const bad = new Map(); L.forEach((r) => { if (r.t === "불량" && r.p) bad.set(r.p, (bad.get(r.p) || 0) + 1); });
   const badTop = [...bad].sort((a, b) => b[1] - a[1]).slice(0, 6);
   const rows = L.filter((r) => (el.dataset.bp ? r.p === el.dataset.bp : all || (r.st || 0) < 2)).sort((a, b) => String(b.d).localeCompare(String(a.d)) || (b.at || 0) - (a.at || 0)).slice(0, all ? 80 : 30);
-  const row = (r) => `<div class="rx-row${(r.st || 0) === 2 ? " done" : ""}"${r.m ? ` title="${esc(r.m)}"` : ""}><span class="rx-d">${esc(String(r.d || "").slice(3))}</span><span class="rx-t t${Math.max(0, RX_T.indexOf(r.t))}">${esc(r.t)}</span><b class="rx-n">${esc(r.n)}</b><span class="rx-p">${esc(r.p || "")}${r.m ? ` <small>· ${esc(r.m)}</small>` : ""}</span>${RX_PLUS && r.amt ? `<span class="rx-amt">환불 ${won(r.amt)}</span>` : ""}`
+  const row = (r) => `<div class="rx-row${(r.st || 0) === 2 ? " done" : ""}${rxLateDays(r) ? " late" : ""}"${r.m ? ` title="${esc(r.m)}"` : ""}><span class="rx-d">${esc(String(r.d || "").slice(3))}</span><span class="rx-t t${Math.max(0, RX_T.indexOf(r.t))}">${esc(r.t)}</span><b class="rx-n">${esc(r.n)}</b><span class="rx-p">${esc(r.p || "")}${r.m ? ` <small>· ${esc(r.m)}</small>` : ""}</span>${RX_PLUS && r.amt ? `<span class="rx-amt">환불 ${won(r.amt)}</span>` : ""}${rxLateDays(r) ? `<span class="rx-late" title="회수 중으로 ${rxLateDays(r)}일째 — 고객에게 다시 확인해 보세요">⏰ ${rxLateDays(r)}일째</span>` : ""}`
     + (RX_PLUS ? `<button type="button" class="rx-x rx-cp" data-rx="msg" data-id="${esc(r.id)}" title="고객에게 보낼 안내 문구 복사 (카톡에 붙여 넣기)">📋</button>` : "")
     + `<button type="button" class="rx-st s${r.st || 0}" data-rx="next" data-id="${esc(r.id)}" title="누르면 다음 단계 (접수 → 회수 중 → 완료)">${RX_S[r.st || 0]} ›</button><button type="button" class="rx-x" data-rx="del" data-id="${esc(r.id)}" aria-label="지우기" title="지우기">✕</button></div>`;
   setHTML(el, `<div class="card rx-card"><div class="ck-h"><span class="ck-t">↩ 반품·교환·불량</span><small>${ym.replace("-", "년 ")}월 ${tc}</small><button type="button" class="btn sm primary rx-add" data-rx="add">+ 등록</button></div>`
-    + `<div class="rx-sum${RX_PLUS ? " rx4" : ""}"><div class="rx-k${nS(0) ? " hot" : ""}"><span>접수</span><b>${nS(0)}</b></div><div class="rx-k"><span>회수 중</span><b>${nS(1)}</b></div><div class="rx-k"><span>이번 달 완료</span><b>${mon.filter((r) => r.st === 2).length}</b></div>${RX_PLUS ? `<div class="rx-k"><span>이번 달 환불</span><b class="rx-won">${won(mon.reduce((a, r) => a + (Number(r.amt) || 0), 0))}</b></div>` : ""}</div>`
+    + `<div class="rx-sum${RX_PLUS ? " rx4" : ""}"><div class="rx-k${nS(0) ? " hot" : ""}"><span>접수</span><b>${nS(0)}</b></div><div class="rx-k${nLate ? " late" : ""}"><span>회수 중</span><b>${nS(1)}</b>${nLate ? `<small class="rx-late">⏰ ${RX_LATE}일 넘음 ${nLate}</small>` : ""}</div><div class="rx-k"><span>이번 달 완료</span><b>${mon.filter((r) => r.st === 2).length}</b></div>${RX_PLUS ? `<div class="rx-k"><span>이번 달 환불</span><b class="rx-won">${won(mon.reduce((a, r) => a + (Number(r.amt) || 0), 0))}</b></div>` : ""}</div>`
     + (badTop.length ? `<div class="rx-bad"><span>🔧 불량 많은 상품</span>${badTop.map(([k, n]) => `<button type="button" class="rx-bp" data-rx="bp" data-p="${esc(k)}" title="누르면 이 상품 기록만 보기">${esc(k)} <b>${n}</b></button>`).join("")}${el.dataset.bp ? `<button type="button" class="linkbtn" data-rx="bp" data-p="">전체 보기</button>` : ""}</div>` : "")
     + (rows.length ? `<div class="rx-list">${rows.map(row).join("")}</div>` : `<div class="muted rx-empty">${all ? "기록이 없어요" : "처리할 반품·교환이 없어요"} · 「+ 등록」으로 적어 두면 접수 → 회수 중 → 완료로 챙겨 줘요</div>`)
     + `<div class="rx-foot">${L.length ? `<button type="button" class="linkbtn" data-rx="xlsx" title="반품·교환·불량 기록 전체를 엑셀 파일로">📥 엑셀로 받기</button> · ` : ""}${RX_PLUS ? `<button type="button" class="linkbtn" data-rx="msgset">안내 문구 바꾸기</button> · ` : ""}<button type="button" class="linkbtn" data-rx="all">${all ? "처리할 것만 보기" : "완료까지 모두 보기"}</button></div></div>`);
@@ -52,7 +56,7 @@ async function rxClick(e) {
     if (RX_PLUS && st === 2 && r0.t !== "교환" && !amt) { const v = await modal({ title: `${r0.n}님 ${r0.t} 완료`, okText: "완료", bodyHTML: `<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)">환불 금액 (없으면 비워 두세요)<input class="inp" id="rxAmt" inputmode="numeric" autocomplete="off" placeholder="예: 15000"></label>`,
       onMount: () => setTimeout(() => $("#rxAmt") && $("#rxAmt").focus(), 40), validate: () => ({ a: Number(String($("#rxAmt").value).replace(/[^0-9]/g, "")) || 0 }) });
       if (!v) return; amt = v.a || undefined; }
-    n[i] = { ...r0, st, ...(amt ? { amt } : {}) }; await rxSave(n); return; }
+    n[i] = { ...r0, st, ...(amt ? { amt } : {}), ...(st === 1 ? { s1: Date.now() } : {}) }; await rxSave(n); return; }
   if (k === "del") { const r = L[i]; if (!(await modal({ title: "이 기록을 지울까요?", message: `${r.d} · ${r.n} · ${r.t}${r.p ? " · " + r.p : ""}`, okText: "지우기", danger: true }))) return; await rxSave(L.filter((x) => x.id !== r.id)); }
 }
 const RX_MSG = "{이름}님, 안녕하세요 {가게}입니다.\n{상품} {종류} 접수되었어요.\n상품을 보내 주시면 확인 후 바로 처리해 드릴게요. 감사합니다 🙏";
@@ -126,6 +130,7 @@ RX_CSS = """<style data-rx>
 .rx-bp{font:inherit;font-size:12px;border:1px solid #fcc2d7;background:#fff0f6;color:#c2255c;border-radius:999px;padding:3px 9px;cursor:pointer}.rx-bp b{font-variant-numeric:tabular-nums}
 .rxb{font-weight:800;color:#d9480f!important}.xrow .rxb{display:none}
 .rx-sum.rx4{grid-template-columns:repeat(4,minmax(0,1fr))}.rx-won{font-size:17px!important;color:var(--danger)}
+.rx-late{flex:none;font-size:11.5px;font-weight:700;color:#e8590c}.rx-k .rx-late{margin-top:2px}.rx-k.late{border-color:#ffc078;background:#fff9db}.rx-row.late{background:#fff9db}
 .rx-amt{flex:none;font-size:12px;font-weight:700;color:var(--danger);font-variant-numeric:tabular-nums}
 .rx-cu{margin-top:12px;font-size:12.5px}.rx-cur{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)}.rx-cur .rx-t{font-size:11px}
 @media(max-width:520px){.rx-sum.rx4{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -233,14 +238,25 @@ MEDIT = 'data-act="medit" data-id="${id}" title="수정" style="margin-left:auto
 EDIT = '<button class="ib w" data-act="edit" data-id="${id}"'
 
 
-RX_HELP = ('    ["↩ 환불·안내 문구", "「↩ 반품·교환·불량」 기록을 「완료」로 넘길 때 환불 금액을 적을 수 있어요(교환은 묻지 않아요, 등록 창에서 미리 적어도 돼요). 현황판에 「이번 달 환불」 합계가 보이고 엑셀에도 들어가요. '
+RX_HELP = ('    ["↩ 환불·안내 문구", "「↩ 반품·교환·불량」 기록을 「완료」로 넘길 때 환불 금액을 적을 수 있어요(교환은 묻지 않아요, 등록 창에서 미리 적어도 돼요). 현황판에 「이번 달 환불」 합계가 보이고, 이번 달 「순이익(추정)」에서도 자동으로 빠져요(엑셀에도 들어가요). 「회수 중」으로 3일이 넘은 기록은 ⏰ 표시가 떠요. '
            '줄의 📋 버튼은 고객에게 보낼 안내 문구를 복사해요(판 아래 「안내 문구 바꾸기」에서 {이름} {상품} {종류} {가게} 넣어 고쳐요). 고객 이름을 눌러 여는 👤 고객 창에도 그 고객의 반품·교환·불량 기록·환불 합계가 보여요."],\n')
 CUST = '    ${S.customers[name] ? `<button type="button" class="btn sm" id="cuDel"'
+
+
+PROFIT = 'stat("순이익(추정)", m.mProfit, "c-primary", pSub, pTip)'
+
+
+def rxprofit(s):   # 💸 이번 달 환불을 순이익(추정)에서 빼기 (혜마켓 오더, 혜 요청 12-15)
+    if "RX_PLUS = true" in s and PROFIT in s:
+        s = s.replace(PROFIT, 'stat("순이익(추정)", m.mProfit - rxRefund(), "c-primary", rxRefund() ? `${pSub} · 환불 −${won(rxRefund())}` : pSub, rxRefund() ? `${pTip}\n이번 달 반품·교환·불량 환불 ${won(rxRefund())}을 뺐어요` : pTip)', 1)
+    return s
 
 
 def rxrow(s):
     if MARK in s and "rxCustHTML(name) :" not in s and "RX_PLUS = true" in s and s.count(CUST) == 1:   # 👤 고객 창에 그 고객 기록
         s = s.replace(CUST, '    ${typeof rxCustHTML === "function" ? rxCustHTML(name) : ""}\n' + CUST, 1)
+    if '    ["↩ 환불·안내 문구", ' in s:   # 사용법 한 줄 새 설명으로
+        s = re.sub(r'    \["↩ 환불·안내 문구", .*?"\],\n', lambda m: RX_HELP, s, count=1)
     if "RX_PLUS = true" in s and '["↩ 환불·안내 문구"' not in s and '    ["🧭 현황판", ' in s:   # 사용법 한 줄 (혜마켓 오더)
         s = s.replace('    ["🧭 현황판", ', RX_HELP + '    ["🧭 현황판", ', 1)
     if MARK not in s or 'data-rxo="${id}"' in s:
@@ -251,7 +267,7 @@ def rxrow(s):
 
 
 def more(s):
-    return rxrow(rx(b30(s)))
+    return rxprofit(rxrow(rx(b30(s))))
 
 
 if __name__ == "__main__":
