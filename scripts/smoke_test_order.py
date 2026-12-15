@@ -27,17 +27,17 @@ with sync_playwright() as p:
         pg.goto(g["ORIGIN"]); pg.fill("#lgId", "boss"); pg.fill("#lgPw", "1234"); pg.click("#lgBtn")
         pg.wait_for_selector("#app:not(.hide)"); pg.wait_for_timeout(3500)
         tag = f'{vp["width"]}px'
-        if vp["width"] < 1100:   # 폰·태블릿: 첫 화면 = 📊 현황판(매출 그래프 포함) → 「✏️ 주문 작업」 (12-15 혜 요청)
+        if True:   # 폰·태블릿·컴퓨터: 첫 화면 = 📊 현황판(매출 그래프 포함) → 「✏️ 주문 작업」 (12-15 혜 요청)
             chk(f"{tag} 첫 화면은 현황판 (그래프 보임 · 주문 입력 숨김)", pg.is_visible("#ckTabs") and pg.is_visible("#metrics") and pg.is_visible("#chartPanel") and not pg.is_visible("#formCard"))
-        chk(f"{tag} 로그인 → 주문 화면", pg.is_visible("#tableCard") if vp["width"] >= 1100 else pg.is_visible("#metrics"))
+        chk(f"{tag} 로그인 → 주문 화면", pg.is_visible("#metrics"))
         sw = pg.evaluate("()=>{const s=document.querySelector('#chartPanel svg');const p=document.querySelector('#chartPanel');return s?[+s.getAttribute('viewBox').split(' ')[2],p.clientWidth]:null}")
         chk(f"{tag} 일별 매출 그래프 너비가 칸에 맞음", sw and abs(sw[0] - max(280, min(900, sw[1]-36))) <= 4, sw)
-        if vp["width"] < 1100: pg.click("#ckTabs [data-ckv=work]"); pg.wait_for_timeout(500)
+        pg.click("#ckTabs [data-ckv=work]"); pg.wait_for_timeout(500)
         n0 = pg.evaluate("document.querySelectorAll('#tableCard tbody tr').length")
         pg.fill("#fName", "새손님"); pg.fill("#fProd", "77"); pg.fill("#fPrice", "12000"); pg.press("#fPrice", "Enter"); pg.wait_for_timeout(600)
         chk(f"{tag} 주문 입력 → 표에 바로 보임", "새손님" in pg.inner_text("#tableCard"))
         if vp["width"] > 1000:
-            pg.set_viewport_size({"width": 1000, "height": 900}); pg.wait_for_timeout(900)
+            pg.click("#ckTabs [data-ckv=home]"); pg.set_viewport_size({"width": 700, "height": 900}); pg.wait_for_timeout(900)   # 현황판(그래프) 화면에서 창 줄이기
             sw2 = pg.evaluate("()=>{const s=document.querySelector('#chartPanel svg');const p=document.querySelector('#chartPanel');return s?[+s.getAttribute('viewBox').split(' ')[2],p.clientWidth]:null}")
             chk(f"창 줄이면 그래프도 맞춰짐", sw2 and abs(sw2[0] - max(280, min(900, sw2[1]-36))) <= 4 and sw2 != sw, (sw, sw2))
         chk(f"{tag} 화면 오류 없음", not errs, errs[:3])
