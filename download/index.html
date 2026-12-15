@@ -4,73 +4,94 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script data-nozoom>(function(n,m){if(m&&/iPhone|iPad|iPod|Macintosh/.test(n.userAgent)&&(n.maxTouchPoints>1||!/Macintosh/.test(n.userAgent)))m.setAttribute("content",m.getAttribute("content").replace(/,\s*maximum-scale=[\d.]+/g,"")+",maximum-scale=1")})(navigator,document.querySelector('meta[name="viewport"]'))</script>
-<meta name="theme-color" content="#faf7f5">
-<meta name="description" content="오더혜 앱 받기 — 갤럭시·아이폰·컴퓨터 한 주소">
-<meta property="og:title" content="오더혜 앱 받기">
+<meta name="theme-color" content="#dcddd8">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Order Hye — 갤럭시·아이폰·컴퓨터 한 주소로 설치">
+<meta property="og:title" content="Order Hye 앱 받기">
 <meta property="og:description" content="갤럭시·아이폰·컴퓨터 모두 이 주소 하나로 설치해요. 기능이 바뀌어도 다시 받을 필요 없어요.">
+<meta property="og:image" content="https://orderhye.github.io/app/icons/icon-512.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../app/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="../app/icons/apple-180.png">
-<title>오더혜 앱 받기</title>
+<title>Order Hye — 앱 받기</title>
 <!--
   오더혜 앱 받는 곳 = https://orderhye.github.io/download/  (원본: vendor-order-pro/download/index.html → scripts/build_orderhye.py 가 복사)
   ★ 스토어에 올라가면 아래 STORE 두 칸에 주소만 넣고 build_orderhye.py 로 다시 내보내요. 나머지는 저절로 바뀌어요.
      비어 있으면 = 홈 화면 앱(웹 설치)으로 안내
+  디자인: 종이 로고(app/icons/logo-mark.png)와 같은 회색 종이 톤 · 이모지 없이 (혜 2026-12-15 「고급지고 전문가스럽게」)
 -->
 <script>var STORE = { play: "", appstore: "" };</script>
 <style>
+:root{--paper:#dcddd8;--card:#e6e7e2;--line:#c6c7c1;--ink:#2a2b28;--sub:#5f605b;--mute:#8a8b85;--btn:#2a2b28}
 *{box-sizing:border-box}
-body{margin:0;background:#faf7f5;color:#1d2026;font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;line-height:1.55}
-main{max-width:440px;margin:0 auto;padding:28px 18px calc(40px + env(safe-area-inset-bottom,0px))}
-.logo{font-size:26px;font-weight:900;letter-spacing:-.03em;color:#e9789a;text-align:center}.logo b{color:#2fae9a}
-h1{font-size:21px;text-align:center;margin:10px 0 4px}
-.sub{color:#667;font-size:14px;text-align:center;margin:0 0 18px}
-.card{background:#fff;border:1px solid #eee3df;border-radius:20px;padding:20px 18px;box-shadow:0 10px 30px rgba(233,120,150,.10);margin-top:14px}
-.dev{font-size:13px;color:#667;text-align:center;margin:0 0 10px}.dev b{color:#1d2026}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border:0;border-radius:14px;background:#e9789a;color:#fff;font-weight:800;font-size:16.5px;text-decoration:none;cursor:pointer;font-family:inherit}
-.btn.line{background:#fff;color:#2b2236;border:1.5px solid #e2d8d4;height:46px;font-size:14.5px;margin-top:10px}
-.btn.dark{background:#1d2026}
-ol{margin:12px 0 0;padding-left:20px;font-size:14px}li{margin:6px 0}
-.note{font-size:12.5px;color:#667;margin:12px 0 0}
-.warn{background:#fff6dd;border:1px solid #f1dc9a;border-radius:14px;padding:12px 14px;font-size:13.5px;margin-top:14px}
-details{margin-top:14px;font-size:14px}summary{cursor:pointer;font-weight:800;color:#556;text-align:center;padding:6px}
-.grid{display:grid;gap:10px;margin-top:10px}
-.grid section{border:1px solid #eee3df;border-radius:14px;padding:12px 14px;background:#fff}
-.grid h3{margin:0;font-size:14.5px}
-.qr{display:flex;gap:14px;align-items:center}.qr img{width:112px;height:112px;flex:none;background:#fff;border-radius:10px;border:1px solid #eee3df;padding:4px}
-.qr p{margin:0;font-size:13px;color:#556}
-.faq p{margin:8px 0 0;font-size:13.5px}.faq b{color:#1d2026}
-.foot{margin-top:22px;font-size:12px;color:#99a;text-align:center}.foot a{color:inherit}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;line-height:1.6;-webkit-font-smoothing:antialiased}
+main{max-width:460px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 22px calc(48px + env(safe-area-inset-bottom,0px))}
+.hero{text-align:center}
+.hero img{display:block;width:120px;height:auto;margin:18px auto 4px}
+.eyebrow{font-size:11px;letter-spacing:.32em;color:var(--mute);margin:10px 0 0;text-transform:uppercase}
+h1{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:6px 0 6px}
+.lead{color:var(--sub);font-size:14px;margin:0 auto 26px;max-width:320px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 20px;margin-top:14px}
+.dev{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;letter-spacing:.08em;color:var(--mute);margin:0 0 14px;text-transform:uppercase}
+.dev b{color:var(--ink);font-weight:600;letter-spacing:0;text-transform:none;font-size:13px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;height:52px;border:0;border-radius:12px;background:var(--btn);color:#f4f4f0;font-weight:600;font-size:15.5px;letter-spacing:.01em;text-decoration:none;cursor:pointer;font-family:inherit}
+.btn:active{opacity:.85}
+.btn.line{background:transparent;color:var(--ink);border:1px solid var(--line);height:46px;font-size:14px;margin-top:10px}
+.steps{list-style:none;margin:16px 0 0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 0 30px;margin:10px 0;font-size:14px;color:var(--sub)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);font-size:11px;line-height:18px;text-align:center;color:var(--ink)}
+.steps b{color:var(--ink);font-weight:600}
+.warn{background:#ecebe4;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:13.5px;color:var(--sub);margin-top:6px}
+.warn .btn{height:44px;font-size:14px;margin-top:12px}
+details{margin-top:14px}
+summary{cursor:pointer;list-style:none;text-align:center;font-size:13px;color:var(--sub);padding:10px;letter-spacing:.02em}
+summary::-webkit-details-marker{display:none}
+summary::after{content:" +";color:var(--mute)}details[open] summary::after{content:" −"}
+.grid section{border-top:1px solid var(--line);padding:18px 2px 6px}
+.grid h3{margin:0 0 12px;font-size:12px;font-weight:600;letter-spacing:.12em;color:var(--mute);text-transform:uppercase}
+.qr{display:flex;gap:18px;align-items:center}
+.qr img{width:104px;height:104px;flex:none;background:#f4f4f0;border-radius:10px;padding:6px;border:1px solid var(--line)}
+.qr p{margin:0;font-size:13px;color:var(--sub)}.qr b{color:var(--ink);font-weight:600}
+.faq h2{font-size:12px;font-weight:600;letter-spacing:.12em;color:var(--mute);margin:0 0 4px;text-transform:uppercase}
+.faq dl{margin:0}.faq dt{font-size:14px;font-weight:600;margin-top:14px}.faq dd{margin:2px 0 0;font-size:13.5px;color:var(--sub)}
+.faq a{color:var(--ink)}
+.foot{margin-top:28px;font-size:11.5px;letter-spacing:.06em;color:var(--mute);text-align:center}.foot a{color:inherit}
 </style>
 </head>
 <body>
 <main>
-  <div class="logo">오더<b>혜</b></div>
-  <h1>오더혜 앱 받기</h1>
-  <p class="sub">갤럭시·아이폰·컴퓨터 모두 이 주소 하나예요.<br>기능이 바뀌어도 <b>다시 받을 필요 없이</b> 저절로 새 버전으로 열려요.</p>
+  <header class="hero">
+    <img src="../app/icons/logo-mark.png" alt="Order Hye" width="120" height="133">
+    <p class="eyebrow">App Download</p>
+    <h1>오더혜 앱 받기</h1>
+    <p class="lead">갤럭시·아이폰·컴퓨터 모두 이 주소 하나로 설치해요. 기능이 바뀌어도 다시 받을 필요 없이 늘 최신으로 열려요.</p>
+  </header>
 
-  <div id="inapp" class="warn" hidden>지금 <b>카카오톡 안</b>에서 열었어요. 설치는 <b>크롬·삼성 인터넷·사파리</b>에서 돼요.
-    <a id="ext" class="btn dark" style="margin-top:10px;height:46px;font-size:15px" href="#">다른 브라우저로 열기</a></div>
+  <div id="inapp" class="warn" hidden>지금 <b>카카오톡 안</b>에서 열었어요. 설치는 크롬·삼성 인터넷·사파리에서 돼요.
+    <a id="ext" class="btn" href="#">다른 브라우저로 열기</a></div>
 
-  <div class="card" id="main"></div>
+  <section class="card" id="main"></section>
 
   <details>
-    <summary>다른 기기 설치 방법 보기</summary>
+    <summary>다른 기기 설치 방법</summary>
     <div class="grid" id="all"></div>
   </details>
 
-  <div class="card qr">
+  <section class="card qr">
     <img src="./qr.svg" alt="오더혜 앱 받기 QR">
-    <p><b>다른 폰·태블릿</b>은 이 QR을 카메라로 찍으면 이 페이지가 열려요.<br>주소: <b>orderhye.github.io/download</b></p>
-  </div>
+    <p><b>다른 폰·태블릿</b>은 카메라로 QR을 찍으면 이 페이지가 열려요.<br><span style="color:var(--mute)">orderhye.github.io/download</span></p>
+  </section>
 
-  <div class="card faq">
-    <b>자주 묻는 것</b>
-    <p><b>업데이트는요?</b> 앱을 열 때마다 저절로 최신 화면이에요. 스토어에서 다시 받을 필요 없어요.</p>
-    <p><b>주문 데이터는요?</b> 서버에 그대로 있어요. 앱·컴퓨터·태블릿 어디서 열어도 같은 주문이에요.</p>
-    <p><b>로그인은요?</b> 아이폰은 홈 화면 앱에서 <b>한 번만</b> 다시 로그인해요. 그다음부터는 기억해요.</p>
-    <p><b>아이디가 없어요</b> → <a href="https://pf.kakao.com/_xnwteX" target="_blank" rel="noopener">오더혜 문의(카카오톡)</a></p>
-  </div>
-  <p class="foot">by 오더혜 · <a href="https://pf.kakao.com/_xnwteX" target="_blank" rel="noopener">문의</a> · <a href="../">안내</a></p>
+  <section class="card faq">
+    <h2>FAQ</h2>
+    <dl>
+      <dt>업데이트는 어떻게 하나요?</dt><dd>앱을 열 때마다 저절로 최신 화면이에요. 스토어에서 다시 받을 필요 없어요.</dd>
+      <dt>주문 데이터는 그대로인가요?</dt><dd>서버에 그대로 있어요. 앱·컴퓨터·태블릿 어디서 열어도 같은 주문이에요.</dd>
+      <dt>로그인을 다시 해야 하나요?</dt><dd>아이폰은 홈 화면 앱에서 한 번만 로그인하면 그다음부터 기억해요.</dd>
+      <dt>아이디가 없어요</dt><dd><a href="https://pf.kakao.com/_xnwteX" target="_blank" rel="noopener">오더혜 문의 (카카오톡)</a></dd>
+    </dl>
+  </section>
+  <p class="foot">ORDER HYE · <a href="https://pf.kakao.com/_xnwteX" target="_blank" rel="noopener">문의</a> · <a href="../">안내</a></p>
 </main>
 <script>
 (function () {
@@ -85,24 +106,25 @@ details{margin-top:14px;font-size:14px}summary{cursor:pointer;font-weight:800;co
     var here = location.href;
     $("ext").href = kakao ? "kakaotalk://web/openExternal?url=" + encodeURIComponent(here)
       : android ? "intent://" + here.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;end" : here;
-    if (ios && !kakao) $("ext").outerHTML = '<p class="note">오른쪽 아래 「⋯」 또는 공유 버튼 → <b>「Safari로 열기」</b>를 눌러요.</p>';
+    if (ios && !kakao) $("ext").outerHTML = '<p style="margin:10px 0 0">오른쪽 아래 「⋯」 또는 공유 버튼 → <b>「Safari로 열기」</b>를 눌러요.</p>';
   }
+  function steps(a) { return '<ol class="steps">' + a.map(function (s) { return "<li>" + s + "</li>"; }).join("") + "</ol>"; }
 
   var GAL = STORE.play
-    ? '<a class="btn" href="' + STORE.play + '">▶ Play 스토어에서 받기</a><a class="btn line" href="' + APP + '">스토어 없이 홈 화면에 설치</a>'
-    : '<a class="btn" href="' + APP + '">📲 오더혜 앱 설치</a><ol><li>누르면 나오는 화면에서 <b>「지금 설치하기」</b> → <b>「설치」</b></li><li>창이 안 뜨면 오른쪽 위 <b>⋮ 메뉴 → 「앱 설치」(또는 「홈 화면에 추가」)</b></li></ol>';
+    ? '<a class="btn" href="' + STORE.play + '">Google Play에서 받기</a><a class="btn line" href="' + APP + '">스토어 없이 홈 화면에 설치</a>'
+    : '<a class="btn" href="' + APP + '">오더혜 앱 설치</a>' + steps(["다음 화면에서 <b>지금 설치하기</b> → <b>설치</b>", "창이 안 뜨면 오른쪽 위 <b>⋮ 메뉴 → 앱 설치</b> (또는 홈 화면에 추가)"]);
   var IPH = STORE.appstore
-    ? '<a class="btn dark" href="' + STORE.appstore + '"> App Store에서 받기</a><a class="btn line" href="' + APP + '">스토어 없이 홈 화면에 추가</a>'
-    : '<a class="btn" href="' + OPEN + '">📲 사파리로 오더혜 열기</a><ol><li>열린 화면 아래 가운데 <b>공유 버튼(□↑)</b>을 눌러요</li><li><b>「홈 화면에 추가」</b> → 오른쪽 위 <b>「추가」</b></li><li>홈 화면의 <b>오더혜</b> 아이콘으로 열고 한 번 로그인해요</li></ol>';
-  var PC = '<a class="btn" href="' + APP + '">🖥 컴퓨터에 설치</a><ol><li><b>크롬</b>이나 <b>엣지</b>로 열어요</li><li>주소창 오른쪽 <b>설치 아이콘(🖥↓)</b> → 「설치」</li><li>바탕화면·시작 메뉴에 오더혜가 생겨요</li></ol>';
+    ? '<a class="btn" href="' + STORE.appstore + '">App Store에서 받기</a><a class="btn line" href="' + APP + '">스토어 없이 홈 화면에 추가</a>'
+    : '<a class="btn" href="' + OPEN + '">Safari로 오더혜 열기</a>' + steps(["화면 아래 가운데 <b>공유 버튼</b>을 눌러요", "<b>홈 화면에 추가</b> → 오른쪽 위 <b>추가</b>", "홈 화면의 <b>Order Hye</b> 아이콘으로 열고 한 번 로그인해요"]);
+  var PC = '<a class="btn" href="' + APP + '">컴퓨터에 설치</a>' + steps(["<b>크롬</b>이나 <b>엣지</b>로 열어요", "주소창 오른쪽 <b>설치 아이콘</b> → <b>설치</b>", "바탕화면·시작 메뉴에 오더혜가 생겨요"]);
 
-  var kind = ios ? "아이폰·아이패드" : android ? "갤럭시·안드로이드" : "컴퓨터";
-  $("main").innerHTML = (standalone ? '<p class="dev">이미 <b>오더혜 앱</b>으로 열려 있어요 ✅</p><a class="btn" href="' + OPEN + '">오더혜 열기</a>'
-    : '<p class="dev">이 기기: <b>' + kind + '</b></p>' + (ios ? IPH : android ? GAL : PC));
+  var kind = ios ? "아이폰 · 아이패드" : android ? "갤럭시 · 안드로이드" : "컴퓨터";
+  $("main").innerHTML = standalone ? '<p class="dev">Installed <b>앱으로 열려 있어요</b></p><a class="btn" href="' + OPEN + '">오더혜 열기</a>'
+    : '<p class="dev">This device <b>' + kind + '</b></p>' + (ios ? IPH : android ? GAL : PC);
   var parts = [];
-  if (!android) parts.push('<section><h3>갤럭시·안드로이드</h3>' + GAL + '</section>');
-  if (!ios) parts.push('<section><h3>아이폰·아이패드</h3>' + IPH + '</section>');
-  if (ios || android) parts.push('<section><h3>컴퓨터</h3>' + PC + '</section>');
+  if (!android) parts.push('<section><h3>Galaxy · Android</h3>' + GAL + '</section>');
+  if (!ios) parts.push('<section><h3>iPhone · iPad</h3>' + IPH + '</section>');
+  if (ios || android) parts.push('<section><h3>Desktop</h3>' + PC + '</section>');
   $("all").innerHTML = parts.join("");
 })();
 </script>

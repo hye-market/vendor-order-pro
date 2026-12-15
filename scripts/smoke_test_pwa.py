@@ -47,7 +47,8 @@ with sync_playwright() as p:
     pg.goto(APP, wait_until="load")
     pg.wait_for_selector("#hbForm", timeout=10000)
     check("로그인 화면이 떠요", pg.locator("#hbForm").count() == 1)
-    check("로그인 화면에 「📲 앱으로 설치」 버튼", pg.locator("#hmInst").is_visible())
+    check("로그인 화면에 「앱으로 설치」 버튼(로고 아이콘)", pg.locator("#hmInst").is_visible() and pg.evaluate("document.querySelector('#hmInst img').naturalWidth > 0"))
+    if os.environ.get("SHOT_DIR"): pg.screenshot(path=os.path.join(os.environ["SHOT_DIR"], "login-install.png"))
     pg.wait_for_function("navigator.serviceWorker.controller || navigator.serviceWorker.ready.then(()=>true)", timeout=10000)
     pg.evaluate("navigator.serviceWorker.ready")
     cdp = ctx.new_cdp_session(pg)
@@ -85,6 +86,8 @@ with sync_playwright() as p:
         c = b.new_context(**kw); c.route(SUPA + "/**", lambda r: r.abort()); pg = c.new_page()
         pg.goto(APP + "?install=1"); pg.wait_for_selector("#hmInstBig", timeout=10000)
         check(f"{name}: 「지금 설치하기」 화면", pg.locator("text=오더혜 앱 설치").count() == 1)
+        check(f"{name}: Order Hye 로고 그림", pg.evaluate("document.querySelector('.hm-mark').naturalWidth > 0"))
+        if os.environ.get("SHOT_DIR"): pg.screenshot(path=os.path.join(os.environ["SHOT_DIR"], f"install-{name}.png"))
         check(f"{name}: 로그인 없이도 안내가 떠요 (로그인 버튼 링크)", pg.locator("a[href='./']").count() == 1)
         pg.click("#hmInstBig")
         tip = pg.locator("#hmInstTip").inner_text(timeout=3000)
@@ -95,13 +98,15 @@ with sync_playwright() as p:
 
     # 3) 앱 받기 페이지 — 기기 알아서 구분
     print("■ 앱 받기 페이지")
-    for name, ua, want, href in (("갤럭시", ANDROID, "갤럭시·안드로이드", "../app/?install=1"), ("아이폰", IPHONE, "아이폰·아이패드", "../app/"), ("컴퓨터", None, "컴퓨터", "../app/?install=1"), ("카톡 안", KAKAO, "갤럭시·안드로이드", "../app/?install=1")):
+    for name, ua, want, href in (("갤럭시", ANDROID, "갤럭시 · 안드로이드", "../app/?install=1"), ("아이폰", IPHONE, "아이폰 · 아이패드", "../app/"), ("컴퓨터", None, "컴퓨터", "../app/?install=1"), ("카톡 안", KAKAO, "갤럭시 · 안드로이드", "../app/?install=1")):
         kw = {"viewport": {"width": 390, "height": 844}, "service_workers": "block"}
         if ua: kw.update(user_agent=ua, is_mobile=True, has_touch=True)
         c = b.new_context(**kw); pg = c.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(DL, wait_until="load")
         dev = pg.locator("#main .dev").inner_text()
         check(f"{name}: 「이 기기: {want}」", want in dev, dev)
+        check(f"{name}: 이모지 없음 (고급스러운 화면)", not any(ord(ch) > 0x1F000 for ch in pg.locator("main").inner_text()))
+        check(f"{name}: Order Hye 로고 그림", pg.evaluate("document.querySelector('.hero img').naturalWidth > 0"))
         check(f"{name}: 큰 버튼 → {href}", pg.locator("#main a.btn").first.get_attribute("href") == href, pg.locator("#main a.btn").first.get_attribute("href"))
         check(f"{name}: 다른 기기 방법 2개", pg.locator("#all section").count() == 2)
         check(f"{name}: QR 그림", pg.evaluate("document.querySelector('.qr img').naturalWidth > 0"))
