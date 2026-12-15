@@ -188,9 +188,8 @@ body:not(.light) .pmb.gg.on{color:#f08ad6}
 .hbtns:has(.ck-grp){gap:8px;align-items:center}
 .ck-grp .btn,.ck-grp #bLedger{box-shadow:none}
 .ck-grp.g-oh{background:transparent;border-color:transparent;padding:0}
-/* 폰·태블릿: 첫 화면 = 📊 현황판, 「✏️ 주문 작업」 = 예전 작업 화면 (혜 요청 12-15) */
-.ck-tabs{display:none}
-@media(max-width:1099px){
+/* 폰·태블릿·컴퓨터: 첫 화면 = 📊 현황판, 「✏️ 주문 작업」 = 예전 작업 화면 (혜 요청 12-15, 컴퓨터도) */
+@media all{
   .ck-tabs{display:flex;gap:6px;padding-top:0;padding-bottom:10px}
   .ck-tabs button{flex:1;height:42px;border-radius:11px;border:1px solid var(--border);background:var(--card2);font:inherit;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer}
   .ck-tabs button.on{background:var(--ck-acc);border-color:var(--ck-acc);color:#fff;box-shadow:0 2px 6px color-mix(in srgb,var(--ck-acc) 30%,transparent)}
@@ -199,10 +198,11 @@ body:not(.light) .pmb.gg.on{color:#f08ad6}
   body.ck-home .chgrid{display:block!important}
   body.ck-work #productPanel,body.ck-work #chartPanel{display:none!important}
   body.ck-work #metrics>:not(.ck-sum):not(.metrics),body.ck-work #ckBoard,body.ck-work #metrics .metric.mo{display:none!important}
-  body.ck-work #metrics .ck-sum>.mo{display:none!important}
   #tableCard,#panels3>section,#panels3 .stack>section{scroll-margin-top:calc(var(--ck-hh,190px) + 8px)}
   body.ck-work #metrics .ck-sum{margin-bottom:0}
 }
+@media(max-width:1099px){body.ck-work #metrics .ck-sum>.mo{display:none!important}}
+@media(min-width:1100px){.ck-tabs{padding-top:2px}.ck-tabs button{flex:0 0 auto;min-width:170px;padding:0 22px;height:40px}}
 /* 컴퓨터: 왼쪽 남색 메뉴 */
 @media(min-width:1100px){
   .ck-grp,.ck-grp.g-oh{display:contents}
@@ -245,7 +245,7 @@ HELP = ('    ["🧭 현황판", "맨 위 「오늘의 집계」는 보고 있는
         '「주문 현황」은 보고 있는 날짜의 고객 수를 단계별로 보여 줘요: ① 입금 확인(미입금·입금 완료·카드) → ② 출고 준비(입금·카드가 끝나 보낼 수 있는 고객) → '
         '③ 출고 방법(택배·위탁·바로출고·보관, 택배는 오늘이면 송장✓ 수도). 칸을 누르면 아래 주문 리스트가 그 고객만 보이고, 같은 칸을 한 번 더 누르면 전체로 돌아와요. '
         '킵 기한·입금 차액이 있으면 「주문 현황」 제목 오른쪽에 버튼으로 떠요. 컴퓨터에서는 왼쪽 남색 메뉴에 사용법·백업·엑셀·설정 등이 모여 있고, 「화면」을 누르면 밝게/어둡게가 바뀌어요. '
-        '폰·태블릿은 처음 열면 「📊 현황판」 화면이 먼저 나와요. 위쪽 「✏️ 주문 작업」을 누르면 주문 입력·거파·주의·주문 리스트 화면으로 가요(맨 위 「오늘의 집계」는 그대로 보여요). 현황판의 칸을 누르면 주문 작업 화면으로 넘어가 그 고객만 보여요."],\n')
+        '폰·태블릿·컴퓨터 모두 처음 열면 「📊 현황판」 화면이 먼저 나와요. 위쪽 「✏️ 주문 작업」을 누르면 주문 입력·거파·주의·주문 리스트 화면으로 가요(맨 위 「오늘의 집계」는 그대로 보여요). 현황판의 칸을 누르면 주문 작업 화면으로 넘어가 그 고객만 보여요."],\n')
 STYLE = '<style ' + MARK + '>' + CSS.strip() + '\n</style>'
 OLD = re.compile(r'<style ' + MARK + r'>.*?</style>', re.S)
 
@@ -262,7 +262,7 @@ BASIC_BOARD_JS = r"""function ckBoard(D) { // 📊 basics·SIMPLE 현황판 (scr
 """
 
 BASIC_HELP = ('    ["📊 현황판", "맨 위 숫자 카드 아래 「주문 현황」은 보고 있는 날짜의 주문 건수·주문 고객, 미입금·입금 완료·카드 고객 수예요. '
-              '폰·태블릿은 처음 열면 「📊 현황판」 화면(숫자 카드 + 주문 현황)이 먼저 나오고, 위쪽 「✏️ 주문 작업」을 누르면 주문 입력·주문 리스트·고객별 표 화면으로 가요(당일 숫자 카드는 위에 그대로). '
+              '폰·태블릿·컴퓨터 모두 처음 열면 「📊 현황판」 화면(숫자 카드 + 주문 현황)이 먼저 나오고, 위쪽 「✏️ 주문 작업」을 누르면 주문 입력·주문 리스트·고객별 표 화면으로 가요(당일 숫자 카드는 위에 그대로). '
               '현황판 칸을 누르면 주문 작업 화면의 그 자리(미입금 → 고객별 미입금 표, 주문 → 주문 리스트)로 바로 가요."],\n')
 
 GRP_JS = ('<script data-ck-grp>(function(){var h=document.querySelector("header .hbtns");if(!h||h.querySelector(".ck-grp"))return;'
@@ -270,7 +270,7 @@ GRP_JS = ('<script data-ck-grp>(function(){var h=document.querySelector("header 
           '["g-set","bHelp bTheme bSettings bPw bLogout bMore"],["g-oh","bAsk bPay bUpg"]];'
           'G.forEach(function(g){var w=document.createElement("span");w.className="ck-grp "+g[0];'
           'g[1].split(" ").forEach(function(id){var b=document.getElementById(id);if(b&&b.parentNode===h)w.appendChild(b)});if(w.children.length)h.appendChild(w)})})()')
-TABS_JS = (  # 폰·태블릿 첫 화면 = 현황판, 「주문 작업」을 누르면 예전 작업 화면 (혜 요청 12-15). PRO 현황판(#metrics 안 .ck-sum)이 있을 때만
+TABS_JS = (  # 폰·태블릿·컴퓨터 첫 화면 = 현황판, 「주문 작업」을 누르면 예전 작업 화면 (혜 요청 12-15). PRO 현황판(#metrics 안 .ck-sum)이 있을 때만
           ';(function(){var hd=document.querySelector("header"),B=document.body;if(!hd||document.getElementById("ckTabs"))return;'
           'var t=document.createElement("div");t.id="ckTabs";t.className="container ck-tabs";t.setAttribute("role","tablist");'
           't.innerHTML=\'<button type="button" data-ckv="home" role="tab">📊 현황판</button><button type="button" data-ckv="work" role="tab">✏️ 주문 작업</button>\';hd.appendChild(t);'
@@ -280,11 +280,11 @@ TABS_JS = (  # 폰·태블릿 첫 화면 = 현황판, 「주문 작업」을 누
           'var hh=function(){document.documentElement.style.setProperty("--ck-hh",hd.offsetHeight+"px")};hh();window.addEventListener("resize",hh);'
           'var v0="home";try{v0=sessionStorage.getItem("ck-view")||"home"}catch(e){}go(v0,false);'
           't.addEventListener("click",function(e){var b=e.target.closest("[data-ckv]");if(b)go(b.dataset.ckv)});'
-          'var narrow=function(){return window.matchMedia("(max-width:1099px)").matches};'
+          
           'var to=function(k){if(k==="list")return document.getElementById("tableCard");var p=document.getElementById("panels3");if(!p)return null;var x=[].slice.call(p.querySelectorAll("section"));'
           'return k==="unpaid"?(x.filter(function(z){return /고객별 미입금/.test(z.textContent)})[0]||x[0]):x[0]};'
           'document.addEventListener("click",function(e){var k=e.target.closest("[data-ckto]");if(k){go("work",false);setTimeout(function(){var c=to(k.dataset.ckto);if(c)c.scrollIntoView({block:"start"})},30);return}'
-          'if(!narrow()||!B.classList.contains("ck-home"))return;var b=e.target.closest("#metrics [data-act]");if(!b||b.dataset.act==="ckrange")return;'
+          'if(!B.classList.contains("ck-home"))return;var b=e.target.closest("#metrics [data-act]");if(!b||b.dataset.act==="ckrange")return;'
           'setTimeout(function(){go("work",false);var c=document.getElementById("tableCard");if(c)c.scrollIntoView({block:"start"});else window.scrollTo(0,0)},0)});'
           'window.ckGo=go})()')
 GRP_OLD = re.compile(r'<script data-ck-grp>.*?</script>')
