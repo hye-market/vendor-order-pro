@@ -314,6 +314,9 @@ td.amt{color:var(--text);font-weight:650}
 #fSubmit{height:38px;padding:0 18px;grid-column:auto}
 @media(max-width:640px){.bsum{margin-left:0;flex:1}#fSubmit{width:100%;height:44px}.payseg{flex:1 1 100%;height:42px}.payseg .pseg{flex:1;justify-content:center;white-space:nowrap}.usdin{flex:1 1 100%;height:42px}.usdin .inp{flex:1;width:auto}}
 .ctog{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;border:1px solid var(--border);border-radius:999px;padding:3px 10px 3px 8px;user-select:none}
+@keyframes contflash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 45%,transparent)}100%{box-shadow:0 0 0 8px transparent}}
+#formCard.contflash{animation:contflash .6s ease-out}
+@media(prefers-reduced-motion:reduce){#formCard.contflash{animation:none}}
 .ctog input{margin:0;accent-color:var(--primary)}.ctog:has(input:checked){color:var(--primary);border-color:color-mix(in srgb,var(--primary) 55%,var(--border))}
 .fields.pinned #fProd,.fields.pinned #fSize,.fields.pinned #fPrice{border-color:color-mix(in srgb,var(--primary) 70%,var(--border));background:color-mix(in srgb,var(--primary) 7%,var(--card))}
 .fields.pinned .field:nth-child(2) label::after,.fields.pinned .field:nth-child(5) label::after{content:" 📌 고정";color:var(--primary);font-weight:700;font-size:10.5px}
@@ -423,6 +426,7 @@ table thead th{font-size:11.5px;font-weight:600;color:var(--muted)}
       <div class="row between" style="margin-bottom:12px">
         <div class="row">
           <h2 class="ttl">주문 입력</h2>
+          <label class="ctog" data-cont="b" title="켜면 주문을 넣은 뒤에도 고객명이 그대로 남고 상품칸으로 바로 가요 — 한 고객이 여러 개 살 때 (단가칸에서 Shift+Enter도 같아요)"><input type="checkbox" id="fCont"><span>연속 입력</span></label>
           <label class="ctog" title="켜면 상품명·사이즈·단가가 고정돼요 — 같은 상품을 여러 고객이 살 때 고객명만 쓰고 엔터"><input type="checkbox" id="fPin"><span>상품·가격 고정</span></label>
           <div class="calwrap">
             <button class="btn sm" id="bCal" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span id="calLabel" class="always" style="display:inline"></span></button>
@@ -1501,6 +1505,7 @@ const HELP = [
   { id: "during", tab: "라방 중", steps: [
     ["📌 상품·가격 고정", "라방에서 한 상품을 여러 고객이 살 때 써요. 상품·사이즈·단가를 넣고 「주문 입력」 옆 「상품·가격 고정」을 켜면, 주문을 넣어도 상품·사이즈·단가가 그대로 남아요(초록 테두리 + 📌). 그다음부터는 고객명만 쓰고 엔터 → 바로 들어가요. 칸을 고쳐 쓰면 그 상품으로 다시 고정돼요. 새로고침해도 기억돼요."],
     ["주문 받기", "고객명 → 상품 → 사이즈 → 수량 → 단가 순서로 쓰고 엔터를 누르면 다음 칸으로, 마지막 칸에서 엔터를 누르면 주문이 들어가요. 폰에서는 「추가」 버튼을 눌러요."],
+    ["🔁 연속 입력", "한 고객이 여러 개 살 때 써요. 「주문 입력」 옆 「연속 입력」을 켜면 주문을 넣어도 고객명이 그대로 남고 상품칸으로 바로 가요(입력칸이 한 번 반짝). 다음 고객으로 넘어갈 땐 고객명만 고쳐 쓰면 돼요. 끄기 전까지 유지되고 기기마다 기억돼요. 켜지 않아도 컴퓨터에선 단가칸에서 Shift+Enter 를 누르면 그 한 번만 고객명이 남아요. 「상품·가격 고정」과 같이 켜면 고객명·상품이 모두 남고 사이즈칸으로 가요."],
     ["상품 이름은 똑같이", "같은 상품은 늘 같은 이름으로 써 주세요. 그래야 상품별 수량과 원가 계산이 맞아요."],
     ["바로 입금한 고객", "주문할 때 「입금」에 체크하거나, 목록에서 입금 칸을 눌러요. 카드 결제는 「카드」에 체크하면 입금도 자동으로 돼요."],
     ["단골 고객 확인", "고객명을 쓰면 아래에 등급·미입금·메모가 바로 보여요. 이름(밑줄)을 누르면 연락처·주소·메모를 저장할 수 있어요."],
@@ -1752,7 +1757,8 @@ async function openDeposit(d, n) {
   if (ok.paid && ok.raw && ok.val > 0) { for (const o of items.filter((o) => !o.isPaid && !o.isCard)) await updateOrder(o.id, { isPaid: true }); }
   toast(!ok.raw ? `${n}님 입금액 기록을 지웠어요` : ok.val === total ? `${n}님 입금액 ${won(ok.val)} — 금액이 맞아요 ✓` : ok.val < total ? `${n}님 ${won(total - ok.val)} 덜 들어왔어요` : `${n}님 ${won(ok.val - total)} 더 들어왔어요`, ok.raw && ok.val !== total ? "warn" : "ok", 4500);
 }
-async function addOrder() {
+async function addOrder(keepName) {
+  keepName = keepName === true || $("#fCont").checked; // 연속 입력: 고객명 남기기
   if (!S.canWrite) return;
   const qty = Math.max(1, Number($("#fQty").value) || 1);
   const price = $("#fPrice").value === "" ? 0 : Number($("#fPrice").value) || 0;
@@ -1762,13 +1768,14 @@ async function addOrder() {
   try {
     await api.addOrder(o);
     const pin = $("#fPin").checked, keepP = [$("#fProd").value, $("#fSize").value, $("#fPrice").value];
-    $("#fName").value = ""; $("#fProd").value = ""; $("#fSize").value = ""; $("#fQty").value = 1; $("#fPrice").value = ""; $("#fPaid").checked = false; $("#fCard").checked = false; $("#fUsd").value = "";
+    if (!keepName) $("#fName").value = ""; $("#fProd").value = ""; $("#fSize").value = ""; $("#fQty").value = 1; $("#fPrice").value = ""; $("#fPaid").checked = false; $("#fCard").checked = false; $("#fUsd").value = "";
+    if (keepName) { const fc = $("#formCard"); fc.classList.remove("contflash"); void fc.offsetWidth; fc.classList.add("contflash"); }
     if (pin) { [$("#fProd").value, $("#fSize").value, $("#fPrice").value] = keepP; pinSave(); }
     renderCustHint(); fTotalUpd();
     S.dateFilter = o.date; S.showAll = false; S.search = ""; $("#search").value = "";
     render();
   } catch (e) { console.error(e); toast(errMsg(e), "err"); }
-  finally { $("#fSubmit").disabled = false; $("#fName").focus(); }
+  finally { $("#fSubmit").disabled = false; $(keepName && $("#fName").value ? ($("#fPin").checked ? "#fSize" : "#fProd") : "#fName").focus(); }
 }
 async function updateOrder(id, u) {
   if (u.isCard === true) u.isPaid = true;
@@ -1943,6 +1950,7 @@ function bind() {
   order.forEach((sel, i) => $(sel).addEventListener("keydown", (e) => {
     if (e.key !== "Enter" || e.isComposing) return;
     e.preventDefault();
+    if (e.shiftKey && i > 0) { addOrder(true); return; } // Shift+Enter: 고객명 그대로 두고 추가
     if (i === 0 && $("#fPin").checked && $("#fProd").value.trim() && Number($("#fPrice").value)) { addOrder(); return; } // 📌 고정: 고객명만 쓰고 엔터
     if (i < order.length - 1) { $(order[i + 1]).focus(); $(order[i + 1]).select && $(order[i + 1]).select(); } else addOrder();
   }));
@@ -1956,7 +1964,9 @@ function bind() {
   ["#fQty", "#fPrice"].forEach((s) => $(s).addEventListener("input", fTotalUpd));
   $("#fPrice").addEventListener("input", () => { if (document.activeElement === $("#fPrice")) $("#fUsd").value = ""; });
   $("#fUsd").addEventListener("input", (e) => { e.target.value = String(e.target.value).replace(/[^\d.]/g, ""); const v = Number(e.target.value) || 0; $("#fPrice").value = v && fxOn() ? Math.round((v * Number(S.config.fxRate)) / 10) * 10 : ""; fTotalUpd(); });
-  $("#fUsd").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); addOrder(); } });
+  $("#fUsd").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); addOrder(e.shiftKey); } });
+  try { $("#fCont").checked = localStorage.getItem("ho-cont") === "1"; } catch (e) {}
+  $("#fCont").addEventListener("change", (e) => { try { localStorage.setItem("ho-cont", e.target.checked ? "1" : "0"); } catch (er) {} toast(e.target.checked ? "연속 입력 켬 — 주문을 넣어도 고객명이 남아요" : "연속 입력 끔"); if (e.target.checked && $("#fName").value) $("#fProd").focus(); });
   $("#fPaid").addEventListener("change", (e) => { if (e.target.checked) $("#fCard").checked = false; });
   $("#fCard").addEventListener("change", (e) => { if (e.target.checked) $("#fPaid").checked = false; });
   { const el = $("#appVer"); if (el) el.textContent = `오더 basics ${BASICS_VER}${/^\d+$/.test(BASICS_BUILD) ? " · 빌드 " + BASICS_BUILD : ""}`; }
