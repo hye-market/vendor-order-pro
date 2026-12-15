@@ -4495,6 +4495,10 @@ boot();
     var cnt = function (n) { return performance.getEntriesByName(n).filter(function (e) { return e.startTime >= paint && e.startTime < paint + 10000; }).length; };
     var sj = performance.getEntriesByType("resource").filter(function (r) { return /supabase-js|supabase\.js/.test(r.name); })[0];
     var top = after.slice().sort(function (a, b) { return b[1] - a[1]; }).slice(0, 4).map(function (x) { return "+" + ((x[0] - paint) / 1000).toFixed(1) + "초 " + (x[1] / 1000).toFixed(2); }).join(", ");
+    var RS = performance.getEntriesByType("resource").filter(function (r) { return /\/(rest|auth)\/v1\//.test(r.name); });   /* 4판: 네트워크 ↔ 앱 나눠 보기 */
+    var NB = RS.filter(function (r) { return /\/rest\/v1\//.test(r.name) && r.startTime >= (m("oh-auth") || m("oh-sess")) - 5 && r.startTime <= m("oh-data"); }).sort(function (a, b) { return a.startTime - b.startTime; });
+    var NS = null, NE = 0; NB.forEach(function (r) { if (!NS || r.duration > NS.duration) NS = r; if (r.responseEnd > NE) NE = r.responseEnd; });
+    var TK = RS.filter(function (r) { return /\/auth\/v1\/token/.test(r.name) && r.startTime <= paint; });
     var rows = [
       ["화면 파일 받기", s(nav.responseEnd - nav.requestStart) + (nav.transferSize ? " (" + Math.round(nav.transferSize / 1024) + "KB" + (nav.transferSize < 1000 ? ", 저장본" : "") + ")" : "")],
       ["서버 도구(supabase.js)", sj ? s(sj.duration) + (sj.transferSize === 0 ? " (저장본)" : " (" + Math.round(sj.transferSize / 1024) + "KB 받음)") : "-"],
@@ -4505,6 +4509,10 @@ boot();
       ["창 상태", (m("oh-hid") ? "열 때 뒤쪽 탭(숨김)" : "열 때 보이는 탭") + " · 지금 " + (document.hidden ? "숨김" : "보임")],
       ["로그인 확인(서버)", t0 && m("oh-auth") ? s(m("oh-auth") - t0) : "자동 로그인"],
       ["주문·고객 받기(서버)", s(m("oh-data") - (m("oh-auth") || m("oh-sess") || start))],
+      ["└ 첫 요청 보내기까지", NB.length ? s(Math.max(0.001, NB[0].startTime - (m("oh-auth") || m("oh-sess")))) + " (" + NB.length + "개 동시)" : "-"],
+      ["└ 서버에 묻고 답 오기(네트워크)", NS ? s(NS.duration) + " : 가장 늦은 " + NS.name.replace(/^.*\/(rest|auth)\/v1\//, "").split("?")[0] : "-"],
+      ["└ 답 온 뒤 앱이 받기까지", NB.length ? s(Math.max(0.001, m("oh-data") - NE)) : "-"],
+      ["토큰 새로 받기", TK.length ? TK.map(function (r) { return s(r.duration) + " (+" + (r.startTime / 1000).toFixed(1) + "초)"; }).join(", ") : "없음"],
       ["첫 화면 그리기", s(paint - m("oh-data"))],
       ["로그인 → 화면 합계", s(paint - start) + (t0 ? "" : " (열고 나서)")],
       ["그 뒤 10초 멈칫", after.length + "번 · 합계 " + s(sum) + " · 가장 길게 " + s(max)],
