@@ -16,8 +16,8 @@ MARK = "/* ↩ 반품·교환 판 (scripts/board_more.py) */"
 
 RX_JS = r"""/* ↩ 반품·교환 판 (scripts/board_more.py) */
 const RX_T = ["반품", "교환", "불량", "취소"], RX_S = ["접수", "회수 중", "완료"], RX_RET = __RET__, RX_PLUS = __PLUS__;   // RX_PLUS: 환불 금액·안내 문구·고객 창 기록 (혜마켓 오더만, 혜 요청 12-15)
-const RX_LATE = 3;   // 「회수 중」 이 날 수를 넘으면 ⏰
-function rxLateDays(r) { if (!RX_PLUS || (r.st || 0) !== 1) return 0; const d = Math.floor((Date.now() - (r.s1 || r.at || Date.now())) / 864e5); return d > RX_LATE ? d : 0; }
+const rxLateN = () => Math.max(1, Number(S.config.rxLate) || 3);   // 「회수 중」 이 날 수를 넘으면 ⏰ (판 아래에서 바꿈)
+function rxLateDays(r) { if (!RX_PLUS || (r.st || 0) !== 1) return 0; const d = Math.floor((Date.now() - (r.s1 || r.at || Date.now())) / 864e5); return d > rxLateN() ? d : 0; }
 function rxRefund() { if (!RX_PLUS) return 0; const ym = toShort(new Date()).slice(0, 5); return rxList().reduce((a, r) => a + (String(r.d || "").slice(0, 5) === ym ? Number(r.amt) || 0 : 0), 0); }
 function rxList() { return Array.isArray(S.config.rx) ? S.config.rx : []; }
 function rxSave(list, extra) { const p = { rx: list, ...(extra || {}) }; return (typeof patchConfig === "function" ? patchConfig : saveConfig)(p); }
@@ -34,10 +34,11 @@ function rxBoard() {
     + (RX_PLUS ? `<button type="button" class="rx-x rx-cp" data-rx="msg" data-id="${esc(r.id)}" title="고객에게 보낼 안내 문구 복사 (카톡에 붙여 넣기)">📋</button>` : "")
     + `<button type="button" class="rx-st s${r.st || 0}" data-rx="next" data-id="${esc(r.id)}" title="누르면 다음 단계 (접수 → 회수 중 → 완료)">${RX_S[r.st || 0]} ›</button><button type="button" class="rx-x" data-rx="del" data-id="${esc(r.id)}" aria-label="지우기" title="지우기">✕</button></div>`;
   setHTML(el, `<div class="card rx-card"><div class="ck-h"><span class="ck-t">↩ 반품·교환·불량</span><small>${ym.replace("-", "년 ")}월 ${tc}</small><button type="button" class="btn sm primary rx-add" data-rx="add">+ 등록</button></div>`
-    + `<div class="rx-sum${RX_PLUS ? " rx4" : ""}"><div class="rx-k${nS(0) ? " hot" : ""}"><span>접수</span><b>${nS(0)}</b></div><div class="rx-k${nLate ? " late" : ""}"><span>회수 중</span><b>${nS(1)}</b>${nLate ? `<small class="rx-late">⏰ ${RX_LATE}일 넘음 ${nLate}</small>` : ""}</div><div class="rx-k"><span>이번 달 완료</span><b>${mon.filter((r) => r.st === 2).length}</b></div>${RX_PLUS ? `<div class="rx-k"><span>이번 달 환불</span><b class="rx-won">${won(mon.reduce((a, r) => a + (Number(r.amt) || 0), 0))}</b></div>` : ""}</div>`
+    + `<div class="rx-sum${RX_PLUS ? " rx4" : ""}"><div class="rx-k${nS(0) ? " hot" : ""}"><span>접수</span><b>${nS(0)}</b></div><div class="rx-k${nLate ? " late" : ""}"><span>회수 중</span><b>${nS(1)}</b>${nLate ? `<small class="rx-late">⏰ ${rxLateN()}일 넘음 ${nLate}</small>` : ""}</div><div class="rx-k"><span>이번 달 완료</span><b>${mon.filter((r) => r.st === 2).length}</b></div>${RX_PLUS ? `<div class="rx-k"><span>이번 달 환불</span><b class="rx-won">${won(mon.reduce((a, r) => a + (Number(r.amt) || 0), 0))}</b></div>` : ""}</div>`
     + (badTop.length ? `<div class="rx-bad"><span>🔧 불량 많은 상품</span>${badTop.map(([k, n]) => `<button type="button" class="rx-bp" data-rx="bp" data-p="${esc(k)}" title="누르면 이 상품 기록만 보기">${esc(k)} <b>${n}</b></button>`).join("")}${el.dataset.bp ? `<button type="button" class="linkbtn" data-rx="bp" data-p="">전체 보기</button>` : ""}</div>` : "")
+    + (RX_PLUS ? rxWarnHTML(L) + (el.dataset.tr ? rxTrendHTML(L) : "") : "")
     + (rows.length ? `<div class="rx-list">${rows.map(row).join("")}</div>` : `<div class="muted rx-empty">${all ? "기록이 없어요" : "처리할 반품·교환이 없어요"} · 「+ 등록」으로 적어 두면 접수 → 회수 중 → 완료로 챙겨 줘요</div>`)
-    + `<div class="rx-foot">${L.length ? `<button type="button" class="linkbtn" data-rx="xlsx" title="반품·교환·불량 기록 전체를 엑셀 파일로">📥 엑셀로 받기</button> · ` : ""}${RX_PLUS ? `<button type="button" class="linkbtn" data-rx="msgset">안내 문구 바꾸기</button> · ` : ""}<button type="button" class="linkbtn" data-rx="all">${all ? "처리할 것만 보기" : "완료까지 모두 보기"}</button></div></div>`);
+    + `<div class="rx-foot">${L.length ? `<button type="button" class="linkbtn" data-rx="xlsx" title="반품·교환·불량 기록 전체를 엑셀 파일로">📥 엑셀로 받기</button> · ` : ""}${RX_PLUS ? `<button type="button" class="linkbtn" data-rx="trend">${el.dataset.tr ? "📈 월별 닫기" : "📈 월별 보기"}</button> · <button type="button" class="linkbtn" data-rx="late" title="「회수 중」으로 이 날 수가 넘으면 ⏰">⏰ ${rxLateN()}일 기준</button> · <button type="button" class="linkbtn" data-rx="msgset">안내 문구 바꾸기</button> · ` : ""}<button type="button" class="linkbtn" data-rx="all">${all ? "처리할 것만 보기" : "완료까지 모두 보기"}</button></div></div>`);
   if (!el.__rx) { el.__rx = 1; el.addEventListener("click", rxClick); }
 }
 async function rxClick(e) {
@@ -47,6 +48,12 @@ async function rxClick(e) {
   if (k === "add") { rxAdd(); return; }
   if (k === "bp") { el.dataset.bp = el.dataset.bp === b.dataset.p ? "" : b.dataset.p; rxBoard(); return; }
   if (k === "xlsx") { rxXlsx(); return; }
+  if (k === "trend") { el.dataset.tr = el.dataset.tr ? "" : "1"; rxBoard(); return; }
+  if (k === "late") { const v = await modal({ title: "⏰ 회수 알림 기준", okText: "저장", bodyHTML: `<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)">「회수 중」으로 며칠이 넘으면 ⏰ 표시할까요?<input class="inp" id="rxLateIn" inputmode="numeric" value="${rxLateN()}"></label>`,
+      onMount: () => setTimeout(() => $("#rxLateIn") && $("#rxLateIn").select(), 40), validate: () => { const n = Math.round(Number($("#rxLateIn").value)); if (!(n >= 1 && n <= 60)) { $("#rxLateIn").focus(); return false; } return { n }; } });
+    if (v) await (typeof patchConfig === "function" ? patchConfig : saveConfig)({ rxLate: v.n }); return; }
+  if (k === "warnadd") { await setNameFlag("cautionNames", b.dataset.n, true); toast(`${b.dataset.n}님을 주의 고객에 넣었어요`); return; }
+  if (k === "warnno") { const x = new Set(S.config.rxNoWarn || []); x.add(b.dataset.n); await (typeof patchConfig === "function" ? patchConfig : saveConfig)({ rxNoWarn: [...x] }); return; }
   if (k === "msgset") { const v = await modal({ title: "📋 안내 문구 바꾸기", okText: "저장", bodyHTML: `<div class="muted" style="font-size:12px;margin-bottom:6px">{이름} {상품} {종류} {가게} 자리에 그 기록의 내용이 들어가요.</div><textarea class="inp" id="rxMsgT" rows="6" style="width:100%">${esc(S.config.rxMsg || RX_MSG)}</textarea><button type="button" class="linkbtn" id="rxMsgR" style="margin-top:6px;font-size:12px">처음 문구로</button>`,
       onMount: (r) => { r.querySelector("#rxMsgR").addEventListener("click", () => { r.querySelector("#rxMsgT").value = RX_MSG; }); }, validate: () => ({ t: $("#rxMsgT").value.trim() }) });
     if (v) await (typeof patchConfig === "function" ? patchConfig : saveConfig)({ rxMsg: v.t && v.t !== RX_MSG ? v.t : "" }); return; }
@@ -64,6 +71,22 @@ function rxMsgOf(r) { return String(S.config.rxMsg || RX_MSG).replace(/\{이름\
 function rxCopy(t) { const ok = () => toast("안내 문구를 복사했어요 · 카톡에 붙여 넣으세요");
   const old = () => { const a = document.createElement("textarea"); a.value = t; a.style.position = "fixed"; a.style.opacity = "0"; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); ok(); } catch (e) { toast("복사하지 못했어요", "err"); } a.remove(); };
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, old); else old(); }
+function rxWarnHTML(L) {   // ⚠ 최근 90일 반품·불량 2번 이상 → 주의 고객 추천 (혜마켓 오더)
+  const from = (() => { const d = new Date(); d.setDate(d.getDate() - 90); return toShort(d); })(), no = new Set(S.config.rxNoWarn || []), m = new Map();
+  L.forEach((r) => { if ((r.t === "반품" || r.t === "불량") && String(r.d) >= from && r.n && !no.has(r.n) && !isCaution(r.n)) m.set(r.n, (m.get(r.n) || 0) + 1); });
+  const W = [...m].filter((x) => x[1] >= 2).sort((a, b) => b[1] - a[1]).slice(0, 5); if (!W.length) return "";
+  return `<div class="rx-warn"><span>⚠ 주의 고객 추천 <small>(최근 90일 반품·불량 2번 이상)</small></span>${W.map(([n, c]) => `<span class="rx-wn"><b>${esc(n)}</b> ${c}번 <button type="button" class="btn sm" data-rx="warnadd" data-n="${esc(n)}">주의에 넣기</button><button type="button" class="rx-x" data-rx="warnno" data-n="${esc(n)}" title="이 고객은 추천하지 않기" aria-label="추천 안 하기">✕</button></span>`).join("")}</div>`;
+}
+function rxTrendHTML(L) {   // 📈 최근 6개월 종류별 건수 (혜마켓 오더)
+  const now = new Date(), M = []; for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); M.push(toShort(d).slice(0, 5)); }
+  const C = ["#e8590c", "#1c7ed6", "#c2255c", "#868e96"], cnt = M.map((ym) => RX_T.map((t) => L.filter((r) => r.t === t && String(r.d).slice(0, 5) === ym).length));
+  const amt = M.map((ym) => L.reduce((a, r) => a + (String(r.d).slice(0, 5) === ym ? Number(r.amt) || 0 : 0), 0));
+  const mx = Math.max(1, ...cnt.map((c) => c.reduce((a, b) => a + b, 0))), W = 56, H = 110;
+  const bars = cnt.map((c, i) => { let y = H; return c.map((n, j) => { if (!n) return ""; const h = (n / mx) * (H - 18); y -= h; return `<rect x="${i * W + 14}" y="${y.toFixed(1)}" width="${W - 28}" height="${h.toFixed(1)}" rx="3" fill="${C[j]}"><title>${M[i]} ${RX_T[j]} ${n}건</title></rect>`; }).join("")
+    + `<text x="${i * W + W / 2}" y="${H + 14}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">${Number(M[i].slice(3))}월</text>`
+    + `<text x="${i * W + W / 2}" y="${(H - (c.reduce((a, b) => a + b, 0) / mx) * (H - 18) - 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${c.reduce((a, b) => a + b, 0) || ""}</text>`; }).join("");
+  return `<div class="rx-trend"><svg viewBox="0 0 ${W * 6} ${H + 20}" role="img" aria-label="최근 6개월 반품·교환·불량 건수">${bars}</svg><div class="rx-leg">${RX_T.map((t, j) => `<span><i style="background:${C[j]}"></i>${t}</span>`).join("")}<span class="muted">환불 ${M.map((ym, i) => `${Number(ym.slice(3))}월 ${amt[i] ? won(amt[i]) : "0"}`).join(" · ")}</span></div></div>`;
+}
 function rxCustHTML(name) {   // 👤 고객 창: 그 고객의 반품·교환·불량 기록
   if (!RX_PLUS) return ""; const L = rxList().filter((r) => r.n === name).sort((a, b) => String(b.d).localeCompare(String(a.d))); if (!L.length) return "";
   const sum = L.reduce((a, r) => a + (Number(r.amt) || 0), 0), cnt = RX_T.map((t) => [t, L.filter((r) => r.t === t).length]).filter((x) => x[1]).map((x) => `${x[0]} ${x[1]}`).join(" · ");
@@ -131,6 +154,10 @@ RX_CSS = """<style data-rx>
 .rxb{font-weight:800;color:#d9480f!important}.xrow .rxb{display:none}
 .rx-sum.rx4{grid-template-columns:repeat(4,minmax(0,1fr))}.rx-won{font-size:17px!important;color:var(--danger)}
 .rx-late{flex:none;font-size:11.5px;font-weight:700;color:#e8590c}.rx-k .rx-late{margin-top:2px}.rx-k.late{border-color:#ffc078;background:#fff9db}.rx-row.late{background:#fff9db}
+.rx-warn{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;padding:8px 10px;border:1px solid #ffd8a8;background:#fff4e6;border-radius:10px;font-size:12.5px}.rx-warn>span:first-child{font-weight:700;color:#d9480f}.rx-warn small{font-weight:500;color:var(--muted)}
+.rx-wn{display:inline-flex;align-items:center;gap:5px}.rx-wn .btn{height:26px;padding:0 8px;font-size:12px}
+.rx-trend{margin-top:10px;border:1px solid var(--border);border-radius:12px;padding:10px 12px}.rx-trend svg{width:100%;max-width:420px;height:auto;display:block;margin:0 auto;color:var(--text)}
+.rx-leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;margin-top:6px;justify-content:center}.rx-leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .rx-amt{flex:none;font-size:12px;font-weight:700;color:var(--danger);font-variant-numeric:tabular-nums}
 .rx-cu{margin-top:12px;font-size:12.5px}.rx-cur{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)}.rx-cur .rx-t{font-size:11px}
 @media(max-width:520px){.rx-sum.rx4{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -238,7 +265,7 @@ MEDIT = 'data-act="medit" data-id="${id}" title="수정" style="margin-left:auto
 EDIT = '<button class="ib w" data-act="edit" data-id="${id}"'
 
 
-RX_HELP = ('    ["↩ 환불·안내 문구", "「↩ 반품·교환·불량」 기록을 「완료」로 넘길 때 환불 금액을 적을 수 있어요(교환은 묻지 않아요, 등록 창에서 미리 적어도 돼요). 현황판에 「이번 달 환불」 합계가 보이고, 이번 달 「순이익(추정)」에서도 자동으로 빠져요(엑셀에도 들어가요). 「회수 중」으로 3일이 넘은 기록은 ⏰ 표시가 떠요. '
+RX_HELP = ('    ["↩ 환불·안내 문구", "「↩ 반품·교환·불량」 기록을 「완료」로 넘길 때 환불 금액을 적을 수 있어요(교환은 묻지 않아요, 등록 창에서 미리 적어도 돼요). 현황판에 「이번 달 환불」 합계가 보이고, 이번 달 「순이익(추정)」에서도 자동으로 빠져요(엑셀에도 들어가요). 「회수 중」으로 정한 날(처음 3일, 판 아래 「⏰ 3일 기준」에서 바꿈)이 넘은 기록은 ⏰ 표시가 떠요. 최근 90일 반품·불량이 2번 이상인 고객은 「⚠ 주의 고객 추천」에 떠서 「주의에 넣기」로 바로 넣고(✕는 다시 추천 안 함), 「📈 월별 보기」로 최근 6개월 종류별 건수·환불을 봐요. '
            '줄의 📋 버튼은 고객에게 보낼 안내 문구를 복사해요(판 아래 「안내 문구 바꾸기」에서 {이름} {상품} {종류} {가게} 넣어 고쳐요). 고객 이름을 눌러 여는 👤 고객 창에도 그 고객의 반품·교환·불량 기록·환불 합계가 보여요."],\n')
 CUST = '    ${S.customers[name] ? `<button type="button" class="btn sm" id="cuDel"'
 

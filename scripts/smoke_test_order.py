@@ -44,6 +44,16 @@ with sync_playwright() as p:
             pg.evaluate("Date._n=Date.now;Date.now=()=>Date._n()+5*864e5"); pg.click("#ckRx [data-rx=all]"); pg.wait_for_timeout(300); pg.click("#ckRx [data-rx=all]"); pg.wait_for_timeout(300)   # 5일 뒤
             chk("회수 중 3일 넘으면 ⏰", pg.locator("#ckRx .rx-row.late").count() == 1 and "⏰" in pg.inner_text("#ckRx .rx-k.late"), pg.inner_text("#ckRx")[:300])
             pg.evaluate("Date.now=Date._n")
+            pg.click("#ckRx [data-rx=late]"); pg.wait_for_selector("#rxLateIn"); pg.fill("#rxLateIn", "7"); pg.click("#mOk"); pg.wait_for_timeout(400)
+            chk("⏰ 기준 날 수 바꾸기 (7일 → ⏰ 사라짐)", "⏰ 7일 기준" in pg.inner_text("#ckRx") and pg.locator("#ckRx .rx-row.late").count() == 0)
+            for nm in ("반품손님", "반품손님"):
+                pg.click("#ckRx [data-rx=add]"); pg.wait_for_selector("#rxN"); pg.wait_for_timeout(100); pg.select_option("#rxT", "불량"); pg.fill("#rxN", nm); pg.click("#mOk"); pg.wait_for_timeout(500)
+            chk("반품·불량 잦은 고객 → 주의 고객 추천", "반품손님" in pg.inner_text("#ckRx .rx-warn"))
+            pg.click("#ckRx .rx-warn [data-rx=warnadd]"); pg.wait_for_timeout(500)
+            chk("「주의에 넣기」 → 주의 고객 + 추천에서 빠짐", pg.locator("#ckRx .rx-warn").count() == 0)
+            pg.click("#ckRx [data-rx=trend]"); pg.wait_for_timeout(300)
+            chk("📈 월별 보기 그래프", pg.is_visible("#ckRx .rx-trend svg") and pg.locator("#ckRx .rx-trend rect").count() >= 1)
+            pg.click("#ckRx [data-rx=trend]"); pg.wait_for_timeout(200)
             pg.click("#ckRx [data-rx=all]"); pg.wait_for_timeout(300); pg.click("#ckRx [data-rx=msg]"); pg.wait_for_timeout(400)
             chk("📋 안내 문구 복사", "복사" in pg.inner_text("body"))
             pg.click("#ckRx [data-rx=all]"); pg.wait_for_timeout(300)
