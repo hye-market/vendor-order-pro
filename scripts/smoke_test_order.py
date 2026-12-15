@@ -38,6 +38,12 @@ with sync_playwright() as p:
             chk("단계 버튼 → 회수 중", pg.locator("#ckRx .rx-st.s1").count() == 1)
             pg.click("#ckRx [data-rx=next]"); pg.wait_for_selector("#rxAmt"); pg.fill("#rxAmt", "15000"); pg.click("#mOk"); pg.wait_for_timeout(500)
             chk("완료 때 환불 금액 → 이번 달 환불 합계", "15,000원" in pg.inner_text("#ckRx .rx-won"))
+            chk("환불이 이번 달 순이익(추정)에서 빠짐", "환불 −15,000원" in pg.inner_text("#metrics"))
+            pg.click("#ckRx [data-rx=add]"); pg.wait_for_selector("#rxN"); pg.wait_for_timeout(100); pg.fill("#rxN", "늦은손님"); pg.click("#mOk"); pg.wait_for_timeout(600)
+            pg.locator("#ckRx .rx-row", has_text="늦은손님").locator("[data-rx=next]").click(); pg.wait_for_timeout(500)
+            pg.evaluate("Date._n=Date.now;Date.now=()=>Date._n()+5*864e5"); pg.click("#ckRx [data-rx=all]"); pg.wait_for_timeout(300); pg.click("#ckRx [data-rx=all]"); pg.wait_for_timeout(300)   # 5일 뒤
+            chk("회수 중 3일 넘으면 ⏰", pg.locator("#ckRx .rx-row.late").count() == 1 and "⏰" in pg.inner_text("#ckRx .rx-k.late"), pg.inner_text("#ckRx")[:300])
+            pg.evaluate("Date.now=Date._n")
             pg.click("#ckRx [data-rx=all]"); pg.wait_for_timeout(300); pg.click("#ckRx [data-rx=msg]"); pg.wait_for_timeout(400)
             chk("📋 안내 문구 복사", "복사" in pg.inner_text("body"))
             pg.click("#ckRx [data-rx=all]"); pg.wait_for_timeout(300)
