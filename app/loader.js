@@ -55,7 +55,7 @@
   /* ── 화면: 업체 코드 넣기 · 안내 ── */
   function screen(inner) {
     document.title = "오더혜";
-    document.body.innerHTML = '<main class="hm">' + inner + (PAGE === "main" && !APPED() ? '<button type="button" class="hm-inst" id="hmInst">📲 앱으로 설치</button>' : "")
+    document.body.innerHTML = '<main class="hm">' + inner + (PAGE === "main" && !APPED() ? '<button type="button" class="hm-inst" id="hmInst"><img src="./icons/icon-192.png" alt="" width="20" height="20">앱으로 설치</button>' : "")
       + '<p class="hm-foot">by 오더혜 · <a href="' + KAKAO + '" target="_blank" rel="noopener">문의</a> · <a href="https://orderhye.github.io/">안내</a></p></main>';
     var b = document.getElementById("hmInst");
     if (b) b.onclick = function () { install(b.parentNode, b); };
@@ -74,7 +74,7 @@
     if (askInstall) {
       var ev = askInstall; askInstall = null;
       ev.prompt();
-      (ev.userChoice || Promise.resolve({})).then(function (c) { if (c && c.outcome === "accepted" && btn) btn.textContent = "✅ 설치했어요 · 홈 화면의 오더혜 아이콘으로 열어요"; });
+      (ev.userChoice || Promise.resolve({})).then(function (c) { if (c && c.outcome === "accepted" && btn) btn.textContent = "설치했어요 · 홈 화면의 Order Hye 아이콘으로 열어요"; });
       return;
     }
     var tip = document.createElement("div"); tip.id = "hmInstTip"; tip.className = "hm-tip";
@@ -86,10 +86,12 @@
   }
   // 「앱으로 설치」 안내 화면 (다운로드 페이지 → …/app/?install=1)
   function installScreen() {
-    screen('<div class="hm-card"><div class="hm-logo">오더<b>혜</b></div><h1 class="hm-h">' + (APPED() ? "앱으로 열려 있어요 ✅" : "오더혜 앱 설치") + '</h1>'
-      + '<p class="hm-sub">' + (APPED() ? "홈 화면의 <b>오더혜</b> 아이콘으로 열면 돼요." : "홈 화면에 <b>오더혜</b> 아이콘이 생겨요.<br>기능이 바뀌어도 <b>다시 받을 필요 없이</b> 저절로 새 버전으로 열려요.") + '</p>'
-      + (APPED() ? "" : '<button type="button" class="hm-btn" id="hmInstBig">📲 지금 설치하기</button>')
-      + '<a class="hm-btn" style="background:#fff;color:#2b2236;border:1.5px solid #e2d8d4;margin-top:10px" href="./">오더혜 열기 (로그인)</a></div>');
+    var on = APPED();
+    screen('<div class="hm-card"><img class="hm-mark" src="./icons/logo-mark.png" alt="Order Hye" width="120" height="133"><p class="hm-eye">App</p>'
+      + '<h1 class="hm-h">' + (on ? "앱으로 열려 있어요" : "오더혜 앱 설치") + '</h1>'
+      + '<p class="hm-sub">' + (on ? "홈 화면의 <b>Order Hye</b> 아이콘으로 열면 돼요." : "홈 화면에 <b>Order Hye</b> 아이콘이 생겨요.<br>기능이 바뀌어도 다시 받을 필요 없이 늘 최신으로 열려요.") + '</p>'
+      + (on ? "" : '<button type="button" class="hm-btn" id="hmInstBig">지금 설치하기</button>')
+      + '<a class="hm-btn hm-line" href="./">오더혜 열기 (로그인)</a></div>');
     var b = document.getElementById("hmInstBig"), s = document.getElementById("hmInst");
     if (s) s.remove();
     if (b) b.onclick = function () { install(b.parentNode, b); };
@@ -97,12 +99,12 @@
   // 빠른 시작·끊김 대비 (app/sw.js) — 입구·loader 만 보관, 데이터·화면 파일은 그대로
   try { if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("./sw.js").catch(function () {}); } catch (e) {}
   function askCode(msg, prefill) {
-    screen('<div class="hm-card"><div class="hm-logo">오더<b>혜</b></div>'
+    screen('<div class="hm-card"><img class="hm-mark" src="./icons/logo-mark.png" alt="Order Hye" width="96" height="107">'
       + '<p class="hm-sub">오더혜에서 받은 <b>업체 코드</b>를 넣어 주세요.<br>한 번 넣으면 이 기기가 기억해요.</p>'
       + '<form id="hmForm"><input id="hmCode" class="hm-in" placeholder="업체 코드 (예: tomato)" autocapitalize="none" autocomplete="off" spellcheck="false" inputmode="url" value="' + esc(prefill || "") + '">'
       + '<button class="hm-btn" type="submit">들어가기</button></form>'
       + (msg ? '<p class="hm-err">' + esc(msg) + '</p>' : "")
-      + '<a class="hm-ask" href="' + KAKAO + '" target="_blank" rel="noopener">💬 코드를 모르면 오더혜 문의</a></div>');
+      + '<a class="hm-ask" href="' + KAKAO + '" target="_blank" rel="noopener">코드를 모르면 오더혜 문의</a></div>');
     var f = document.getElementById("hmForm"), i = document.getElementById("hmCode");
     i.focus();
     f.onsubmit = function (e) {
@@ -113,17 +115,17 @@
     };
   }
   function note(title, body, withSwitch) {
-    screen('<div class="hm-card"><div class="hm-logo">오더<b>혜</b></div><h1 class="hm-h">' + title + '</h1><p class="hm-sub">' + body + '</p>'
-      + '<a class="hm-btn" href="' + KAKAO + '" target="_blank" rel="noopener">💬 오더혜 문의</a>'
+    screen('<div class="hm-card"><img class="hm-mark" src="./icons/logo-mark.png" alt="Order Hye" width="96" height="107"><h1 class="hm-h">' + title + '</h1><p class="hm-sub">' + body + '</p>'
+      + '<a class="hm-btn" href="' + KAKAO + '" target="_blank" rel="noopener">오더혜 문의</a>'
       + (withSwitch ? '<a class="hm-link" href="./?reset=1&code=1">다른 업체 코드로 들어가기</a>' : "") + '</div>');
   }
 
   // 체험용 기간이 끝났을 때: 데이터는 그대로, 정식 신청서 바로
   function trialOver(d, me) {
     var ed = edName(d.edition), u = String(me.trial_until || "").split("-");
-    screen('<div class="hm-card"><div class="hm-logo">오더<b>혜</b></div><h1 class="hm-h">체험 기간이 끝났어요</h1>'
+    screen('<div class="hm-card"><img class="hm-mark" src="./icons/logo-mark.png" alt="Order Hye" width="96" height="107"><h1 class="hm-h">체험 기간이 끝났어요</h1>'
       + '<p class="hm-sub">' + (u.length === 3 ? (+u[1]) + "월 " + (+u[2]) + "일로 " : "") + '오더 ' + ed + ' <b>체험용</b> 기간이 끝났어요.<br>정식으로 이어 쓰시면 <b>넣어 둔 주문·고객 데이터가 그대로</b>예요.</p>'
-      + '<div id="hmApply"></div><a class="hm-btn" style="background:#FEE500;color:#191919" href="' + KAKAO + '" target="_blank" rel="noopener">💬 오더혜 문의</a>'
+      + '<div id="hmApply"></div><a class="hm-btn hm-line" href="' + KAKAO + '" target="_blank" rel="noopener">오더혜 문의 (카카오톡)</a>'
       + '<a class="hm-link" href="./?reset=1" id="hbOut2">다른 아이디로 로그인</a></div>');
     ohApplyForm({ box: document.getElementById("hmApply"), plan: edPlan(d.edition), plans: [[edPlan(d.edition), "정식 " + ed], [d.edition === "pro" ? "basics" : "pro", d.edition === "pro" ? "basics로" : "PRO로"]],
       title: "정식 이용 신청", sub: "체험 계정(" + (me.shop || "") + ")의 데이터를 그대로 이어서 쓰게 해 드려요.", msg: "체험용 " + (me.shop || "") + " 기간 끝 → 정식 신청", page: "app-trial-end:" + (me.shop || ""), kakao: KAKAO, rpc: CRM.rpc, key: CRM.key });
@@ -151,20 +153,20 @@
     var tq = new URLSearchParams(location.search), tk = tq.get("trial");
     tk = tk === "pro" ? "PRO" : tk === "basics" ? "basics" : tk === "simple" ? "SIMPLE" : "";
     if (prefill == null || prefill === "") { var qid = (tq.get("id") || "").trim().toLowerCase(); if (/^[a-z0-9._-]{2,30}$/.test(qid)) prefill = qid; }
-    screen('<div class="hm-card"><div class="hm-logo">오더<b>혜</b></div>'
+    screen('<div class="hm-card"><img class="hm-mark" src="./icons/logo-mark.png" alt="Order Hye" width="96" height="107">'
       + (tk ? '<h1 class="hm-h"><b class="hm-tag t" style="vertical-align:2px">체험용</b>오더 ' + tk + ' 체험 로그인</h1>' : '')
       + '<p class="hm-sub">오더혜에서 받은 <b>아이디·비밀번호</b>로 들어가요.<br>한 번 로그인하면 이 기기가 기억해요.</p>'
       + '<form id="hbForm" autocomplete="on"><input id="hbId" class="hm-in" placeholder="아이디" autocapitalize="none" autocomplete="username" spellcheck="false" value="' + esc(prefill || "") + '">'
       + '<input id="hbPw" class="hm-in" type="password" placeholder="비밀번호" autocomplete="current-password" style="margin-top:8px">'
       + '<button class="hm-btn" id="hbBtn" type="submit">로그인</button></form>'
       + '<p class="hm-err" id="hbErr">' + (msg ? esc(msg) : "") + '</p>'
-      + '<a class="hm-ask" href="' + KAKAO + '" target="_blank" rel="noopener">💬 아이디를 모르면 오더혜 문의</a>'
+      + '<a class="hm-ask" href="' + KAKAO + '" target="_blank" rel="noopener">아이디를 모르면 오더혜 문의</a>'
       + '<a class="hm-link" href="./?code=1">업체 코드로 들어가기 (기존 업체)</a>'
       + '<div class="hm-kind"><p><b class="hm-tag t">체험용</b>오더혜가 보내 준 <b>내 가게 전용 체험 아이디</b>(simple01·basic01·pro01…)는 위에서 로그인해요. 체험 기간 뒤 정식으로 이어 쓰면 데이터 그대로예요.</p>'
       + '<p><b class="hm-tag d">데모용</b>누구나 둘러보는 <b>홍보용 체험판</b> · 기기마다 24시간</p><div class="hm-demo"><a href="./?s=demo">오더 PRO 데모</a><a href="./?s=demo-basics">오더 basics 데모</a><a href="./?s=demo-simple">오더 SIMPLE 데모</a></div></div>'
       + '<details class="hm-help"><summary>사용법</summary><ol>'
       + '<li>오더혜가 카톡으로 보내 준 <b>아이디·비밀번호</b>를 넣고 로그인해요. 우리 가게 화면이 바로 열려요.</li>'
-      + '<li><b>📲 앱으로 설치</b>: 아래 「📲 앱으로 설치」를 누르면 홈 화면에 오더혜 아이콘이 생겨요(갤럭시 「설치」 · 아이폰은 사파리 공유 → 「홈 화면에 추가」 · 컴퓨터는 크롬 설치). 기능이 바뀌어도 다시 받을 필요 없이 저절로 새 버전이에요. 다른 기기는 orderhye.github.io/download (QR).</li>'
+      + '<li><b>앱으로 설치</b>: 아래 「앱으로 설치」를 누르면 홈 화면에 오더혜 아이콘이 생겨요(갤럭시 「설치」 · 아이폰은 사파리 공유 → 「홈 화면에 추가」 · 컴퓨터는 크롬 설치). 기능이 바뀌어도 다시 받을 필요 없이 저절로 새 버전이에요. 다른 기기는 orderhye.github.io/download (QR).</li>'
       + '<li>한 번 로그인하면 계속 로그인돼 있어요. 주문 입력·입금 체크 등 자세한 사용법은 로그인 후 위쪽 「사용법」에 있어요.</li>'
       + '<li>비밀번호를 잊었거나 아이디가 없으면 「오더혜 문의」(카카오톡)로 알려 주세요.</li>'
       + '<li>예전부터 「?s=업체코드」 주소로 쓰던 업체는 그 주소 그대로 쓰거나 「업체 코드로 들어가기」를 눌러요.</li>'
@@ -202,7 +204,7 @@
     if (!me.hub) {
       if (me.admin) {
         lsSet(KEY, HUB.code);
-        screen('<div class="hm-card"><div class="hm-logo">오더<b>혜</b></div><h1 class="hm-h">관리자 계정이에요</h1>'
+        screen('<div class="hm-card"><img class="hm-mark" src="./icons/logo-mark.png" alt="Order Hye" width="96" height="107"><h1 class="hm-h">관리자 계정이에요</h1>'
           + '<p class="hm-sub">업체 추가·PRO 전환·정지·사용량은 관리자 화면에서 해요.</p>'
           + '<a class="hm-btn" href="./admin.html">관리자 화면 열기</a><a class="hm-link" href="./?reset=1" id="hbOut">로그아웃</a></div>');
         document.getElementById("hbOut").onclick = function (e) { e.preventDefault(); hubOut(""); };

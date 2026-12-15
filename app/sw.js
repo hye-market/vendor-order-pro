@@ -5,7 +5,7 @@
  *  2) loader.js 도 같은 방식 → 인터넷이 끊겨도 앱 아이콘을 누르면 열려요 (화면은 loader.js 가 기기에 보관해 둔 것으로)
  * 이 파일을 고치면 VER 을 올려요. 예전 보관함은 저절로 지워져요.
  */
-var VER = "ohye-app-v1";
+var VER = "ohye-app-v2";
 self.addEventListener("install", function () { self.skipWaiting(); });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (ks) {

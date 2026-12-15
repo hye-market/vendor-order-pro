@@ -81,7 +81,8 @@
 - **받는 곳은 한 주소**: https://orderhye.github.io/download/ (QR = `download/qr.svg`). 갤럭시·아이폰·컴퓨터·카톡 안을 알아서 구분해 맞는 버튼 하나만 보여요. 판매 안내·카톡에는 이 주소(또는 QR)만 보내요.
 - **앱은 1개(「오더혜」)**: PRO·basics·SIMPLE·데모·3업체는 지금처럼 로그인(아이디·업체 코드)으로 나뉘어요. 화면은 웹에서 불러오므로 **출시(release.py)하면 앱도 저절로 새 버전** — 업체가 다시 받을 필요 없어요.
 - 업체 화면 변화: 로그인 화면 아래 「📲 앱으로 설치」 버튼(갤럭시·컴퓨터 = 설치 창, 아이폰 = 공유 → 홈 화면에 추가 안내). `…/app/?install=1` = 설치 안내 화면(다운로드 페이지 버튼이 여기로). 업체 화면에서도 「홈 화면에 추가」하면 오더혜 아이콘.
-- 파일: `app/manifest.webmanifest`(이름·아이콘·주소창 없는 화면) · `app/sw.js`(빠른 시작: **입구 페이지·loader.js 만** 인터넷 먼저 받고 4초 넘거나 끊기면 보관본 → 끊겨도 아이콘으로 열림. 데이터·release 화면은 안 건드림. 고치면 `VER` 올리기) · `app/icons/`(`scripts/app_icons.py <Pretendard-ExtraBold.otf>` 로 다시 만듦) · `download/index.html`·`qr.svg`. `build_orderhye.py` 가 orderhye 주소로 함께 복사.
+- **디자인 (2026-12-15 혜 「유아틱·촌스러움 → 고급지고 전문가스럽게」)**: 앱 아이콘 = 혜가 준 Order Hye 종이 로고(`brand/orderhye-logo-paper.png`, 오른쪽 아래 반짝이 워터마크는 지움). 입구 화면(로그인·업체 코드·안내·설치)과 앱 받기 페이지는 로고와 같은 회색 종이 톤(#dcddd8·글씨 #2a2b28), 분홍·이모지 없이 투명 로고(`icons/logo-mark.png`). 업체 앱 안(로그인 후 화면)은 그대로.
+- 파일: `app/manifest.webmanifest`(이름·아이콘·주소창 없는 화면) · `app/sw.js`(빠른 시작: **입구 페이지·loader.js 만** 인터넷 먼저 받고 4초 넘거나 끊기면 보관본 → 끊겨도 아이콘으로 열림. 데이터·release 화면은 안 건드림. 고치면 `VER` 올리기) · `app/icons/`(`scripts/app_icons.py [로고 그림]` 으로 다시 만듦 — 로고를 바꾸면 이것만 돌리고 sw.js `VER` 올리기) · `download/index.html`·`qr.svg`. `build_orderhye.py` 가 orderhye 주소로 함께 복사.
 - **스토어에 올라가면**: `download/index.html` 의 `STORE = { play: "", appstore: "" }` 에 주소만 넣고 `build_orderhye.py` 로 다시 내보내기 → 받기 버튼이 스토어로 바뀌어요.
 - 시험: `python3 scripts/smoke_test_pwa.py [크롬]` (진짜 localhost 서버: 크롬 「설치 가능」 막는 문제 0개·끊김 열림·설치 안내·다운로드 페이지 기기 구분 49항목). `smoke_test_app.py` 는 가짜 주소라 service worker 를 끄고 시험해요.
 - 다음 단계(안내 문서 「오더혜 앱 만들기 안내」): 1) 갤럭시 = 구글 플레이 TWA(혜: 개발자 계정 25달러·개인이면 12명 14일 시험) 2) 아이폰 = 앱스토어 Capacitor(혜: 연 99달러). 둘 다 같은 주소 orderhye.github.io/app/ 을 감싸요 → 주소를 바꾸면 스토어 앱을 다시 올려야 하니 주소는 그대로.
