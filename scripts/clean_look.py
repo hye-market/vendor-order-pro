@@ -104,6 +104,18 @@ body:not(.light) .pmb.kp.on,body:not(.light) .pmb.hd.on{color:#5fd0bd}
 body:not(.light) .pmb.cs.on{color:#a99cff}
 body:not(.light) .pmb.av.on{color:#ff8a8a}
 body:not(.light) .pmb.gg.on{color:#f08ad6}
+/* 혜마켓 오더: 「주문 현황」 오늘 ↔ 최근 30일 한 판 */
+.ck-rng{display:inline-flex;gap:2px;padding:2px;border-radius:9px;background:var(--card2);border:1px solid var(--line);margin-left:4px}
+.ck-rng button{font:inherit;font-size:12px;font-weight:650;border:0;border-radius:7px;padding:4px 10px;background:transparent;color:var(--muted);cursor:pointer}
+.ck-rng button.on{background:var(--card);color:var(--ck-acc);box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.pb-one{grid-template-columns:1fr!important}
+/* 주문 줄 입금·카드: 고객 줄 버튼과 같은 칸 모양 (혜 요청 12-15) */
+.seg{border:0;background:transparent;gap:6px;overflow:visible;border-radius:0}
+.seg .pill{border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);justify-content:center;min-width:78px;font-weight:600}
+.seg .pill+.pill{border-left:1px solid var(--border)}
+.seg .pill:hover{background:var(--ck-hov)}
+.seg .pill.on{background:color-mix(in srgb,var(--success) 12%,transparent);border-color:color-mix(in srgb,var(--success) 55%,transparent);color:var(--success);font-weight:700}
+.seg .pill.pcd.on{background:var(--ck-soft);border-color:color-mix(in srgb,var(--ck-acc) 55%,transparent);color:var(--ck-acc)}
 /* 폰·태블릿: 결제 / 출고 방법 / 고객 표시 를 한 줄씩, 같은 너비 칸 4개로 반듯하게 */
 @media(max-width:1099px){
   .grpin .gpm,.ogrp .gpm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;margin-left:0}
@@ -136,7 +148,8 @@ body:not(.light) .pmb.gg.on{color:#f08ad6}
 .ck-ks{font-size:11px;color:var(--ck-sub);margin-top:3px;line-height:1.35}
 .ck-box.mo{background:var(--card)}
 .ck-steps{display:grid;grid-template-columns:1fr;gap:12px}
-@media(min-width:900px){.ck-steps{grid-template-columns:3fr auto 1fr auto 4fr;gap:10px;align-items:stretch}}
+@media(min-width:900px){.ck-steps{grid-template-columns:3fr auto 1fr auto 4fr;gap:10px;align-items:stretch}.ck-steps.ck-steps-b{grid-template-columns:2fr auto 3fr}}
+#ckBoard{display:block}#ckBoard:empty{display:none}
 .ck-g{min-width:0}
 .ck-gl{font-size:12px;font-weight:650;color:var(--ck-sub);margin:0 0 8px 2px}
 .ck-gi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
@@ -181,9 +194,13 @@ body:not(.light) .pmb.gg.on{color:#f08ad6}
   .ck-tabs{display:flex;gap:6px;padding-top:0;padding-bottom:10px}
   .ck-tabs button{flex:1;height:42px;border-radius:11px;border:1px solid var(--border);background:var(--card2);font:inherit;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer}
   .ck-tabs button.on{background:var(--ck-acc);border-color:var(--ck-acc);color:#fff;box-shadow:0 2px 6px color-mix(in srgb,var(--ck-acc) 30%,transparent)}
-  body.ck-home main>:not(#metrics):not(.notice){display:none!important}
-  body.ck-work #metrics>:not(.ck-sum){display:none!important}
+  body.ck-home main>:not(#metrics):not(#ckBoard):not(.notice):not(#productPanel):not(#chartPanel):not(.chgrid){display:none!important}
+  body.ck-home .chgrid>:not(.chcol):not(#chartPanel),body.ck-home .chcol>:not(#chartPanel){display:none!important}
+  body.ck-home .chgrid{display:block!important}
+  body.ck-work #productPanel,body.ck-work #chartPanel{display:none!important}
+  body.ck-work #metrics>:not(.ck-sum):not(.metrics),body.ck-work #ckBoard,body.ck-work #metrics .metric.mo{display:none!important}
   body.ck-work #metrics .ck-sum>.mo{display:none!important}
+  #tableCard,#panels3>section,#panels3 .stack>section{scroll-margin-top:calc(var(--ck-hh,190px) + 8px)}
   body.ck-work #metrics .ck-sum{margin-bottom:0}
 }
 /* 컴퓨터: 왼쪽 남색 메뉴 */
@@ -233,6 +250,21 @@ STYLE = '<style ' + MARK + '>' + CSS.strip() + '\n</style>'
 OLD = re.compile(r'<style ' + MARK + r'>.*?</style>', re.S)
 
 
+BASIC_BOARD_JS = r"""function ckBoard(D) { // 📊 basics·SIMPLE 현황판 (scripts/clean_look.py) — 누르면 「주문 작업」 화면의 그 칸으로
+  const cs = new Map(); D.daily.forEach((o) => { const r = cs.get(o.customerName) || (cs.set(o.customerName, { u: 0, c: 0 }), cs.get(o.customerName)); if (!o.isPaid && !o.isCard) r.u = 1; else if (o.isCard) r.c = 1; });
+  let nU = 0, nP = 0, nC = 0; cs.forEach((r) => { if (r.u) nU++; else if (r.c) nC++; else nP++; });
+  const cell = (to, ic, lab, n, unit, cls = "") => `<button type="button" class="ck-st${cls}${n ? "" : " zero"}" data-ckto="${to}" title="${lab} — 누르면 주문 작업 화면에서 보여요"><i class="ic ${ic}"></i><span class="ck-l">${lab}</span><b>${n}<small>${unit}</small></b></button>`;
+  setHTML($("#ckBoard"), `<div class="card ck-flow"><div class="ck-h"><span class="ck-t">주문 현황</span><small>${esc(S.dateFilter)} · 고객 ${cs.size}명</small></div><div class="ck-steps ck-steps-b">`
+    + `<div class="ck-g"><div class="ck-gl">① 오늘 주문</div><div class="ck-gi">${cell("list", "ic-receipt", "주문", D.daily.length, "건")}${cell("buy", "ic-user", "주문 고객", cs.size, "명")}</div></div><div class="ck-arr">›</div>`
+    + `<div class="ck-g"><div class="ck-gl">② 입금 확인</div><div class="ck-gi">${cell("unpaid", "ic-warn", "미입금", nU, "명", nU ? " red" : "")}${cell("buy", "ic-check", "입금 완료", nP, "명")}${cell("buy", "ic-card", "카드", nC, "명")}</div></div>`
+    + `</div></div>`);
+}
+"""
+
+BASIC_HELP = ('    ["📊 현황판", "맨 위 숫자 카드 아래 「주문 현황」은 보고 있는 날짜의 주문 건수·주문 고객, 미입금·입금 완료·카드 고객 수예요. '
+              '폰·태블릿은 처음 열면 「📊 현황판」 화면(숫자 카드 + 주문 현황)이 먼저 나오고, 위쪽 「✏️ 주문 작업」을 누르면 주문 입력·주문 리스트·고객별 표 화면으로 가요(당일 숫자 카드는 위에 그대로). '
+              '현황판 칸을 누르면 주문 작업 화면의 그 자리(미입금 → 고객별 미입금 표, 주문 → 주문 리스트)로 바로 가요."],\n')
+
 GRP_JS = ('<script data-ck-grp>(function(){var h=document.querySelector("header .hbtns");if(!h||h.querySelector(".ck-grp"))return;'
           'var G=[["g-work","bParcel bCrm bAi bCmt bMall bLbl"],["g-money","bLedger bBooks"],["g-data","bExcel bImport bBackup bMonth bSales bReset"],'
           '["g-set","bHelp bTheme bSettings bPw bLogout bMore"],["g-oh","bAsk bPay bUpg"]];'
@@ -245,10 +277,14 @@ TABS_JS = (  # 폰·태블릿 첫 화면 = 현황판, 「주문 작업」을 누
           'var go=function(v,top){B.classList.toggle("ck-home",v==="home");B.classList.toggle("ck-work",v!=="home");'
           't.querySelectorAll("button").forEach(function(b){var on=b.dataset.ckv===v;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});'
           'try{sessionStorage.setItem("ck-view",v)}catch(e){}if(top!==false)window.scrollTo(0,0)};'
+          'var hh=function(){document.documentElement.style.setProperty("--ck-hh",hd.offsetHeight+"px")};hh();window.addEventListener("resize",hh);'
           'var v0="home";try{v0=sessionStorage.getItem("ck-view")||"home"}catch(e){}go(v0,false);'
           't.addEventListener("click",function(e){var b=e.target.closest("[data-ckv]");if(b)go(b.dataset.ckv)});'
           'var narrow=function(){return window.matchMedia("(max-width:1099px)").matches};'
-          'document.addEventListener("click",function(e){if(!narrow()||!B.classList.contains("ck-home"))return;var b=e.target.closest("#metrics [data-act]");if(!b)return;'
+          'var to=function(k){if(k==="list")return document.getElementById("tableCard");var p=document.getElementById("panels3");if(!p)return null;var x=[].slice.call(p.querySelectorAll("section"));'
+          'return k==="unpaid"?(x.filter(function(z){return /고객별 미입금/.test(z.textContent)})[0]||x[0]):x[0]};'
+          'document.addEventListener("click",function(e){var k=e.target.closest("[data-ckto]");if(k){go("work",false);setTimeout(function(){var c=to(k.dataset.ckto);if(c)c.scrollIntoView({block:"start"})},30);return}'
+          'if(!narrow()||!B.classList.contains("ck-home"))return;var b=e.target.closest("#metrics [data-act]");if(!b||b.dataset.act==="ckrange")return;'
           'setTimeout(function(){go("work",false);var c=document.getElementById("tableCard");if(c)c.scrollIntoView({block:"start"});else window.scrollTo(0,0)},0)});'
           'window.ckGo=go})()')
 GRP_OLD = re.compile(r'<script data-ck-grp>.*?</script>')
@@ -276,7 +312,13 @@ def cleanlook(s):
         s = re.sub(r'    \["🧭 현황판", .*?"\],\n', lambda m: HELP, s, count=1)
     elif '    ["출고 방법", ' in s:
         s = s.replace('    ["출고 방법", ', HELP + '    ["출고 방법", ', 1)
-    js = GRP_JS + (TABS_JS if pro else "") + "</script>"   # 현황판 탭은 PRO 만
+    if not pro and "function ckBoard(D)" not in s and "function renderMetrics(D) {" in s and "renderMetrics(D); renderFormMeta();" in s:   # basics·SIMPLE 현황판
+        s = s.replace('<section id="metrics"></section>', '<section id="metrics"></section>\n  <section id="ckBoard"></section>', 1)
+        s = s.replace("renderMetrics(D); renderFormMeta();", "renderMetrics(D); ckBoard(D); renderFormMeta();", 1)
+        s = s.replace("function renderMetrics(D) {", BASIC_BOARD_JS + "function renderMetrics(D) {", 1)
+    if not pro and "function ckBoard(D)" in s and '["📊 현황판"' not in s:
+        s = s.replace('    ["날짜 확인", ', BASIC_HELP + '    ["날짜 확인", ', 1)
+    js = GRP_JS + (TABS_JS if (pro or "function ckBoard(D)" in s) else "") + "</script>"   # 폰·태블릿 현황판 탭 (현황판이 있을 때)
     if "data-ck-grp" in s:   # 위쪽 버튼 묶음 (header 바로 뒤에서 한 번)
         s = GRP_OLD.sub(lambda m: js, s, count=1)
     else:

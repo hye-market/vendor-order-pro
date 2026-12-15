@@ -561,7 +561,9 @@ with sync_playwright() as p:
     check("폰 로그인 화면 가로 넘침 없음", pg.evaluate("document.documentElement.scrollWidth") <= 391)
     pg.goto(APP + "?code=1"); pg.wait_for_selector("#hmCode")
     check("폰 코드 화면 가로 넘침 없음", pg.evaluate("document.documentElement.scrollWidth") <= 391)
-    pg.goto(APP + "?s=jjinune"); login(pg); pg.wait_for_selector("#fName", state="visible", timeout=15000)
+    pg.goto(APP + "?s=jjinune"); login(pg); pg.wait_for_selector("#ckBoard .ck-flow", state="visible", timeout=15000)
+    check("폰 basics 첫 화면 = 📊 현황판 (주문 입력은 「✏️ 주문 작업」 뒤)", pg.is_visible("#ckTabs") and not pg.is_visible("#fName"))
+    pg.click("#ckTabs [data-ckv=work]"); pg.wait_for_selector("#fName", state="visible", timeout=5000)
     check("폰 basics(찌누네) 열림", "찌누네" in pg.title() and pg.evaluate("document.documentElement.scrollWidth") <= 391)
     ctx.close()
 
@@ -576,7 +578,7 @@ with sync_playwright() as p:
         if touch: ctx.add_init_script("Object.defineProperty(Navigator.prototype,'maxTouchPoints',{get:()=>5})")   # 실제 아이폰·아이패드 = 손가락 5개
         pg = page(ctx); pg.goto(APP); pg.wait_for_selector("#hbForm")
         a = pg.evaluate(VP)
-        pg.goto(APP + "?s=jjinune"); login(pg); pg.wait_for_selector("#fName", state="visible", timeout=15000)
+        pg.goto(APP + "?s=jjinune"); login(pg); pg.wait_for_selector("#metrics .metric", state="visible", timeout=15000)
         c = pg.evaluate(VP)
         if kind == "아이폰":   # 엑셀 도구는 주문 화면이 뜬 뒤 받아도 업체 주소(loader)로 열면 잘 들어와야 해요
             # (wait_for_function 은 화면 보안 규칙(CSP)에 막혀 바로 실패해요 → 0.25초마다 직접 확인, 최대 8초)
