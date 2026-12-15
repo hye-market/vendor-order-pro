@@ -55,8 +55,47 @@
   /* ── 화면: 업체 코드 넣기 · 안내 ── */
   function screen(inner) {
     document.title = "오더혜";
-    document.body.innerHTML = '<main class="hm">' + inner + '<p class="hm-foot">by 오더혜 · <a href="' + KAKAO + '" target="_blank" rel="noopener">문의</a> · <a href="https://orderhye.github.io/">안내</a></p></main>';
+    document.body.innerHTML = '<main class="hm">' + inner + (PAGE === "main" && !APPED() ? '<button type="button" class="hm-inst" id="hmInst">📲 앱으로 설치</button>' : "")
+      + '<p class="hm-foot">by 오더혜 · <a href="' + KAKAO + '" target="_blank" rel="noopener">문의</a> · <a href="https://orderhye.github.io/">안내</a></p></main>';
+    var b = document.getElementById("hmInst");
+    if (b) b.onclick = function () { install(b.parentNode, b); };
   }
+
+  /* ── 📲 앱으로 설치 (홈 화면 아이콘) ──
+   * 갤럭시·안드로이드(크롬·삼성 인터넷): 「설치」 창을 바로 띄워요 · 아이폰·아이패드: 공유 → 홈 화면에 추가 안내
+   * 이미 앱으로 열었으면 버튼을 숨겨요. 받는 곳 안내 한 주소 = orderhye.github.io/download/ */
+  var DL = "https://orderhye.github.io/download/";
+  var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  var askInstall = null;
+  function APPED() { try { return navigator.standalone === true || matchMedia("(display-mode: standalone)").matches; } catch (e) { return false; } }
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); askInstall = e; });
+  function install(box, btn) {
+    var old = document.getElementById("hmInstTip"); if (old) old.remove();
+    if (askInstall) {
+      var ev = askInstall; askInstall = null;
+      ev.prompt();
+      (ev.userChoice || Promise.resolve({})).then(function (c) { if (c && c.outcome === "accepted" && btn) btn.textContent = "✅ 설치했어요 · 홈 화면의 오더혜 아이콘으로 열어요"; });
+      return;
+    }
+    var tip = document.createElement("div"); tip.id = "hmInstTip"; tip.className = "hm-tip";
+    tip.innerHTML = IOS
+      ? '<b>아이폰·아이패드</b><ol><li><b>사파리</b>로 이 주소를 열어요 (카톡 안에서 열었으면 오른쪽 아래 「⋯ → 다른 브라우저로 열기」)</li><li>아래 가운데 <b>공유 버튼(□↑)</b>을 눌러요</li><li><b>「홈 화면에 추가」</b> → 오른쪽 위 <b>「추가」</b></li></ol>'
+      : '<b>갤럭시·안드로이드</b><ol><li><b>크롬</b>이나 <b>삼성 인터넷</b>으로 이 주소를 열어요 (카톡 안이면 「⋮ → 다른 브라우저로 열기」)</li><li>오른쪽 위 <b>⋮(또는 ≡) 메뉴 → 「앱 설치」 또는 「홈 화면에 추가」</b></li></ol><b>컴퓨터</b><ol><li>크롬 주소창 오른쪽 <b>설치(🖥↓) 아이콘</b> → 「설치」</li></ol>';
+    tip.innerHTML += '<a href="' + DL + '" target="_blank" rel="noopener">그림으로 보는 설치 안내</a>';
+    box.insertBefore(tip, btn ? btn.nextSibling : null);
+  }
+  // 「앱으로 설치」 안내 화면 (다운로드 페이지 → …/app/?install=1)
+  function installScreen() {
+    screen('<div class="hm-card"><div class="hm-logo">오더<b>혜</b></div><h1 class="hm-h">' + (APPED() ? "앱으로 열려 있어요 ✅" : "오더혜 앱 설치") + '</h1>'
+      + '<p class="hm-sub">' + (APPED() ? "홈 화면의 <b>오더혜</b> 아이콘으로 열면 돼요." : "홈 화면에 <b>오더혜</b> 아이콘이 생겨요.<br>기능이 바뀌어도 <b>다시 받을 필요 없이</b> 저절로 새 버전으로 열려요.") + '</p>'
+      + (APPED() ? "" : '<button type="button" class="hm-btn" id="hmInstBig">📲 지금 설치하기</button>')
+      + '<a class="hm-btn" style="background:#fff;color:#2b2236;border:1.5px solid #e2d8d4;margin-top:10px" href="./">오더혜 열기 (로그인)</a></div>');
+    var b = document.getElementById("hmInstBig"), s = document.getElementById("hmInst");
+    if (s) s.remove();
+    if (b) b.onclick = function () { install(b.parentNode, b); };
+  }
+  // 빠른 시작·끊김 대비 (app/sw.js) — 입구·loader 만 보관, 데이터·화면 파일은 그대로
+  try { if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("./sw.js").catch(function () {}); } catch (e) {}
   function askCode(msg, prefill) {
     screen('<div class="hm-card"><div class="hm-logo">오더<b>혜</b></div>'
       + '<p class="hm-sub">오더혜에서 받은 <b>업체 코드</b>를 넣어 주세요.<br>한 번 넣으면 이 기기가 기억해요.</p>'
@@ -125,7 +164,7 @@
       + '<p><b class="hm-tag d">데모용</b>누구나 둘러보는 <b>홍보용 체험판</b> · 기기마다 24시간</p><div class="hm-demo"><a href="./?s=demo">오더 PRO 데모</a><a href="./?s=demo-basics">오더 basics 데모</a><a href="./?s=demo-simple">오더 SIMPLE 데모</a></div></div>'
       + '<details class="hm-help"><summary>사용법</summary><ol>'
       + '<li>오더혜가 카톡으로 보내 준 <b>아이디·비밀번호</b>를 넣고 로그인해요. 우리 가게 화면이 바로 열려요.</li>'
-      + '<li>폰은 이 주소를 연 뒤 공유 버튼 → 「홈 화면에 추가」 하면 앱처럼 열려요. 컴퓨터·태블릿도 같은 주소예요.</li>'
+      + '<li><b>📲 앱으로 설치</b>: 아래 「📲 앱으로 설치」를 누르면 홈 화면에 오더혜 아이콘이 생겨요(갤럭시 「설치」 · 아이폰은 사파리 공유 → 「홈 화면에 추가」 · 컴퓨터는 크롬 설치). 기능이 바뀌어도 다시 받을 필요 없이 저절로 새 버전이에요. 다른 기기는 orderhye.github.io/download (QR).</li>'
       + '<li>한 번 로그인하면 계속 로그인돼 있어요. 주문 입력·입금 체크 등 자세한 사용법은 로그인 후 위쪽 「사용법」에 있어요.</li>'
       + '<li>비밀번호를 잊었거나 아이디가 없으면 「오더혜 문의」(카카오톡)로 알려 주세요.</li>'
       + '<li>예전부터 「?s=업체코드」 주소로 쓰던 업체는 그 주소 그대로 쓰거나 「업체 코드로 들어가기」를 눌러요.</li>'
@@ -255,6 +294,8 @@
       html = all(html, "connect-src 'self'", "connect-src 'self' " + new URL(BASE).origin);
     }
     if (PAGE === "main") {
+      // 📲 앱 정보(이름·아이콘): 화면이 문서를 통째로 바꾸므로 화면에도 넣어요 → 업체 화면에서도 「앱 설치」·「홈 화면에 추가」가 오더혜 아이콘으로
+      html = headInject(html, '<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/apple-180.png">');
       // 가계부도 같은 업체로 (오더 화면 안에서 열려요)
       var hubMode = code === HUB.code;
       if (!hubMode) html = all(html, 'href="./ledger.html"', 'href="./ledger.html?s=' + encodeURIComponent(code) + '"');
@@ -415,6 +456,7 @@
 
   /* ── 시작 ── */
   var qs = new URLSearchParams(location.search);
+  if (qs.has("install") && PAGE === "main") { installScreen(); return; }               // 📲 다운로드 페이지에서 왔을 때
   if (qs.has("reset")) { lsDel(KEY); if (PAGE === "main") { if (qs.has("code")) askCode(""); else hubLogin(""); return; } }
   if (qs.has("code") && PAGE === "main") { askCode(""); return; }                       // 기존 업체: 업체 코드로
   if (qs.has("trial") && PAGE === "main" && !qs.get("s")) { if (hubSession()) hubStart(); else hubLogin(""); return; }   // 체험용 링크 (?trial=pro|basics)
