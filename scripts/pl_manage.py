@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """📒 손익관리 넣기 (혜 요청 2026-12-15 「오더프로그램 손익관리 기능 개발 명세서」) — 여러 번 돌려도 같은 결과
 
-  python3 scripts/pl_manage.py ../order/index.html        # 혜마켓 오더 (지금은 여기만)
+  python3 scripts/pl_manage.py ../order/index.html        # 혜마켓 오더
+  업체 PRO 틀은 brand_ohye.py 가 board_more 다음에 자동으로 불러요 (basics·SIMPLE 은 안 넣음, 2026-12-15 혜 결정 「업체 PRO에도 같이」)
 
 넣는 것
 - 위쪽(컴퓨터는 왼쪽 남색 메뉴) 「📒 손익」 버튼 + 주소 끝 #손익 → 손익관리 화면 (사장님 계정만)
@@ -16,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 START, END = "/* 📒 손익관리 (scripts/pl_manage.py)", "/* 📒 손익관리 끝 */"
 ANCHOR = "// ===== 👥 고객관리 · 🤖 AI 경영비서 끝 =====\n"
 BTN_AFTER = 'id="bAi" title="AI 경영비서 — 오늘의 브리핑·상품 추천·고객 챙기기·물어보기"><span class="always" style="display:inline">🤖</span><span class="lbl">비서</span></button>'
+BTN_BEFORE = '<button class="btn" id="bTheme"'
 BTN = '\n      <button class="btn" id="bPl" title="손익관리 — 업체·상품 마진 · 비용 · 예상/확정 손익 · 대시보드"><span class="always" style="display:inline">📒</span><span class="lbl">손익</span></button>'
 
 HELP = '''  { id: "pl", tab: "📒 손익관리", steps: [
@@ -30,24 +32,36 @@ HELP = '''  { id: "pl", tab: "📒 손익관리", steps: [
 '''
 
 
+def is_pro(s):   # 오더 PRO(혜마켓 오더·업체 PRO 틀)만 — basics·SIMPLE 은 채널·원가 구조가 달라 넣지 않아요
+    return "const chList" in s and "async setCosts(" in s and "async function patchConfig(" in s
+
+
 def apply(s):
+    if not is_pro(s):
+        return s
     js = open(os.path.join(HERE, "pl_manage.js"), encoding="utf-8").read().rstrip() + "\n"
     if START in s:
         i, j = s.index(START), s.index(END) + len(END) + 1
         s = s[:i] + js + s[j:]
-    else:
-        if s.count(ANCHOR) != 1:
-            raise SystemExit("pl_manage: 손익관리 넣을 자리를 못 찾았어요")
+    elif s.count(ANCHOR) == 1:   # 혜마켓 오더: AI 경영비서 뒤
         s = s.replace(ANCHOR, ANCHOR + js, 1)
+    else:   # 업체 PRO 틀: 앱 시작(boot) 바로 앞
+        k = s.rfind("\nboot();\n})();")
+        if k < 0:
+            raise SystemExit("pl_manage: 손익관리 넣을 자리를 못 찾았어요")
+        s = s[:k + 1] + js + s[k + 1:]
     if 'id="bPl"' not in s:
-        if s.count(BTN_AFTER) != 1:
+        if s.count(BTN_AFTER) == 1:
+            s = s.replace(BTN_AFTER, BTN_AFTER + BTN, 1)
+        elif s.count(BTN_BEFORE) == 1:
+            s = s.replace(BTN_BEFORE, BTN.strip() + "\n      " + BTN_BEFORE, 1)
+        else:
             raise SystemExit("pl_manage: 📒 버튼 자리를 못 찾았어요")
-        s = s.replace(BTN_AFTER, BTN_AFTER + BTN, 1)
     s = re.sub(r'  \{ id: "pl", tab: "📒 손익관리", steps: \[\n.*?\n  \] \},\n', '', s, count=1, flags=re.S)
-    a = '  { id: "ai", tab: "🤖 AI 비서", steps: ['
-    if s.count(a) != 1:
-        raise SystemExit("pl_manage: 사용법 넣을 자리를 못 찾았어요")
-    return s.replace(a, HELP + a, 1)
+    for a in ('  { id: "ai", tab: "🤖 AI 비서", steps: [', '  { id: "before", tab: "라방 전", steps: ['):
+        if s.count(a) == 1:
+            return s.replace(a, HELP + a, 1)
+    raise SystemExit("pl_manage: 사용법 넣을 자리를 못 찾았어요")
 
 
 if __name__ == "__main__":

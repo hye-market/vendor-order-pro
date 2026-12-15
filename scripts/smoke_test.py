@@ -161,6 +161,15 @@ with sync_playwright() as p:
                 check("[PC] 주문 현황 최근 30일 칸", page.is_visible("#metrics .pb-grid") and page.locator("#metrics .pb-it").count() >= 8)
                 page.click("#metrics [data-act=ckrange][data-v=today]"); page.wait_for_timeout(300)
                 page.click("#ckTabs [data-ckv=work]"); page.wait_for_timeout(300)
+        if True:   # 📒 손익관리 (12-15 혜 결정 「업체 PRO에도 같이」)
+            page.click("#bPl"); page.wait_for_timeout(600)
+            ok = page.is_visible("#plRoot") and "예상 영업이익" in page.inner_text("#plBody")
+            if ok:
+                page.click("#plRoot [data-plt=margin]"); page.wait_for_timeout(300); ok = "업체(매입처) 기본 마진" in page.inner_text("#plBody")
+                page.click("#plRoot [data-plt=settle]"); page.wait_for_timeout(300); ok = ok and "채널별 정산 상태" in page.inner_text("#plBody")
+                ok = ok and page.evaluate("document.querySelector('#plRoot').scrollWidth <= innerWidth + 2") and page.evaluate("getComputedStyle(document.querySelector('#plRoot')).position") == "fixed"
+                page.click("#plRoot [data-pl=close]"); page.wait_for_timeout(200)
+            check(f"[{label}] 📒 손익관리 열림 (대시보드·마진·정산 탭, 화면 덮기)", ok and not page.is_visible("#plRoot"))
         check(f"[{label}] 비밀번호 안내 띠", page.is_visible("#pwWarn"))
         a = page.locator("#bAsk")
         check(f"[{label}] 오더혜 문의 버튼(카카오톡 채널)", a.is_visible() and a.get_attribute("href") == "https://pf.kakao.com/_xnwteX" and a.get_attribute("target") == "_blank" and "문의" in (a.inner_text() or "") )
