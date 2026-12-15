@@ -192,11 +192,12 @@ def login(pg):
 T = SHOPS["tomato"]; D = SHOPS["demo"]
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROME) if CHROME else p.chromium.launch()
-    ctx = b.new_context(viewport={"width": 1280, "height": 900}); ctx.route("**/*", handler); ctx.add_init_script("try{sessionStorage.setItem('ck-view','work')}catch(e){}")  # 주문 작업 화면부터 (현황판 첫 화면은 폰 시험에서 확인)
+    ctx = b.new_context(viewport={"width": 1280, "height": 900}, service_workers="block"); ctx.route("**/*", handler); ctx.add_init_script("try{sessionStorage.setItem('ck-view','work')}catch(e){}")  # 주문 작업 화면부터 (현황판 첫 화면은 폰 시험에서 확인)
 
     print("[셀러헬퍼식: 아이디로 로그인 → 업체 자동 연결]")
     pg = page(ctx); pg.goto(APP); pg.wait_for_selector("#hbForm")
     check("코드 없으면 오더혜 로그인 화면", pg.title() == "오더혜" and pg.is_visible("#hbId"))
+    check("📲 로그인 화면 「앱으로 설치」 버튼 + 앱 정보(manifest)", pg.is_visible("#hmInst") and pg.locator("link[rel=manifest]").count() == 1)
     pg.click(".hm-help summary"); pg.wait_for_timeout(150)
     check("로그인 화면 「사용법」 펼치기", "홈 화면에 추가" in pg.inner_text(".hm-help"))
     kd = pg.inner_text(".hm-kind")
@@ -236,6 +237,7 @@ with sync_playwright() as p:
     check("가계부 버튼 주소 그대로(코드 없음)", (pg.get_attribute("#bLedger", "href") or "").endswith("ledger.html"))
     pg.reload(); pg.wait_for_selector("#app:not(.hide)", timeout=20000)
     check("다시 열면 로그인 없이 바로 우리 가게", "가나상회" in pg.title() and not pg.is_visible("#hbForm"))
+    check("📲 업체 화면에도 앱 정보·아이폰 아이콘 (홈 화면 추가 = 오더혜 아이콘)", pg.locator("link[rel=manifest][href='./manifest.webmanifest']").count() == 1 and pg.locator("link[rel=apple-touch-icon]").count() >= 1)
     check("실제 업체에는 체험·데모 표시 없음", pg.locator("#ohTrial, #ohDemo").count() == 0)
     HUBME["v"] = dict(HUBME["v"], shop="demo-p01", name="체험상점")
     pg.reload(); pg.wait_for_selector("#app:not(.hide)", timeout=20000); pg.wait_for_timeout(1800)
@@ -538,7 +540,7 @@ with sync_playwright() as p:
     print("[새 주소 orderhye]")
     import subprocess
     subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "build_orderhye.py"), OH_DIR, "--base=" + BASE], check=True, capture_output=True)
-    ctx = b.new_context(viewport={"width": 1280, "height": 900}); ctx.route("**/*", handler); ctx.add_init_script("try{sessionStorage.setItem('ck-view','work')}catch(e){}")  # 주문 작업 화면부터 (현황판 첫 화면은 폰 시험에서 확인)
+    ctx = b.new_context(viewport={"width": 1280, "height": 900}, service_workers="block"); ctx.route("**/*", handler); ctx.add_init_script("try{sessionStorage.setItem('ck-view','work')}catch(e){}")  # 주문 작업 화면부터 (현황판 첫 화면은 폰 시험에서 확인)
     pg = page(ctx); pg.goto(OH + "?s=loveyourlook")
     pg.wait_for_selector("#lgForm", state="visible", timeout=15000)
     check("새 주소 첫 화면 → 앱(?s= 유지)", pg.url.startswith(OH + "app/") and "러브유어룩" in pg.title())
@@ -555,7 +557,7 @@ with sync_playwright() as p:
     import shutil; shutil.rmtree(OH_DIR, ignore_errors=True)
 
     print("[폰]")
-    ctx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True); ctx.route("**/*", handler)
+    ctx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, service_workers="block"); ctx.route("**/*", handler)
     pg = page(ctx); pg.goto(APP); pg.wait_for_selector("#hbForm")
     shot(pg, "hub_login_phone")
     check("폰 로그인 화면 가로 넘침 없음", pg.evaluate("document.documentElement.scrollWidth") <= 391)
@@ -574,7 +576,7 @@ with sync_playwright() as p:
             ("아이패드", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15", True, True),
             ("맥 컴퓨터", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15", False, False),
             ("안드로이드", "Mozilla/5.0 (Linux; Android 14; SM-S921N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36", True, False)):
-        ctx = b.new_context(viewport={"width": 820 if kind == "아이패드" else 390, "height": 1000}, user_agent=ua, is_mobile=kind != "아이패드", has_touch=touch); ctx.route("**/*", handler)
+        ctx = b.new_context(viewport={"width": 820 if kind == "아이패드" else 390, "height": 1000}, user_agent=ua, is_mobile=kind != "아이패드", has_touch=touch, service_workers="block"); ctx.route("**/*", handler)
         if touch: ctx.add_init_script("Object.defineProperty(Navigator.prototype,'maxTouchPoints',{get:()=>5})")   # 실제 아이폰·아이패드 = 손가락 5개
         pg = page(ctx); pg.goto(APP); pg.wait_for_selector("#hbForm")
         a = pg.evaluate(VP)

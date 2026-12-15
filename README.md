@@ -77,6 +77,15 @@
 - 업체 연결은 **업체코드**로 해요 → 업체가 자기 서버든 live-order 공용 서버든 똑같이 연결돼요
 - 앱 안 「사용법」 탭에 자세한 설명. 파일 하나: `admin/index.html` (release 단계 없음, 업체 앱과 무관)
 
+### 📲 오더혜 앱 설치 = 앱화 0단계 (2026-12-15, 혜 「갤럭시 → 아이폰 앱화, 다운로드 관리 편하게」)
+- **받는 곳은 한 주소**: https://orderhye.github.io/download/ (QR = `download/qr.svg`). 갤럭시·아이폰·컴퓨터·카톡 안을 알아서 구분해 맞는 버튼 하나만 보여요. 판매 안내·카톡에는 이 주소(또는 QR)만 보내요.
+- **앱은 1개(「오더혜」)**: PRO·basics·SIMPLE·데모·3업체는 지금처럼 로그인(아이디·업체 코드)으로 나뉘어요. 화면은 웹에서 불러오므로 **출시(release.py)하면 앱도 저절로 새 버전** — 업체가 다시 받을 필요 없어요.
+- 업체 화면 변화: 로그인 화면 아래 「📲 앱으로 설치」 버튼(갤럭시·컴퓨터 = 설치 창, 아이폰 = 공유 → 홈 화면에 추가 안내). `…/app/?install=1` = 설치 안내 화면(다운로드 페이지 버튼이 여기로). 업체 화면에서도 「홈 화면에 추가」하면 오더혜 아이콘.
+- 파일: `app/manifest.webmanifest`(이름·아이콘·주소창 없는 화면) · `app/sw.js`(빠른 시작: **입구 페이지·loader.js 만** 인터넷 먼저 받고 4초 넘거나 끊기면 보관본 → 끊겨도 아이콘으로 열림. 데이터·release 화면은 안 건드림. 고치면 `VER` 올리기) · `app/icons/`(`scripts/app_icons.py <Pretendard-ExtraBold.otf>` 로 다시 만듦) · `download/index.html`·`qr.svg`. `build_orderhye.py` 가 orderhye 주소로 함께 복사.
+- **스토어에 올라가면**: `download/index.html` 의 `STORE = { play: "", appstore: "" }` 에 주소만 넣고 `build_orderhye.py` 로 다시 내보내기 → 받기 버튼이 스토어로 바뀌어요.
+- 시험: `python3 scripts/smoke_test_pwa.py [크롬]` (진짜 localhost 서버: 크롬 「설치 가능」 막는 문제 0개·끊김 열림·설치 안내·다운로드 페이지 기기 구분 49항목). `smoke_test_app.py` 는 가짜 주소라 service worker 를 끄고 시험해요.
+- 다음 단계(안내 문서 「오더혜 앱 만들기 안내」): 1) 갤럭시 = 구글 플레이 TWA(혜: 개발자 계정 25달러·개인이면 12명 14일 시험) 2) 아이폰 = 앱스토어 Capacitor(혜: 연 99달러). 둘 다 같은 주소 orderhye.github.io/app/ 을 감싸요 → 주소를 바꾸면 스토어 앱을 다시 올려야 하니 주소는 그대로.
+
 ### 📒 손익관리 (2026-12-15, 혜 「오더프로그램 손익관리 기능 개발 명세서」) — 혜마켓 오더 + 업체 PRO(데모·PRO 업체)
 - 여는 법: 위쪽(컴퓨터는 왼쪽 메뉴) 「📒 손익」 또는 주소 끝 `#손익`. **사장님 계정만** (마진·매입가가 담겨 있어서 직원 계정은 안 열려요).
 - 탭 6개: 📊 손익 대시보드(기간·채널 골라 매출 → 매출총이익 → 예상 영업이익 → 예상 순이익·수익률, 일/주/월 흐름, 업체·채널·상품별) · 🏷 업체·상품 마진 · 💳 비용·수수료 · ✅ 정산·확정 손익 · 🔎 주문별 근거 · 🕘 수정 이력. 「📥 엑셀」 = 보고 있는 기간 전부 한 파일.
@@ -333,6 +342,7 @@ PRO·혜마켓 오더를 폰·태블릿(가로 1100px 미만)으로 열면 위�
 ### 시험
 ```bash
 python3 scripts/smoke_test_app.py <npm 자료 폴더> [크롬 경로]      # 앱: 코드·basics·PRO·가계부·정지·끊김·폰 30항목
+python3 scripts/smoke_test_pwa.py [크롬 경로]                      # 📲 앱 설치: manifest·sw·설치 안내·다운로드 페이지
 python3 scripts/make_shop.py 테스트상점 abcdefghijklmnopqrst sb_publishable_TEST /tmp/p && python3 scripts/smoke_test.py /tmp/p <npm 자료>   # PRO 70항목
 python3 scripts/make_shop.py 테스트상점 abcdefghijklmnopqrst sb_publishable_TEST /tmp/b --basics && python3 scripts/smoke_test_basics.py /tmp/b <npm 자료> [크롬]   # basics 19항목
 ```

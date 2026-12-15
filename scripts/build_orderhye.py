@@ -3,7 +3,7 @@
 
   python3 scripts/build_orderhye.py <orderhye.github.io 저장소 폴더> [--base=https://hye-market.github.io/vendor-order-pro/]
 
-새 주소에는 「입구」만 있어요: app/index.html·ledger.html·privacy.html + 첫 화면(판매 안내)·홍보 이미지·서버 만들기 안내(setup/)
+새 주소에는 「입구」만 있어요: app/index.html·ledger.html·privacy.html + 앱 설치 파일(manifest·sw.js·icons/) + 첫 화면(판매 안내)·홍보 이미지·서버 만들기 안내(setup/)·앱 받기(download/)
 화면(release/)·업체 목록(app/s/)·loader.js 는 이 저장소(vendor-order-pro)에서 그대로 불러와요
 → 업체 등록·출시·되돌리기는 지금처럼 이 저장소에서 한 번만 하면 두 주소 모두 반영돼요
 """
@@ -29,6 +29,15 @@ shutil.copy(os.path.join(src, "admin.html"), os.path.join(out, "app", "admin.htm
 # 관리 안 「돈 관리」 가계부·세무 (판매허브 사본, scripts/build_hub_apps.py) — 관리와 같은 주소여야 로그인이 이어져요
 for f in ("hub-books.html", "hub-tax.html"):
     shutil.copy(os.path.join(src, f), os.path.join(out, "app", f))
+
+# 📲 앱 설치용: 앱 정보(manifest)·빠른 시작(sw.js)·아이콘은 입구와 같은 주소에 있어야 해요 (설치 버튼·홈 화면 아이콘)
+for f in ("manifest.webmanifest", "sw.js"):
+    shutil.copy(os.path.join(src, f), os.path.join(out, "app", f))
+shutil.copytree(os.path.join(src, "icons"), os.path.join(out, "app", "icons"), dirs_exist_ok=True)
+# 앱 받는 곳 한 주소 → orderhye.github.io/download/ (기기 알아서 구분 + QR)  원본: download/index.html · qr.svg
+os.makedirs(os.path.join(out, "download"), exist_ok=True)
+for f in ("index.html", "qr.svg"):
+    shutil.copy(os.path.join(src, "..", "download", f), os.path.join(out, "download", f))
 
 # 첫 화면 = 판매 안내 (sales/index.html 사본). 업체 코드가 붙어 오면(?s=) 앱으로 보내요
 sales = open(os.path.join(src, "..", "sales", "index.html"), encoding="utf-8").read()

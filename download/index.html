@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script data-nozoom>(function(n,m){if(m&&/iPhone|iPad|iPod|Macintosh/.test(n.userAgent)&&(n.maxTouchPoints>1||!/Macintosh/.test(n.userAgent)))m.setAttribute("content",m.getAttribute("content").replace(/,\s*maximum-scale=[\d.]+/g,"")+",maximum-scale=1")})(navigator,document.querySelector('meta[name="viewport"]'))</script>
+<meta name="theme-color" content="#faf7f5">
+<meta name="description" content="오더혜 앱 받기 — 갤럭시·아이폰·컴퓨터 한 주소">
+<meta property="og:title" content="오더혜 앱 받기">
+<meta property="og:description" content="갤럭시·아이폰·컴퓨터 모두 이 주소 하나로 설치해요. 기능이 바뀌어도 다시 받을 필요 없어요.">
+<link rel="icon" type="image/png" sizes="32x32" href="../app/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../app/icons/apple-180.png">
+<title>오더혜 앱 받기</title>
+<!--
+  오더혜 앱 받는 곳 = https://orderhye.github.io/download/  (원본: vendor-order-pro/download/index.html → scripts/build_orderhye.py 가 복사)
+  ★ 스토어에 올라가면 아래 STORE 두 칸에 주소만 넣고 build_orderhye.py 로 다시 내보내요. 나머지는 저절로 바뀌어요.
+     비어 있으면 = 홈 화면 앱(웹 설치)으로 안내
+-->
+<script>var STORE = { play: "", appstore: "" };</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf7f5;color:#1d2026;font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;line-height:1.55}
+main{max-width:440px;margin:0 auto;padding:28px 18px calc(40px + env(safe-area-inset-bottom,0px))}
+.logo{font-size:26px;font-weight:900;letter-spacing:-.03em;color:#e9789a;text-align:center}.logo b{color:#2fae9a}
+h1{font-size:21px;text-align:center;margin:10px 0 4px}
+.sub{color:#667;font-size:14px;text-align:center;margin:0 0 18px}
+.card{background:#fff;border:1px solid #eee3df;border-radius:20px;padding:20px 18px;box-shadow:0 10px 30px rgba(233,120,150,.10);margin-top:14px}
+.dev{font-size:13px;color:#667;text-align:center;margin:0 0 10px}.dev b{color:#1d2026}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border:0;border-radius:14px;background:#e9789a;color:#fff;font-weight:800;font-size:16.5px;text-decoration:none;cursor:pointer;font-family:inherit}
+.btn.line{background:#fff;color:#2b2236;border:1.5px solid #e2d8d4;height:46px;font-size:14.5px;margin-top:10px}
+.btn.dark{background:#1d2026}
+ol{margin:12px 0 0;padding-left:20px;font-size:14px}li{margin:6px 0}
+.note{font-size:12.5px;color:#667;margin:12px 0 0}
+.warn{background:#fff6dd;border:1px solid #f1dc9a;border-radius:14px;padding:12px 14px;font-size:13.5px;margin-top:14px}
+details{margin-top:14px;font-size:14px}summary{cursor:pointer;font-weight:800;color:#556;text-align:center;padding:6px}
+.grid{display:grid;gap:10px;margin-top:10px}
+.grid section{border:1px solid #eee3df;border-radius:14px;padding:12px 14px;background:#fff}
+.grid h3{margin:0;font-size:14.5px}
+.qr{display:flex;gap:14px;align-items:center}.qr img{width:112px;height:112px;flex:none;background:#fff;border-radius:10px;border:1px solid #eee3df;padding:4px}
+.qr p{margin:0;font-size:13px;color:#556}
+.faq p{margin:8px 0 0;font-size:13.5px}.faq b{color:#1d2026}
+.foot{margin-top:22px;font-size:12px;color:#99a;text-align:center}.foot a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+  <div class="logo">오더<b>혜</b></div>
+  <h1>오더혜 앱 받기</h1>
+  <p class="sub">갤럭시·아이폰·컴퓨터 모두 이 주소 하나예요.<br>기능이 바뀌어도 <b>다시 받을 필요 없이</b> 저절로 새 버전으로 열려요.</p>
+
+  <div id="inapp" class="warn" hidden>지금 <b>카카오톡 안</b>에서 열었어요. 설치는 <b>크롬·삼성 인터넷·사파리</b>에서 돼요.
+    <a id="ext" class="btn dark" style="margin-top:10px;height:46px;font-size:15px" href="#">다른 브라우저로 열기</a></div>
+
+  <div class="card" id="main"></div>
+
+  <details>
+    <summary>다른 기기 설치 방법 보기</summary>
+    <div class="grid" id="all"></div>
+  </details>
+
+  <div class="card qr">
+    <img src="./qr.svg" alt="오더혜 앱 받기 QR">
+    <p><b>다른 폰·태블릿</b>은 이 QR을 카메라로 찍으면 이 페이지가 열려요.<br>주소: <b>orderhye.github.io/download</b></p>
+  </div>
+
+  <div class="card faq">
+    <b>자주 묻는 것</b>
+    <p><b>업데이트는요?</b> 앱을 열 때마다 저절로 최신 화면이에요. 스토어에서 다시 받을 필요 없어요.</p>
+    <p><b>주문 데이터는요?</b> 서버에 그대로 있어요. 앱·컴퓨터·태블릿 어디서 열어도 같은 주문이에요.</p>
+    <p><b>로그인은요?</b> 아이폰은 홈 화면 앱에서 <b>한 번만</b> 다시 로그인해요. 그다음부터는 기억해요.</p>
+    <p><b>아이디가 없어요</b> → <a href="https://pf.kakao.com/_xnwteX" target="_blank" rel="noopener">오더혜 문의(카카오톡)</a></p>
+  </div>
+  <p class="foot">by 오더혜 · <a href="https://pf.kakao.com/_xnwteX" target="_blank" rel="noopener">문의</a> · <a href="../">안내</a></p>
+</main>
+<script>
+(function () {
+  var ua = navigator.userAgent, APP = "../app/?install=1", OPEN = "../app/";
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var android = /Android/i.test(ua), kakao = /KAKAOTALK/i.test(ua), inapp = kakao || /Instagram|FBAN|FBAV|NAVER\(inapp|Line\//i.test(ua);
+  var standalone = navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  function $(id) { return document.getElementById(id); }
+
+  if (inapp && !standalone) {
+    $("inapp").hidden = false;
+    var here = location.href;
+    $("ext").href = kakao ? "kakaotalk://web/openExternal?url=" + encodeURIComponent(here)
+      : android ? "intent://" + here.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;end" : here;
+    if (ios && !kakao) $("ext").outerHTML = '<p class="note">오른쪽 아래 「⋯」 또는 공유 버튼 → <b>「Safari로 열기」</b>를 눌러요.</p>';
+  }
+
+  var GAL = STORE.play
+    ? '<a class="btn" href="' + STORE.play + '">▶ Play 스토어에서 받기</a><a class="btn line" href="' + APP + '">스토어 없이 홈 화면에 설치</a>'
+    : '<a class="btn" href="' + APP + '">📲 오더혜 앱 설치</a><ol><li>누르면 나오는 화면에서 <b>「지금 설치하기」</b> → <b>「설치」</b></li><li>창이 안 뜨면 오른쪽 위 <b>⋮ 메뉴 → 「앱 설치」(또는 「홈 화면에 추가」)</b></li></ol>';
+  var IPH = STORE.appstore
+    ? '<a class="btn dark" href="' + STORE.appstore + '"> App Store에서 받기</a><a class="btn line" href="' + APP + '">스토어 없이 홈 화면에 추가</a>'
+    : '<a class="btn" href="' + OPEN + '">📲 사파리로 오더혜 열기</a><ol><li>열린 화면 아래 가운데 <b>공유 버튼(□↑)</b>을 눌러요</li><li><b>「홈 화면에 추가」</b> → 오른쪽 위 <b>「추가」</b></li><li>홈 화면의 <b>오더혜</b> 아이콘으로 열고 한 번 로그인해요</li></ol>';
+  var PC = '<a class="btn" href="' + APP + '">🖥 컴퓨터에 설치</a><ol><li><b>크롬</b>이나 <b>엣지</b>로 열어요</li><li>주소창 오른쪽 <b>설치 아이콘(🖥↓)</b> → 「설치」</li><li>바탕화면·시작 메뉴에 오더혜가 생겨요</li></ol>';
+
+  var kind = ios ? "아이폰·아이패드" : android ? "갤럭시·안드로이드" : "컴퓨터";
+  $("main").innerHTML = (standalone ? '<p class="dev">이미 <b>오더혜 앱</b>으로 열려 있어요 ✅</p><a class="btn" href="' + OPEN + '">오더혜 열기</a>'
+    : '<p class="dev">이 기기: <b>' + kind + '</b></p>' + (ios ? IPH : android ? GAL : PC));
+  var parts = [];
+  if (!android) parts.push('<section><h3>갤럭시·안드로이드</h3>' + GAL + '</section>');
+  if (!ios) parts.push('<section><h3>아이폰·아이패드</h3>' + IPH + '</section>');
+  if (ios || android) parts.push('<section><h3>컴퓨터</h3>' + PC + '</section>');
+  $("all").innerHTML = parts.join("");
+})();
+</script>
+</body>
+</html>
