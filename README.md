@@ -77,6 +77,10 @@
 - 업체 연결은 **업체코드**로 해요 → 업체가 자기 서버든 live-order 공용 서버든 똑같이 연결돼요
 - 앱 안 「사용법」 탭에 자세한 설명. 파일 하나: `admin/index.html` (release 단계 없음, 업체 앱과 무관)
 
+### 혜마켓 오더 전체 톤 (2026-12-15 밤)
+- `python3 scripts/premium_look.py --login --order ../order/index.html` 처럼 order 에는 `--login`(로그인)·`--order`(프로그램 전체, 로고 주소 ../vendor-order-pro/app/icons/) 둘 다. **스타일은 첫 `</head>` 앞에** 넣어요(order 뒤쪽에 인쇄용 `</head>` 글자가 있어 예전엔 거기 들어가 적용이 안 됐어요).
+- 판매 안내 「앱 받기」 칸은 주소 글자 없이 버튼·QR만.
+
 ### 🖥 첫 화면 PC에도 · 가계부 배경 (2026-12-15 밤)
 - 로그인 전이면 폰·PC 모두 첫 화면(`?home=1`). 로그인 화면으로 바로 가는 주소는 `…/app/?login=1`. 「판매 안내 ↗」 버튼은 둥근 테두리+화살표, 마우스를 올리면 먹색.
 - `premium_look.py`: 밝은/어두운 전환이 없는 틀(가계부)은 종이 톤 하나만(`_one_tone`) — 예전엔 어두운 색이 들어가 글씨가 안 보였어요. `--login` 은 혜마켓 오더(order) 로그인 화면만 같은 톤(`ohye-premium-login`).
