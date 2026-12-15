@@ -294,7 +294,8 @@ with sync_playwright() as p:
     for w, hh in [(744, 1133), (800, 1280), (820, 1180), (834, 1194), (1024, 768), (1180, 820)]:
         ctx = b.new_context(viewport={"width": w, "height": hh}, has_touch=True, service_workers="block"); pg = ctx.new_page(); ctx.route("**/*", router)
         cons = []; pg.on("console", lambda m: cons.append(m.text)); pg.on("pageerror", lambda e: cons.append("PAGEERROR " + str(e)))
-        pg.goto(ORIGIN); pg.fill("#lgId", "boss"); pg.fill("#lgPw", "1234"); pg.click("#lgBtn")
+        pg.goto(ORIGIN); pg.wait_for_selector("#lgForm", state="visible"); pg.wait_for_timeout(200)   # 로그인 칸이 준비된 뒤 입력 (빨리 넣으면 가끔 빈칸으로 눌림)
+        pg.fill("#lgId", "boss"); pg.fill("#lgPw", "1234"); pg.click("#lgBtn")
         try: pg.wait_for_selector("#app:not(.hide)", timeout=15000)
         except Exception: print("DEBUG", pg.inner_text("#lgErr") if pg.locator("#lgErr").count() else "", cons[-8:]); raise
         pg.wait_for_timeout(900)
