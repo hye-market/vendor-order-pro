@@ -193,16 +193,17 @@ body:not(.light) .pmb.gg.on{color:#f08ad6}
   .ck-tabs{display:flex;gap:6px;padding-top:0;padding-bottom:10px}
   .ck-tabs button{flex:1;height:42px;border-radius:11px;border:1px solid var(--border);background:var(--card2);font:inherit;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer}
   .ck-tabs button.on{background:var(--ck-acc);border-color:var(--ck-acc);color:#fff;box-shadow:0 2px 6px color-mix(in srgb,var(--ck-acc) 30%,transparent)}
-  body.ck-home main>:not(#metrics):not(#ckBoard):not(.notice):not(#productPanel):not(#chartPanel):not(.chgrid){display:none!important}
+  body.ck-home main>:not(#metrics):not(#ckBoard):not(#ckRx):not(.notice):not(#productPanel):not(#chartPanel):not(.chgrid){display:none!important}
   body.ck-home .chgrid>:not(.chcol):not(#chartPanel),body.ck-home .chcol>:not(#chartPanel){display:none!important}
   body.ck-home .chgrid{display:block!important}
-  body.ck-work #productPanel,body.ck-work #chartPanel{display:none!important}
+  body.ck-work #productPanel,body.ck-work #chartPanel,body.ck-work #ckRx{display:none!important}
+  .ck-start{display:none}
   body.ck-work #metrics>:not(.ck-sum):not(.metrics),body.ck-work #ckBoard,body.ck-work #metrics .metric.mo{display:none!important}
   #tableCard,#panels3>section,#panels3 .stack>section{scroll-margin-top:calc(var(--ck-hh,190px) + 8px)}
   body.ck-work #metrics .ck-sum{margin-bottom:0}
 }
 @media(max-width:1099px){body.ck-work #metrics .ck-sum>.mo{display:none!important}}
-@media(min-width:1100px){.ck-tabs{padding-top:2px}.ck-tabs button{flex:0 0 auto;min-width:170px;padding:0 22px;height:40px}}
+@media(min-width:1100px){.ck-tabs{padding-top:2px;align-items:center}.ck-start{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:12.5px;color:var(--muted);cursor:pointer;user-select:none}.ck-start input{width:15px;height:15px;accent-color:var(--ck-acc)}.ck-tabs button{flex:0 0 auto;min-width:170px;padding:0 22px;height:40px}}
 /* 컴퓨터: 왼쪽 남색 메뉴 */
 @media(min-width:1100px){
   .ck-grp,.ck-grp.g-oh{display:contents}
@@ -245,7 +246,7 @@ HELP = ('    ["🧭 현황판", "맨 위 「오늘의 집계」는 보고 있는
         '「주문 현황」은 보고 있는 날짜의 고객 수를 단계별로 보여 줘요: ① 입금 확인(미입금·입금 완료·카드) → ② 출고 준비(입금·카드가 끝나 보낼 수 있는 고객) → '
         '③ 출고 방법(택배·위탁·바로출고·보관, 택배는 오늘이면 송장✓ 수도). 칸을 누르면 아래 주문 리스트가 그 고객만 보이고, 같은 칸을 한 번 더 누르면 전체로 돌아와요. '
         '킵 기한·입금 차액이 있으면 「주문 현황」 제목 오른쪽에 버튼으로 떠요. 컴퓨터에서는 왼쪽 남색 메뉴에 사용법·백업·엑셀·설정 등이 모여 있고, 「화면」을 누르면 밝게/어둡게가 바뀌어요. '
-        '폰·태블릿·컴퓨터 모두 처음 열면 「📊 현황판」 화면이 먼저 나와요. 위쪽 「✏️ 주문 작업」을 누르면 주문 입력·거파·주의·주문 리스트 화면으로 가요(맨 위 「오늘의 집계」는 그대로 보여요). 현황판의 칸을 누르면 주문 작업 화면으로 넘어가 그 고객만 보여요."],\n')
+        '폰·태블릿·컴퓨터 모두 처음 열면 「📊 현황판」 화면이 먼저 나와요(컴퓨터는 탭 오른쪽 「컴퓨터는 ✏️ 주문 작업부터 열기」를 켜면 주문 작업부터). 위쪽 「✏️ 주문 작업」을 누르면 주문 입력·거파·주의·주문 리스트 화면으로 가요(맨 위 「오늘의 집계」는 그대로 보여요). 현황판의 칸을 누르면 주문 작업 화면으로 넘어가 그 고객만 보여요. 「주문 현황」 제목 옆 「오늘 | 최근 30일」로 최근 30일 주문서(미입금·출고대기·송장·킵 등)도 한눈에 봐요. 현황판 아래 「↩ 반품·교환·불량」에서 「+ 등록」으로 종류·고객·상품·메모를 적으면 접수 → 회수 중 → 완료 버튼으로 챙겨요(이번 달 종류별 건수도 보여요)."],\n')
 STYLE = '<style ' + MARK + '>' + CSS.strip() + '\n</style>'
 OLD = re.compile(r'<style ' + MARK + r'>.*?</style>', re.S)
 
@@ -262,8 +263,8 @@ BASIC_BOARD_JS = r"""function ckBoard(D) { // 📊 basics·SIMPLE 현황판 (scr
 """
 
 BASIC_HELP = ('    ["📊 현황판", "맨 위 숫자 카드 아래 「주문 현황」은 보고 있는 날짜의 주문 건수·주문 고객, 미입금·입금 완료·카드 고객 수예요. '
-              '폰·태블릿·컴퓨터 모두 처음 열면 「📊 현황판」 화면(숫자 카드 + 주문 현황)이 먼저 나오고, 위쪽 「✏️ 주문 작업」을 누르면 주문 입력·주문 리스트·고객별 표 화면으로 가요(당일 숫자 카드는 위에 그대로). '
-              '현황판 칸을 누르면 주문 작업 화면의 그 자리(미입금 → 고객별 미입금 표, 주문 → 주문 리스트)로 바로 가요."],\n')
+              '폰·태블릿·컴퓨터 모두 처음 열면 「📊 현황판」 화면(숫자 카드 + 주문 현황 + ↩ 반품·교환·불량)이 먼저 나오고, 위쪽 「✏️ 주문 작업」을 누르면 주문 입력·주문 리스트·고객별 표 화면으로 가요(당일 숫자 카드는 위에 그대로). '
+              '현황판 칸을 누르면 주문 작업 화면의 그 자리(미입금 → 고객별 미입금 표, 주문 → 주문 리스트)로 바로 가요. 「↩ 반품·교환·불량」은 「+ 등록」으로 적고 접수 → 회수 중 → 완료 버튼으로 챙겨요."],\n')
 
 GRP_JS = ('<script data-ck-grp>(function(){var h=document.querySelector("header .hbtns");if(!h||h.querySelector(".ck-grp"))return;'
           'var G=[["g-work","bParcel bCrm bAi bCmt bMall bLbl"],["g-money","bLedger bBooks"],["g-data","bExcel bImport bBackup bMonth bSales bReset"],'
@@ -273,13 +274,13 @@ GRP_JS = ('<script data-ck-grp>(function(){var h=document.querySelector("header 
 TABS_JS = (  # 폰·태블릿·컴퓨터 첫 화면 = 현황판, 「주문 작업」을 누르면 예전 작업 화면 (혜 요청 12-15). PRO 현황판(#metrics 안 .ck-sum)이 있을 때만
           ';(function(){var hd=document.querySelector("header"),B=document.body;if(!hd||document.getElementById("ckTabs"))return;'
           'var t=document.createElement("div");t.id="ckTabs";t.className="container ck-tabs";t.setAttribute("role","tablist");'
-          't.innerHTML=\'<button type="button" data-ckv="home" role="tab">📊 현황판</button><button type="button" data-ckv="work" role="tab">✏️ 주문 작업</button>\';hd.appendChild(t);'
+          't.innerHTML=\'<button type="button" data-ckv="home" role="tab">📊 현황판</button><button type="button" data-ckv="work" role="tab">✏️ 주문 작업</button><label class="ck-start" title="이 컴퓨터에서 앱을 처음 열 때 어느 화면부터 볼지 (폰·태블릿은 늘 현황판부터)"><input type="checkbox"> 컴퓨터는 ✏️ 주문 작업부터 열기</label>\';hd.appendChild(t);var ps=t.querySelector(".ck-start input");try{ps.checked=localStorage.getItem("ck-pc-start")==="work"}catch(e){}ps.addEventListener("change",function(){try{localStorage.setItem("ck-pc-start",ps.checked?"work":"home")}catch(e){}});'
           'var go=function(v,top){B.classList.toggle("ck-home",v==="home");B.classList.toggle("ck-work",v!=="home");'
           't.querySelectorAll("button").forEach(function(b){var on=b.dataset.ckv===v;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});'
           'try{sessionStorage.setItem("ck-view",v)}catch(e){}if(top!==false)window.scrollTo(0,0)};'
           'var hh=function(){document.documentElement.style.setProperty("--ck-hh",hd.offsetHeight+"px")};hh();window.addEventListener("resize",hh);'
-          'var v0="home";try{v0=sessionStorage.getItem("ck-view")||"home"}catch(e){}go(v0,false);'
-          't.addEventListener("click",function(e){var b=e.target.closest("[data-ckv]");if(b)go(b.dataset.ckv)});'
+          'var v0="home";try{v0=sessionStorage.getItem("ck-view")||(window.matchMedia("(min-width:1100px)").matches&&localStorage.getItem("ck-pc-start")==="work"?"work":"home")}catch(e){}go(v0,false);'
+          't.addEventListener("click",function(e){var b=e.target.closest("button[data-ckv]");if(b)go(b.dataset.ckv)});'
           
           'var to=function(k){if(k==="list")return document.getElementById("tableCard");var p=document.getElementById("panels3");if(!p)return null;var x=[].slice.call(p.querySelectorAll("section"));'
           'return k==="unpaid"?(x.filter(function(z){return /고객별 미입금/.test(z.textContent)})[0]||x[0]):x[0]};'
