@@ -67,6 +67,10 @@ header{background:color-mix(in srgb,var(--card) 94%,transparent);border-bottom:1
   .ck-grp{gap:3px}
   .ck-tabs .ck-em{display:none}
 }
+@media(hover:none) and (pointer:coarse){   /* 손가락으로 쓰는 기기(가로로 넓은 태블릿 포함)도 그림 없이 글씨만 */
+  .hbtns .btn svg,.hbtns .btn i.ic,.hbtns .btn>.always:not(.lbl),.hbtns #bLedger svg,.ck-tabs .ck-em{display:none!important}
+  .hbtns .btn .lbl,.hbtns #bLedger .lbl{display:inline!important}
+}
 .ck-em{font-style:normal}
 
 /* 카드·제목 */

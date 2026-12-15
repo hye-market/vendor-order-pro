@@ -390,6 +390,20 @@ header{background:color-mix(in srgb,var(--card) 94%,transparent);border-bottom:1
 .btn.pay .payS{display:none}
 @media(max-width:639px){.btn.pay .payL{display:none}.btn.pay .payS{display:inline}}
 @media(max-width:1099px){.ck-grp>.btn{flex:none}}
+/* 폰·태블릿: 위쪽 버튼은 그림 없이 글씨로만 (혜 요청 12-15 「모바일은 이미지 말고 글씨로」) */
+@media(max-width:1099px){
+  .hbtns .btn svg,.hbtns .btn i.ic,.hbtns .btn>.always:not(.lbl),.hbtns #bLedger svg{display:none!important}
+  .hbtns .btn .lbl,.hbtns #bLedger .lbl{display:inline!important}
+  .hbtns .btn,.hbtns #bLedger{width:auto!important;min-width:0;height:32px;padding:0 10px!important;gap:3px;font-size:12.5px;font-weight:650;letter-spacing:-.2px;white-space:nowrap}
+  .hbtns .btn.pay .payL{display:none!important}.hbtns .btn.pay .payS{display:inline!important}
+  .hbtns .btn.ask .lbl{font-size:0}.hbtns .btn.ask .lbl::after{content:"문의";font-size:12.5px}
+  .hbtns .btn.upg .lbl{display:none!important}.hbtns .btn.upg b::after{content:" 안내";font-weight:650}
+  #bTheme::after{content:"화면";font-size:12.5px}
+  #bMore::after{content:"더보기";font-size:12.5px}
+  .ck-grp{gap:3px}
+  .ck-tabs .ck-em{display:none}
+}
+.ck-em{font-style:normal}
 
 /* 카드·제목 */
 main{gap:16px}
@@ -655,7 +669,7 @@ body:not(.light) .pmb.gg.on{color:#f08ad6}
     </div>
   </div>
 </header>
-<script data-ck-grp>(function(){var h=document.querySelector("header .hbtns");if(!h||h.querySelector(".ck-grp"))return;var G=[["g-work","bParcel bCrm bAi bCmt bMall bLbl"],["g-money","bLedger bBooks"],["g-data","bExcel bImport bBackup bMonth bSales bReset"],["g-set","bHelp bTheme bSettings bPw bLogout bMore"],["g-oh","bAsk bPay bUpg"]];G.forEach(function(g){var w=document.createElement("span");w.className="ck-grp "+g[0];g[1].split(" ").forEach(function(id){var b=document.getElementById(id);if(b&&b.parentNode===h)w.appendChild(b)});if(w.children.length)h.appendChild(w)})})();(function(){var hd=document.querySelector("header"),B=document.body;if(!hd||document.getElementById("ckTabs"))return;var t=document.createElement("div");t.id="ckTabs";t.className="container ck-tabs";t.setAttribute("role","tablist");t.innerHTML='<button type="button" data-ckv="home" role="tab">📊 현황판</button><button type="button" data-ckv="work" role="tab">✏️ 주문 작업</button><label class="ck-start" title="이 컴퓨터에서 앱을 처음 열 때 어느 화면부터 볼지 (폰·태블릿은 늘 현황판부터)"><input type="checkbox"> 컴퓨터는 ✏️ 주문 작업부터 열기</label>';hd.appendChild(t);var ps=t.querySelector(".ck-start input");try{ps.checked=localStorage.getItem("ck-pc-start")==="work"}catch(e){}ps.addEventListener("change",function(){try{localStorage.setItem("ck-pc-start",ps.checked?"work":"home")}catch(e){}});var go=function(v,top){B.classList.toggle("ck-home",v==="home");B.classList.toggle("ck-work",v!=="home");t.querySelectorAll("button").forEach(function(b){var on=b.dataset.ckv===v;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});try{sessionStorage.setItem("ck-view",v)}catch(e){}if(top!==false)window.scrollTo(0,0)};var hh=function(){document.documentElement.style.setProperty("--ck-hh",hd.offsetHeight+"px")};hh();window.addEventListener("resize",hh);var v0="home";try{v0=sessionStorage.getItem("ck-view")||(window.matchMedia("(min-width:1100px)").matches&&localStorage.getItem("ck-pc-start")==="work"?"work":"home")}catch(e){}go(v0,false);t.addEventListener("click",function(e){var b=e.target.closest("button[data-ckv]");if(b)go(b.dataset.ckv)});var to=function(k){if(k==="list")return document.getElementById("tableCard");var p=document.getElementById("panels3");if(!p)return null;var x=[].slice.call(p.querySelectorAll("section"));return k==="unpaid"?(x.filter(function(z){return /고객별 미입금/.test(z.textContent)})[0]||x[0]):x[0]};document.addEventListener("click",function(e){var k=e.target.closest("[data-ckto]");if(k){go("work",false);setTimeout(function(){var c=to(k.dataset.ckto);if(c)c.scrollIntoView({block:"start"})},30);return}if(!B.classList.contains("ck-home"))return;var b=e.target.closest("#metrics [data-act]");if(!b||b.dataset.act==="ckrange")return;setTimeout(function(){go("work",false);var c=document.getElementById("tableCard");if(c)c.scrollIntoView({block:"start"});else window.scrollTo(0,0)},0)});window.ckGo=go})()</script>
+<script data-ck-grp>(function(){var h=document.querySelector("header .hbtns");if(!h||h.querySelector(".ck-grp"))return;var G=[["g-work","bParcel bCrm bAi bPl bCmt bMall bLbl"],["g-money","bLedger bBooks"],["g-data","bExcel bImport bBackup bMonth bSales bReset"],["g-set","bHelp bTheme bSettings bPw bLogout bMore"],["g-oh","bAsk bPay bUpg"]];G.forEach(function(g){var w=document.createElement("span");w.className="ck-grp "+g[0];g[1].split(" ").forEach(function(id){var b=document.getElementById(id);if(b&&b.parentNode===h)w.appendChild(b)});if(w.children.length)h.appendChild(w)})})();(function(){var hd=document.querySelector("header"),B=document.body;if(!hd||document.getElementById("ckTabs"))return;var t=document.createElement("div");t.id="ckTabs";t.className="container ck-tabs";t.setAttribute("role","tablist");t.innerHTML='<button type="button" data-ckv="home" role="tab"><i class="ck-em">📊 </i>현황판</button><button type="button" data-ckv="work" role="tab"><i class="ck-em">✏️ </i>주문 작업</button><label class="ck-start" title="이 컴퓨터에서 앱을 처음 열 때 어느 화면부터 볼지 (폰·태블릿은 늘 현황판부터)"><input type="checkbox"> 컴퓨터는 ✏️ 주문 작업부터 열기</label>';hd.appendChild(t);var ps=t.querySelector(".ck-start input");try{ps.checked=localStorage.getItem("ck-pc-start")==="work"}catch(e){}ps.addEventListener("change",function(){try{localStorage.setItem("ck-pc-start",ps.checked?"work":"home")}catch(e){}});var go=function(v,top){B.classList.toggle("ck-home",v==="home");B.classList.toggle("ck-work",v!=="home");t.querySelectorAll("button").forEach(function(b){var on=b.dataset.ckv===v;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});try{sessionStorage.setItem("ck-view",v)}catch(e){}if(top!==false)window.scrollTo(0,0)};var hh=function(){document.documentElement.style.setProperty("--ck-hh",hd.offsetHeight+"px")};hh();window.addEventListener("resize",hh);var v0="home";try{v0=sessionStorage.getItem("ck-view")||(window.matchMedia("(min-width:1100px)").matches&&localStorage.getItem("ck-pc-start")==="work"?"work":"home")}catch(e){}go(v0,false);t.addEventListener("click",function(e){var b=e.target.closest("button[data-ckv]");if(b)go(b.dataset.ckv)});var to=function(k){if(k==="list")return document.getElementById("tableCard");var p=document.getElementById("panels3");if(!p)return null;var x=[].slice.call(p.querySelectorAll("section"));return k==="unpaid"?(x.filter(function(z){return /고객별 미입금/.test(z.textContent)})[0]||x[0]):x[0]};document.addEventListener("click",function(e){var k=e.target.closest("[data-ckto]");if(k){go("work",false);setTimeout(function(){var c=to(k.dataset.ckto);if(c)c.scrollIntoView({block:"start"})},30);return}if(!B.classList.contains("ck-home"))return;var b=e.target.closest("#metrics [data-act]");if(!b||b.dataset.act==="ckrange")return;setTimeout(function(){go("work",false);var c=document.getElementById("tableCard");if(c)c.scrollIntoView({block:"start"});else window.scrollTo(0,0)},0)});window.ckGo=go})()</script>
 
 <div id="loading" class="loading container"><div class="spinner"></div><div>주문을 불러오는 중…</div></div>
 
@@ -727,6 +741,7 @@ body:not(.light) .pmb.gg.on{color:#f08ad6}
     <div class="row between pad" style="border-bottom:1px solid var(--border)">
       <h2 class="ttl">주문 리스트 <span class="muted" id="listCount" style="font-size:12px;font-weight:400"></span></h2>
       <div class="row">
+        <button class="btn sm hide w" id="bDateSel" title="체크한 주문을 다른 날짜로 옮겨요"></button>
         <button class="btn danger sm hide w" id="bDelSel"></button>
         <button class="btn sm" id="bTrash"></button>
         <button class="btn sm w" id="bAllPaid"><span class="always" style="display:inline"><i class="ic ic-check"></i>전체 입금</span></button>
@@ -791,7 +806,7 @@ const COLORS = { gold: "#b88a2a", pink: "#c9547e", mint: "#1f9483", blue: "#3563
 const INKS = { gold: "#ffffff", pink: "#ffffff", mint: "#ffffff", blue: "#ffffff", green: "#ffffff", purple: "#ffffff", coral: "#ffffff" };
 const DEFAULT_TEMPLATE = "{고객}님 안녕하세요 😊\n{날짜} 주문하신 내역이에요.\n{내역}\n\n총 {금액} 입금 부탁드려요 🙏\n{계좌}";
 const DEFAULT_YEAR_TEMPLATE = "{고객}님 안녕하세요.\n거파금액이 확인되어 앞으로 거래가 제한됨을 알려드립니다.\n\n{내역}\n\n거파금액 합계: {금액}\n{계좌}";
-const BASICS_VER = "1.1", BASICS_BUILD = "2612151711";   // 🏷 화면 맨 아래 버전 (빌드 번호는 build_basics.py 가 찍어요)
+const BASICS_VER = "1.1", BASICS_BUILD = "2612151720";   // 🏷 화면 맨 아래 버전 (빌드 번호는 build_basics.py 가 찍어요)
 const DEFAULT_CONFIG = { usdOn: false, fxRate: 0, fxAt: 0, fxAuto: true, usdIn: true, usdNotice: false, depOn: true, depAmt: {}, favProds: [], favSets: [], difSent: {}, abroadNames: [], storeName: "", color: "gold", profitRate: 20, vipLine: 500000, cardFee: 0, shipFee: 0, packFee: 0, bank: "", account: "", holder: "", template: DEFAULT_TEMPLATE, templateYear: DEFAULT_YEAR_TEMPLATE };
 
 /* ───────── state ───────── */
@@ -1344,6 +1359,7 @@ function renderTable(D) {
   [...S.selected].forEach((id) => { if (!ids.has(id)) S.selected.delete(id); });
   setHTML($("#bTrash"), `<span class="always" style="display:inline"><i class="ic ic-trash"></i>휴지통${S.trash.length ? ` ${S.trash.length}` : ""}</span>`);
   const del = $("#bDelSel"); del.classList.toggle("hide", !S.selected.size); setHTML(del, `<span class="always" style="display:inline"><i class="ic ic-trash"></i>${S.selected.size}건 삭제</span>`);
+  const dsel = $("#bDateSel"); if (dsel) { dsel.classList.toggle("hide", !S.selected.size || !S.canWrite); setHTML(dsel, `<span class="always" style="display:inline">📅 ${S.selected.size}건 날짜 변경</span>`); }
   const allSel = D.sorted.length > 0 && D.sorted.every((o) => S.selected.has(o.id));
   const mobile = window.matchMedia("(max-width:700px)").matches;
   const mode = mobile ? "m" : "d";
@@ -1365,7 +1381,7 @@ function renderTable(D) {
     const html = build(); RC.set(k, { sig, html }); return html;
   };
   if (mobile) {
-    setHTML(wrap.querySelector("[data-role=mhead]"), `<label class="chk" style="height:34px"><input type="checkbox" data-act="selall" ${allSel ? "checked" : ""}>전체 선택</label><span class="muted" style="font-size:12px">연필 버튼 = 수정</span>`);
+    setHTML(wrap.querySelector("[data-role=mhead]"), `<label class="chk" style="height:34px"><input type="checkbox" data-act="selall" ${allSel ? "checked" : ""}>전체 선택</label><span class="muted" style="font-size:12px">체크 → 날짜 변경·삭제 · 연필 = 수정</span>`);
     if (!D.sorted.length) items.push({ key: "__empty", html: `<div class="empty">주문이 없습니다</div>` });
     for (const o of D.sorted) {
       items.push({ key: o.id, html: cached(o, () => { const id = esc(o.id), a = amt(o); return `<div class="ocard ${S.selected.has(o.id) ? "sel" : ""}">
@@ -1864,7 +1880,7 @@ function pickFile(accept, cb) {
   document.body.appendChild(inp); inp.click();
 }
 const HELP = [
-  { id: "news", tab: "🆕 업데이트", steps: [["12월 15일 · 🔁 연속 입력 (한 고객이 여러 개 살 때)", "「주문 입력」 옆 「연속 입력」을 켜면 주문을 넣어도 고객명이 그대로 남고 상품칸으로 바로 가요. 다음 고객으로 넘어갈 땐 고객명만 고쳐 쓰면 돼요. 끄기 전까지 유지되고 기기마다 기억돼요. 컴퓨터에선 단가칸에서 Shift+Enter 로 그 한 번만 고객명을 남길 수도 있어요. 「상품·가격 고정」과 같이 쓰면 고객명·상품이 모두 남아요."], ["12월 15일 · ⏰ 기준 바꾸기 · 주의 고객 추천 · 📈 월별 보기", "반품·교환·불량 판 아래 「⏰ 3일 기준」을 눌러 회수 알림 날 수를 바꿔요. 최근 90일 반품·불량이 2번 이상인 고객은 「⚠ 주의 고객 추천」에 떠서 「주의에 넣기」 한 번으로 주의 고객이 돼요. 「📈 월별 보기」를 누르면 최근 6개월 반품·교환·불량 건수 그래프와 월별 환불이 보여요."], ["12월 15일 · 환불은 순이익에서 빼기 + ⏰ 회수 3일 넘음", "이번 달 반품·교환·불량 환불 합계가 「이번 달」 순이익(추정)에서 자동으로 빠져요(칸 아래 「환불 −금액」 표시). 「회수 중」으로 3일이 넘은 기록은 ⏰ N일째 표시가 뜨고, 「회수 중」 칸에 ⏰ 건수가 보여요."], ["12월 15일 · 환불 금액 · 📋 안내 문구 · 고객 창 반품 기록", "반품·교환·불량을 「완료」로 넘길 때 환불 금액을 적으면 현황판에 「이번 달 환불」 합계가 보여요. 줄의 📋 버튼은 고객에게 보낼 안내 문구를 복사해요(「안내 문구 바꾸기」로 고치기). 👤 고객 창에도 그 고객의 반품·교환·불량 기록과 환불 합계가 보여요."], ["12월 15일 · 반품 등록은 주문 줄 ↩ 버튼으로 + 엑셀 + 불량 많은 상품", "주문 리스트 줄마다 「↩」 버튼이 생겼어요. 누르면 그 고객·상품이 채워진 반품·교환·불량 등록 창이 떠요. 「↩ 반품·교환·불량」 판 아래 「📥 엑셀로 받기」로 기록 전체를 내려받고, 불량이 있으면 「🔧 불량 많은 상품」에 상품별 건수가 보여요(누르면 그 상품 기록만)."], ["12월 15일 · ↩ 반품·교환·불량 판 + 컴퓨터 처음 화면 고르기", "📊 현황판 아래에 「↩ 반품·교환·불량」 판이 생겼어요. 「+ 등록」으로 종류·고객·상품·메모를 적으면 접수 → 회수 중 → 완료 버튼으로 챙길 수 있고, 이번 달 종류별 건수도 보여요. 컴퓨터는 탭 오른쪽 「컴퓨터는 ✏️ 주문 작업부터 열기」를 켜면 처음부터 주문 작업 화면이 나와요."], ["12월 15일 · 컴퓨터도 첫 화면은 📊 현황판", "컴퓨터로 열어도 「📊 현황판」 화면이 먼저 나와요. 위쪽 「📊 현황판 / ✏️ 주문 작업」 버튼으로 바꿔 보세요. 「✏️ 주문 작업」은 예전처럼 주문 입력·주문 리스트 화면이고, 현황판 칸을 누르면 주문 작업 화면으로 넘어가 그 고객만 보여요."], ["12월 15일 · 입금·카드 버튼 칸 + 그래프·상품 수량은 현황판에", "주문 줄의 「입금」·「카드」 버튼도 고객 줄 버튼처럼 칸이 따로 생겼어요(켜지면 연한 초록·파랑). 폰·태블릿 「📊 현황판」에 상품/품목별 수량과 매출 그래프가 함께 나와요(「✏️ 주문 작업」 화면은 주문 입력·리스트만이라 더 가벼워요)."], ["12월 15일 · 📊 주문 현황판 + 폰·태블릿 첫 화면", "숫자 카드 아래 「주문 현황」 판이 생겼어요: 오늘 주문 건수·주문 고객 → 미입금·입금 완료·카드 고객 수가 한눈에 보여요. 폰·태블릿으로 열면 「📊 현황판」 화면이 먼저 나오고, 위쪽 「✏️ 주문 작업」을 누르면 예전처럼 주문 입력·주문 리스트 화면으로 가요(당일 숫자는 위에 그대로). 현황판 칸을 누르면 주문 작업 화면의 그 자리(미입금 → 고객별 미입금 표)로 바로 가요."], ["12월 15일 · 폰·태블릿 첫 화면은 📊 현황판", "폰·태블릿으로 열면 「📊 현황판」(오늘의 집계·이번 달·주문 현황) 화면이 먼저 나와요. 위쪽 「✏️ 주문 작업」 버튼을 누르면 예전처럼 주문 입력·거파·주의·주문 리스트 화면으로 가요(「오늘의 집계」 숫자는 위에 그대로). 현황판의 칸(미입금·택배 등)을 누르면 주문 작업 화면으로 바로 넘어가 그 고객만 보여요."], ["12월 15일 · 엑셀 도구는 한가할 때 · ⏱ 속도 확인표", "로그인 직후 엑셀 도구(약 0.9MB)를 바로 켜던 것을, 파일만 미리 받아 두고 손님 입력이 잠시 없을 때 켜도록 바꿨어요(첫 화면 직후 멈칫 줄임). 또 주소 끝에 #속도 를 붙여 열고 로그인하면 10초 뒤 화면 아래에 「⏱ 속도 확인」 표가 떠요(서버 확인·주문 받기·화면 그리기·멈칫 횟수). 「복사」해서 보내 주시면 느린 곳을 바로 찾아요."], ["12월 15일 · 화면이 깔끔해졌어요", "PRO 와 같은 깔끔한 화면이 됐어요: 밝은 화면이 기본(어두운 화면이 좋으면 「화면」/🌙 버튼), 컴퓨터에서는 위쪽 버튼들이 왼쪽 남색 메뉴로, 폰·태블릿에서는 버튼이 같은 종류끼리 묶여 칸으로 보여요(설정·사용법 / 엑셀·백업 / 오더혜 문의·송금). 숫자 카드도 더 읽기 쉬워졌어요. 기능·버튼은 그대로예요."], ["12월 11일 · 고객 정산서 카톡 문구는 그날 주문만", "당일 주문 화면에서 「고객 정산서」로 고객을 골라 「카톡용 복사」를 누르면 이제 그날 주문만 담겨요(예전엔 그 달 주문이 모두 나왔어요). 엑셀·달러 정산서도 같아요. 제목 옆에 「📅 날짜 주문만」이 보여요. 여러 날 주문을 한꺼번에 보내려면 「전체 날짜」를 켜고 복사하면 돼요."], ["12월 9일 · 업데이트 소식 24시간 표시", "업데이트가 나오면 24시간 동안 앱을 열 때마다 아래쪽에 「🆕 업데이트」 알림이 뜨고, 위쪽 「사용법」 버튼에 빨간 NEW 표시가 붙어요. 사용법 창도 이 「🆕 업데이트」 탭이 먼저 열려요. ✕를 누르면 이번에만 닫혀요. 24시간이 지나면 알림은 사라지고 이 탭에 기록으로 남아요."], ["12월 9일 · 로그인이 빨라졌어요", "로그인하거나 앱을 다시 열면 주문 화면이 더 빨리 떠요. 가게 확인과 주문·고객 불러오기를 한꺼번에 하고, 주문이 많아도 나눠서 동시에 받아요. 폰 신호가 약할 때 「서버 연결 도구를 불러오지 못했어요」가 뜨던 것도 막았어요. 화면·데이터는 그대로예요."], ["12월 9일 · 엑셀 도구는 화면이 뜬 뒤에", "엑셀 도구는 주문 화면이 뜬 다음에 받아요(그만큼 로그인이 빨라요). 앱을 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."], ["12월 9일 · 입금 차액 고객 칸", "「₩ 입금 차액 고객」 칸이 비어 있어도 다른 칸처럼 「데이터 없음」으로 보여요."], ["12월 9일 · 폰·태블릿 입력칸 확대 막기", "아이폰·아이패드에서 이름·상품·가격 칸을 눌러도 화면이 저절로 커지지 않아요. 두 손가락으로 크게 보기는 그대로 돼요."]] },   /*ohye-news*/
+  { id: "news", tab: "🆕 업데이트", steps: [["12월 15일 · 📅 체크한 주문 날짜 옮기기", "「✏️ 주문 작업」 주문 리스트에서 주문 왼쪽 네모를 체크하면 위에 「📅 N건 날짜 변경」 버튼이 떠요. 누르고 날짜를 고르면 체크한 주문이 그 날로 옮겨져요(금액·입금 표시는 그대로). 날짜를 잘못 넣었을 때, 킵 손님 주문을 다음 방송 날로 넘길 때 써요. 폰은 리스트 맨 위 「전체 선택」으로 한 번에 체크할 수 있어요."], ["12월 15일 · 폰·태블릿 위쪽 버튼은 글씨로", "폰·태블릿에서 위쪽 버튼이 그림 대신 「택배」「고객」「엑셀」「사용법」「설정」「더보기」처럼 글씨로만 보여요. 무슨 버튼인지 바로 알 수 있어요(컴퓨터 왼쪽 메뉴는 그대로)."], ["12월 15일 · 🔁 연속 입력 (한 고객이 여러 개 살 때)", "「주문 입력」 옆 「연속 입력」을 켜면 주문을 넣어도 고객명이 그대로 남고 상품칸으로 바로 가요. 다음 고객으로 넘어갈 땐 고객명만 고쳐 쓰면 돼요. 끄기 전까지 유지되고 기기마다 기억돼요. 컴퓨터에선 단가칸에서 Shift+Enter 로 그 한 번만 고객명을 남길 수도 있어요. 「상품·가격 고정」과 같이 쓰면 고객명·상품이 모두 남아요."], ["12월 15일 · ⏰ 기준 바꾸기 · 주의 고객 추천 · 📈 월별 보기", "반품·교환·불량 판 아래 「⏰ 3일 기준」을 눌러 회수 알림 날 수를 바꿔요. 최근 90일 반품·불량이 2번 이상인 고객은 「⚠ 주의 고객 추천」에 떠서 「주의에 넣기」 한 번으로 주의 고객이 돼요. 「📈 월별 보기」를 누르면 최근 6개월 반품·교환·불량 건수 그래프와 월별 환불이 보여요."], ["12월 15일 · 환불은 순이익에서 빼기 + ⏰ 회수 3일 넘음", "이번 달 반품·교환·불량 환불 합계가 「이번 달」 순이익(추정)에서 자동으로 빠져요(칸 아래 「환불 −금액」 표시). 「회수 중」으로 3일이 넘은 기록은 ⏰ N일째 표시가 뜨고, 「회수 중」 칸에 ⏰ 건수가 보여요."], ["12월 15일 · 환불 금액 · 📋 안내 문구 · 고객 창 반품 기록", "반품·교환·불량을 「완료」로 넘길 때 환불 금액을 적으면 현황판에 「이번 달 환불」 합계가 보여요. 줄의 📋 버튼은 고객에게 보낼 안내 문구를 복사해요(「안내 문구 바꾸기」로 고치기). 👤 고객 창에도 그 고객의 반품·교환·불량 기록과 환불 합계가 보여요."], ["12월 15일 · 반품 등록은 주문 줄 ↩ 버튼으로 + 엑셀 + 불량 많은 상품", "주문 리스트 줄마다 「↩」 버튼이 생겼어요. 누르면 그 고객·상품이 채워진 반품·교환·불량 등록 창이 떠요. 「↩ 반품·교환·불량」 판 아래 「📥 엑셀로 받기」로 기록 전체를 내려받고, 불량이 있으면 「🔧 불량 많은 상품」에 상품별 건수가 보여요(누르면 그 상품 기록만)."], ["12월 15일 · ↩ 반품·교환·불량 판 + 컴퓨터 처음 화면 고르기", "📊 현황판 아래에 「↩ 반품·교환·불량」 판이 생겼어요. 「+ 등록」으로 종류·고객·상품·메모를 적으면 접수 → 회수 중 → 완료 버튼으로 챙길 수 있고, 이번 달 종류별 건수도 보여요. 컴퓨터는 탭 오른쪽 「컴퓨터는 ✏️ 주문 작업부터 열기」를 켜면 처음부터 주문 작업 화면이 나와요."], ["12월 15일 · 컴퓨터도 첫 화면은 📊 현황판", "컴퓨터로 열어도 「📊 현황판」 화면이 먼저 나와요. 위쪽 「📊 현황판 / ✏️ 주문 작업」 버튼으로 바꿔 보세요. 「✏️ 주문 작업」은 예전처럼 주문 입력·주문 리스트 화면이고, 현황판 칸을 누르면 주문 작업 화면으로 넘어가 그 고객만 보여요."], ["12월 15일 · 입금·카드 버튼 칸 + 그래프·상품 수량은 현황판에", "주문 줄의 「입금」·「카드」 버튼도 고객 줄 버튼처럼 칸이 따로 생겼어요(켜지면 연한 초록·파랑). 폰·태블릿 「📊 현황판」에 상품/품목별 수량과 매출 그래프가 함께 나와요(「✏️ 주문 작업」 화면은 주문 입력·리스트만이라 더 가벼워요)."], ["12월 15일 · 📊 주문 현황판 + 폰·태블릿 첫 화면", "숫자 카드 아래 「주문 현황」 판이 생겼어요: 오늘 주문 건수·주문 고객 → 미입금·입금 완료·카드 고객 수가 한눈에 보여요. 폰·태블릿으로 열면 「📊 현황판」 화면이 먼저 나오고, 위쪽 「✏️ 주문 작업」을 누르면 예전처럼 주문 입력·주문 리스트 화면으로 가요(당일 숫자는 위에 그대로). 현황판 칸을 누르면 주문 작업 화면의 그 자리(미입금 → 고객별 미입금 표)로 바로 가요."], ["12월 15일 · 폰·태블릿 첫 화면은 📊 현황판", "폰·태블릿으로 열면 「📊 현황판」(오늘의 집계·이번 달·주문 현황) 화면이 먼저 나와요. 위쪽 「✏️ 주문 작업」 버튼을 누르면 예전처럼 주문 입력·거파·주의·주문 리스트 화면으로 가요(「오늘의 집계」 숫자는 위에 그대로). 현황판의 칸(미입금·택배 등)을 누르면 주문 작업 화면으로 바로 넘어가 그 고객만 보여요."], ["12월 15일 · 엑셀 도구는 한가할 때 · ⏱ 속도 확인표", "로그인 직후 엑셀 도구(약 0.9MB)를 바로 켜던 것을, 파일만 미리 받아 두고 손님 입력이 잠시 없을 때 켜도록 바꿨어요(첫 화면 직후 멈칫 줄임). 또 주소 끝에 #속도 를 붙여 열고 로그인하면 10초 뒤 화면 아래에 「⏱ 속도 확인」 표가 떠요(서버 확인·주문 받기·화면 그리기·멈칫 횟수). 「복사」해서 보내 주시면 느린 곳을 바로 찾아요."], ["12월 15일 · 화면이 깔끔해졌어요", "PRO 와 같은 깔끔한 화면이 됐어요: 밝은 화면이 기본(어두운 화면이 좋으면 「화면」/🌙 버튼), 컴퓨터에서는 위쪽 버튼들이 왼쪽 남색 메뉴로, 폰·태블릿에서는 버튼이 같은 종류끼리 묶여 칸으로 보여요(설정·사용법 / 엑셀·백업 / 오더혜 문의·송금). 숫자 카드도 더 읽기 쉬워졌어요. 기능·버튼은 그대로예요."], ["12월 11일 · 고객 정산서 카톡 문구는 그날 주문만", "당일 주문 화면에서 「고객 정산서」로 고객을 골라 「카톡용 복사」를 누르면 이제 그날 주문만 담겨요(예전엔 그 달 주문이 모두 나왔어요). 엑셀·달러 정산서도 같아요. 제목 옆에 「📅 날짜 주문만」이 보여요. 여러 날 주문을 한꺼번에 보내려면 「전체 날짜」를 켜고 복사하면 돼요."], ["12월 9일 · 업데이트 소식 24시간 표시", "업데이트가 나오면 24시간 동안 앱을 열 때마다 아래쪽에 「🆕 업데이트」 알림이 뜨고, 위쪽 「사용법」 버튼에 빨간 NEW 표시가 붙어요. 사용법 창도 이 「🆕 업데이트」 탭이 먼저 열려요. ✕를 누르면 이번에만 닫혀요. 24시간이 지나면 알림은 사라지고 이 탭에 기록으로 남아요."], ["12월 9일 · 로그인이 빨라졌어요", "로그인하거나 앱을 다시 열면 주문 화면이 더 빨리 떠요. 가게 확인과 주문·고객 불러오기를 한꺼번에 하고, 주문이 많아도 나눠서 동시에 받아요. 폰 신호가 약할 때 「서버 연결 도구를 불러오지 못했어요」가 뜨던 것도 막았어요. 화면·데이터는 그대로예요."], ["12월 9일 · 엑셀 도구는 화면이 뜬 뒤에", "엑셀 도구는 주문 화면이 뜬 다음에 받아요(그만큼 로그인이 빨라요). 앱을 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."], ["12월 9일 · 입금 차액 고객 칸", "「₩ 입금 차액 고객」 칸이 비어 있어도 다른 칸처럼 「데이터 없음」으로 보여요."], ["12월 9일 · 폰·태블릿 입력칸 확대 막기", "아이폰·아이패드에서 이름·상품·가격 칸을 눌러도 화면이 저절로 커지지 않아요. 두 손가락으로 크게 보기는 그대로 돼요."]] },   /*ohye-news*/
   { id: "before", tab: "라방 전", steps: [
     ["앱 열기", "컴퓨터·태블릿·폰 중 쓸 기기에서 이 앱을 열고 아이디·비밀번호로 로그인해요. 위쪽에 「● 실시간 동기화」가 보이면 모든 기기가 같은 주문을 봐요. 로그인하면 가게 확인과 주문·고객 불러오기를 한꺼번에 해서 바로 열려요(주문이 많거나 폰 신호가 약해도 빨라요). 엑셀 도구는 주문 화면이 뜬 뒤에 받아요 — 막 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."],
     ["📊 현황판", "맨 위 숫자 카드 아래 「주문 현황」은 보고 있는 날짜의 주문 건수·주문 고객, 미입금·입금 완료·카드 고객 수예요. 폰·태블릿·컴퓨터 모두 처음 열면 「📊 현황판」 화면(숫자 카드 + 주문 현황 + ↩ 반품·교환·불량)이 먼저 나오고, 위쪽 「✏️ 주문 작업」을 누르면 주문 입력·주문 리스트·고객별 표 화면으로 가요(당일 숫자 카드는 위에 그대로). 현황판 칸을 누르면 주문 작업 화면의 그 자리(미입금 → 고객별 미입금 표, 주문 → 주문 리스트)로 바로 가요. 「↩ 반품·교환·불량」은 「+ 등록」(또는 주문 리스트 줄의 「↩」)으로 적고 접수 → 회수 중 → 완료 버튼으로 챙겨요. 「📥 엑셀로 받기」·「🔧 불량 많은 상품」도 있어요."],
@@ -1880,7 +1896,7 @@ const HELP = [
     ["바로 입금한 고객", "주문할 때 「입금」에 체크하거나, 목록에서 입금 칸을 눌러요. 카드 결제는 「카드」에 체크하면 입금도 자동으로 돼요."],
     ["단골 고객 확인", "고객명을 쓰면 아래에 등급·미입금·메모가 바로 보여요. 이름(밑줄)을 누르면 연락처·주소·메모를 저장할 수 있어요."],
     ["여러 명이 같이 입력", "한 사람은 폰, 한 사람은 컴퓨터로 입력해도 같은 목록에 바로 쌓여요."],
-    ["잘못 넣었을 때", "목록의 연필 버튼으로 고치고, 체크해서 「선택 삭제」로 지워요. 지운 주문은 「휴지통」에 30일 동안(또는 다음 월초기화 전까지) 남아서 되돌릴 수 있어요."],
+    ["잘못 넣었을 때", "목록의 연필 버튼으로 고치고, 체크해서 「선택 삭제」로 지워요. 날짜를 잘못 넣었으면 체크한 뒤 위에 뜨는 「📅 N건 날짜 변경」으로 고른 날짜로 옮겨요(금액·입금 그대로). 지운 주문은 「휴지통」에 30일 동안(또는 다음 월초기화 전까지) 남아서 되돌릴 수 있어요."],
   ] },
   { id: "after", tab: "라방 후", steps: [
     ["미입금 확인", "「고객별 미입금」에서 고객 옆 복사 버튼을 누르면 주문 내역 + 금액 + 계좌가 담긴 문구가 복사돼요. 카톡에 붙여넣어 보내요."],
@@ -2170,6 +2186,27 @@ async function deleteOrders(list, label = "삭제 중") { await api.deleteOrders
 async function clearSales() { busy("매출표 정리 중"); await api.clearSales(); }
 const ARCHIVE_FAIL = "보관에 실패해서 삭제를 취소했어요";
 
+async function dateSelected() {
+  // 체크한 주문을 다른 날짜로 옮기기 (킵 손님 주문을 다음 방송 날로 넘길 때 · 날짜를 잘못 넣었을 때)
+  if (!S.canWrite) return;
+  const list = S.orders.filter((o) => S.selected.has(o.id));
+  if (!list.length) { toast("먼저 주문을 체크해 주세요", "warn"); return; }
+  const cur = shortToFull(list[0].date) || S.formDate;
+  const res = await modal({ title: `📅 ${list.length}건 날짜 변경`, okText: "옮기기",
+    bodyHTML: `<p class="muted" style="font-size:12px;margin:0 0 10px">체크한 주문을 고른 날짜로 옮겨요. 금액·입금 표시는 그대로예요.</p><div class="field"><label>옮길 날짜</label><input class="inp" id="bdDate" type="date" value="${esc(cur)}"></div>`,
+    validate: () => { const v = $("#bdDate").value; if (!v) { toast("날짜를 골라 주세요", "warn"); return false; } return fullToShort(v); } });
+  if (!res) return;
+  const move = list.filter((o) => o.date !== res);
+  if (!move.length) { toast("이미 그 날짜예요", "warn"); return; }
+  const ids = move.map((o) => o.id); let done = 0;
+  try {
+    for (const part of chunk(ids, 200)) { if (ids.length > 200) busy(`날짜 옮기는 중 (${done}/${ids.length})`); await q(sb.from("orders").update({ date: res }).in("id", part)); done += part.length; }
+    const set = new Set(ids); S.orders.forEach((o) => { if (set.has(o.id)) o.date = res; });
+    S.selected.clear(); renderSoon(); touch("orders");
+    toast(`${move.length}건을 ${res}(으)로 옮겼어요`);
+  } catch (e) { console.error(e); toast(errMsg(e), "err"); }
+  finally { busy(null); }
+}
 async function deleteSelected() {
   const list = S.orders.filter((o) => S.selected.has(o.id));
   if (!list.length) return;
@@ -2360,6 +2397,7 @@ function bind() {
   $("#search").addEventListener("input", (e) => { S.search = e.target.value.trim(); render(); });
   $("#bClearSearch").addEventListener("click", () => { S.search = ""; $("#search").value = ""; render(); });
   $("#bDelSel").addEventListener("click", deleteSelected);
+  $("#bDateSel").addEventListener("click", dateSelected);
   $("#bAllPaid").addEventListener("click", markAllPaid);
   $("#bDelAll").addEventListener("click", deleteAll);
   $("#bReset").addEventListener("click", resetAll);
@@ -2665,7 +2703,7 @@ async function boot() {
 }
 // ohye-news-bar — 새 업데이트가 있으면 24시간 동안 주문 화면이 뜰 때마다 알려 줘요 (scripts/news.py)
 (function () {
-  const ID = "2612172", K = "ohye-news", DAY = 86400000;
+  const ID = "2612173", K = "ohye-news", DAY = 86400000;
   // 이 기기가 이 업데이트를 처음 본 때부터 24시간
   let at = 0; try { const v = JSON.parse(localStorage.getItem(K + "-at") || "null"); if (v && v.id === ID && v.at > 0) at = v.at; else { at = Date.now(); localStorage.setItem(K + "-at", JSON.stringify({ id: ID, at })); } } catch (e) {}
   const live = () => at > 0 && Date.now() - at < DAY;
@@ -2683,7 +2721,7 @@ async function boot() {
     const b = document.createElement("div"); b.id = "ohNews";
     b.style.cssText = "position:fixed;left:50%;bottom:62px;transform:translateX(-50%);z-index:290;display:flex;align-items:center;gap:8px;max-width:94vw;box-sizing:border-box;padding:9px 10px 9px 14px;border-radius:14px;background:#2b2236;color:#fff;font:600 13px/1.35 Pretendard,system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.28)";
     b.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button type="button" data-n="go" style="flex:none;border:0;border-radius:9px;padding:6px 10px;background:#e9789a;color:#fff;font-weight:800;cursor:pointer">자세히</button><button type="button" data-n="x" aria-label="닫기" style="flex:none;border:0;background:none;color:#cfc6dc;font-size:16px;cursor:pointer">✕</button>`;
-    b.firstChild.textContent = "🆕 업데이트 · 12월 15일 · 🔁 연속 입력 (한 고객이 여러 개 살 때)";
+    b.firstChild.textContent = "🆕 업데이트 · 12월 15일 · 📅 체크한 주문 날짜 옮기기";
     b.addEventListener("click", (e) => { const x = e.target.closest("[data-n]"); if (!x) return; close(); if (x.dataset.n === "go") openHelp("news"); });
     document.body.appendChild(b);
   }, 1000);
