@@ -1,0 +1,31 @@
+# 오더혜 갤럭시 앱(TWA) 빌드 — 서명 안 한 AAB·APK 를 만들어 Artifacts 로 올려요.
+# 서명은 업로드 키를 가진 쪽(혜 보관본)에서 jarsigner/apksigner 로 해요. 키는 저장소에 넣지 않아요.
+name: android-app
+on:
+  workflow_dispatch:
+  push:
+    paths: ["android/**", ".github/workflows/android.yml"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.11.1" }
+      - name: Build AAB + APK (release, unsigned)
+        run: gradle -p android bundleRelease assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orderhye-android-unsigned
+          path: |
+            android/app/build/outputs/bundle/release/*.aab
+            android/app/build/outputs/apk/release/*.apk
+      - name: Publish to release android-unsigned (서명 전 파일 — 키 없음)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view android-unsigned >/dev/null 2>&1 || gh release create android-unsigned --prerelease --title "오더혜 갤럭시 앱 (서명 전)" --notes "Actions 빌드 결과. 업로드 키로 서명한 뒤 Play 콘솔에 올려요." --target "${{ github.sha }}"
+          gh release upload android-unsigned android/app/build/outputs/bundle/release/app-release.aab android/app/build/outputs/apk/release/app-release-unsigned.apk --clobber

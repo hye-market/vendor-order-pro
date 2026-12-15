@@ -63,6 +63,9 @@ shutil.copy(os.path.join(src, "..", "sales", "setup", "index.html"), os.path.joi
 os.makedirs(os.path.join(out, "pay"), exist_ok=True)
 shutil.copy(os.path.join(src, "..", "pay", "index.html"), os.path.join(out, "pay", "index.html"))
 open(os.path.join(out, ".nojekyll"), "w").write("")
+# 갤럭시 앱(TWA) 연결 확인 파일 — 주소창 없이 열리려면 꼭 필요. Play 콘솔 「앱 서명」의 SHA-256 도 android/assetlinks.json 에 더해요.
+os.makedirs(os.path.join(out, ".well-known"), exist_ok=True)
+shutil.copy(os.path.join(src, "..", "android", "assetlinks.json"), os.path.join(out, ".well-known", "assetlinks.json"))
 open(os.path.join(out, "README.md"), "w", encoding="utf-8").write(
     "# 오더혜 (신규 업체 주소)\n\n"
     "업체 주소: https://orderhye.github.io/app/?s=업체코드\n\n"
