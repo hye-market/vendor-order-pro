@@ -4,7 +4,7 @@
 확인: 로그인 → 주문·카드·입금 → 숫자 3개 → 숨긴 칸(정산서·원가·그래프·누적·즐겨찾기·포장·백업 등) 안 보임
       → 미입금 복사·상품별 수량·₩ 입금액 차액 → 설정(계좌만) → 업그레이드 창(basics·PRO) → 사용법 → 폰 폭·더보기 → 콘솔 오류 없음
 """
-import json, re, sys, time, uuid
+import os, json, re, sys, time, uuid
 from urllib.parse import urlparse, parse_qs
 from playwright.sync_api import sync_playwright
 
@@ -84,6 +84,8 @@ def handler(route, req):
     if f"{REF}.supabase.co" in url: return supa(route, req)
     if url.startswith(ORIGIN):
         f = urlparse(url).path.lstrip("/") or "index.html"
+        if f.startswith("icons/"):   # 로고 그림 — 실제로는 app/icons/ (입구와 같은 주소)
+            return static(route, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", f), "image/png")
         try: return static(route, f"{SHOP_DIR}/{f}", "text/html; charset=utf-8")
         except FileNotFoundError: return route.fulfill(status=404, body="")
     if "supabase-js@2.119.2/dist/umd/supabase.js" in url:

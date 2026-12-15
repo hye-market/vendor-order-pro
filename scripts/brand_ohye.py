@@ -26,6 +26,7 @@ from pl_manage import apply as plmanage   # 📒 손익관리 (오더 PRO 틀만
 from board_more import more   # 현황판: ↩ 반품·교환·불량 판 + PRO 주문 현황 「오늘 | 최근 30일」
 from smooth_start import smooth   # 로그인 직후 버벅임 줄이기 (PRO 틀만)
 from speed_probe import probe   # ⏱ 속도 확인표 (#속도)
+from premium_look import premium   # Order Hye 고급 톤 (업체 틀만, 맨 마지막 모양)
 
 KAKAO = "https://pf.kakao.com/_xnwteX"
 PAY = "https://orderhye.github.io/pay/"
@@ -116,6 +117,7 @@ def brand(s, is_html):
         i = s.find("</style>")
         if i > -1:
             s = s[:i] + CSS + "\n" + s[i:]
+    s = premium(s)   # 맨 마지막 (다른 모양 위에 덮어써요)
     return s
 
 

@@ -114,6 +114,8 @@ def router(route):
     if url.startswith(ORIGIN):
         p = urlparse(url).path.lstrip("/") or "index.html"
         f = os.path.join(SHOP_DIR, p)
+        if p.startswith("icons/") and not os.path.exists(f):   # 로고 그림 — 실제로는 app/icons/ (입구와 같은 주소)
+            f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", p)
         return static(route, f) if os.path.exists(f) else route.fulfill(status=404)
     if url.startswith(SUPA): return supa(route, req)
     if "supabase-js@2.119.2/dist/umd/supabase.js" in url: return static(route, f"{ASSETS}/supabase-supabase-js-2.119.2/package/dist/umd/supabase.js")

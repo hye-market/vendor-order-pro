@@ -237,6 +237,7 @@ with sync_playwright() as p:
     check("가계부 버튼 주소 그대로(코드 없음)", (pg.get_attribute("#bLedger", "href") or "").endswith("ledger.html"))
     pg.reload(); pg.wait_for_selector("#app:not(.hide)", timeout=20000)
     check("다시 열면 로그인 없이 바로 우리 가게", "가나상회" in pg.title() and not pg.is_visible("#hbForm"))
+    shot(pg, "pro_main")
     check("📲 업체 화면에도 앱 정보·아이폰 아이콘 (홈 화면 추가 = 오더혜 아이콘)", pg.locator("link[rel=manifest][href='./manifest.webmanifest']").count() == 1 and pg.locator("link[rel=apple-touch-icon]").count() >= 1)
     check("실제 업체에는 체험·데모 표시 없음", pg.locator("#ohTrial, #ohDemo").count() == 0)
     HUBME["v"] = dict(HUBME["v"], shop="demo-p01", name="체험상점")
@@ -452,6 +453,7 @@ with sync_playwright() as p:
     check("basics 화면·업체명", "토마토" in pg.title())
     check("주소에 ?s=tomato", pg.url.endswith("/app/?s=tomato"))
     check("「업체 코드 바꾸기」(지금: tomato)", "tomato" in (pg.text_content("#hmSwitch") or ""))
+    shot(pg, "vendor_login")
     check("CSP가 업체 서버만 허용", T["ref"] in (pg.get_attribute('meta[http-equiv="Content-Security-Policy"]', "content") or ""))
     login(pg); pg.wait_for_selector("#fName", state="visible", timeout=15000)
     pg.fill("#fName", "김손님"); pg.fill("#fProd", "니트"); pg.fill("#fPrice", "15000"); pg.click("#fSubmit"); pg.wait_for_timeout(800)
@@ -566,7 +568,7 @@ with sync_playwright() as p:
     pg.goto(APP + "?s=jjinune"); login(pg); pg.wait_for_selector("#ckBoard .ck-flow", state="visible", timeout=15000)
     check("폰 basics 첫 화면 = 📊 현황판 (주문 입력은 「✏️ 주문 작업」 뒤)", pg.is_visible("#ckTabs") and not pg.is_visible("#fName"))
     pg.click("#ckTabs [data-ckv=work]"); pg.wait_for_selector("#fName", state="visible", timeout=5000)
-    check("폰 basics(찌누네) 열림", "찌누네" in pg.title() and pg.evaluate("document.documentElement.scrollWidth") <= 391)
+    check("폰 basics(찌누네) 열림", "찌누네" in pg.title() and pg.evaluate("document.documentElement.scrollWidth") <= 391); shot(pg, "basics_phone")
     ctx.close()
 
     # 입력칸 누를 때 저절로 확대 막기: 아이폰·아이패드만 maximum-scale=1, 안드로이드는 손가락 확대 그대로
