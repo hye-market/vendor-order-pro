@@ -101,7 +101,7 @@ def supa(route, req, ref):
     REQ.append(f"{ref} {m} {path}")
     if path.startswith("/auth/v1/token"):
         pw = json.loads(req.post_data or "{}").get("password")
-        if pw in ("goodpass1", "lo-1234-pin"):
+        if pw in ("goodpass1", "lo-1234-pin", SHOPS["demo-simple"]["open"]["pw"]):
             return jf(route, {"access_token": "tok", "token_type": "bearer", "expires_in": 3600, "expires_at": int(time.time()) + 3600, "refresh_token": "r", "user": USER})
         return jf(route, {"error": "invalid_grant", "msg": "Invalid login credentials", "code": "invalid_credentials"}, 400)
     if path.startswith("/auth/v1/user"): return jf(route, USER)
@@ -201,7 +201,7 @@ with sync_playwright() as p:
     pg.click(".hm-help summary"); pg.wait_for_timeout(150)
     check("로그인 화면 「사용법」 펼치기", "홈 화면에 추가" in pg.inner_text(".hm-help"))
     kd = pg.inner_text(".hm-kind")
-    check("로그인 화면: 체험용·데모용 구분 표시", "체험용" in kd and "데모용" in kd and "24시간" in kd)
+    check("로그인 화면: 체험용·데모용 구분 표시", "체험용" in kd and "데모용" in kd and "1시간" in kd)
     pg.goto(APP + "?trial=pro&id=pro03"); pg.wait_for_selector("#hbForm")
     check("체험용 링크(?trial=pro) → 「오더 PRO 체험 로그인」 + 아이디 미리 채움", "체험 로그인" in pg.inner_text(".hm-h") and "PRO" in pg.inner_text(".hm-h") and pg.input_value("#hbId") == "pro03")
     pg.goto(APP); pg.wait_for_selector("#hbForm")
@@ -475,7 +475,7 @@ with sync_playwright() as p:
     print("[PRO 업체: demo]")
     pg.goto(APP + "?s=demo"); pg.wait_for_selector("#lgForm", state="visible", timeout=15000); pg.wait_for_timeout(400)
     shot(pg, "demo_login")
-    check("데모 로그인 화면: 「데모용」 표시(24시간)", "데모용" in (pg.text_content("#ohLgDemo") or "") and "24시간" in (pg.text_content("#ohLgDemo") or ""))
+    check("데모 로그인 화면: 「데모용」 표시(1시간)", "데모용" in (pg.text_content("#ohLgDemo") or "") and "1시간" in (pg.text_content("#ohLgDemo") or ""))
     login(pg)
     pg.wait_for_selector("#app:not(.hide)", timeout=20000); pg.wait_for_timeout(800)
     check("데모: 로그인 뒤 서버에 기기 등록(demo_enter, 기기 번호 함께)", DEMO["calls"] >= 1 and len(DEMO["dev_hdr"]) == 1)
@@ -526,9 +526,8 @@ with sync_playwright() as p:
     check("basics 데모: 남은 시간 띠", "데모용" in (pg.text_content("#ohDemo") or ""))
 
     print("[SIMPLE 데모]")
-    pg.goto(APP + "?s=demo-simple"); pg.wait_for_selector("#lgForm", state="visible", timeout=15000); pg.wait_for_timeout(400)
-    check("SIMPLE 데모 로그인 화면: 「데모용 SIMPLE」 표시", "데모용 SIMPLE" in (pg.text_content("#ohLgDemo") or ""))
-    login(pg); pg.wait_for_selector("#fName", state="visible", timeout=15000); pg.wait_for_timeout(1200)
+    pg.goto(APP + "?s=demo-simple"); pg.wait_for_selector("#fName", state="visible", timeout=15000); pg.wait_for_timeout(1200)
+    check("SIMPLE 데모: 로그인 없이 바로 주문 화면 (데모 아이디 자동)", pg.is_visible("#fName") and not pg.is_visible("#lgForm"))
     check("SIMPLE 데모: SIMPLE 화면(release/simple) + 남은 시간 띠", "SIMPLE" in pg.inner_text("#brandName") and "데모용" in (pg.text_content("#ohDemo") or "")
           and not pg.is_visible("#statement") and not pg.is_visible("#costPanel"))
 

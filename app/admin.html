@@ -182,13 +182,14 @@ const SB_KEY='sb_publishable_eKlArOsIwfV7x49EjAV19A_KlU4blFi';
 const ID_DOMAIN='@hyemarket.app';
 const CACHE='crm-cache-v2', OLD_KEY='hye_app_orders_v1';
 const REPO_API='https://api.github.com/repos/hye-market/vendor-order-pro/contents/app/s';
-const VERSION='오더혜 관리 3.9';
+const VERSION='오더혜 관리 3.10';
 /* 새로 바뀐 점: 관리 화면을 고칠 때마다 ADMIN_NEWS 맨 앞에 한 줄 + ADMIN_NEWS_ID·ADMIN_NEWS_AT(출시 시각)·VERSION 바꾸기
    출시 후 24시간 동안은 열 때마다 아래 알림줄 + 메뉴 「사용법」에 NEW 표시 (24시간이 지나도 아직 안 본 기기엔 한 번 더) */
-const ADMIN_NEWS_ID='2026-12-15c';
-const ADMIN_NEWS_AT=Date.parse('2026-12-15T10:30:00Z');
+const ADMIN_NEWS_ID='2026-12-15d';
+const ADMIN_NEWS_AT=Date.parse('2026-12-15T11:00:00Z');
 const NEWS_HOURS=24;
 const ADMIN_NEWS=[
+ ['12월 15일','3.10 데모 1시간 · 무료체험 3일 · 앱 첫 화면 데모','데모(홍보용)는 기기마다 1시간만 열려요(서버 적용). SIMPLE 데모는 로그인 없이 바로 열리고 PRO·basics 데모는 그대로 데모 아이디로 들어가요. 무료체험 기본 기간이 3일로 바뀌었어요(판매 안내 2곳·앱 요금 화면·이 관리 화면). 앱 첫 화면에 데모 3종 둘러보기, 왼쪽 위 「판매 안내」 버튼. 혜 관리자 아이디로 앱에 로그인하면 「혜마켓 오더 열기」 버튼이 있어요. 혜마켓 오더(hye-market.github.io/order/)도 따로 앱으로 설치할 수 있어요.'],
  ['12월 15일','3.9 업체 앱·판매 안내 고급 톤','PRO·basics·SIMPLE·데모·기존 3업체 모두 로그인 화면부터 회색 종이·먹색 톤으로 바뀌었어요(Order Hye 로고, 카톡 노랑·송금 초록 → 얇은 선 버튼, 기능·버튼 위치는 그대로). 판매 안내(orderhye.github.io · /simple)도 같은 톤에 이모지를 빼고, 「앱 받기」 버튼과 QR 칸을 넣었어요. 앱 받는 곳은 orderhye.github.io/download 한 주소예요.'],
  ['12월 15일','3.8 앱 첫 화면 · 카톡 아이디 안내 · 월정액 요금 화면','앱을 처음 열면 첫 화면(로그인 · 7일 무료체험·요금 안내 · 데모)이 한 번 나와요. 로그인 화면에 「카카오톡으로 아이디 받기」(채널 대화창 바로 열기)가 생겼어요. 요금 화면(orderhye.github.io/app/?plans=1)에서 들어온 7일 무료체험 신청은 고객 목록에 「app-plans」로 들어와요. 업체에 보내는 링크는 orderhye.github.io/app/?id=아이디 로 보내면 아이디가 채워져요. 입구 화면·앱 아이콘은 Order Hye 회색 종이 톤으로 바뀌었어요.'],
  ['12월 15일','3.7 📲 오더혜 앱 설치 (갤럭시·아이폰·컴퓨터)','업체가 홈 화면에 오더혜 아이콘을 만들 수 있어요. 받는 곳은 한 주소 orderhye.github.io/download (QR, 기기 알아서 구분) — 판매 안내·카톡에 이 주소만 보내면 돼요. 업체 로그인 화면에도 「📲 앱으로 설치」 버튼이 생겼어요. 기능을 고쳐도 업체가 다시 받을 필요 없어요. 다음 단계: 플레이 스토어(갤럭시) → 앱스토어(아이폰).'],
@@ -219,7 +220,7 @@ const DEF_SETTINGS={
   statuses:['상담','체험','제작중','납품완료','운영중','보류','해지'],
   types:['상담','무료체험','유료','무료'],
   sources:['카톡채널','인스타그램','스레드','네이버밴드','지인소개','홈페이지','기타'],
-  trialSlots:5, trialDays:7, noticeDays:3, soonDays:3, events:[],
+  trialSlots:5, trialDays:3, noticeDays:3, soonDays:3, events:[],
   platforms:['밴드','인스타그램','유튜브','틱톡','카카오톡','그립','기타'], orderSizes:['20건 미만','20~50건','50~100건','100건 이상'],
   trialUrl:'https://orderhye.github.io/app/',
   trialAccounts:[...Array.from({length:10},(_,i)=>({id:'pro'+String(i+1).padStart(2,'0'),ed:'pro',pw:'',dirty:false})),...Array.from({length:10},(_,i)=>({id:'basic'+String(i+1).padStart(2,'0'),ed:'basics',pw:'',dirty:false})),...Array.from({length:10},(_,i)=>({id:'simple'+String(i+1).padStart(2,'0'),ed:'simple',pw:'',dirty:false}))],
@@ -273,7 +274,7 @@ let route='dash';
 
 function cacheSave(){try{localStorage.setItem(CACHE,JSON.stringify({customers:[...C.values()],settings:SET,pending:[...pending],mode,at:Date.now()}))}catch(e){}}
 function cacheLoad(){try{const d=JSON.parse(localStorage.getItem(CACHE)||'null');if(!d)return false;C=new Map((d.customers||[]).map(c=>[c.id,norm(c)]));SET=normSet(d.settings);pending=new Set(d.pending||[]);return true}catch(e){return false}}
-function normSet(s){const o=Object.assign(structuredClone(DEF_SETTINGS),s||{});if(!Array.isArray(o.trialAccounts)||!o.trialAccounts.length)o.trialAccounts=structuredClone(DEF_SETTINGS.trialAccounts);if(!o.trialAccounts.some(a=>a.ed==='simple'))o.trialAccounts.push(...structuredClone(DEF_SETTINGS.trialAccounts.filter(a=>a.ed==='simple')));/* 2026-12-09 SIMPLE 체험 계정 */o.templates=Object.assign({},DEF_SETTINGS.templates,(s||{}).templates||{});if(!Array.isArray(o.events))o.events=[];if(!o.trial30){if(N(o.trialDays)===14)o.trialDays=30;o.trial30=1}if(!o.trial7){if([14,30].includes(N(o.trialDays)))o.trialDays=7;o.trial7=1}/* 2026-12-10 무료체험 30일→7일 *//* 2026-12-09 무료체험 14일→30일 (예전 기본값 그대로면 30일로 한 번만) */return o}
+function normSet(s){const o=Object.assign(structuredClone(DEF_SETTINGS),s||{});if(!Array.isArray(o.trialAccounts)||!o.trialAccounts.length)o.trialAccounts=structuredClone(DEF_SETTINGS.trialAccounts);if(!o.trialAccounts.some(a=>a.ed==='simple'))o.trialAccounts.push(...structuredClone(DEF_SETTINGS.trialAccounts.filter(a=>a.ed==='simple')));/* 2026-12-09 SIMPLE 체험 계정 */o.templates=Object.assign({},DEF_SETTINGS.templates,(s||{}).templates||{});if(!Array.isArray(o.events))o.events=[];if(!o.trial30){if(N(o.trialDays)===14)o.trialDays=30;o.trial30=1}if(!o.trial7){if([14,30].includes(N(o.trialDays)))o.trialDays=7;o.trial7=1}if(!o.trial3){if([7,14,30].includes(N(o.trialDays)))o.trialDays=3;o.trial3=1}/* 2026-12-15 무료체험 7일→3일 *//* 2026-12-10 무료체험 30일→7일 *//* 2026-12-09 무료체험 14일→30일 (예전 기본값 그대로면 30일로 한 번만) */return o}
 function norm(c){
   c=Object.assign({id:uid(),company:'',name:'',phone:'',regDate:today(),type:'상담',source:'',status:'상담',products:[],edition:'',shopCode:'',ver:'',deliverDate:'',memo:'',
     links:{},billing:{},trial:{},platforms:[],dailyOrders:'',trialAccount:'',charges:[],payments:[],deposits:[],schedules:[],versions:[],features:[],consults:[],notices:[]},c||{});
@@ -436,7 +437,7 @@ async function startTrial(c,quiet){
     c.trialAccount=a.id;a.dirty=true;await saveSettings(true);
   }
   c.type='무료체험';if(['상담',''].includes(c.status))c.status='체험';
-  if(!c.trial.start)c.trial.start=today();if(!c.trial.end)c.trial.end=addDays(c.trial.start,N(SET.trialDays)||7);
+  if(!c.trial.start)c.trial.start=today();if(!c.trial.end)c.trial.end=addDays(c.trial.start,N(SET.trialDays)||3);
   c.consults.push({id:sid(),date:today(),how:'메모',content:`체험 계정 ${c.trialAccount} 배정 (${c.trial.start} ~ ${c.trial.end})`,next:''});
   return true;
 }
@@ -1290,7 +1291,7 @@ function vSet(){
     document.querySelectorAll('[data-tpl]').forEach(t=>SET.templates[t.dataset.tpl]=t.value);
     const L=v=>v.split(',').map(x=>x.trim()).filter(Boolean);
     document.querySelectorAll('[data-apw]').forEach(i=>SET.trialAccounts[+i.dataset.apw].pw=i.value.trim());
-    Object.assign(SET,{platforms:L($('#sPf').value),orderSizes:L($('#sOs').value),trialUrl:$('#sTu').value.trim()||DEF_SETTINGS.trialUrl,trialSlots:N($('#sTs').value),trialDays:N($("#sTd").value)||7,noticeDays:N($('#sNd').value)||3,soonDays:N($('#sSd').value)||3,account:$('#sAc').value.trim(),appBase:$('#sAb').value.trim(),types:L($('#sTy').value),sources:L($('#sSo').value),statuses:L($('#sSt').value)});
+    Object.assign(SET,{platforms:L($('#sPf').value),orderSizes:L($('#sOs').value),trialUrl:$('#sTu').value.trim()||DEF_SETTINGS.trialUrl,trialSlots:N($('#sTs').value),trialDays:N($("#sTd").value)||3,noticeDays:N($('#sNd').value)||3,soonDays:N($('#sSd').value)||3,account:$('#sAc').value.trim(),appBase:$('#sAb').value.trim(),types:L($('#sTy').value),sources:L($('#sSo').value),statuses:L($('#sSt').value)});
     await saveSettings();
   };
   document.querySelectorAll('[data-apw]').forEach(i=>i.onchange=()=>{SET.trialAccounts[+i.dataset.apw].pw=i.value.trim()});
@@ -1385,7 +1386,7 @@ function vHelp(){
 let cur=null,ctab='info',dirty=false;
 function newCust(pre={},tab){
   const T=today();cur=norm(Object.assign({id:uid(),regDate:T},pre));
-  if(cur.type==='무료체험'&&!cur.trial.start){cur.trial.start=T;cur.trial.end=addDays(T,N(SET.trialDays)||7)}
+  if(cur.type==='무료체험'&&!cur.trial.start){cur.trial.start=T;cur.trial.end=addDays(T,N(SET.trialDays)||3)}
   cur._new=true;ctab=tab==='con'?'con':'info';dirty=false;drawModal();$('#mask').classList.add('on');
 }
 function openCust(id,tab){const c=C.get(id);if(!c)return;cur=structuredClone(c);ctab=tab||'info';dirty=false;drawModal();$('#mask').classList.add('on')}
@@ -1395,7 +1396,7 @@ async function saveCur(){
   if(cur.type==='무료체험'){
     const n=[...C.values()].filter(c=>c.type==='무료체험'&&isActive(c)&&c.id!==cur.id).length;
     if(n>=N(SET.trialSlots)&&!await ask(`무료체험이 이미 ${n}명이에요 (정한 인원 ${N(SET.trialSlots)}명). 그래도 저장할까요?`))return;
-    if(!cur.trial.start)cur.trial.start=today();if(!cur.trial.end)cur.trial.end=addDays(cur.trial.start,N(SET.trialDays)||7);
+    if(!cur.trial.start)cur.trial.start=today();if(!cur.trial.end)cur.trial.end=addDays(cur.trial.start,N(SET.trialDays)||3);
   }
   if(cur.billing.nextBill&&!N(cur.billing.anchor))cur.billing.anchor=pd(cur.billing.nextBill).getDate();
   delete cur._new;const c=cur;c.newApp=false;
@@ -1503,10 +1504,10 @@ function bindModal(){
   const del=$('#mdel');if(del)del.onclick=async()=>{const hs=hubOf(c);if(!await ask(`「${who(c)}」 고객을 지울까요?\n결제·상담 기록도 모두 지워져요.${hs?`\n\n앱 업체 「${hs.name}」(${hs.id})는 그대로 남아요. 앱 업체도 지우려면 관리 → 앱 업체 → 관리 → 업체 삭제.`:''}`,{danger:true,ok:'삭제'}))return;await deleteCustomer(c.id);SH.delete(c.id);closeModal(true);toast('지웠어요')};
   const mk=$('#mkShop');if(mk)mk.onclick=async()=>{if(dirty&&!await ask('저장하지 않은 내용이 있어요. 저장하지 않고 넘어갈까요?',{ok:'넘어가기'}))return;PRE_ADD={custId:c.id,name:c.company||c.name,edition:c.edition||'basics',billing:c.type==='무료'?'free':'monthly'};$('#mask').classList.remove('on');cur=null;location.hash='#shops';render();window.scrollTo(0,0)};
   M.querySelectorAll('[data-f]').forEach(i=>i.oninput=i.onchange=()=>{c[i.dataset.f]=i.value;mark();
-    if(i.dataset.f==='type'&&i.value==='무료체험'&&!c.trial.start){c.trial.start=today();c.trial.end=addDays(today(),N(SET.trialDays)||7);drawModal()}
+    if(i.dataset.f==='type'&&i.value==='무료체험'&&!c.trial.start){c.trial.start=today();c.trial.end=addDays(today(),N(SET.trialDays)||3);drawModal()}
     if(i.dataset.f==='edition'&&i.value){const p=EDN[i.value]||'오더 basics';c.products=c.products.filter(x=>!/^오더 (PRO|basics|SIMPLE)$/.test(x));if(SET.products.some(x=>x.name===p))c.products.push(p);if(!N(c.billing.amount))c.billing.amount=prodPrice(p).monthly;drawModal()}
     if(i.dataset.f==='shopCode'){c.shopCode=i.value.trim()}});
-  M.querySelectorAll('[data-t]').forEach(i=>i.onchange=()=>{c.trial[i.dataset.t]=i.value;if(i.dataset.t==='start'&&i.value&&!c.trial.end){c.trial.end=addDays(i.value,N(SET.trialDays)||7);const e=M.querySelector('[data-t=end]');if(e)e.value=c.trial.end}mark()});
+  M.querySelectorAll('[data-t]').forEach(i=>i.onchange=()=>{c.trial[i.dataset.t]=i.value;if(i.dataset.t==='start'&&i.value&&!c.trial.end){c.trial.end=addDays(i.value,N(SET.trialDays)||3);const e=M.querySelector('[data-t=end]');if(e)e.value=c.trial.end}mark()});
   M.querySelectorAll('[data-lk]').forEach(i=>i.oninput=()=>{c.links[i.dataset.lk]=i.value;mark()});
   M.querySelectorAll('[data-pf]').forEach(i=>i.onchange=()=>{const n=i.dataset.pf;c.platforms=i.checked?[...new Set([...c.platforms,n])]:c.platforms.filter(x=>x!==n);mark()});
   const aa=$('#autoAcc');if(aa)aa.onclick=async()=>{const u=c.trialAccount&&accUser(c.trialAccount);if(c.trialAccount&&(!u||u.id===c.id)&&c.type==='무료체험'){toast('이미 '+c.trialAccount+' 계정이 배정돼 있어요');return}c.trialAccount='';if(await startTrial(c)){mark();drawModal();toast(`체험 계정 ${c.trialAccount} 배정 — 저장을 눌러 주세요`)}};

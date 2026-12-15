@@ -5,5 +5,9 @@
   "edition": "simple",
   "billing": "free",
   "authKey": "demo-vendor-simple-auth",
-  "kind": "demo"
+  "kind": "demo",
+  "open": {
+    "id": "simple",
+    "pw": "simple-demo-open"
+  }
 }
