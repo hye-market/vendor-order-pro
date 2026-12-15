@@ -147,6 +147,42 @@ tr.total td{font-weight:700;border-top:2px solid var(--ink)}
 }
 .ohlogo{display:inline-flex;align-items:center;flex:none;font-weight:900;letter-spacing:-.03em;font-size:14px;line-height:1;padding:5px 8px 5px 9px;border-radius:9px;border:1.5px solid currentColor;margin-right:8px;white-space:nowrap;vertical-align:middle}.ohlogo b{color:#e9789a;font-weight:900}#lgForm>.ohlogo,.lgcard>.ohlogo{font-size:17px;padding:7px 12px;margin:0 auto 12px}
 </style>
+<style id="ohye-premium">
+/* ══ Order Hye 고급 톤 (scripts/premium_look.py) ══ */
+body.light{--bg:#ebebe6;--card:#f8f8f5;--card2:#f1f1ec;--border:#d9d9d2;--line:#e6e6e0;--text:#23241f;--muted:#6b6c65;--success:#2e7a57;--danger:#b4433b;--warn:#93680f;
+  --primary:#2a2b28;--primary-ink:#f6f6f2;--ck-acc:#2a2b28;--ck-soft:#e5e5de;--ck-hov:#eeeee8;--ck-nav:#2a2b28;--ck-nav2:#3b3c37;--ck-sub:#a6a79f;--shadow:none}
+body:not(.light){--bg:#141512;--card:#1c1d1a;--card2:#23241f;--border:#30312c;--line:#282924;--text:#ecece6;--muted:#9a9b93;
+  --primary:#e8e8e1;--primary-ink:#1b1c19;--ck-acc:#dcdcd4;--ck-soft:rgba(255,255,255,.07);--ck-hov:rgba(255,255,255,.05);--ck-nav:#10110e;--ck-nav2:#1c1d1a;--ck-sub:#85867e}
+body{font-feature-settings:"tnum" 1}
+/* 로고: Order Hye 그림 */
+.ohlogo{width:30px;height:33px;padding:0!important;border:0!important;border-radius:0;font-size:0!important;color:transparent!important;background:url(./icons/logo-mark.png) center/contain no-repeat;flex:none}
+.ohlogo b{color:transparent!important}
+body:not(.light) .ohlogo{filter:invert(1) brightness(1.6)}
+#lgForm>.ohlogo,.lgcard>.ohlogo{width:84px;height:93px;margin:0 auto 14px!important}
+/* 로그인 화면: 종이 카드 */
+body.light #login{background:#dcddd8}
+body.light .lgcard,body.light #lgForm{background:#ecece8;border:1px solid #c6c7c1;border-radius:18px;box-shadow:none}
+#lgForm h1,.lgcard h1{justify-content:center;letter-spacing:-.02em}
+.pro,.ed{border-radius:4px!important;background:var(--primary)!important;color:var(--primary-ink)!important;font-weight:600;letter-spacing:.06em}
+/* 로그인: 왼쪽 먹색 판 + 오른쪽 종이 카드 한 장 (이중 테두리 없음) */
+.lgwrap{background:#ecece8!important;border-color:#c6c7c1!important;box-shadow:0 18px 48px rgba(40,40,32,.10)!important}
+body:not(.light) .lgwrap{background:var(--card)!important;border-color:var(--border)!important}
+.lgwrap .lgcard,.lgwrap #lgForm{border:0!important;border-radius:0!important;background:transparent!important}
+.lgside{background-color:#2a2b28!important;color:#ecece6!important}
+.lgside::before{background:rgba(255,255,255,.14)!important}
+.lgside .ohlogo{filter:invert(1) brightness(1.7)}
+.lgside .pro,.lgside .ed{background:#ecece6!important;color:#2a2b28!important}
+/* 카톡 노랑·송금 초록 → 얇은 선 버튼 (뜻은 글씨로) */
+.btn.ask,.btn.pay,.btn.pay.lgpay{background:var(--card)!important;color:var(--text)!important;border:1px solid var(--border)!important;font-weight:600}
+.btn.ask:hover,.btn.pay:hover{background:var(--card2)!important;filter:none!important}
+@media(min-width:1100px){.hbtns .btn.ask,.hbtns .btn.pay{background:transparent!important;color:rgba(255,255,255,.66)!important;border-color:transparent!important}
+  .hbtns .btn.ask:hover,.hbtns .btn.pay:hover{background:rgba(255,255,255,.08)!important;color:#fff!important}}
+/* 분홍·원색 버튼 → 먹색 */
+[style*="#e9789a"],[style*="#E9789A"]{background:var(--primary)!important;color:var(--primary-ink)!important}
+.btn.primary,.btn-primary,button.primary{box-shadow:none}
+/* 숫자 카드·표: 그림자 없이 얇은 선 */
+.card,.metric,.mcard{box-shadow:none}
+</style>
 </head>
 <body>
 

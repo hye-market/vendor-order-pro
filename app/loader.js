@@ -56,7 +56,7 @@
   /* ── 화면: 업체 코드 넣기 · 안내 ── */
   function screen(inner) {
     document.title = "오더혜";
-    document.body.innerHTML = '<a class="hm-sales" href="https://orderhye.github.io/">판매 안내</a><main class="hm">' + inner + (PAGE === "main" && !APPED() ? '<button type="button" class="hm-inst" id="hmInst"><img src="./icons/icon-192.png" alt="" width="20" height="20">앱으로 설치</button>' : "")
+    document.body.innerHTML = '<a class="hm-sales" href="https://orderhye.github.io/" title="오더혜 판매 안내 보기">판매 안내<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><main class="hm">' + inner + (PAGE === "main" && !APPED() ? '<button type="button" class="hm-inst" id="hmInst"><img src="./icons/icon-192.png" alt="" width="20" height="20">앱으로 설치</button>' : "")
       + '<p class="hm-foot">by 오더혜 · <a href="' + KAKAO + '" target="_blank" rel="noopener">문의</a></p></main>';
     var b = document.getElementById("hmInst");
     if (b) b.onclick = function () { install(b.parentNode, b); };
@@ -258,6 +258,7 @@
   function hubOut(msg) { lsDel(HUB.authKey); lsDel(KEY); hubLogin(msg); }
   // 서버가 알려 준 업체로 화면 열기 (early = 미리 받아 둔 화면)
   function hubOpen(me, early) {
+    if (/[?&](login|home)=/.test(location.search)) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {} }   // 로그인 뒤 주소는 깔끔하게
     if (!me || !me.shop) { hubOut("이 아이디는 아직 업체에 연결되지 않았어요. 오더혜에 문의해 주세요."); return; }
     if (!me.hub) {
       if (me.admin) {
@@ -385,19 +386,19 @@
    * 이 함수는 화면 틀 안에도 글자 그대로 넣어 써요(바깥 이름을 쓰지 않아요). o = {box, plan, plans, page, msg, title, sub, kakao, rpc, key} */
   function ohApplyForm(o) {
     function e(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-    var I = "width:100%;box-sizing:border-box;height:44px;border:1.5px solid #e2d8d4;border-radius:11px;padding:0 12px;font-size:16px;margin-top:6px;color:#1d2026;background:#fff";
+    var I = "width:100%;box-sizing:border-box;height:44px;border:1px solid #c6c7c1;border-radius:10px;padding:0 12px;font-size:16px;margin-top:6px;color:#1d2026;background:#fff";
     var plans = o.plans || [[o.plan, ""]];
     o.box.innerHTML = '<form style="text-align:left;margin-top:4px">'
       + '<div style="font-weight:800;font-size:15px;margin-bottom:2px">' + e(o.title) + '</div>'
       + (o.sub ? '<div style="font-size:12.5px;color:#667;line-height:1.5">' + e(o.sub) + '</div>' : '')
-      + (plans.length > 1 ? '<div style="display:flex;gap:6px;margin-top:8px">' + plans.map(function (p, i) { return '<label style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;height:40px;border:1.5px solid #e2d8d4;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer"><input type="radio" name="ohPl" value="' + e(p[0]) + '"' + (i === 0 ? " checked" : "") + '>' + e(p[1]) + '</label>'; }).join("") + '</div>' : '')
+      + (plans.length > 1 ? '<div style="display:flex;gap:6px;margin-top:8px">' + plans.map(function (p, i) { return '<label style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;height:40px;border:1px solid #c6c7c1;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer"><input type="radio" name="ohPl" value="' + e(p[0]) + '"' + (i === 0 ? " checked" : "") + '>' + e(p[1]) + '</label>'; }).join("") + '</div>' : '')
       + '<input name="shop" maxlength="40" placeholder="가게 이름" autocomplete="organization" style="' + I + '">'
       + '<input name="name" maxlength="20" placeholder="성함" autocomplete="name" style="' + I + '">'
       + '<input name="phone" maxlength="13" inputmode="numeric" placeholder="연락처 010-0000-0000" autocomplete="tel" style="' + I + '">'
       + '<input name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">'
       + '<label style="display:flex;gap:7px;align-items:flex-start;margin-top:9px;font-size:12px;color:#556;line-height:1.45"><input type="checkbox" name="ok" style="margin-top:2px">개인정보(가게 이름·성함·연락처) 수집·이용에 동의해요. 신청 확인·안내 연락에만 쓰고 상담이 끝난 뒤 1년 보관해요.</label>'
       + '<p data-err style="color:#d33;font-size:13px;margin:8px 0 0;min-height:1px"></p>'
-      + '<button type="submit" style="width:100%;height:48px;margin-top:8px;border:0;border-radius:12px;background:' + (o.accent || "#2fae9a") + ';color:#fff;font-weight:800;font-size:15px;cursor:pointer">신청서 보내기</button></form>';
+      + '<button type="submit" style="width:100%;height:48px;margin-top:8px;border:0;border-radius:12px;background:' + (o.accent || "#2a2b28") + ';color:#fff;font-weight:800;font-size:15px;cursor:pointer">신청서 보내기</button></form>';
     var f = o.box.querySelector("form"), er = f.querySelector("[data-err]"), ph = f.phone;
     ph.addEventListener("input", function () { var d = ph.value.replace(/[^0-9]/g, "").slice(0, 11); ph.value = d.length < 4 ? d : d.length < 8 ? d.slice(0, 3) + "-" + d.slice(3) : d.slice(0, 3) + "-" + d.slice(3, d.length - 4) + "-" + d.slice(-4); });
     f.onsubmit = function (ev) {
@@ -414,8 +415,8 @@
         body: JSON.stringify({ p_shop: shop, p_name: nm, p_phone: tel, p_plan: plan, p_source: "오더혜 앱", p_message: o.msg || "", p_page: o.page || "", p_hp: f.hp.value, p_platforms: "", p_orders: "" }) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok || !d.ok) throw new Error(d.error || "x"); }); })
         .then(function () {
-          o.box.innerHTML = '<div style="text-align:center;padding:10px 0"><div style="font-size:30px">🎉</div><b style="font-size:16px">신청서가 접수됐어요</b><p style="font-size:13.5px;color:#556;line-height:1.6;margin:8px 0 12px"></p>'
-            + '<a href="' + e(o.kakao) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:#FEE500;color:#191919;font-weight:800;text-decoration:none">💬 오더혜 카카오톡 채널 추가</a></div>';
+          o.box.innerHTML = '<div style="text-align:center;padding:10px 0"><b style="font-size:16px">신청서가 접수됐어요</b><p style="font-size:13.5px;color:#556;line-height:1.6;margin:8px 0 12px"></p>'
+            + '<a href="' + e(o.kakao) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:transparent;border:1px solid #a9aaa3;box-sizing:border-box;color:#2a2b28;font-weight:700;text-decoration:none">오더혜 카카오톡 채널 추가</a></div>';
           o.box.querySelector("p").textContent = "오더혜가 확인하는 대로 " + ph.value + "(으)로 연락드릴게요.";
         })
         .catch(function (x) { bt.disabled = false; bt.textContent = "신청서 보내기"; er.textContent = x && x.message === "busy" ? "지금 신청이 많아요. 잠시 뒤 다시 보내거나 카카오톡으로 문의해 주세요" : x && /^(shop|name|phone)$/.test(x.message) ? "입력한 내용을 다시 확인해 주세요" : "보내지 못했어요. 인터넷을 확인하거나 카카오톡으로 문의해 주세요"; });
@@ -446,14 +447,14 @@
       + 'var of=window.fetch.bind(window);window.__ohFetch=of;var st={p:null,j:null,dead:false};'
       + 'function enter(a){return of(H+"/rest/v1/rpc/demo_enter",{method:"POST",headers:{apikey:K,authorization:a,"content-type":"application/json","x-ohye-device":DV},body:"{}"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}'
       + 'function fmt(n){var h=Math.floor(n/60),mm=n%60;return h?h+"시간 "+(mm?mm+"분":""):mm+"분"}'
-      + 'function card(inner){var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483646;background:rgba(20,16,26,.92);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;font-family:Pretendard,system-ui,sans-serif";'
-      + 'o.innerHTML="<div style=\\"max-width:390px;width:100%;max-height:96vh;overflow:auto;box-sizing:border-box;background:#fff;color:#1d2026;border-radius:20px;padding:24px 20px;text-align:center\\"><div style=\\"font-size:24px;font-weight:900;color:#e9789a\\">오더<b style=\\"color:#2fae9a\\">혜</b></div>"+inner+"</div>";(document.body||document.documentElement).appendChild(o);return o}'
+      + 'function card(inner){var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483646;background:rgba(40,40,36,.72);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;font-family:Pretendard,system-ui,sans-serif";'
+      + 'o.innerHTML="<div style=\\"max-width:390px;width:100%;max-height:96vh;overflow:auto;box-sizing:border-box;background:#ecece8;border:1px solid #c6c7c1;color:#2a2b28;border-radius:18px;padding:26px 22px;text-align:center\\"><img src=\\"./icons/logo-mark.png\\" alt=\\"Order Hye\\" width=\\"64\\" height=\\"71\\" style=\\"display:block;margin:0 auto 4px\\">"+inner+"</div>";(document.body||document.documentElement).appendChild(o);return o}'
       + 'function form(box,end){ohApplyForm({box:box,plan:"trial",plans:[["trial","무료체험 (내 가게 전용)"],[ED==="PRO"?"pro":ED==="SIMPLE"?"simple":"basics","바로 정식 "+ED]],title:"무료체험 신청",sub:"내 가게 전용 체험용 계정을 보내 드려요. 체험 뒤 정식으로 이어 쓰면 데이터 그대로예요.",msg:"오더 "+ED+" 데모"+(end?" 1시간 사용 끝":" 사용 중")+" → 신청",page:"app-demo-"+(end?"end":"pill")+":"+ED.toLowerCase(),kakao:KA,rpc:C.RPC,key:C.RK})}'
-      + 'function pill(j){var b=document.getElementById("ohDemo");if(!document.body||!C.MAIN)return;if(!b){b=document.createElement("div");b.id="ohDemo";b.style.cssText="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147483000;background:#2b2236;color:#fff;border-radius:999px;padding:7px 14px;font:600 12.5px/1.3 Pretendard,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis";document.body.appendChild(b)}'
-      + 'b.innerHTML="🎈 <b>데모용</b> · "+(j.exempt?"관리자 기기 · 시간 제한 없음":"이 기기에서 "+fmt(j.left_min)+" 남았어요")+" · <a href=\\"#\\" id=\\"ohPillApply\\" style=\\"color:#ffd76a\\">무료체험 신청</a>";'
+      + 'function pill(j){var b=document.getElementById("ohDemo");if(!document.body||!C.MAIN)return;if(!b){b=document.createElement("div");b.id="ohDemo";b.style.cssText="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147483000;background:#2a2b28;color:#f4f4f0;border-radius:999px;padding:7px 14px;font:600 12.5px/1.3 Pretendard,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis";document.body.appendChild(b)}'
+      + 'b.innerHTML="<b>데모용</b> · "+(j.exempt?"관리자 기기 · 시간 제한 없음":"이 기기에서 "+fmt(j.left_min)+" 남았어요")+" · <a href=\\"#\\" id=\\"ohPillApply\\" style=\\"color:#e6e1c8\\">무료체험 신청</a>";'
       + 'document.getElementById("ohPillApply").onclick=function(ev){ev.preventDefault();var o=card("<div id=\\"ohPf\\"></div><button id=\\"ohPfX\\" style=\\"margin-top:10px;background:none;border:0;color:#889;font-size:13px;text-decoration:underline;cursor:pointer\\">닫기</button>");form(o.querySelector("#ohPf"),false);o.querySelector("#ohPfX").onclick=function(){o.remove()}}}'
       + 'function over(){if(document.getElementById("ohEnd"))return;'
-      + 'var o=card("<h2 style=\\"font-size:19px;margin:12px 0 6px\\">데모 시간이 끝났어요</h2><p style=\\"color:#556;font-size:13.5px;line-height:1.65;margin:0 0 12px\\">오더 "+ED+" <b>데모(홍보용)</b>는 기기마다 <b>1시간</b> 둘러볼 수 있어요.<br>아래 신청서를 보내 주시면 <b>내 가게 전용 체험용 계정</b>을 보내 드려요.</p><div id=\\"ohEf\\"></div><a href=\\""+KA+"\\" target=\\"_blank\\" rel=\\"noopener\\" style=\\"display:flex;align-items:center;justify-content:center;height:44px;margin-top:10px;border-radius:12px;background:#FEE500;color:#191919;font-weight:800;text-decoration:none\\">💬 오더혜 문의</a><button id=\\"ohOut\\" style=\\"margin-top:10px;background:none;border:0;color:#889;font-size:13px;text-decoration:underline;cursor:pointer\\">로그아웃</button>");'
+      + 'var o=card("<h2 style=\\"font-size:19px;margin:12px 0 6px\\">데모 시간이 끝났어요</h2><p style=\\"color:#556;font-size:13.5px;line-height:1.65;margin:0 0 12px\\">오더 "+ED+" <b>데모(홍보용)</b>는 기기마다 <b>1시간</b> 둘러볼 수 있어요.<br>아래 신청서를 보내 주시면 <b>내 가게 전용 체험용 계정</b>을 보내 드려요.</p><div id=\\"ohEf\\"></div><a href=\\""+KA+"\\" target=\\"_blank\\" rel=\\"noopener\\" style=\\"display:flex;align-items:center;justify-content:center;height:44px;margin-top:10px;border-radius:12px;background:transparent;border:1px solid #a9aaa3;box-sizing:border-box;color:#2a2b28;font-weight:700;text-decoration:none\\">오더혜 문의</a><button id=\\"ohOut\\" style=\\"margin-top:10px;background:none;border:0;color:#889;font-size:13px;text-decoration:underline;cursor:pointer\\">로그아웃</button>");'
       + 'o.id="ohEnd";form(o.querySelector("#ohEf"),true);var p=document.getElementById("ohDemo");if(p)p.remove();document.getElementById("ohOut").onclick=function(){try{if(AK)localStorage.removeItem(AK)}catch(e){}location.reload()}}'
       + 'function got(j){st.j=j;if(!j||!j.demo)return;if(!j.ok){st.dead=true;if(document.body)over();else document.addEventListener("DOMContentLoaded",over);return}if(document.body)pill(j);else document.addEventListener("DOMContentLoaded",function(){pill(j)})}'
       + 'function hdr(h){var x=new Headers(h||{});x.set("x-ohye-device",DV);return x}'
@@ -540,7 +541,7 @@
   if (PAGE === "main" && /^demo(-|$)/.test(saved)) saved = "";
   var code = (qs.get("s") || saved || "").trim().toLowerCase();
   if (code === HUB.code) { hubStart(); return; }                                          // 새 업체: 로그인으로 연결된 업체
-  if (!code) { if (PAGE === "main") { if ((!lsGet(WELCOMED) || APPED()) && !qs.has("id") && !hubSession()) welcomeScreen(); else if (hubSession()) hubStart(); else hubLogin(""); } else location.replace("./"); return; }
+  if (!code) { if (PAGE === "main") { if (!qs.has("id") && !hubSession()) welcomeScreen(); /* 폰·PC 모두 로그인 전엔 첫 화면 (혜 2026-12-15) */ else if (hubSession()) hubStart(); else hubLogin(""); } else location.replace("./"); return; }
   if (!CODE_RE.test(code)) { askCode("업체 코드 모양이 맞지 않아요.", code); return; }
 
   // 주소에 업체 코드를 남겨 둬요 (폰 「홈 화면에 추가」 아이콘도 우리 가게로 바로 열리게)

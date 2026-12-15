@@ -45,6 +45,7 @@ body:not(.light) .lgwrap{background:var(--card)!important;border-color:var(--bor
 /* 카톡 노랑·송금 초록 → 얇은 선 버튼 (뜻은 글씨로) */
 .btn.ask,.btn.pay,.btn.pay.lgpay{background:var(--card)!important;color:var(--text)!important;border:1px solid var(--border)!important;font-weight:600}
 .btn.ask:hover,.btn.pay:hover{background:var(--card2)!important;filter:none!important}
+header .ask{background:var(--card)!important;color:var(--ink,var(--text))!important;border:1px solid var(--line)!important}
 @media(min-width:1100px){.hbtns .btn.ask,.hbtns .btn.pay{background:transparent!important;color:rgba(255,255,255,.66)!important;border-color:transparent!important}
   .hbtns .btn.ask:hover,.hbtns .btn.pay:hover{background:rgba(255,255,255,.08)!important;color:#fff!important}}
 /* 분홍·원색 버튼 → 먹색 */
@@ -55,23 +56,74 @@ body:not(.light) .lgwrap{background:var(--card)!important;border-color:var(--bor
 </style>"""
 
 
-def premium(s):
-    if "__SUPABASE_REF__" not in s:
-        return s
-    if MARK in s:  # 이미 있으면 최신 모양으로 바꿔 끼움
-        a = s.index('<style id="ohye-premium">')
+# 밝은/어두운 화면 전환이 없는 틀(가계부): 어두운 색 칸을 빼고 종이 톤 하나로 (2026-12-15 혜 「가계부 배경 오류」)
+def _one_tone(css):
+    out = []
+    lines = css.split("\n"); i = 0
+    while i < len(lines):
+        ln = lines[i]
+        if ln.startswith("body:not(.light){"):
+            i += 2; continue   # 어두운 색 두 줄
+        if ln.startswith("body:not(.light) "):
+            i += 1; continue
+        out.append(ln.replace("body.light{", "body{").replace("body.light ", "body "))
+        i += 1
+    return "\n".join(out)
+
+
+# 혜마켓 오더(order) 로그인 화면만 같은 톤 (앱 안 화면은 그대로) — 로고 그림은 같은 주소의 vendor-order-pro 것
+LOGIN_CSS = r"""<style id="ohye-premium-login">
+/* ══ Order Hye 고급 톤 · 로그인 화면만 (scripts/premium_look.py --login) ══ */
+#login{background:#dcddd8!important}
+#login .lgwrap{background:#ecece8!important;border:1px solid #c6c7c1!important;box-shadow:0 18px 48px rgba(40,40,32,.10)!important;color:#2a2b28}
+#login .lgcard,#login #lgForm{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#login .lgside{background-color:#2a2b28!important;color:#ecece6!important}
+#login .lgside::before{background:rgba(255,255,255,.14)!important}
+#login .ohlogo{width:30px;height:33px;padding:0!important;border:0!important;border-radius:0;font-size:0!important;color:transparent!important;background:url(../vendor-order-pro/app/icons/logo-mark.png) center/contain no-repeat;flex:none}
+#login .ohlogo b{color:transparent!important}
+#login .lgside .ohlogo{filter:invert(1) brightness(1.7)}
+#login #lgForm>.ohlogo{width:84px;height:93px;margin:0 auto 14px!important;align-self:center}
+#login #lgForm h1{justify-content:center;color:#23241f;letter-spacing:-.02em}
+#login .lgsub,#login .lgf span{color:#6b6c65}
+#login .pro{border-radius:4px!important;background:#2a2b28!important;color:#f4f4f0!important;font-weight:600;letter-spacing:.06em}
+#login .lgside .pro{background:#ecece6!important;color:#2a2b28!important}
+#login .inp{background:#f6f6f2!important;border-color:#c6c7c1!important;color:#23241f!important}
+#login .inp:focus{border-color:#2a2b28!important;box-shadow:0 0 0 3px rgba(42,43,40,.12)!important}
+#login #lgBtn{background:#2a2b28!important;border-color:#2a2b28!important;color:#f4f4f0!important;box-shadow:none!important}
+#login #lgBtn:hover{background:#3b3c37!important}
+#login a{color:#5f605b}
+</style>"""
+
+
+def premium(s, login_only=False):
+    if login_only:
+        if 'id="lgForm"' not in s:
+            return s
+        css, mark = LOGIN_CSS, '<style id="ohye-premium-login">'
+    else:
+        if "__SUPABASE_REF__" not in s:
+            return s
+        css, mark = CSS, '<style id="ohye-premium">'
+        base = s
+        if mark in base:
+            a = base.index(mark); base = base[:a] + base[base.index("</style>", a) + 8:]
+        if "body.light" not in base:
+            css = _one_tone(css)
+    if mark in s:  # 이미 있으면 최신 모양으로 바꿔 끼움
+        a = s.index(mark)
         b = s.index("</style>", a) + len("</style>")
-        return s[:a] + CSS + s[b:]
+        return s[:a] + css + s[b:]
     i = s.rfind("</head>")
     if i < 0:
         return s
-    return s[:i] + CSS + "\n" + s[i:]
+    return s[:i] + css + "\n" + s[i:]
 
 
 if __name__ == "__main__":
-    for f in sys.argv[1:]:
+    lo = "--login" in sys.argv
+    for f in [a for a in sys.argv[1:] if not a.startswith("--")]:
         t = open(f, encoding="utf-8").read()
-        n = premium(t)
+        n = premium(t, lo)
         if n != t:
             open(f, "w", encoding="utf-8").write(n)
             print("고급 톤 적용:", f)
