@@ -36,6 +36,11 @@ with sync_playwright() as p:
             chk("반품 등록 → 판에 보임(접수)", "반품손님" in pg.inner_text("#ckRx") and pg.locator("#ckRx .rx-st.s0").count() == 1)
             pg.click("#ckRx [data-rx=next]"); pg.wait_for_timeout(500)
             chk("단계 버튼 → 회수 중", pg.locator("#ckRx .rx-st.s1").count() == 1)
+            pg.click("#ckRx [data-rx=next]"); pg.wait_for_selector("#rxAmt"); pg.fill("#rxAmt", "15000"); pg.click("#mOk"); pg.wait_for_timeout(500)
+            chk("완료 때 환불 금액 → 이번 달 환불 합계", "15,000원" in pg.inner_text("#ckRx .rx-won"))
+            pg.click("#ckRx [data-rx=all]"); pg.wait_for_timeout(300); pg.click("#ckRx [data-rx=msg]"); pg.wait_for_timeout(400)
+            chk("📋 안내 문구 복사", "복사" in pg.inner_text("body"))
+            pg.click("#ckRx [data-rx=all]"); pg.wait_for_timeout(300)
             pg.click("#metrics [data-act=ckrange][data-v='30']"); pg.wait_for_timeout(500)
             chk("주문 현황 최근 30일 칸", pg.is_visible("#metrics .pb-grid"))
             pg.click("#metrics [data-act=ckrange][data-v=today]"); pg.wait_for_timeout(400)
@@ -50,6 +55,9 @@ with sync_playwright() as p:
             chk("주문 줄 ↩ → 고객·상품 채워진 등록 창", pg.input_value("#rxN") == "새손님" and "77" in pg.input_value("#rxP"))
             pg.select_option("#rxT", "불량"); pg.click("#mOk"); pg.wait_for_timeout(600); pg.click("#ckTabs [data-ckv=home]"); pg.wait_for_timeout(300)
             chk("불량 많은 상품 칸 + 엑셀 버튼", pg.is_visible("#ckRx .rx-bp") and pg.is_visible("#ckRx [data-rx=xlsx]"))
+            pg.click("#ckTabs [data-ckv=work]"); pg.wait_for_timeout(300); pg.locator("#tableCard [data-act=cust][data-name='새손님']").first.click(); pg.wait_for_selector("#cuPhone")
+            chk("👤 고객 창에 반품·교환·불량 기록", pg.is_visible("#modalRoot .rx-cu") and "불량" in pg.inner_text("#modalRoot .rx-cu"))
+            pg.click("#mNo"); pg.wait_for_timeout(200)
             pg.click("#ckTabs [data-ckv=work]"); pg.wait_for_timeout(300)
         if vp["width"] > 1000:
             pg.click("#ckTabs [data-ckv=home]"); pg.set_viewport_size({"width": 700, "height": 900}); pg.wait_for_timeout(900)   # 현황판(그래프) 화면에서 창 줄이기
