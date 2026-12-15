@@ -24,7 +24,7 @@ function plSupAt(pr, t) { if (!pr) return ""; const e = plAt(pr.sh, t); return e
 function plSetSup(cur, s, now) { const sh = Array.isArray(cur.sh) ? cur.sh : cur.s ? [[0, cur.s]] : []; if ((cur.s || "") === s) return cur; return { ...cur, s, sh: [...sh, [sh.length ? now : 0, s]] }; }
 const plToday = () => toShort(new Date());
 const plShift = (s, n) => { const d = new Date(shortToFull(s) + "T00:00:00"); d.setDate(d.getDate() + n); return toShort(d); };
-const plSign = (v, cls) => `<span class="${v < 0 ? "dn" : cls || ""}">${plW(v)}</span>`;
+const plSign = (v, cls) => `<span class="${v < 0 ? "pl-dn" : cls ? "pl-up" : ""}">${plW(v)}</span>`;
 async function plSave(p, msg) {
   if (!S.isOwner) { toast("사장님 계정에서만 바꿀 수 있어요", "warn"); return false; }
   const cur = plCfg(), n = { ...cur, ...p };
@@ -455,7 +455,12 @@ function plXlsx() {
 // 화면 스타일 (이 기능만)
 (function plCss() {
   const s = document.createElement("style"); s.id = "plCss";
-  s.textContent = `#plRoot .fv-in{max-width:1280px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+  s.textContent = `#plRoot.fv{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column}#plRoot.fv.hide{display:none}
+#plRoot .fv-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px 14px;background:var(--card);border-bottom:1px solid var(--border)}#plRoot .fv-ttl{font-size:16px}#plRoot .fv-sub{font-size:12px}
+#plRoot .fv-tabs{display:flex;gap:4px;padding:8px 14px 0;background:var(--card);border-bottom:1px solid var(--border);overflow-x:auto}#plRoot .fv-tabs button{font:inherit;font-size:13.5px;font-weight:600;padding:8px 14px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap}#plRoot .fv-tabs button.on{color:var(--text);border-bottom-color:var(--primary)}
+#plRoot .fv-body{flex:1;overflow:auto;padding:0 0 60px;-webkit-overflow-scrolling:touch}#plRoot .linkbtn{background:none;border:none;padding:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.pl-up{color:var(--success,#1f9d6b);font-weight:700}.pl-dn{color:var(--danger,#d63031);font-weight:700}
+#plRoot .fv-in{max-width:1280px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:12px}
 #plRoot .card.pad{padding:14px}#plRoot .ttl{font-size:15px;margin:0}
 .pl-per{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pl-chip{font:inherit;font-size:13px;padding:6px 11px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer}.pl-chip.on{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:700}
 .pl-d{width:auto;min-width:130px}.pl-sel{width:auto;min-width:120px}.pl-rg{font-size:12px}
