@@ -182,13 +182,14 @@ const SB_KEY='sb_publishable_eKlArOsIwfV7x49EjAV19A_KlU4blFi';
 const ID_DOMAIN='@hyemarket.app';
 const CACHE='crm-cache-v2', OLD_KEY='hye_app_orders_v1';
 const REPO_API='https://api.github.com/repos/hye-market/vendor-order-pro/contents/app/s';
-const VERSION='오더혜 관리 3.7';
+const VERSION='오더혜 관리 3.8';
 /* 새로 바뀐 점: 관리 화면을 고칠 때마다 ADMIN_NEWS 맨 앞에 한 줄 + ADMIN_NEWS_ID·ADMIN_NEWS_AT(출시 시각)·VERSION 바꾸기
    출시 후 24시간 동안은 열 때마다 아래 알림줄 + 메뉴 「사용법」에 NEW 표시 (24시간이 지나도 아직 안 본 기기엔 한 번 더) */
-const ADMIN_NEWS_ID='2026-12-15a';
-const ADMIN_NEWS_AT=Date.parse('2026-12-15T09:15:00Z');
+const ADMIN_NEWS_ID='2026-12-15b';
+const ADMIN_NEWS_AT=Date.parse('2026-12-15T09:45:00Z');
 const NEWS_HOURS=24;
 const ADMIN_NEWS=[
+ ['12월 15일','3.8 앱 첫 화면 · 카톡 아이디 안내 · 월정액 요금 화면','앱을 처음 열면 첫 화면(로그인 · 7일 무료체험·요금 안내 · 데모)이 한 번 나와요. 로그인 화면에 「카카오톡으로 아이디 받기」(채널 대화창 바로 열기)가 생겼어요. 요금 화면(orderhye.github.io/app/?plans=1)에서 들어온 7일 무료체험 신청은 고객 목록에 「app-plans」로 들어와요. 업체에 보내는 링크는 orderhye.github.io/app/?id=아이디 로 보내면 아이디가 채워져요. 입구 화면·앱 아이콘은 Order Hye 회색 종이 톤으로 바뀌었어요.'],
  ['12월 15일','3.7 📲 오더혜 앱 설치 (갤럭시·아이폰·컴퓨터)','업체가 홈 화면에 오더혜 아이콘을 만들 수 있어요. 받는 곳은 한 주소 orderhye.github.io/download (QR, 기기 알아서 구분) — 판매 안내·카톡에 이 주소만 보내면 돼요. 업체 로그인 화면에도 「📲 앱으로 설치」 버튼이 생겼어요. 기능을 고쳐도 업체가 다시 받을 필요 없어요. 다음 단계: 플레이 스토어(갤럭시) → 앱스토어(아이폰).'],
  ['12월 14일','3.6 🧭 고객 진행·결제 현황판','대시보드 숫자 카드 아래에 「고객 진행 현황」(상담 → 체험 → 제작중 → 납품완료 → 운영중 · 보류 · 해지)과 「결제 현황」(미입금·부분입금·결제 지남·완납) 판이 생겼어요. 칸을 누르면 고객 목록이 그 고객만 보여요. 업체 PRO 앱도 같은 날 깔끔한 화면 + 주문 현황판으로 바뀌었어요.'],
  ['12월 10일','3.5 오더혜 판매 전용 가계부·세무','왼쪽 메뉴 「오더혜 장부」의 가계부·세무는 오더혜 판매만 적는 따로 장부예요 (혜마켓 장부와 섞이지 않아요). 주문관리 고객 입금이 가계부 매출로 저절로 들어가요.'],

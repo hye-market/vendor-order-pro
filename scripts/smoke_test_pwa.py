@@ -45,7 +45,15 @@ with sync_playwright() as p:
     pg = ctx.new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(APP, wait_until="load")
-    pg.wait_for_selector("#hbForm", timeout=10000)
+    pg.wait_for_selector("#wcLogin", timeout=10000)
+    check("처음 열면 첫 화면 (로그인·무료체험·데모)", pg.locator("text=라방 주문을 한 화면에서").count() == 1 and pg.locator("a[href='./?plans=1']").count() == 1 and pg.locator("a[href='./?demo=1']").count() == 1)
+    if os.environ.get("SHOT_DIR"): pg.set_viewport_size({"width": 390, "height": 844}); pg.screenshot(path=os.path.join(os.environ["SHOT_DIR"], "welcome.png")); pg.set_viewport_size({"width": 1280, "height": 900})
+    pg.click("#wcLogin"); pg.wait_for_selector("#hbForm", timeout=10000)
+    check("첫 화면 「로그인」 → 로그인 화면", pg.locator("#hbForm").count() == 1)
+    check("로그인 화면 「카카오톡으로 아이디 받기」 = 오더혜 채널 대화창", pg.locator("a[href='https://pf.kakao.com/_xnwteX/chat']").count() == 1)
+    check("로그인 화면 「요금 안내 · 7일 무료체험」", pg.locator("a[href='./?plans=1']").count() == 1)
+    pg.goto(APP, wait_until="load"); pg.wait_for_selector("#hbForm", timeout=10000)
+    check("두 번째부터는 첫 화면 없이 바로 로그인", pg.locator("#wcLogin").count() == 0)
     check("로그인 화면이 떠요", pg.locator("#hbForm").count() == 1)
     check("로그인 화면에 「앱으로 설치」 버튼(로고 아이콘)", pg.locator("#hmInst").is_visible() and pg.evaluate("document.querySelector('#hmInst img').naturalWidth > 0"))
     if os.environ.get("SHOT_DIR"): pg.screenshot(path=os.path.join(os.environ["SHOT_DIR"], "login-install.png"))
@@ -77,6 +85,30 @@ with sync_playwright() as p:
     ctx.set_offline(False)
     check("화면 오류 없음", not errs, errs[:3])
     ctx.close()
+
+    # 1-2) 요금 안내 · 데모 고르기 · 아이폰 스토어 앱은 가격 숨김
+    print("■ 요금 안내·데모")
+    for name, ua in (("웹", None), ("아이폰 스토어 앱", IPHONE + " OrderHye-iOS/1.0")):
+        kw = {"viewport": {"width": 390, "height": 844}, "service_workers": "block"}
+        if ua: kw.update(user_agent=ua, is_mobile=True, has_touch=True)
+        c = b.new_context(**kw); sent = []
+        c.route(SUPA + "/**", lambda r: r.abort())
+        c.route("https://qiftxoamhjptmxrhnqnd.supabase.co/rest/v1/rpc/crm_apply", lambda r: (sent.append(r.request.post_data_json), r.fulfill(status=200, content_type="application/json", body='{"ok":true}')))
+        pg = c.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(APP + "?plans=1"); pg.wait_for_selector(".hm-plan", timeout=10000)
+        check(f"{name}: 판 카드 3장 (SIMPLE·basics·PRO)", pg.locator(".hm-plan").count() == 3)
+        txt = pg.locator("main").inner_text()
+        if ua: check("아이폰 스토어 앱: 가격·설치비 숨김 (애플 규칙)", "원" not in pg.locator(".hm-plans").inner_text() and "5,000" not in txt)
+        else: check("웹: 월 2,900·4,900·9,900원 + 설치비", all(x in txt for x in ("월 2,900원", "월 4,900원", "월 9,900원", "5,000원")))
+        f = pg.locator("#hmApply form")
+        f.locator("input[name=shop]").fill("시험가게"); f.locator("input[name=name]").fill("홍길동"); f.locator("input[name=phone]").fill("01012345678"); f.locator("input[name=ok]").check()
+        f.locator("button[type=submit]").click(); pg.wait_for_timeout(600)
+        check(f"{name}: 7일 무료체험 신청서 접수 (기본 PRO)", sent and sent[0].get("p_plan") == "pro" and "app-plans" in sent[0].get("p_page", ""), sent)
+        if os.environ.get("SHOT_DIR") and not ua: pg.goto(APP + "?plans=1"); pg.wait_for_selector(".hm-plan"); pg.screenshot(path=os.path.join(os.environ["SHOT_DIR"], "plans.png"), full_page=True)
+        pg.goto(APP + "?demo=1"); pg.wait_for_selector("a[href='./?s=demo']", timeout=10000)
+        check(f"{name}: 데모 고르기 3개", pg.locator("a[href^='./?s=demo']").count() == 3)
+        check(f"{name}: 오류 없음", not errs, errs[:3])
+        c.close()
 
     # 2) 설치 안내 화면 (?install=1) · 아이폰 안내
     print("■ 설치 안내 화면")
