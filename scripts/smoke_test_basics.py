@@ -133,6 +133,11 @@ with sync_playwright() as p:
             check("연속 입력 끔 + 단가칸 Shift+Enter → 그 한 번만 고객명 남음", pg.input_value("#fName") == "한번손님")
             pg.fill("#fProd", "모자"); pg.fill("#fPrice", "5000"); pg.press("#fPrice", "Enter"); pg.wait_for_timeout(700)
             check("연속 입력 끔 → 추가 뒤 고객명 비움", pg.input_value("#fName") == "")
+            # 📅 체크한 주문 날짜 옮기기 (12-15 혜 요청)
+            pg.locator("#tableWrap tr", has_text="한번손님").first.locator("[data-act=sel]").check(); pg.wait_for_timeout(300)
+            check("주문 체크 → 「📅 N건 날짜 변경」 버튼", pg.is_visible("#bDateSel") and "날짜 변경" in pg.inner_text("#bDateSel"))
+            pg.click("#bDateSel"); pg.wait_for_selector("#bdDate"); pg.fill("#bdDate", "2026-12-01"); pg.click("#mOk"); pg.wait_for_timeout(800)
+            check("날짜 변경 → 서버 저장 + 리스트에서 옮겨짐", any("26-12-01" == o.get("date") for o in DB["orders"]) and "한번손님" not in pg.inner_text("#tableWrap") and not pg.is_visible("#bDateSel"))
         check("상단 「오더혜 문의」 주소", pg.get_attribute("#bAsk", "href") == "https://pf.kakao.com/_xnwteX")
         dif = pg.locator(".fl-dif")
         check("입금 차액 고객 칸: 비어도 「데이터 없음」 표시", dif.count() == 1 and "데이터 없음" in dif.inner_text())
@@ -146,6 +151,7 @@ with sync_playwright() as p:
         if label == "폰":
             w = pg.evaluate("document.documentElement.scrollWidth")
             check("폰 폭에서 가로 넘침 없음", w <= 392)
+            check("폰 위쪽 버튼은 글씨로만 (그림 숨김)", not pg.is_visible("#bHelp svg") and "사용법" in pg.inner_text("#bHelp") and "설정" in pg.inner_text("#bSettings"))
         ctx.close()
     b.close()
 

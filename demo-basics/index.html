@@ -477,6 +477,7 @@ table thead th{font-size:11.5px;font-weight:600;color:var(--muted)}
     <div class="row between pad" style="border-bottom:1px solid var(--border)">
       <h2 class="ttl">주문 리스트 <span class="muted" id="listCount" style="font-size:12px;font-weight:400"></span></h2>
       <div class="row">
+        <button class="btn sm hide w" id="bDateSel" title="체크한 주문을 다른 날짜로 옮겨요"></button>
         <button class="btn danger sm hide w" id="bDelSel"></button>
         <button class="btn sm" id="bTrash"></button>
         <button class="btn sm w" id="bAllPaid"><span class="always" style="display:inline"><i class="ic ic-check"></i>전체 입금</span></button>
@@ -975,6 +976,7 @@ function renderTable(D) {
   [...S.selected].forEach((id) => { if (!ids.has(id)) S.selected.delete(id); });
   setHTML($("#bTrash"), `<span class="always" style="display:inline"><i class="ic ic-trash"></i>휴지통${S.trash.length ? ` ${S.trash.length}` : ""}</span>`);
   const del = $("#bDelSel"); del.classList.toggle("hide", !S.selected.size); setHTML(del, `<span class="always" style="display:inline"><i class="ic ic-trash"></i>${S.selected.size}건 삭제</span>`);
+  const dsel = $("#bDateSel"); if (dsel) { dsel.classList.toggle("hide", !S.selected.size || !S.canWrite); setHTML(dsel, `<span class="always" style="display:inline">📅 ${S.selected.size}건 날짜 변경</span>`); }
   const allSel = D.sorted.length > 0 && D.sorted.every((o) => S.selected.has(o.id));
   const mobile = window.matchMedia("(max-width:700px)").matches;
   const mode = mobile ? "m" : "d";
@@ -996,7 +998,7 @@ function renderTable(D) {
     const html = build(); RC.set(k, { sig, html }); return html;
   };
   if (mobile) {
-    setHTML(wrap.querySelector("[data-role=mhead]"), `<label class="chk" style="height:34px"><input type="checkbox" data-act="selall" ${allSel ? "checked" : ""}>전체 선택</label><span class="muted" style="font-size:12px">연필 버튼 = 수정</span>`);
+    setHTML(wrap.querySelector("[data-role=mhead]"), `<label class="chk" style="height:34px"><input type="checkbox" data-act="selall" ${allSel ? "checked" : ""}>전체 선택</label><span class="muted" style="font-size:12px">체크 → 날짜 변경·삭제 · 연필 = 수정</span>`);
     if (!D.sorted.length) items.push({ key: "__empty", html: `<div class="empty">주문이 없습니다</div>` });
     for (const o of D.sorted) {
       items.push({ key: o.id, html: cached(o, () => { const id = esc(o.id), a = amt(o); return `<div class="ocard ${S.selected.has(o.id) ? "sel" : ""}">
@@ -1510,7 +1512,7 @@ const HELP = [
     ["바로 입금한 고객", "주문할 때 「입금」에 체크하거나, 목록에서 입금 칸을 눌러요. 카드 결제는 「카드」에 체크하면 입금도 자동으로 돼요."],
     ["단골 고객 확인", "고객명을 쓰면 아래에 등급·미입금·메모가 바로 보여요. 이름(밑줄)을 누르면 연락처·주소·메모를 저장할 수 있어요."],
     ["여러 명이 같이 입력", "한 사람은 폰, 한 사람은 컴퓨터로 입력해도 같은 목록에 바로 쌓여요."],
-    ["잘못 넣었을 때", "목록의 연필 버튼으로 고치고, 체크해서 「선택 삭제」로 지워요. 지운 주문은 「휴지통」에 30일 동안(또는 다음 월초기화 전까지) 남아서 되돌릴 수 있어요."],
+    ["잘못 넣었을 때", "목록의 연필 버튼으로 고치고, 체크해서 「선택 삭제」로 지워요. 날짜를 잘못 넣었으면 체크한 뒤 위에 뜨는 「📅 N건 날짜 변경」으로 고른 날짜로 옮겨요(금액·입금 그대로). 지운 주문은 「휴지통」에 30일 동안(또는 다음 월초기화 전까지) 남아서 되돌릴 수 있어요."],
   ] },
   { id: "after", tab: "라방 후", steps: [
     ["미입금 확인", "「고객별 미입금」에서 고객 옆 복사 버튼을 누르면 주문 내역 + 금액 + 계좌가 담긴 문구가 복사돼요. 카톡에 붙여넣어 보내요."],
@@ -1798,6 +1800,27 @@ async function deleteOrders(list, label = "삭제 중") { await api.deleteOrders
 async function clearSales() { busy("매출표 정리 중"); await api.clearSales(); }
 const ARCHIVE_FAIL = "보관에 실패해서 삭제를 취소했어요";
 
+async function dateSelected() {
+  // 체크한 주문을 다른 날짜로 옮기기 (킵 손님 주문을 다음 방송 날로 넘길 때 · 날짜를 잘못 넣었을 때)
+  if (!S.canWrite) return;
+  const list = S.orders.filter((o) => S.selected.has(o.id));
+  if (!list.length) { toast("먼저 주문을 체크해 주세요", "warn"); return; }
+  const cur = shortToFull(list[0].date) || S.formDate;
+  const res = await modal({ title: `📅 ${list.length}건 날짜 변경`, okText: "옮기기",
+    bodyHTML: `<p class="muted" style="font-size:12px;margin:0 0 10px">체크한 주문을 고른 날짜로 옮겨요. 금액·입금 표시는 그대로예요.</p><div class="field"><label>옮길 날짜</label><input class="inp" id="bdDate" type="date" value="${esc(cur)}"></div>`,
+    validate: () => { const v = $("#bdDate").value; if (!v) { toast("날짜를 골라 주세요", "warn"); return false; } return fullToShort(v); } });
+  if (!res) return;
+  const move = list.filter((o) => o.date !== res);
+  if (!move.length) { toast("이미 그 날짜예요", "warn"); return; }
+  const ids = move.map((o) => o.id); let done = 0;
+  try {
+    for (const part of chunk(ids, 200)) { if (ids.length > 200) busy(`날짜 옮기는 중 (${done}/${ids.length})`); await q(sb.from("orders").update({ date: res }).in("id", part)); done += part.length; }
+    const set = new Set(ids); S.orders.forEach((o) => { if (set.has(o.id)) o.date = res; });
+    S.selected.clear(); renderSoon(); touch("orders");
+    toast(`${move.length}건을 ${res}(으)로 옮겼어요`);
+  } catch (e) { console.error(e); toast(errMsg(e), "err"); }
+  finally { busy(null); }
+}
 async function deleteSelected() {
   const list = S.orders.filter((o) => S.selected.has(o.id));
   if (!list.length) return;
@@ -1988,6 +2011,7 @@ function bind() {
   $("#search").addEventListener("input", (e) => { S.search = e.target.value.trim(); render(); });
   $("#bClearSearch").addEventListener("click", () => { S.search = ""; $("#search").value = ""; render(); });
   $("#bDelSel").addEventListener("click", deleteSelected);
+  $("#bDateSel").addEventListener("click", dateSelected);
   $("#bAllPaid").addEventListener("click", markAllPaid);
   $("#bDelAll").addEventListener("click", deleteAll);
   $("#bReset").addEventListener("click", resetAll);
