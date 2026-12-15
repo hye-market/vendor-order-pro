@@ -54,6 +54,20 @@ header{background:color-mix(in srgb,var(--card) 94%,transparent);border-bottom:1
 .btn.pay .payS{display:none}
 @media(max-width:639px){.btn.pay .payL{display:none}.btn.pay .payS{display:inline}}
 @media(max-width:1099px){.ck-grp>.btn{flex:none}}
+/* 폰·태블릿: 위쪽 버튼은 그림 없이 글씨로만 (혜 요청 12-15 「모바일은 이미지 말고 글씨로」) */
+@media(max-width:1099px){
+  .hbtns .btn svg,.hbtns .btn i.ic,.hbtns .btn>.always:not(.lbl),.hbtns #bLedger svg{display:none!important}
+  .hbtns .btn .lbl,.hbtns #bLedger .lbl{display:inline!important}
+  .hbtns .btn,.hbtns #bLedger{width:auto!important;min-width:0;height:32px;padding:0 10px!important;gap:3px;font-size:12.5px;font-weight:650;letter-spacing:-.2px;white-space:nowrap}
+  .hbtns .btn.pay .payL{display:none!important}.hbtns .btn.pay .payS{display:inline!important}
+  .hbtns .btn.ask .lbl{font-size:0}.hbtns .btn.ask .lbl::after{content:"문의";font-size:12.5px}
+  .hbtns .btn.upg .lbl{display:none!important}.hbtns .btn.upg b::after{content:" 안내";font-weight:650}
+  #bTheme::after{content:"화면";font-size:12.5px}
+  #bMore::after{content:"더보기";font-size:12.5px}
+  .ck-grp{gap:3px}
+  .ck-tabs .ck-em{display:none}
+}
+.ck-em{font-style:normal}
 
 /* 카드·제목 */
 main{gap:16px}
@@ -267,14 +281,14 @@ BASIC_HELP = ('    ["📊 현황판", "맨 위 숫자 카드 아래 「주문 �
               '현황판 칸을 누르면 주문 작업 화면의 그 자리(미입금 → 고객별 미입금 표, 주문 → 주문 리스트)로 바로 가요. 「↩ 반품·교환·불량」은 「+ 등록」(또는 주문 리스트 줄의 「↩」)으로 적고 접수 → 회수 중 → 완료 버튼으로 챙겨요. 「📥 엑셀로 받기」·「🔧 불량 많은 상품」도 있어요."],\n')
 
 GRP_JS = ('<script data-ck-grp>(function(){var h=document.querySelector("header .hbtns");if(!h||h.querySelector(".ck-grp"))return;'
-          'var G=[["g-work","bParcel bCrm bAi bCmt bMall bLbl"],["g-money","bLedger bBooks"],["g-data","bExcel bImport bBackup bMonth bSales bReset"],'
+          'var G=[["g-work","bParcel bCrm bAi bPl bCmt bMall bLbl"],["g-money","bLedger bBooks"],["g-data","bExcel bImport bBackup bMonth bSales bReset"],'
           '["g-set","bHelp bTheme bSettings bPw bLogout bMore"],["g-oh","bAsk bPay bUpg"]];'
           'G.forEach(function(g){var w=document.createElement("span");w.className="ck-grp "+g[0];'
           'g[1].split(" ").forEach(function(id){var b=document.getElementById(id);if(b&&b.parentNode===h)w.appendChild(b)});if(w.children.length)h.appendChild(w)})})()')
 TABS_JS = (  # 폰·태블릿·컴퓨터 첫 화면 = 현황판, 「주문 작업」을 누르면 예전 작업 화면 (혜 요청 12-15). PRO 현황판(#metrics 안 .ck-sum)이 있을 때만
           ';(function(){var hd=document.querySelector("header"),B=document.body;if(!hd||document.getElementById("ckTabs"))return;'
           'var t=document.createElement("div");t.id="ckTabs";t.className="container ck-tabs";t.setAttribute("role","tablist");'
-          't.innerHTML=\'<button type="button" data-ckv="home" role="tab">📊 현황판</button><button type="button" data-ckv="work" role="tab">✏️ 주문 작업</button><label class="ck-start" title="이 컴퓨터에서 앱을 처음 열 때 어느 화면부터 볼지 (폰·태블릿은 늘 현황판부터)"><input type="checkbox"> 컴퓨터는 ✏️ 주문 작업부터 열기</label>\';hd.appendChild(t);var ps=t.querySelector(".ck-start input");try{ps.checked=localStorage.getItem("ck-pc-start")==="work"}catch(e){}ps.addEventListener("change",function(){try{localStorage.setItem("ck-pc-start",ps.checked?"work":"home")}catch(e){}});'
+          't.innerHTML=\'<button type="button" data-ckv="home" role="tab"><i class="ck-em">📊 </i>현황판</button><button type="button" data-ckv="work" role="tab"><i class="ck-em">✏️ </i>주문 작업</button><label class="ck-start" title="이 컴퓨터에서 앱을 처음 열 때 어느 화면부터 볼지 (폰·태블릿은 늘 현황판부터)"><input type="checkbox"> 컴퓨터는 ✏️ 주문 작업부터 열기</label>\';hd.appendChild(t);var ps=t.querySelector(".ck-start input");try{ps.checked=localStorage.getItem("ck-pc-start")==="work"}catch(e){}ps.addEventListener("change",function(){try{localStorage.setItem("ck-pc-start",ps.checked?"work":"home")}catch(e){}});'
           'var go=function(v,top){B.classList.toggle("ck-home",v==="home");B.classList.toggle("ck-work",v!=="home");'
           't.querySelectorAll("button").forEach(function(b){var on=b.dataset.ckv===v;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});'
           'try{sessionStorage.setItem("ck-view",v)}catch(e){}if(top!==false)window.scrollTo(0,0)};'

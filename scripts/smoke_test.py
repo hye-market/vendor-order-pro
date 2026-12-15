@@ -291,6 +291,7 @@ with sync_playwright() as p:
             check("설정 창 열림", page.locator("#sName").count() == 1)
             page.keyboard.press("Escape"); page.wait_for_timeout(150)
         else:
+            check("[폰] 위쪽 버튼은 글씨로만 (그림 숨김 · 12-15 혜 요청)", not page.is_visible("#bHelp svg") and "사용법" in page.inner_text("#bHelp") and "더보기" in page.evaluate("getComputedStyle(document.querySelector('#bMore'),'::after').content"))
             page.click("#bMore"); page.wait_for_timeout(200)
             check("[폰] 더보기에 비밀번호 변경", page.locator("[data-go=bPw]").count() == 1)
         errs = [c for c in console if c.startswith(("error", "PAGEERROR")) and "WebSocket" not in c and "realtime" not in c.lower() and "ERR_FAILED" not in c and not (label == "PC" and "status of 400" in c)]
