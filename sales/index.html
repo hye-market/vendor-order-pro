@@ -15,8 +15,8 @@
 <style>
 
 :root{
-  --ink:#1b1f24;--muted:#626b76;--line:#e5e1d8;--bg:#faf8f4;--card:#fff;
-  --green:#2b8a57;--green-soft:#e8f4ed;--violet:#6d5dfc;--violet2:#b44cf0;--kakao:#FEE500;
+  --ink:#2a2b28;--muted:#5f605b;--line:#c6c7c1;--bg:#dcddd8;--card:#ecece8;
+  --green:#2a2b28;--green-soft:#e3e4df;--violet:#2a2b28;--violet2:#2a2b28;--kakao:#ecece8;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -144,13 +144,54 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:30px 0 40px
 .adone p{color:var(--muted);margin:0 0 16px}
 @media(max-width:820px){.apply{grid-template-columns:1fr;padding:18px}}
 @media(max-width:480px){.af{grid-template-columns:1fr}.pl{grid-template-columns:1fr 1fr}}
+
+/* ══ Order Hye 고급 톤 (회색 종이 · 먹색 · 이모지 없음) — 앱 입구·앱 받기와 같은 톤 ══ */
+body{font-feature-settings:"tnum" 1}
+.ohmark{display:block;width:40px;height:44px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo small{margin-left:0;letter-spacing:.02em}
+.btn{font-weight:700;border-radius:10px;letter-spacing:-.01em}
+.btn.kakao,.btn.ghost{background:transparent;color:var(--ink);border-color:#a9aaa3}
+.btn.kakao:hover,.btn.ghost:hover{background:#e6e7e2}
+.btn.green,.btn.teal,.btn.violet{background:#2a2b28;color:#f4f4f0}
+.btn.green:hover,.btn.teal:hover,.btn.violet:hover{background:#3b3c37}
+.hero .tag{background:transparent;border:1px solid #a9aaa3;color:var(--muted);font-weight:600;letter-spacing:.04em;border-radius:4px}
+.hero h1{font-weight:800}.hero h1 em{color:#5f605b}
+h2{font-weight:800}
+.point,.plan,.step,details,.nw,.apply,table.cmp{border-color:var(--line)}
+.plan.pro{border:1.5px solid #2a2b28;box-shadow:none}
+.badge{background:#2a2b28;border-radius:4px;letter-spacing:.06em}
+.was{color:#8a8b85}
+.note{background:#e3e4df;border:1px solid var(--line)}
+.cmp thead th{background:#e3e4df}.cmp .n{color:#a5a69f}.cmp .s{color:#7a6a3a}
+.nw .ed,.nw .ed.p{background:transparent;border:1px solid #a9aaa3;color:var(--ink);border-radius:4px}
+.soon{border:1px dashed #a9aaa3;background:transparent}
+.soon .news .nw{background:var(--card)}
+.soon .nw .ed{background:transparent;color:#7a6a3a;border-color:#c9bf9f}
+.trial{background:var(--card);border-color:var(--line)}
+.trial .d{color:var(--ink)}.trial .t span{color:var(--muted)}
+.af input[type=text],.af input[type=tel],.af select,.af textarea,.pl label,.chips label{background:#f6f6f2}
+.pl label.pv:has(input:checked){background:var(--green-soft);border-color:#2a2b28;color:#2a2b28}
+.af label.l i,.aerr{color:#b4433b}
+.final{background:#2a2b28}.final p{color:#b9bab3}
+.final .btn.green,.final .btn.violet{background:#ecece8;color:#2a2b28}
+.final .btn.kakao{color:#ecece8;border-color:#6b6c65}
+/* 앱 받기 */
+.getapp{margin:54px 0 0;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
+.getapp .eye{font-size:11.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#8a8b85}
+.getapp h2{margin:6px 0 6px}
+.getapp p{margin:0 0 16px;color:var(--muted);font-size:14.5px}
+.getapp .addr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;color:var(--ink);background:#e3e4df;border:1px solid var(--line);border-radius:6px;padding:3px 8px}
+.getapp .qr{width:148px;height:148px;background:#f6f6f2;border:1px solid var(--line);border-radius:12px;padding:10px}
+@media(max-width:480px){.logo small{display:none}header.top .btn.sm{padding:0 11px}}
+@media(max-width:640px){.getapp{grid-template-columns:1fr;padding:20px}.getapp .qr{display:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="logo"><span class="ohl">오더<b>혜</b></span><small>라방 주문·입금 정리</small></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="btn ghost sm" href="../app/">앱 열기</a><a class="btn green sm" href="#apply">📝 신청</a><a class="btn kakao sm" href="https://pf.kakao.com/_xnwteX" target="_blank" rel="noopener">💬 문의</a></div>
+    <div class="logo"><img class="ohmark" src="../app/icons/logo-mark.png" alt="Order Hye 오더혜" width="40" height="44"><small>라방 주문·입금 정리</small></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="btn ghost sm" href="../download/">앱 받기</a><a class="btn ghost sm" href="../app/">앱 열기</a><a class="btn green sm" href="#apply">신청</a><a class="btn kakao sm" href="https://pf.kakao.com/_xnwteX" target="_blank" rel="noopener">문의</a></div>
   </header>
 
   <section class="hero">
@@ -158,11 +199,11 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:30px 0 40px
     <h1>방송 중에 주문을 바로 적고,<br><em>방송이 끝나면 정리도 끝.</em></h1>
     <p class="lead">댓글 주문을 라방 중에 실시간으로 입력하면 고객별 합계·입금 확인·미입금 정리가 저절로 돼요. 방송 끝나고 새벽까지 엑셀 붙잡지 마세요.</p>
     <div class="cta">
-      <a class="btn teal" href="../app/?s=demo-simple" target="_blank" rel="noopener">⚡ SIMPLE 체험해 보기</a>
+      <a class="btn teal" href="../app/?s=demo-simple" target="_blank" rel="noopener">SIMPLE 체험해 보기</a>
       <a class="btn green" href="../demo-basics/" target="_blank" rel="noopener">basics 체험해 보기</a>
-      <a class="btn violet" href="../demo/" target="_blank" rel="noopener">⭐ PRO 체험해 보기</a>
-      <a class="btn ghost" href="#apply" data-plan="trial">📝 7일 무료체험 신청</a>
-      <a class="btn kakao" href="https://pf.kakao.com/_xnwteX" target="_blank" rel="noopener">💬 오더혜 문의</a>
+      <a class="btn violet" href="../demo/" target="_blank" rel="noopener">PRO 체험해 보기</a>
+      <a class="btn ghost" href="#apply" data-plan="trial">7일 무료체험 신청</a>
+      <a class="btn kakao" href="https://pf.kakao.com/_xnwteX" target="_blank" rel="noopener">오더혜 문의</a>
     </div>
     <div class="points">
       <div class="point"><b>매출 수수료 0원</b><span>팔린 만큼 떼어 가는 수수료가 없어요. 손님 입금은 지금처럼 사장님 계좌로 바로 들어가요.</span></div>
@@ -174,36 +215,36 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:30px 0 40px
   <div class="trial" id="trial">
     <div class="d">7일<small>무료체험</small></div>
     <div class="t"><b>7일 동안 무료로 써 보고, 계속 쓸지 그때 정하세요.</b><span>신청하면 체험 아이디를 보내 드려요. SIMPLE·basics·PRO 중 원하는 판으로 써 볼 수 있어요. 자동으로 결제되는 건 없어요. 계속 쓰기로 하면 그때 이용료를 안내해 드려요.</span></div>
-    <a class="btn green" href="#apply" data-plan="trial">📝 무료체험 신청</a>
+    <a class="btn green" href="#apply" data-plan="trial">무료체험 신청</a>
   </div>
 
-  <h2>🆕 새로 들어간 기능</h2>
+  <h2>새로 들어간 기능</h2>
   <p class="sub">라방 현장에서 나온 요청을 바로바로 넣고 있어요. 지금 SIMPLE·basics·PRO에서 바로 쓸 수 있는 것들이에요.</p>
   <div class="news">
-    <div class="nw"><em class="ed">PRO</em><b>📒 손익관리</b><span>업체·상품별 마진을 넣으면 주문마다 매입원가가 자동으로 계산되고, 채널·카드 수수료·택배·포장·광고비까지 빼서 예상 이익이 나와요. 실제 정산금액(오픈마켓 정산 엑셀)을 넣으면 확정 손익으로 잠가요.</span></div>
-    <div class="nw"><em class="ed">모든 판</em><b>📊 첫 화면은 현황판</b><span>앱을 열면 오늘 판매·입금·미입금과 주문 현황이 한눈에. 칸을 누르면 그 고객만 모아 「✏️ 주문 작업」 화면으로 바로 가요.</span></div>
-    <div class="nw"><em class="ed">모든 판</em><b>📅 체크한 주문 날짜 옮기기</b><span>날짜를 잘못 넣었거나 킵 손님 주문을 다음 방송으로 넘길 때, 주문을 체크하고 「날짜 변경」 한 번이면 끝.</span></div>
-    <div class="nw"><em class="ed">모든 판</em><b>🔁 연속 입력</b><span>한 고객이 여러 개 살 때 고객명이 그대로 남고 상품칸으로 바로 가요. 이름을 다시 안 써도 돼요.</span></div>
+    <div class="nw"><em class="ed">PRO</em><b>손익관리</b><span>업체·상품별 마진을 넣으면 주문마다 매입원가가 자동으로 계산되고, 채널·카드 수수료·택배·포장·광고비까지 빼서 예상 이익이 나와요. 실제 정산금액(오픈마켓 정산 엑셀)을 넣으면 확정 손익으로 잠가요.</span></div>
+    <div class="nw"><em class="ed">모든 판</em><b>첫 화면은 현황판</b><span>앱을 열면 오늘 판매·입금·미입금과 주문 현황이 한눈에. 칸을 누르면 그 고객만 모아 「주문 작업」 화면으로 바로 가요.</span></div>
+    <div class="nw"><em class="ed">모든 판</em><b>체크한 주문 날짜 옮기기</b><span>날짜를 잘못 넣었거나 킵 손님 주문을 다음 방송으로 넘길 때, 주문을 체크하고 「날짜 변경」 한 번이면 끝.</span></div>
+    <div class="nw"><em class="ed">모든 판</em><b>연속 입력</b><span>한 고객이 여러 개 살 때 고객명이 그대로 남고 상품칸으로 바로 가요. 이름을 다시 안 써도 돼요.</span></div>
     <div class="nw"><em class="ed">모든 판</em><b>↩ 반품·교환·불량 판</b><span>접수 → 회수 중 → 완료로 챙기고, 이번 달 건수·불량 많은 상품·엑셀까지. 주문 줄 ↩ 한 번으로 등록해요.</span></div>
-    <div class="nw"><em class="ed">모든 판</em><b>📱 폰·태블릿은 글씨 버튼</b><span>위쪽 버튼이 그림 대신 「택배·고객·엑셀·설정」처럼 글씨로 보여서 처음 써도 헷갈리지 않아요. 화면도 판매자센터처럼 깔끔하게.</span></div>
-    <div class="nw"><em class="ed">모든 판</em><b>₩ 입금 차액 자동 표시</b><span>주문 금액과 실제 입금이 다르면 바로 보여요. 차액 고객만 모아 안내 문구를 한 번에 복사하고, 이틀이 지나면 ⏰ 다시 알려 줘요.</span></div>
-    <div class="nw"><em class="ed">basics · PRO</em><b>⭐ 상품 즐겨찾기 · 📂 방송별 세트</b><span>자주 파는 상품을 즐겨찾기에 두고 방송마다 세트로 바꿔 써요. 📌 상품·가격을 고정하면 고객 이름만 쓰고 엔터.</span></div>
-    <div class="nw"><em class="ed">basics · PRO</em><b>💵 달러 · 오늘 환율</b><span>해외 고객은 정산서가 자동으로 달러로 나가요. 엑셀도 원(₩)·달러($) 함께.</span></div>
+    <div class="nw"><em class="ed">모든 판</em><b>폰·태블릿은 글씨 버튼</b><span>위쪽 버튼이 그림 대신 「택배·고객·엑셀·설정」처럼 글씨로 보여서 처음 써도 헷갈리지 않아요. 화면도 판매자센터처럼 깔끔하게.</span></div>
+    <div class="nw"><em class="ed">모든 판</em><b>₩ 입금 차액 자동 표시</b><span>주문 금액과 실제 입금이 다르면 바로 보여요. 차액 고객만 모아 안내 문구를 한 번에 복사하고, 이틀이 지나면 다시 알려 줘요.</span></div>
+    <div class="nw"><em class="ed">basics · PRO</em><b>상품 즐겨찾기 · 방송별 세트</b><span>자주 파는 상품을 즐겨찾기에 두고 방송마다 세트로 바꿔 써요. 상품·가격을 고정하면 고객 이름만 쓰고 엔터.</span></div>
+    <div class="nw"><em class="ed">basics · PRO</em><b>달러 · 오늘 환율</b><span>해외 고객은 정산서가 자동으로 달러로 나가요. 엑셀도 원(₩)·달러($) 함께.</span></div>
   </div>
 
 <!--SOON-->  <div class="soon">
-    <h3>🛠 준비 중 · 곧 PRO에 들어가요</h3>
-    <p>오더혜가 자체 방송에서 먼저 매일 써 보며 다듬고 있는 기능이에요. 지금 PRO·basics 업체 화면에는 아직 없어요. 안정되면 PRO에 순서대로 열고, 앱 「🆕 업데이트」로 알려 드려요.</p>
+    <h3>준비 중 · 곧 PRO에 들어가요</h3>
+    <p>오더혜가 자체 방송에서 먼저 매일 써 보며 다듬고 있는 기능이에요. 지금 PRO·basics 업체 화면에는 아직 없어요. 안정되면 PRO에 순서대로 열고, 앱 「업데이트」로 알려 드려요.</p>
     <div class="news">
-      <div class="nw"><em class="ed">준비 중 · PRO</em><b>🖨 라벨 출력</b><span>닉네임을 누르면 스티커가 바로 나와요. 고객 등급별 감사 인사, 15가지 라벨 크기. 감열 라벨기는 따로 준비해야 해요.</span></div>
-      <div class="nw"><em class="ed">준비 중 · PRO</em><b>💬 틱톡·유튜브 댓글 동시에</b><span>두 방송 댓글을 한 화면에서 나눠 보거나 섞어 보고, 닉네임을 누르면 바로 주문으로.</span></div>
-      <div class="nw"><em class="ed">준비 중 · PRO</em><b>🏷 고객 배지 · 🔊 목소리 알림</b><span>첫 주문·단골·VIP를 댓글에서 바로 알아보고, 반품이 잦은 고객은 자동으로 거파 표시. 새 주문은 목소리로 알려 줘요.</span></div>
-      <div class="nw"><em class="ed">준비 중 · PRO</em><b>🛍 쇼핑몰(미니몰) · QR</b><span>방송을 못 본 손님도 주문할 수 있는 작은 쇼핑몰과 QR. 들어온 주문은 앱으로 가져와요.</span></div>
+      <div class="nw"><em class="ed">준비 중 · PRO</em><b>라벨 출력</b><span>닉네임을 누르면 스티커가 바로 나와요. 고객 등급별 감사 인사, 15가지 라벨 크기. 감열 라벨기는 따로 준비해야 해요.</span></div>
+      <div class="nw"><em class="ed">준비 중 · PRO</em><b>틱톡·유튜브 댓글 동시에</b><span>두 방송 댓글을 한 화면에서 나눠 보거나 섞어 보고, 닉네임을 누르면 바로 주문으로.</span></div>
+      <div class="nw"><em class="ed">준비 중 · PRO</em><b>고객 배지 · 목소리 알림</b><span>첫 주문·단골·VIP를 댓글에서 바로 알아보고, 반품이 잦은 고객은 자동으로 거파 표시. 새 주문은 목소리로 알려 줘요.</span></div>
+      <div class="nw"><em class="ed">준비 중 · PRO</em><b>쇼핑몰(미니몰) · QR</b><span>방송을 못 본 손님도 주문할 수 있는 작은 쇼핑몰과 QR. 들어온 주문은 앱으로 가져와요.</span></div>
     </div>
   </div>
 <!--/SOON-->
   <h2>세 가지 중에 골라요</h2>
-  <p class="sub">SIMPLE이나 basics로 시작해서 필요할 때 올리면 돼요. 바꿔도 주문·고객 데이터와 아이디는 그대로예요.<br><b class="note">💬 아래 가격은 <a href="#apply">신청서</a>나 카카오톡 문의로 신청할 때 적용돼요.</b><br><span style="font-size:13.5px">라방 뒷정리가 한 달에 1시간만 줄어도 본전이에요. 업체별로 따로 원하시는 맞춤 기능은 별도로 청구돼요.</span></p>
+  <p class="sub">SIMPLE이나 basics로 시작해서 필요할 때 올리면 돼요. 바꿔도 주문·고객 데이터와 아이디는 그대로예요.<br><b class="note">아래 가격은 <a href="#apply">신청서</a>나 카카오톡 문의로 신청할 때 적용돼요.</b><br><span style="font-size:13.5px">라방 뒷정리가 한 달에 1시간만 줄어도 본전이에요. 업체별로 따로 원하시는 맞춤 기능은 별도로 청구돼요.</span></p>
   <div class="plans">
     <div class="plan simple">
       <h3>오더 SIMPLE <span class="badge" style="background:#e6f6f2;color:#0b7255">오픈 특가</span></h3>
@@ -213,13 +254,13 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:30px 0 40px
       <div class="day">(하루 97원 · 가장 가벼운 판)</div>
       <div class="setup">설치비는 처음 한 번 <b>5,000원</b>, 업그레이드 비용 <b>0원</b></div>
       <ul>
-        <li>라방 중 실시간 주문 입력 (엔터로 빠르게) · 📌 상품·가격 고정</li>
+        <li>라방 중 실시간 주문 입력 (엔터로 빠르게) · 상품·가격 고정</li>
         <li>입금·카드 체크 · 오늘 판매총액·입금·미입금 숫자</li>
         <li>고객별 구매·입금 · 미입금 고객 모아 보기</li>
-        <li>💬 입금 안내 문구 카톡 복붙 (계좌 자동)</li>
+        <li>입금 안내 문구 카톡 복붙 (계좌 자동)</li>
         <li>₩ 입금액 차액 · 차액 고객 모아 보기 · 차액 안내 문구</li>
         <li>상품별 수량 · 오늘의 메모 · 엑셀 내려받기 · 휴지통</li>
-        <li>📊 현황판 첫 화면 · 🔁 연속 입력 · 📅 체크한 주문 날짜 옮기기 · ↩ 반품·교환·불량 판</li>
+        <li>현황판 첫 화면 · 연속 입력 · 체크한 주문 날짜 옮기기 · ↩ 반품·교환·불량 판</li>
         <li>컴퓨터·태블릿·폰 동시 사용 (폰·태블릿은 글씨 버튼)</li>
       </ul>
       <div class="btns">
@@ -240,11 +281,11 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:30px 0 40px
         <li>고객별 누적 합계 · VIP 표시</li>
         <li>원가·카드 수수료·택배비 넣으면 순이익 계산</li>
         <li>날짜별 매출 · 오늘의 메모</li>
-        <li>💬 입금·미입금·거파 안내 문구 카톡 복붙</li>
+        <li>입금·미입금·거파 안내 문구 카톡 복붙</li>
         <li>엑셀 내려받기 · 실수로 지운 주문 휴지통</li>
-        <li>⚡ 빠른 로그인 · 🆕 앱 안 업데이트 소식</li>
-        <li>📊 현황판 첫 화면 · 🔁 연속 입력 · 📅 체크한 주문 날짜 옮기기 · ↩ 반품·교환·불량 판 · 📱 폰·태블릿 글씨 버튼</li>
-        <li>📌 상품·가격 고정 (고객명만 쓰고 엔터) · ⭐ 상품 즐겨찾기·📂 방송별 세트 · ₩ 입금액 차액·차액 고객 모아보기·⏰ 다시 안내 알림 · 💵 달러(환율)·🌐 해외 고객 자동 달러 정산서</li>
+        <li>빠른 로그인 · 앱 안 업데이트 소식</li>
+        <li>현황판 첫 화면 · 연속 입력 · 체크한 주문 날짜 옮기기 · ↩ 반품·교환·불량 판 · 폰·태블릿 글씨 버튼</li>
+        <li>상품·가격 고정 (고객명만 쓰고 엔터) · 상품 즐겨찾기·방송별 세트 · ₩ 입금액 차액·차액 고객 모아보기·다시 안내 알림 · 달러(환율)·해외 고객 자동 달러 정산서</li>
       </ul>
       <div class="btns">
         <a class="btn ghost" href="../demo-basics/" target="_blank" rel="noopener">체험해 보기</a>
@@ -260,21 +301,21 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:30px 0 40px
       <div class="setup">설치비는 처음 한 번 <b>5,000원</b>, 업그레이드 비용 <b>0원</b></div>
       <ul>
         <li class="all">basics 기능 전부 +</li>
-        <li>📒 손익관리 — 업체·상품 마진·채널/카드 수수료·택배·광고비 → 예상/확정 손익 · 정산 엑셀 올리기 · 대시보드</li>
-        <li>📊 현황판 — 주문 현황 「오늘 | 최근 30일」(입금 → 출고 준비 → 출고 방법), 누르면 그 주문만</li>
-        <li>⚡ 전문가형 입력 — 연속 입력(같은 고객 여러 개)·📌 상품·가격 고정·단가 쉼표·+1천/+5천/+1만·합계 미리보기</li>
-        <li>💰 입금액 차액 자동 표시 · 차액 고객 안내 문구 한 번에 복사·안내 후 이틀 지나면 ⏰ 다시 알림 · ⭐ 상품 즐겨찾기(Alt+1~9)·📂 방송별 세트 · 💵 달러(오늘 환율)·🌐 해외 고객은 정산서 자동 달러·엑셀 ₩/$</li>
-        <li>📦 택배센터 — CJ대한통운 LoIS 엑셀·송장번호·택배 주소록</li>
-        <li>📒 가계부 — 입금·카드 주문이 매출로 자동, 지출·고정비·연간</li>
-        <li>🧊 킵 고객 — 보관 기한 관리, 안내 문구 바로 복사</li>
-        <li>⚠️ 주의 고객 — 교환·취소 잦은 고객 표시</li>
-        <li>🎟 할인·쿠폰 · 무료배송·제주 택배비 자동</li>
-        <li>🚚 출고 방법 — 택배·위탁·바로출고·보관</li>
-        <li>📺 판매금액 채널별 확인 (월별·연도별 그래프 · 🍩 원그래프 · 전년 대비 ▲▼% · 평균선 · 이미지로 공유) · 잘 팔린 상품 TOP 10</li>
-        <li>💬 킵·거파·입금·미입금 안내 문구 카톡 복붙</li>
-        <li>⚡ 빠른 로그인 · 🆕 앱 안 업데이트 소식</li>
+        <li>손익관리 — 업체·상품 마진·채널/카드 수수료·택배·광고비 → 예상/확정 손익 · 정산 엑셀 올리기 · 대시보드</li>
+        <li>현황판 — 주문 현황 「오늘 | 최근 30일」(입금 → 출고 준비 → 출고 방법), 누르면 그 주문만</li>
+        <li>전문가형 입력 — 연속 입력(같은 고객 여러 개)·상품·가격 고정·단가 쉼표·+1천/+5천/+1만·합계 미리보기</li>
+        <li>입금액 차액 자동 표시 · 차액 고객 안내 문구 한 번에 복사·안내 후 이틀 지나면 다시 알림 · 상품 즐겨찾기(Alt+1~9)·방송별 세트 · 달러(오늘 환율)·해외 고객은 정산서 자동 달러·엑셀 ₩/$</li>
+        <li>택배센터 — CJ대한통운 LoIS 엑셀·송장번호·택배 주소록</li>
+        <li>가계부 — 입금·카드 주문이 매출로 자동, 지출·고정비·연간</li>
+        <li>킵 고객 — 보관 기한 관리, 안내 문구 바로 복사</li>
+        <li>주의 고객 — 교환·취소 잦은 고객 표시</li>
+        <li>할인·쿠폰 · 무료배송·제주 택배비 자동</li>
+        <li>출고 방법 — 택배·위탁·바로출고·보관</li>
+        <li>판매금액 채널별 확인 (월별·연도별 그래프 · 원그래프 · 전년 대비 ▲▼% · 평균선 · 이미지로 공유) · 잘 팔린 상품 TOP 10</li>
+        <li>킵·거파·입금·미입금 안내 문구 카톡 복붙</li>
+        <li>빠른 로그인 · 앱 안 업데이트 소식</li>
       </ul>
-<!--SOON-->      <p style="margin:-10px 0 16px;font-size:13px;color:var(--muted)">🛠 준비 중(PRO에 추가 예정): 🖨 라벨 출력 · 💬 틱톡·유튜브 댓글 · 🏷 고객 배지·🔊 목소리 알림 · 🛍 쇼핑몰·QR</p><!--/SOON-->
+<!--SOON-->      <p style="margin:-10px 0 16px;font-size:13px;color:var(--muted)">준비 중(PRO에 추가 예정): 라벨 출력 · 틱톡·유튜브 댓글 · 고객 배지·목소리 알림 · 쇼핑몰·QR</p><!--/SOON-->
       <div class="btns">
         <a class="btn ghost" href="../demo/" target="_blank" rel="noopener">체험해 보기</a>
         <a class="btn violet" href="#apply" data-plan="pro">PRO 신청</a>
@@ -293,18 +334,18 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:30px 0 40px
       <tr><td>고객별 합계 · VIP · 순이익 계산</td><td class="n">—</td><td class="y">✓</td><td class="yp">✓</td></tr>
       <tr><td>입금·미입금·거파 안내 문구 (카톡 복붙)</td><td class="y">입금·미입금만</td><td class="y">✓</td><td class="yp">✓</td></tr>
       <tr><td>킵 안내 문구 · 판매금액 채널별 확인</td><td class="n">—</td><td class="n">—</td><td class="yp">✓</td></tr>
-      <tr><td>⚡ 빠른 로그인 · 🆕 앱 안 업데이트 소식</td><td class="y">✓</td><td class="y">✓</td><td class="yp">✓</td></tr>
+      <tr><td>빠른 로그인 · 앱 안 업데이트 소식</td><td class="y">✓</td><td class="y">✓</td><td class="yp">✓</td></tr>
       <tr><td>엑셀 내려받기 · 휴지통</td><td class="y">✓</td><td class="y">✓</td><td class="yp">✓</td></tr>
       <tr><td>상품·가격 고정·즐겨찾기·방송 세트 · 입금액 차액·다시 안내 알림 · 달러(환율)·해외 고객 달러 정산서</td><td class="y">가격 고정·차액만</td><td class="y">✓</td><td class="yp">✓</td></tr>
-      <tr><td>📊 현황판 첫 화면 · 🔁 연속 입력 · 📅 주문 날짜 옮기기 · ↩ 반품·교환·불량 판 · 📱 폰 글씨 버튼</td><td class="y">✓</td><td class="y">✓</td><td class="yp">✓</td></tr>
-      <tr><td>📒 손익관리 (마진·수수료·비용 → 예상/확정 손익)</td><td class="n">—</td><td class="n">—</td><td class="yp">✓</td></tr>
+      <tr><td>현황판 첫 화면 · 연속 입력 · 주문 날짜 옮기기 · ↩ 반품·교환·불량 판 · 폰 글씨 버튼</td><td class="y">✓</td><td class="y">✓</td><td class="yp">✓</td></tr>
+      <tr><td>손익관리 (마진·수수료·비용 → 예상/확정 손익)</td><td class="n">—</td><td class="n">—</td><td class="yp">✓</td></tr>
       <tr><td>전문가형 입력 (빠른 금액 · 합계 미리보기)</td><td class="n">—</td><td class="n">—</td><td class="yp">✓</td></tr>
       <tr><td>택배센터 (LoIS 엑셀·송장·주소록)</td><td class="n">—</td><td class="n">—</td><td class="yp">✓</td></tr>
       <tr><td>가계부 (주문 매출 자동 연결)</td><td class="n">—</td><td class="n">—</td><td class="yp">✓</td></tr>
       <tr><td>킵·주의 고객 관리</td><td class="n">—</td><td class="n">—</td><td class="yp">✓</td></tr>
       <tr><td>할인·쿠폰 · 택배비 자동 계산</td><td class="n">—</td><td class="n">—</td><td class="yp">✓</td></tr>
       <tr><td>출고 방법 · 판매채널 · TOP 10</td><td class="n">—</td><td class="n">—</td><td class="yp">✓</td></tr>
-<!--SOON-->      <tr><td>🖨 라벨 출력 · 💬 틱톡·유튜브 댓글 · 🏷 고객 배지·🔊 목소리 알림 · 🛍 쇼핑몰·QR</td><td class="n">—</td><td class="n">—</td><td class="s">준비 중</td></tr><!--/SOON-->
+<!--SOON-->      <tr><td>라벨 출력 · 틱톡·유튜브 댓글 · 고객 배지·목소리 알림 · 쇼핑몰·QR</td><td class="n">—</td><td class="n">—</td><td class="s">준비 중</td></tr><!--/SOON-->
       <tr><td>무료체험</td><td class="y">7일</td><td class="y">7일</td><td class="yp">7일</td></tr>
       <tr><td>매출 수수료</td><td class="y">0원</td><td class="y">0원</td><td class="yp">0원</td></tr>
       <tr><td>설치비 (처음 한 번 · 업그레이드 때 추가 비용 없음)</td><td class="y">5,000원</td><td class="y">5,000원</td><td class="yp">5,000원</td></tr>
@@ -377,13 +418,24 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:30px 0 40px
   <details><summary>어떤 플랫폼에서 방송해도 쓸 수 있나요?</summary><p>네. 밴드·인스타·유튜브·틱톡·카톡 어디서 받은 주문이든 입력해서 쓰면 돼요.</p></details>
   <details><summary>손님 개인정보는 어떻게 보관되나요?</summary><p>서울 지역 서버에 저장되고, 서버가 업체마다 칸을 잠가 두어서 그 업체 사장님 계정으로만 볼 수 있어요. 다른 업체는 물론 로그인하지 않은 사람도 볼 수 없어요. 업체별 개인정보 처리 안내 페이지도 함께 만들어 드려요.</p></details>
 
+  <section class="getapp" id="app" aria-labelledby="getapp-title">
+    <div>
+      <div class="eye">App Download</div>
+      <h2 id="getapp-title">오더혜 앱 받기</h2>
+      <p>폰·태블릿·컴퓨터 어디서든 한 주소에서 받아요. 들어가면 기기를 알아서 구분해 맞는 설치 방법을 보여 줘요. 앱은 따로 업데이트할 필요 없이 늘 최신이에요.</p>
+      <p><span class="addr">orderhye.github.io/download</span></p>
+      <div class="cta"><a class="btn green" href="../download/">앱 받기</a><a class="btn ghost" href="../app/">바로 로그인</a></div>
+    </div>
+    <img class="qr" src="../download/qr.svg" alt="앱 받는 곳 QR 코드" width="148" height="148" loading="lazy">
+  </section>
+
   <section class="final">
     <h2>라방 뒷정리, 오늘부터 줄여요</h2>
     <p>7일 무료로 써 보고 결정하세요. 궁금한 건 편하게 물어보세요.</p>
     <div class="cta" style="justify-content:center">
-      <a class="btn green" href="#apply" data-plan="trial">📝 7일 무료체험 신청</a>
-      <a class="btn kakao" href="https://pf.kakao.com/_xnwteX" target="_blank" rel="noopener">💬 오더혜 문의</a>
-      <a class="btn violet" href="../demo/" target="_blank" rel="noopener">⭐ PRO 체험</a>
+      <a class="btn green" href="#apply" data-plan="trial">7일 무료체험 신청</a>
+      <a class="btn kakao" href="https://pf.kakao.com/_xnwteX" target="_blank" rel="noopener">오더혜 문의</a>
+      <a class="btn violet" href="../demo/" target="_blank" rel="noopener">PRO 체험</a>
     </div>
   </section>
 
@@ -416,7 +468,7 @@ f.addEventListener('submit',async e=>{
     if(!r.ok||!d.ok){err.textContent=MSG[d.error]||'보내지 못했어요. 잠시 뒤 다시 보내거나 카카오톡으로 문의해 주세요';btn.disabled=false;btn.textContent='신청서 보내기';return}
     const name={trial:'무료체험',simple:'SIMPLE',basics:'basics',pro:'PRO',consult:'상담'}[plan],shownPhone=v('aPhone');
     const box=document.getElementById('applyBox');
-    box.innerHTML='<div class="adone" role="status"><b>신청서가 접수됐어요 🎉</b><p></p><a class="btn kakao" href="https://pf.kakao.com/_xnwteX" target="_blank" rel="noopener">💬 카카오톡 채널 추가하기</a></div>';
+    box.innerHTML='<div class="adone" role="status"><b>신청서가 접수됐어요 </b><p></p><a class="btn kakao" href="https://pf.kakao.com/_xnwteX" target="_blank" rel="noopener">카카오톡 채널 추가하기</a></div>';
     box.querySelector('p').textContent=name+' 신청을 받았어요. 오더혜가 확인하는 대로 '+shownPhone+'(으)로 연락드릴게요.';
     box.scrollIntoView({block:'center'});
   }catch(x){err.textContent='인터넷 연결을 확인하고 다시 보내 주세요';btn.disabled=false;btn.textContent='신청서 보내기'}
