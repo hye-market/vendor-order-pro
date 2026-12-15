@@ -521,9 +521,8 @@ body:not(.light) .pmb.gg.on{color:#f08ad6}
 .hbtns:has(.ck-grp){gap:8px;align-items:center}
 .ck-grp .btn,.ck-grp #bLedger{box-shadow:none}
 .ck-grp.g-oh{background:transparent;border-color:transparent;padding:0}
-/* 폰·태블릿: 첫 화면 = 📊 현황판, 「✏️ 주문 작업」 = 예전 작업 화면 (혜 요청 12-15) */
-.ck-tabs{display:none}
-@media(max-width:1099px){
+/* 폰·태블릿·컴퓨터: 첫 화면 = 📊 현황판, 「✏️ 주문 작업」 = 예전 작업 화면 (혜 요청 12-15, 컴퓨터도) */
+@media all{
   .ck-tabs{display:flex;gap:6px;padding-top:0;padding-bottom:10px}
   .ck-tabs button{flex:1;height:42px;border-radius:11px;border:1px solid var(--border);background:var(--card2);font:inherit;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer}
   .ck-tabs button.on{background:var(--ck-acc);border-color:var(--ck-acc);color:#fff;box-shadow:0 2px 6px color-mix(in srgb,var(--ck-acc) 30%,transparent)}
@@ -532,10 +531,11 @@ body:not(.light) .pmb.gg.on{color:#f08ad6}
   body.ck-home .chgrid{display:block!important}
   body.ck-work #productPanel,body.ck-work #chartPanel{display:none!important}
   body.ck-work #metrics>:not(.ck-sum):not(.metrics),body.ck-work #ckBoard,body.ck-work #metrics .metric.mo{display:none!important}
-  body.ck-work #metrics .ck-sum>.mo{display:none!important}
   #tableCard,#panels3>section,#panels3 .stack>section{scroll-margin-top:calc(var(--ck-hh,190px) + 8px)}
   body.ck-work #metrics .ck-sum{margin-bottom:0}
 }
+@media(max-width:1099px){body.ck-work #metrics .ck-sum>.mo{display:none!important}}
+@media(min-width:1100px){.ck-tabs{padding-top:2px}.ck-tabs button{flex:0 0 auto;min-width:170px;padding:0 22px;height:40px}}
 /* 컴퓨터: 왼쪽 남색 메뉴 */
 @media(min-width:1100px){
   .ck-grp,.ck-grp.g-oh{display:contents}
@@ -609,7 +609,7 @@ body:not(.light) .pmb.gg.on{color:#f08ad6}
     </div>
   </div>
 </header>
-<script data-ck-grp>(function(){var h=document.querySelector("header .hbtns");if(!h||h.querySelector(".ck-grp"))return;var G=[["g-work","bParcel bCrm bAi bCmt bMall bLbl"],["g-money","bLedger bBooks"],["g-data","bExcel bImport bBackup bMonth bSales bReset"],["g-set","bHelp bTheme bSettings bPw bLogout bMore"],["g-oh","bAsk bPay bUpg"]];G.forEach(function(g){var w=document.createElement("span");w.className="ck-grp "+g[0];g[1].split(" ").forEach(function(id){var b=document.getElementById(id);if(b&&b.parentNode===h)w.appendChild(b)});if(w.children.length)h.appendChild(w)})})();(function(){var hd=document.querySelector("header"),B=document.body;if(!hd||document.getElementById("ckTabs"))return;var t=document.createElement("div");t.id="ckTabs";t.className="container ck-tabs";t.setAttribute("role","tablist");t.innerHTML='<button type="button" data-ckv="home" role="tab">📊 현황판</button><button type="button" data-ckv="work" role="tab">✏️ 주문 작업</button>';hd.appendChild(t);var go=function(v,top){B.classList.toggle("ck-home",v==="home");B.classList.toggle("ck-work",v!=="home");t.querySelectorAll("button").forEach(function(b){var on=b.dataset.ckv===v;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});try{sessionStorage.setItem("ck-view",v)}catch(e){}if(top!==false)window.scrollTo(0,0)};var hh=function(){document.documentElement.style.setProperty("--ck-hh",hd.offsetHeight+"px")};hh();window.addEventListener("resize",hh);var v0="home";try{v0=sessionStorage.getItem("ck-view")||"home"}catch(e){}go(v0,false);t.addEventListener("click",function(e){var b=e.target.closest("[data-ckv]");if(b)go(b.dataset.ckv)});var narrow=function(){return window.matchMedia("(max-width:1099px)").matches};var to=function(k){if(k==="list")return document.getElementById("tableCard");var p=document.getElementById("panels3");if(!p)return null;var x=[].slice.call(p.querySelectorAll("section"));return k==="unpaid"?(x.filter(function(z){return /고객별 미입금/.test(z.textContent)})[0]||x[0]):x[0]};document.addEventListener("click",function(e){var k=e.target.closest("[data-ckto]");if(k){go("work",false);setTimeout(function(){var c=to(k.dataset.ckto);if(c)c.scrollIntoView({block:"start"})},30);return}if(!narrow()||!B.classList.contains("ck-home"))return;var b=e.target.closest("#metrics [data-act]");if(!b||b.dataset.act==="ckrange")return;setTimeout(function(){go("work",false);var c=document.getElementById("tableCard");if(c)c.scrollIntoView({block:"start"});else window.scrollTo(0,0)},0)});window.ckGo=go})()</script>
+<script data-ck-grp>(function(){var h=document.querySelector("header .hbtns");if(!h||h.querySelector(".ck-grp"))return;var G=[["g-work","bParcel bCrm bAi bCmt bMall bLbl"],["g-money","bLedger bBooks"],["g-data","bExcel bImport bBackup bMonth bSales bReset"],["g-set","bHelp bTheme bSettings bPw bLogout bMore"],["g-oh","bAsk bPay bUpg"]];G.forEach(function(g){var w=document.createElement("span");w.className="ck-grp "+g[0];g[1].split(" ").forEach(function(id){var b=document.getElementById(id);if(b&&b.parentNode===h)w.appendChild(b)});if(w.children.length)h.appendChild(w)})})();(function(){var hd=document.querySelector("header"),B=document.body;if(!hd||document.getElementById("ckTabs"))return;var t=document.createElement("div");t.id="ckTabs";t.className="container ck-tabs";t.setAttribute("role","tablist");t.innerHTML='<button type="button" data-ckv="home" role="tab">📊 현황판</button><button type="button" data-ckv="work" role="tab">✏️ 주문 작업</button>';hd.appendChild(t);var go=function(v,top){B.classList.toggle("ck-home",v==="home");B.classList.toggle("ck-work",v!=="home");t.querySelectorAll("button").forEach(function(b){var on=b.dataset.ckv===v;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});try{sessionStorage.setItem("ck-view",v)}catch(e){}if(top!==false)window.scrollTo(0,0)};var hh=function(){document.documentElement.style.setProperty("--ck-hh",hd.offsetHeight+"px")};hh();window.addEventListener("resize",hh);var v0="home";try{v0=sessionStorage.getItem("ck-view")||"home"}catch(e){}go(v0,false);t.addEventListener("click",function(e){var b=e.target.closest("[data-ckv]");if(b)go(b.dataset.ckv)});var to=function(k){if(k==="list")return document.getElementById("tableCard");var p=document.getElementById("panels3");if(!p)return null;var x=[].slice.call(p.querySelectorAll("section"));return k==="unpaid"?(x.filter(function(z){return /고객별 미입금/.test(z.textContent)})[0]||x[0]):x[0]};document.addEventListener("click",function(e){var k=e.target.closest("[data-ckto]");if(k){go("work",false);setTimeout(function(){var c=to(k.dataset.ckto);if(c)c.scrollIntoView({block:"start"})},30);return}if(!B.classList.contains("ck-home"))return;var b=e.target.closest("#metrics [data-act]");if(!b||b.dataset.act==="ckrange")return;setTimeout(function(){go("work",false);var c=document.getElementById("tableCard");if(c)c.scrollIntoView({block:"start"});else window.scrollTo(0,0)},0)});window.ckGo=go})()</script>
 
 <div id="loading" class="loading container"><div class="spinner"></div><div>주문을 불러오는 중…</div></div>
 
@@ -743,7 +743,7 @@ const COLORS = { gold: "#b88a2a", pink: "#c9547e", mint: "#1f9483", blue: "#3563
 const INKS = { gold: "#ffffff", pink: "#ffffff", mint: "#ffffff", blue: "#ffffff", green: "#ffffff", purple: "#ffffff", coral: "#ffffff" };
 const DEFAULT_TEMPLATE = "{고객}님 안녕하세요 😊\n{날짜} 주문하신 내역이에요.\n{내역}\n\n총 {금액} 입금 부탁드려요 🙏\n{계좌}";
 const DEFAULT_YEAR_TEMPLATE = "{고객}님 안녕하세요.\n거파금액이 확인되어 앞으로 거래가 제한됨을 알려드립니다.\n\n{내역}\n\n거파금액 합계: {금액}\n{계좌}";
-const BASICS_VER = "1.1", BASICS_BUILD = "2612150925";   // 🏷 화면 맨 아래 버전 (빌드 번호는 build_basics.py 가 찍어요)
+const BASICS_VER = "1.1", BASICS_BUILD = "2612150944";   // 🏷 화면 맨 아래 버전 (빌드 번호는 build_basics.py 가 찍어요)
 const DEFAULT_CONFIG = { usdOn: false, fxRate: 0, fxAt: 0, fxAuto: true, usdIn: true, usdNotice: false, depOn: true, depAmt: {}, favProds: [], favSets: [], difSent: {}, abroadNames: [], storeName: "", color: "gold", profitRate: 20, vipLine: 500000, cardFee: 0, shipFee: 0, packFee: 0, bank: "", account: "", holder: "", template: DEFAULT_TEMPLATE, templateYear: DEFAULT_YEAR_TEMPLATE };
 
 /* ───────── state ───────── */
@@ -873,6 +873,7 @@ const loaders = {
 const TABLES = Object.keys(loaders);
 const W = { dirty: new Set(), t: null };
 function touch(...tables) {
+  try { performance.mark("oh-t"); } catch (e) {}
   tables.forEach((t) => W.dirty.add(t)); clearTimeout(W.t);
   W.t = setTimeout(async () => { const ts = [...W.dirty]; W.dirty.clear(); try { await Promise.all(ts.map((t) => (t === "orders" ? deltaOrders() : loaders[t]()))); } catch (e) { console.error(e); } renderSoon(); }, 250);
 }
@@ -1706,10 +1707,10 @@ function pickFile(accept, cb) {
   document.body.appendChild(inp); inp.click();
 }
 const HELP = [
-  { id: "news", tab: "🆕 업데이트", steps: [["12월 15일 · 입금·카드 버튼 칸 + 그래프·상품 수량은 현황판에", "주문 줄의 「입금」·「카드」 버튼도 고객 줄 버튼처럼 칸이 따로 생겼어요(켜지면 연한 초록·파랑). 폰·태블릿 「📊 현황판」에 상품/품목별 수량과 매출 그래프가 함께 나와요(「✏️ 주문 작업」 화면은 주문 입력·리스트만이라 더 가벼워요)."], ["12월 15일 · 📊 주문 현황판 + 폰·태블릿 첫 화면", "숫자 카드 아래 「주문 현황」 판이 생겼어요: 오늘 주문 건수·주문 고객 → 미입금·입금 완료·카드 고객 수가 한눈에 보여요. 폰·태블릿으로 열면 「📊 현황판」 화면이 먼저 나오고, 위쪽 「✏️ 주문 작업」을 누르면 예전처럼 주문 입력·주문 리스트 화면으로 가요(당일 숫자는 위에 그대로). 현황판 칸을 누르면 주문 작업 화면의 그 자리(미입금 → 고객별 미입금 표)로 바로 가요. 컴퓨터는 한 화면 그대로예요."], ["12월 15일 · 폰·태블릿 첫 화면은 📊 현황판", "폰·태블릿으로 열면 「📊 현황판」(오늘의 집계·이번 달·주문 현황) 화면이 먼저 나와요. 위쪽 「✏️ 주문 작업」 버튼을 누르면 예전처럼 주문 입력·거파·주의·주문 리스트 화면으로 가요(「오늘의 집계」 숫자는 위에 그대로). 현황판의 칸(미입금·택배 등)을 누르면 주문 작업 화면으로 바로 넘어가 그 고객만 보여요. 컴퓨터는 지금처럼 한 화면이에요."], ["12월 15일 · 엑셀 도구는 한가할 때 · ⏱ 속도 확인표", "로그인 직후 엑셀 도구(약 0.9MB)를 바로 켜던 것을, 파일만 미리 받아 두고 손님 입력이 잠시 없을 때 켜도록 바꿨어요(첫 화면 직후 멈칫 줄임). 또 주소 끝에 #속도 를 붙여 열고 로그인하면 10초 뒤 화면 아래에 「⏱ 속도 확인」 표가 떠요(서버 확인·주문 받기·화면 그리기·멈칫 횟수). 「복사」해서 보내 주시면 느린 곳을 바로 찾아요."], ["12월 15일 · 화면이 깔끔해졌어요", "PRO 와 같은 깔끔한 화면이 됐어요: 밝은 화면이 기본(어두운 화면이 좋으면 「화면」/🌙 버튼), 컴퓨터에서는 위쪽 버튼들이 왼쪽 남색 메뉴로, 폰·태블릿에서는 버튼이 같은 종류끼리 묶여 칸으로 보여요(설정·사용법 / 엑셀·백업 / 오더혜 문의·송금). 숫자 카드도 더 읽기 쉬워졌어요. 기능·버튼은 그대로예요."], ["12월 11일 · 고객 정산서 카톡 문구는 그날 주문만", "당일 주문 화면에서 「고객 정산서」로 고객을 골라 「카톡용 복사」를 누르면 이제 그날 주문만 담겨요(예전엔 그 달 주문이 모두 나왔어요). 엑셀·달러 정산서도 같아요. 제목 옆에 「📅 날짜 주문만」이 보여요. 여러 날 주문을 한꺼번에 보내려면 「전체 날짜」를 켜고 복사하면 돼요."], ["12월 9일 · 업데이트 소식 24시간 표시", "업데이트가 나오면 24시간 동안 앱을 열 때마다 아래쪽에 「🆕 업데이트」 알림이 뜨고, 위쪽 「사용법」 버튼에 빨간 NEW 표시가 붙어요. 사용법 창도 이 「🆕 업데이트」 탭이 먼저 열려요. ✕를 누르면 이번에만 닫혀요. 24시간이 지나면 알림은 사라지고 이 탭에 기록으로 남아요."], ["12월 9일 · 로그인이 빨라졌어요", "로그인하거나 앱을 다시 열면 주문 화면이 더 빨리 떠요. 가게 확인과 주문·고객 불러오기를 한꺼번에 하고, 주문이 많아도 나눠서 동시에 받아요. 폰 신호가 약할 때 「서버 연결 도구를 불러오지 못했어요」가 뜨던 것도 막았어요. 화면·데이터는 그대로예요."], ["12월 9일 · 엑셀 도구는 화면이 뜬 뒤에", "엑셀 도구는 주문 화면이 뜬 다음에 받아요(그만큼 로그인이 빨라요). 앱을 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."], ["12월 9일 · 입금 차액 고객 칸", "「₩ 입금 차액 고객」 칸이 비어 있어도 다른 칸처럼 「데이터 없음」으로 보여요."], ["12월 9일 · 폰·태블릿 입력칸 확대 막기", "아이폰·아이패드에서 이름·상품·가격 칸을 눌러도 화면이 저절로 커지지 않아요. 두 손가락으로 크게 보기는 그대로 돼요."]] },   /*ohye-news*/
+  { id: "news", tab: "🆕 업데이트", steps: [["12월 15일 · 컴퓨터도 첫 화면은 📊 현황판", "컴퓨터로 열어도 「📊 현황판」 화면이 먼저 나와요. 위쪽 「📊 현황판 / ✏️ 주문 작업」 버튼으로 바꿔 보세요. 「✏️ 주문 작업」은 예전처럼 주문 입력·주문 리스트 화면이고, 현황판 칸을 누르면 주문 작업 화면으로 넘어가 그 고객만 보여요."], ["12월 15일 · 입금·카드 버튼 칸 + 그래프·상품 수량은 현황판에", "주문 줄의 「입금」·「카드」 버튼도 고객 줄 버튼처럼 칸이 따로 생겼어요(켜지면 연한 초록·파랑). 폰·태블릿 「📊 현황판」에 상품/품목별 수량과 매출 그래프가 함께 나와요(「✏️ 주문 작업」 화면은 주문 입력·리스트만이라 더 가벼워요)."], ["12월 15일 · 📊 주문 현황판 + 폰·태블릿 첫 화면", "숫자 카드 아래 「주문 현황」 판이 생겼어요: 오늘 주문 건수·주문 고객 → 미입금·입금 완료·카드 고객 수가 한눈에 보여요. 폰·태블릿으로 열면 「📊 현황판」 화면이 먼저 나오고, 위쪽 「✏️ 주문 작업」을 누르면 예전처럼 주문 입력·주문 리스트 화면으로 가요(당일 숫자는 위에 그대로). 현황판 칸을 누르면 주문 작업 화면의 그 자리(미입금 → 고객별 미입금 표)로 바로 가요."], ["12월 15일 · 폰·태블릿 첫 화면은 📊 현황판", "폰·태블릿으로 열면 「📊 현황판」(오늘의 집계·이번 달·주문 현황) 화면이 먼저 나와요. 위쪽 「✏️ 주문 작업」 버튼을 누르면 예전처럼 주문 입력·거파·주의·주문 리스트 화면으로 가요(「오늘의 집계」 숫자는 위에 그대로). 현황판의 칸(미입금·택배 등)을 누르면 주문 작업 화면으로 바로 넘어가 그 고객만 보여요."], ["12월 15일 · 엑셀 도구는 한가할 때 · ⏱ 속도 확인표", "로그인 직후 엑셀 도구(약 0.9MB)를 바로 켜던 것을, 파일만 미리 받아 두고 손님 입력이 잠시 없을 때 켜도록 바꿨어요(첫 화면 직후 멈칫 줄임). 또 주소 끝에 #속도 를 붙여 열고 로그인하면 10초 뒤 화면 아래에 「⏱ 속도 확인」 표가 떠요(서버 확인·주문 받기·화면 그리기·멈칫 횟수). 「복사」해서 보내 주시면 느린 곳을 바로 찾아요."], ["12월 15일 · 화면이 깔끔해졌어요", "PRO 와 같은 깔끔한 화면이 됐어요: 밝은 화면이 기본(어두운 화면이 좋으면 「화면」/🌙 버튼), 컴퓨터에서는 위쪽 버튼들이 왼쪽 남색 메뉴로, 폰·태블릿에서는 버튼이 같은 종류끼리 묶여 칸으로 보여요(설정·사용법 / 엑셀·백업 / 오더혜 문의·송금). 숫자 카드도 더 읽기 쉬워졌어요. 기능·버튼은 그대로예요."], ["12월 11일 · 고객 정산서 카톡 문구는 그날 주문만", "당일 주문 화면에서 「고객 정산서」로 고객을 골라 「카톡용 복사」를 누르면 이제 그날 주문만 담겨요(예전엔 그 달 주문이 모두 나왔어요). 엑셀·달러 정산서도 같아요. 제목 옆에 「📅 날짜 주문만」이 보여요. 여러 날 주문을 한꺼번에 보내려면 「전체 날짜」를 켜고 복사하면 돼요."], ["12월 9일 · 업데이트 소식 24시간 표시", "업데이트가 나오면 24시간 동안 앱을 열 때마다 아래쪽에 「🆕 업데이트」 알림이 뜨고, 위쪽 「사용법」 버튼에 빨간 NEW 표시가 붙어요. 사용법 창도 이 「🆕 업데이트」 탭이 먼저 열려요. ✕를 누르면 이번에만 닫혀요. 24시간이 지나면 알림은 사라지고 이 탭에 기록으로 남아요."], ["12월 9일 · 로그인이 빨라졌어요", "로그인하거나 앱을 다시 열면 주문 화면이 더 빨리 떠요. 가게 확인과 주문·고객 불러오기를 한꺼번에 하고, 주문이 많아도 나눠서 동시에 받아요. 폰 신호가 약할 때 「서버 연결 도구를 불러오지 못했어요」가 뜨던 것도 막았어요. 화면·데이터는 그대로예요."], ["12월 9일 · 엑셀 도구는 화면이 뜬 뒤에", "엑셀 도구는 주문 화면이 뜬 다음에 받아요(그만큼 로그인이 빨라요). 앱을 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."], ["12월 9일 · 입금 차액 고객 칸", "「₩ 입금 차액 고객」 칸이 비어 있어도 다른 칸처럼 「데이터 없음」으로 보여요."], ["12월 9일 · 폰·태블릿 입력칸 확대 막기", "아이폰·아이패드에서 이름·상품·가격 칸을 눌러도 화면이 저절로 커지지 않아요. 두 손가락으로 크게 보기는 그대로 돼요."]] },   /*ohye-news*/
   { id: "before", tab: "라방 전", steps: [
     ["앱 열기", "컴퓨터·태블릿·폰 중 쓸 기기에서 이 앱을 열고 아이디·비밀번호로 로그인해요. 위쪽에 「● 실시간 동기화」가 보이면 모든 기기가 같은 주문을 봐요. 로그인하면 가게 확인과 주문·고객 불러오기를 한꺼번에 해서 바로 열려요(주문이 많거나 폰 신호가 약해도 빨라요). 엑셀 도구는 주문 화면이 뜬 뒤에 받아요 — 막 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."],
-    ["📊 현황판", "맨 위 숫자 카드 아래 「주문 현황」은 보고 있는 날짜의 주문 건수·주문 고객, 미입금·입금 완료·카드 고객 수예요. 폰·태블릿은 처음 열면 「📊 현황판」 화면(숫자 카드 + 주문 현황)이 먼저 나오고, 위쪽 「✏️ 주문 작업」을 누르면 주문 입력·주문 리스트·고객별 표 화면으로 가요(당일 숫자 카드는 위에 그대로). 현황판 칸을 누르면 주문 작업 화면의 그 자리(미입금 → 고객별 미입금 표, 주문 → 주문 리스트)로 바로 가요."],
+    ["📊 현황판", "맨 위 숫자 카드 아래 「주문 현황」은 보고 있는 날짜의 주문 건수·주문 고객, 미입금·입금 완료·카드 고객 수예요. 폰·태블릿·컴퓨터 모두 처음 열면 「📊 현황판」 화면(숫자 카드 + 주문 현황)이 먼저 나오고, 위쪽 「✏️ 주문 작업」을 누르면 주문 입력·주문 리스트·고객별 표 화면으로 가요(당일 숫자 카드는 위에 그대로). 현황판 칸을 누르면 주문 작업 화면의 그 자리(미입금 → 고객별 미입금 표, 주문 → 주문 리스트)로 바로 가요."],
     ["날짜 확인", "「주문 입력」 옆 날짜가 오늘인지 봐요. 달력에서 굵은 날짜는 주문이 있는 날이에요."],
     ["오늘 메모", "오른쪽 「메모」에 오늘 라방 상품, 할인, 공지할 내용을 적어 두면 모든 기기에서 같이 보여요."],
     ["새 상품 원가", "오늘 처음 파는 상품은 아래 「상품 원가표」에 원가를 먼저 넣어 두면 순이익이 정확해요. 상품이 많으면 「엑셀로 올리기」를 써요."],
@@ -2469,6 +2470,7 @@ async function logout() {
   location.reload();
 }
 async function boot() {
+  try { performance.mark("oh-boot"); if (document.hidden) performance.mark("oh-hid"); } catch (e) {}
   if (lsGet("lo-theme", "light") === "light") document.body.classList.add("light");
   $("#lgTitle").innerHTML = `${esc(CFG.title || "라이브")} 오더<span class="ed">BASIC</span>`; $("#lgBrand").textContent = `${CFG.title || "라이브"} 오더`;
   { const d = new Date(); $("#lgDate").textContent = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`; $("#lgDow").textContent = "오늘 · " + "일월화수목금토"[d.getDay()] + "요일"; }
@@ -2476,7 +2478,7 @@ async function boot() {
   bind();
   if (!CFG.supabaseUrl || !CFG.supabaseAnonKey) { showLogin("⚙ 아직 서버 설정이 안 됐어요. index.html 위쪽 설정 칸에 수파베이스 주소와 키를 넣어 주세요."); $("#lgBtn").disabled = true; return; }
   if (!window.supabase || !window.supabase.createClient) { showLogin("서버 연결 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요."); return; }
-  sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "__AUTH_KEY__" } });
+  sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { ...(/^#(속도|speed)$/.test(decodeURIComponent(location.hash)) ? { debug: (p, a, b) => (window.__ohAD = window.__ohAD || []).push([performance.now(), String(a) + " " + String(b == null ? "" : b).slice(0, 40)]) } : {}), persistSession: true, autoRefreshToken: true, storageKey: "__AUTH_KEY__" } });
   $("#lgForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const id = $("#lgId").value.trim(), pw = $("#lgPw").value;
@@ -2494,13 +2496,13 @@ async function boot() {
     finally { $("#lgBtn").disabled = false; }
   });
   sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT" && started) location.reload(); });
-  const { data } = await sb.auth.getSession();
+  const { data } = await sb.auth.getSession(); try { performance.mark("oh-sess"); } catch (e) {}
   if (data && data.session) startApp(data.session);
   else showLogin();
 }
 // ohye-news-bar — 새 업데이트가 있으면 24시간 동안 주문 화면이 뜰 때마다 알려 줘요 (scripts/news.py)
 (function () {
-  const ID = "2612162", K = "ohye-news", DAY = 86400000;
+  const ID = "2612163", K = "ohye-news", DAY = 86400000;
   // 이 기기가 이 업데이트를 처음 본 때부터 24시간
   let at = 0; try { const v = JSON.parse(localStorage.getItem(K + "-at") || "null"); if (v && v.id === ID && v.at > 0) at = v.at; else { at = Date.now(); localStorage.setItem(K + "-at", JSON.stringify({ id: ID, at })); } } catch (e) {}
   const live = () => at > 0 && Date.now() - at < DAY;
@@ -2518,7 +2520,7 @@ async function boot() {
     const b = document.createElement("div"); b.id = "ohNews";
     b.style.cssText = "position:fixed;left:50%;bottom:62px;transform:translateX(-50%);z-index:290;display:flex;align-items:center;gap:8px;max-width:94vw;box-sizing:border-box;padding:9px 10px 9px 14px;border-radius:14px;background:#2b2236;color:#fff;font:600 13px/1.35 Pretendard,system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.28)";
     b.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button type="button" data-n="go" style="flex:none;border:0;border-radius:9px;padding:6px 10px;background:#e9789a;color:#fff;font-weight:800;cursor:pointer">자세히</button><button type="button" data-n="x" aria-label="닫기" style="flex:none;border:0;background:none;color:#cfc6dc;font-size:16px;cursor:pointer">✕</button>`;
-    b.firstChild.textContent = "🆕 업데이트 · 12월 15일 · 입금·카드 버튼 칸 + 그래프·상품 수량은 현황판에";
+    b.firstChild.textContent = "🆕 업데이트 · 12월 15일 · 컴퓨터도 첫 화면은 📊 현황판";
     b.addEventListener("click", (e) => { const x = e.target.closest("[data-n]"); if (!x) return; close(); if (x.dataset.n === "go") openHelp("news"); });
     document.body.appendChild(b);
   }, 1000);
@@ -2539,14 +2541,32 @@ boot();
     var nav = (performance.getEntriesByType("navigation") || [])[0] || {}, start = t0 || 0, paint = m("oh-paint");
     var after = LT.filter(function (x) { return x[0] >= paint; }), sum = 0, max = 0; after.forEach(function (x) { sum += x[1]; if (x[1] > max) max = x[1]; });
     var c = navigator.connection || {}, s = function (v) { return v > 0 ? (v / 1000).toFixed(2) + "초" : "-"; };
+    var cnt = function (n) { return performance.getEntriesByName(n).filter(function (e) { return e.startTime >= paint && e.startTime < paint + 10000; }).length; };
+    var sj = performance.getEntriesByType("resource").filter(function (r) { return /supabase-js|supabase\.js/.test(r.name); })[0];
+    var top = after.slice().sort(function (a, b) { return b[1] - a[1]; }).slice(0, 4).map(function (x) { return "+" + ((x[0] - paint) / 1000).toFixed(1) + "초 " + (x[1] / 1000).toFixed(2); }).join(", ");
+    var RS = performance.getEntriesByType("resource").filter(function (r) { return /\/(rest|auth)\/v1\//.test(r.name); });   /* 4판: 네트워크 ↔ 앱 나눠 보기 */
+    var NB = RS.filter(function (r) { return /\/rest\/v1\//.test(r.name) && r.startTime >= (m("oh-auth") || m("oh-sess")) - 5 && r.startTime <= m("oh-data"); }).sort(function (a, b) { return a.startTime - b.startTime; });
+    var NS = null, NE = 0; NB.forEach(function (r) { if (!NS || r.duration > NS.duration) NS = r; if (r.responseEnd > NE) NE = r.responseEnd; });
+    var TK = RS.filter(function (r) { return /\/auth\/v1\/token/.test(r.name) && r.startTime <= paint; });
     var rows = [
       ["화면 파일 받기", s(nav.responseEnd - nav.requestStart) + (nav.transferSize ? " (" + Math.round(nav.transferSize / 1024) + "KB" + (nav.transferSize < 1000 ? ", 저장본" : "") + ")" : "")],
+      ["서버 도구(supabase.js)", sj ? s(sj.duration) + (sj.transferSize === 0 ? " (저장본)" : " (" + Math.round(sj.transferSize / 1024) + "KB 받음)") : "-"],
+      ["앱 준비(파일 읽기 끝)", s(m("oh-boot"))],
       ["로그인 화면 뜨기(열고 나서)", s(lgAt)],
+      ["로그인 기억 확인", m("oh-sess") ? s(m("oh-sess") - m("oh-boot")) : "-"],
+      ["└ 가장 긴 기다림", (function () { var L = (window.__ohAD || []).filter(function (x) { return x[0] >= m("oh-boot") && x[0] <= (m("oh-sess") || 1e12); }), best = null; for (var i = 1; i < L.length; i++) { var g = L[i][0] - L[i - 1][0]; if (!best || g > best[0]) best = [g, L[i - 1][1], L[i][1]]; } return best ? s(best[0]) + " : " + best[1] + " → " + best[2] + " (" + L.length + "단계)" : "-"; })()],
+      ["창 상태", (m("oh-hid") ? "열 때 뒤쪽 탭(숨김)" : "열 때 보이는 탭") + " · 지금 " + (document.hidden ? "숨김" : "보임")],
       ["로그인 확인(서버)", t0 && m("oh-auth") ? s(m("oh-auth") - t0) : "자동 로그인"],
-      ["주문·고객 받기(서버)", s(m("oh-data") - (m("oh-auth") || start))],
+      ["주문·고객 받기(서버)", s(m("oh-data") - (m("oh-auth") || m("oh-sess") || start))],
+      ["└ 첫 요청 보내기까지", NB.length ? s(Math.max(0.001, NB[0].startTime - (m("oh-auth") || m("oh-sess")))) + " (" + NB.length + "개 동시)" : "-"],
+      ["└ 서버에 묻고 답 오기(네트워크)", NS ? s(NS.duration) + " : 가장 늦은 " + NS.name.replace(/^.*\/(rest|auth)\/v1\//, "").split("?")[0] : "-"],
+      ["└ 답 온 뒤 앱이 받기까지", NB.length ? s(Math.max(0.001, m("oh-data") - NE)) : "-"],
+      ["토큰 새로 받기", TK.length ? TK.map(function (r) { return s(r.duration) + " (+" + (r.startTime / 1000).toFixed(1) + "초)"; }).join(", ") : "없음"],
       ["첫 화면 그리기", s(paint - m("oh-data"))],
-      ["로그인 → 화면 합계", s(paint - start)],
+      ["로그인 → 화면 합계", s(paint - start) + (t0 ? "" : " (열고 나서)")],
       ["그 뒤 10초 멈칫", after.length + "번 · 합계 " + s(sum) + " · 가장 길게 " + s(max)],
+      ["멈칫 큰 순서", top || "-"],
+      ["그 뒤 10초 다시 그리기", cnt("oh-r") + "번 · 다시 받기 " + cnt("oh-t") + "번 · 실시간 주문 " + cnt("oh-ev") + "건"],
       ["기기", (navigator.hardwareConcurrency || "?") + "코어 · " + (navigator.deviceMemory ? navigator.deviceMemory + "GB" : "?") + " · " + (c.effectiveType || "?") + (c.rtt ? " " + c.rtt + "ms" : "") + " · " + innerWidth + "px"],
       ["브라우저", (navigator.userAgent.match(/(SM-[A-Z0-9]+|iPad|iPhone|Android [0-9.]+|Windows NT [0-9.]+|Mac OS X [0-9_]+)/g) || []).join(" ") + " " + ((navigator.userAgent.match(/(Chrome|Safari|SamsungBrowser|Edg)\/[0-9]+/) || [""])[0])]
     ];

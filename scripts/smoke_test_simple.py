@@ -120,6 +120,7 @@ with sync_playwright() as p:
         if True:   # 폰·태블릿·컴퓨터 첫 화면 = 📊 현황판 → 「✏️ 주문 작업」 (12-15 혜 요청)
             pg.wait_for_selector("#ckTabs", state="visible", timeout=8000); pg.wait_for_timeout(400)
             check(f"{label} 첫 화면은 현황판 (주문 현황 보임 · 주문 입력 숨김)", pg.is_visible("#ckBoard .ck-flow") and not pg.is_visible("#formCard"))
+            check(f"{label} 현황판에 ↩ 반품·교환·불량 판", pg.is_visible("#ckRx .rx-card"))
             pg.click("#ckTabs [data-ckv=work]"); pg.wait_for_timeout(300)
         try: pg.wait_for_selector("#fName", state="visible", timeout=8000)
         except Exception: print("    오류:", [e[:300] for e in LOG["errors"] if "WebSocket" not in e][-4:])
