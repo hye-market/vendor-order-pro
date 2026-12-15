@@ -2,7 +2,7 @@
 """혜마켓 오더(hye-market/order) 화면 시험: 로그인·그래프 너비·주문 입력·창 크기·오류 (가짜 서버)
 사용: python3 scripts/smoke_test_order.py <order 폴더> <npm 자료 폴더>
 """
-import sys, time, json, datetime
+import os, sys, time, json, datetime
 APP, ASSETS = sys.argv[1], sys.argv[2]
 src = open(__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "smoke_test.py"), encoding="utf-8").read().split("results = []")[0]
 sys.argv = ["x", APP, ASSETS]; g = {"__name__": "lib"}; exec(src, g); g["PW_OK"] = "1234"
@@ -24,8 +24,12 @@ with sync_playwright() as p:
     for vp in [{"width": 1366, "height": 900}, {"width": 390, "height": 844}]:
         ctx = b.new_context(viewport=vp, service_workers="block"); pg = ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e))); ctx.route("**/*", router)
-        pg.goto(g["ORIGIN"]); pg.fill("#lgId", "boss"); pg.fill("#lgPw", "1234"); pg.click("#lgBtn")
+        pg.goto(g["ORIGIN"]); pg.wait_for_selector("#lgForm", state="visible"); pg.wait_for_timeout(300)
+        SD = os.environ.get("SHOT_DIR")
+        if SD: pg.screenshot(path=os.path.join(SD, f"order_login_{vp['width']}.png"))
+        pg.fill("#lgId", "boss"); pg.fill("#lgPw", "1234"); pg.click("#lgBtn")
         pg.wait_for_selector("#app:not(.hide)"); pg.wait_for_timeout(3500)
+        if SD: pg.screenshot(path=os.path.join(SD, f"order_main_{vp['width']}.png"))
         tag = f'{vp["width"]}px'
         if True:   # 폰·태블릿·컴퓨터: 첫 화면 = 📊 현황판(매출 그래프 포함) → 「✏️ 주문 작업」 (12-15 혜 요청)
             chk(f"{tag} 첫 화면은 현황판 (그래프 보임 · 주문 입력 숨김)", pg.is_visible("#ckTabs") and pg.is_visible("#metrics") and pg.is_visible("#chartPanel") and not pg.is_visible("#formCard"))

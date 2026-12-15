@@ -95,15 +95,17 @@ LOGIN_CSS = r"""<style id="ohye-premium-login">
 </style>"""
 
 
-def premium(s, login_only=False):
+def premium(s, login_only=False, order=False):
     if login_only:
         if 'id="lgForm"' not in s:
             return s
         css, mark = LOGIN_CSS, '<style id="ohye-premium-login">'
     else:
-        if "__SUPABASE_REF__" not in s:
+        if "__SUPABASE_REF__" not in s and not order:
             return s
         css, mark = CSS, '<style id="ohye-premium">'
+        if order:   # 혜마켓 오더(hye-market.github.io/order/) — 로고 그림은 같은 주소의 vendor-order-pro 것 (혜 2026-12-15 「프로그램 화면도」)
+            css = css.replace("url(./icons/", "url(../vendor-order-pro/app/icons/")
         base = s
         if mark in base:
             a = base.index(mark); base = base[:a] + base[base.index("</style>", a) + 8:]
@@ -113,17 +115,17 @@ def premium(s, login_only=False):
         a = s.index(mark)
         b = s.index("</style>", a) + len("</style>")
         return s[:a] + css + s[b:]
-    i = s.rfind("</head>")
+    i = s.find("</head>")   # 첫 </head> (뒤쪽 </head> 는 인쇄용 글자일 수 있어요 — 혜마켓 오더)
     if i < 0:
         return s
     return s[:i] + css + "\n" + s[i:]
 
 
 if __name__ == "__main__":
-    lo = "--login" in sys.argv
+    lo = "--login" in sys.argv; od = "--order" in sys.argv
     for f in [a for a in sys.argv[1:] if not a.startswith("--")]:
         t = open(f, encoding="utf-8").read()
-        n = premium(t, lo)
+        n = premium(t, lo, od)
         if n != t:
             open(f, "w", encoding="utf-8").write(n)
             print("고급 톤 적용:", f)
