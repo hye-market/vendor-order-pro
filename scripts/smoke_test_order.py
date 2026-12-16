@@ -80,7 +80,7 @@ with sync_playwright() as p:
         pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
         chk(f"{tag} 확인창 Esc → 안 들어감·입력 그대로", cnt() == n0 and pg.input_value("#fProd") == "77" and not pg.inner_text("#modalRoot").strip())
         pg.press("#fPrice", "Enter"); pg.wait_for_timeout(400); pg.keyboard.press("Enter"); pg.wait_for_timeout(700)
-        chk(f"{tag} 확인창 Enter → 그래도 들어감", cnt() == n0 + 1)
+        chk(f"{tag} 확인창 Enter → 그래도 들어감 (한 번만)", cnt() == n0 + 1, (cnt(), n0))
         pg.fill("#fName", "코드손님"); pg.fill("#fProd", "a1 꽈배기"); pg.fill("#fSize", "블랙 L"); pg.fill("#fPrice", "15000"); pg.press("#fPrice", "Enter"); pg.wait_for_timeout(700)
         pg.fill("#fProd", "a1"); pg.press("#fProd", "Enter"); pg.wait_for_timeout(300)
         chk(f"{tag} 상품 칸 a1 + Enter → 상품·단가", pg.input_value("#fProd") == "a1 꽈배기" and pg.input_value("#fPrice").replace(",", "") == "15000", (pg.input_value("#fProd"), pg.input_value("#fPrice")))
@@ -88,9 +88,26 @@ with sync_playwright() as p:
         chk(f"{tag} 사이즈 버튼 (그 상품에 쓴 사이즈)", pg.is_visible("#qeSizes [data-qes='블랙 L']"))
         pg.click("#qeSizes [data-qes='블랙 L']"); chk(f"{tag} 사이즈 버튼 누르면 채움", pg.input_value("#fSize") == "블랙 L")
         pg.click("#qeRecent [data-qen='코드손님']"); chk(f"{tag} 최근 고객 누르면 이름 채움", pg.input_value("#fName") == "코드손님")
-        pg.fill("#fProd", "새상품"); pg.wait_for_timeout(300); chk(f"{tag} 처음 상품은 기본 사이즈 버튼", pg.is_visible("#qeSizes [data-qes='FREE']"))
+        pg.fill("#fProd", "새상품"); pg.wait_for_timeout(300); chk(f"{tag} 처음 상품은 기본(또는 설정) 사이즈 버튼", pg.is_visible("#qeSizes [data-qes='FREE']") or pg.is_visible("#qeSizes [data-qes='230']"))
         pg.focus("#fName"); pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
         chk(f"{tag} Esc → 입력칸 비움", pg.input_value("#fName") == "" and pg.input_value("#fProd") == "")
+        # 이름 비우면 바로 앞 고객 · 설정 사이즈 버튼 (2026-12-16 저녁)
+        nb = lambda: sum(1 for o in DB["orders"] if o.get("customer_name") == "빈칸앞손님"); nb0 = nb()
+        pg.fill("#fName", "빈칸앞손님"); pg.fill("#fProd", "55"); pg.fill("#fPrice", "3000"); pg.press("#fPrice", "Enter"); pg.wait_for_timeout(700)
+        chk(f"{tag} 이름 칸에 「비우면 ○○」", "빈칸앞손님" in (pg.get_attribute("#fName", "placeholder") or ""))
+        pg.fill("#fName", ""); pg.fill("#fProd", "56"); pg.fill("#fPrice", "3000"); pg.press("#fPrice", "Enter"); pg.wait_for_timeout(700)
+        chk(f"{tag} 이름 비우고 넣으면 바로 앞 고객", nb() == nb0 + 2 and not any(o.get("customer_name") == "(미입력)" for o in DB["orders"]))
+        if vp["width"] >= 1100:
+            pg.click("#bSettings"); pg.wait_for_selector("#sQeSizes"); pg.fill("#sQeSizes", "230, 235, 240"); pg.click("#mOk"); pg.wait_for_timeout(900)
+            pg.fill("#fProd", "구두"); pg.wait_for_timeout(300)
+            chk("설정 사이즈 버튼 순서대로", pg.locator("#qeSizes [data-qes]").all_inner_texts()[:3] == ["230", "235", "240"], pg.locator("#qeSizes [data-qes]").all_inner_texts())
+            pg.fill("#fProd", "")
+            pg.evaluate("window.__ohX=0; window.ohXLSX && ohXLSX()"); pg.wait_for_function("!!window.XLSX", timeout=15000)
+            with pg.expect_download() as dl: pg.click("#bExcel")
+            import openpyxl, shutil; xp = "/tmp/claude-0/qe-dl.xlsx"; dl.value.save_as(xp); wbx = openpyxl.load_workbook(xp); wsx = wbx.worksheets[0]
+            hdr = [c.value for c in wsx[1]]; ci = hdr.index("고객명"); vals = [r[ci].value for r in wsx.iter_rows(min_row=2) if r[0].value]
+            k = [i for i, v in enumerate(vals) if v == "빈칸앞손님"]
+            chk("엑셀: 이어지는 같은 고객은 이름 첫 줄만", len(k) == 1 and k[0] + 1 < len(vals) and vals[k[0] + 1] in ("", None), vals[:12])
         chk(f"{tag} 입력 시간 이 기기에 기록", pg.evaluate("()=>JSON.parse(localStorage.getItem('ohye-qe-times')||'[]').length") >= 1)
         if vp["width"] >= 1100:
             pg.click("#qeKeys"); pg.wait_for_timeout(300); t = pg.inner_text("#modalRoot")
