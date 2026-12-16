@@ -174,7 +174,7 @@ with sync_playwright() as p:
         pg.click("#bUpg"); pg.wait_for_timeout(300)
         body = pg.inner_text(".modal")
         hrefs = [pg.locator(".modal a").nth(i).get_attribute("href") for i in range(pg.locator(".modal a").count())]
-        check("업그레이드 창 (basics·PRO·데모 주소)", "오더 basics" in body and "오더 PRO" in body and "2,900" in body
+        check("업그레이드 창 (BASICS·PRO·새 요금·데모 주소)", "오더 BASICS" in body and "오더 PRO" in body and "월 9,900원" in body and "월 14,900원" in body and "오픈 특가" not in body and "업체전용" in body
               and "https://orderhye.github.io/app/?s=demo-basics" in hrefs and "https://orderhye.github.io/app/?s=demo" in hrefs)
         pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
         pg.click("#bHelp"); pg.wait_for_selector("#helpTabs")
