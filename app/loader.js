@@ -133,8 +133,14 @@
       + '<h1 class="hm-h">' + (ios ? "판 고르기" : "월정액 요금") + '</h1>'
       + '<p class="hm-sub"><b>3일 무료체험</b> 후 결정해요. 자동 결제는 없어요.' + (ios ? "" : '<br>처음 설치비 5,000원(한 번만) · 판을 올려도 추가 비용 없이 데이터 그대로.<br>업체전용(독립 데이터·전용 계정·별도 환경) · 맞춤개발은 상담 후 견적.') + '</p>'
       + '<div class="hm-plans">' + cards + '</div>'
+      // 더하는 상품: 송금링크(QR 실시간 입금) — 혜 2026-12-16 (아이폰 스토어 앱에선 숨김)
+      + (ios ? "" : '<div id="hmPayLink" style="text-align:left;border:1px solid #c6c7c1;border-radius:12px;padding:12px 14px;margin:10px 0 0;background:#ecece8">'
+        + '<b style="display:block;font-size:15px">송금링크 · QR 실시간 입금</b>'
+        + '<span style="display:block;font-size:13px;color:#5f605b;margin:2px 0 6px">우리 가게 계좌 전용 송금 페이지와 QR. 손님이 찍으면 은행 앱이 바로 열리고 계좌번호가 자동 복사돼서 그 자리에서 입금해요. 상담 후 견적.</span>'
+        + '<a href="../pay/" target="_blank" rel="noopener" style="font-size:13px;font-weight:700;color:#2a2b28">예시 보기 ↗</a></div>')
       + '<div class="hm-apply" id="hmApply"></div>'
       + '<a class="hm-btn hm-line" href="' + KAKAO_CHAT + '" target="_blank" rel="noopener">카카오톡으로 상담하기</a>'
+      + (ios ? "" : '<a class="hm-btn hm-line" id="hmPay" href="../pay/" target="_blank" rel="noopener">이용료 송금 (오더혜 송금링크)</a>')
       + '<a class="hm-link" href="./?login=1">이미 아이디가 있어요 · 로그인</a></div>');
     ohApplyForm({ box: document.getElementById("hmApply"), plan: "pro", plans: [["pro", "PRO"], ["basics", "BASICS"], ["simple", "SIMPLE"]],
       title: "3일 무료체험 신청", sub: "체험 아이디·비밀번호를 카카오톡(또는 문자)으로 보내 드려요.", msg: "앱 요금 안내에서 3일 무료체험 신청", page: "app-plans" + (ios ? "-ios" : ""),
