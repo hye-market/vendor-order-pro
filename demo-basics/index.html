@@ -1540,7 +1540,7 @@ const HELP = [
     ["태블릿", "가로로 두면 컴퓨터처럼 표로, 세로로 두면 폰처럼 카드로 보여요."],
     ["화면 읽는 법", "맨 위 숫자 칸은 판매총액(흰 글씨) · 입금(초록) · 미입금(빨강)이에요. 칸 제목 왼쪽 작은 막대와 버튼 색은 ⚙ 설정의 「브랜드 색」을 따라가요. 해·달 버튼으로 밝은 화면/어두운 화면을 바꿔요."],
     ["휴대폰", "주문 목록이 카드 모양으로 보여요. 주문마다 「입금 | 카드」 버튼을 눌러 켜고 꺼요 (켜지면 입금은 초록, 카드는 브랜드 색). 연필 버튼을 누르면 수정 창이 떠요. 사파리·크롬 같은 인터넷 창에서 열면 돼요."],
-    ["버전 확인", "화면 맨 아래 「오더 basics 1.1 · 빌드 ○○」가 지금 버전이에요. 문의할 때 같이 알려 주면 더 빨리 도와드려요."],
+    ["버전 확인", "화면 맨 아래 「오더 BASICS 1.1 · 빌드 ○○」가 지금 버전이에요. 문의할 때 같이 알려 주면 더 빨리 도와드려요."],
     ["모든 기기 공통", "아이디·비밀번호로 한 번 로그인하면 계속 로그인돼 있어요. 폰에서는 공유 버튼 → 「홈 화면에 추가」를 하면 앱처럼 바로 열려요."],
     ["여러 기기 같이 쓰기", "폰·컴퓨터·태블릿에서 같이 써도 돼요. 다른 기기에서 넣은 주문은 실시간으로 바로 보이고, 잠깐 다른 앱을 보다 돌아오면 그사이 「바뀐 주문만」 받아서 맞춰요. 그래서 주문이 많아도 빠르고 데이터도 적게 써요. 1분 안에 돌아오면(카톡 보내고 오기 등) 다시 받지 않아요."],
   ] },
@@ -1564,9 +1564,9 @@ const PRO_FEATURES = [
 ];
 function openUpgrade() {
   modal({ title: "⭐ PRO로 업그레이드", okText: "닫기", cancelText: null,
-    bodyHTML: `<p class="muted" style="margin:0 0 4px;font-size:13px;line-height:1.55">지금 쓰는 건 <b style="color:var(--text)">기본(basics) 오더</b>예요. <b style="color:var(--text)">오더 PRO</b>에는 아래 기능이 더 들어 있어요.</p>
+    bodyHTML: `<p class="muted" style="margin:0 0 4px;font-size:13px;line-height:1.55">지금 쓰는 건 <b style="color:var(--text)">기본(BASICS) 오더</b>예요. <b style="color:var(--text)">오더 PRO</b>에는 아래 기능이 더 들어 있어요.</p>
       <div class="upgl">${PRO_FEATURES.map(([ic, t, d]) => `<div class="upgi"><div class="uic"><i class="ic ic-${ic}"></i></div><div><b>${t}</b><span>${d}</span></div></div>`).join("")}</div>
-      <div class="upgnote">✔ 바꿔도 지금까지 넣은 주문·고객·원가·누적 합계와 아이디·비밀번호는 그대로예요.<br>✔ PRO 체험 아이디·비밀번호는 「오더혜 문의」로 받아요.<br>✔ PRO 이용료: <b style="color:var(--text)">오픈 특가 월 9,900원</b> (정가 14,900원, 하루 330원) · 업그레이드 비용·설치비 추가 없음 — 「업그레이드 문의」로 신청 시<br>✔ 업체별 맞춤 기능은 별도로 청구돼요.</div>
+      <div class="upgnote">✔ 바꿔도 지금까지 넣은 주문·고객·원가·누적 합계와 아이디·비밀번호는 그대로예요.<br>✔ PRO 체험 아이디·비밀번호는 「오더혜 문의」로 받아요.<br>✔ PRO 이용료: <b style="color:var(--text)">월 14,900원</b> (하루 497원) · 업그레이드 비용·설치비 추가 없음 — 「업그레이드 문의」로 신청 시<br>✔ 업체전용(독립 데이터·전용 계정·별도 환경)·맞춤개발(추가 기능·별도 화면·업무방식 변경)은 상담 후 견적이에요.</div>
       <div class="upgbtns"><a class="btn upg always" href="${PRO_DEMO_URL}" target="_blank" rel="noopener">⭐ PRO 체험해 보기</a><a class="btn ask always" href="${KAKAO_URL}" target="_blank" rel="noopener">💬 업그레이드 문의</a></div>`,
     onMount: (r) => { r.querySelector(".modal").style.maxWidth = "520px"; } });
 }
@@ -1992,7 +1992,7 @@ function bind() {
   $("#fCont").addEventListener("change", (e) => { try { localStorage.setItem("ho-cont", e.target.checked ? "1" : "0"); } catch (er) {} toast(e.target.checked ? "연속 입력 켬 — 주문을 넣어도 고객명이 남아요" : "연속 입력 끔"); if (e.target.checked && $("#fName").value) $("#fProd").focus(); });
   $("#fPaid").addEventListener("change", (e) => { if (e.target.checked) $("#fCard").checked = false; });
   $("#fCard").addEventListener("change", (e) => { if (e.target.checked) $("#fPaid").checked = false; });
-  { const el = $("#appVer"); if (el) el.textContent = `오더 basics ${BASICS_VER}${/^\d+$/.test(BASICS_BUILD) ? " · 빌드 " + BASICS_BUILD : ""}`; }
+  { const el = $("#appVer"); if (el) el.textContent = `오더 BASICS ${BASICS_VER}${/^\d+$/.test(BASICS_BUILD) ? " · 빌드 " + BASICS_BUILD : ""}`; }
   $("#bCal").addEventListener("click", (e) => { e.stopPropagation(); const c = $("#cal"); const open = c.classList.contains("hide"); c.classList.toggle("hide"); if (open) { S.calMonth = null; renderCal(); } });
   $("#cal").addEventListener("click", (e) => {
     e.stopPropagation();
