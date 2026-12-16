@@ -6,6 +6,7 @@
 import os, json, re, sys, time, uuid
 from urllib.parse import urlparse, parse_qs
 from playwright.sync_api import sync_playwright
+from qe_smoke import quick_checks   # ⚡ 빠른 입력 · ⏹ 방송 마감 (2026-12-16)
 
 SHOP_DIR, ASSETS = sys.argv[1], sys.argv[2]
 CHROME = sys.argv[3] if len(sys.argv) > 3 else None
@@ -21,9 +22,9 @@ LOG = {"rest": [], "errors": []}
 OK, FAIL = [], []
 
 
-def check(name, cond):
+def check(name, cond, detail=""):
     (OK if cond else FAIL).append(name)
-    print(("  ✔ " if cond else "  ✘ ") + name)
+    print(("  ✔ " if cond else "  ✘ ") + name + ("" if cond or detail == "" else f"  ← {detail}"))
 
 
 def jf(route, body, status=200):
@@ -59,7 +60,12 @@ def supa(route, req):
         return jf(route, out)
     if m == "POST":
         b = json.loads(req.post_data or "[]"); b = b if isinstance(b, list) else [b]
-        for r in b: r.setdefault("id", str(uuid.uuid4())); rows.append(r)
+        keys = (qs.get("on_conflict") or [""])[0].split(",") if "merge-duplicates" in (req.headers.get("prefer") or "") else []
+        for r in b:   # upsert(진짜 서버처럼 같은 키면 바꿔 쓰기 — 설정을 두 번 저장해도 한 줄)
+            same = [x for x in rows if keys and keys != [""] and all(x.get(k) == r.get(k) for k in keys)] or \
+                   ([x for x in rows if t == "shop_config" and x.get("shop_id") == r.get("shop_id")] if "merge-duplicates" in (req.headers.get("prefer") or "") else [])
+            if same: same[0].update(r); continue
+            r.setdefault("id", str(uuid.uuid4())); rows.append(r)
         return jf(route, b[0] if single else b, 201)
     if m == "PATCH":
         b = json.loads(req.post_data or "{}")
@@ -140,6 +146,7 @@ with sync_playwright() as p:
             check("주문 체크 → 「📅 N건 날짜 변경」 버튼", pg.is_visible("#bDateSel") and "날짜 변경" in pg.inner_text("#bDateSel"))
             pg.click("#bDateSel"); pg.wait_for_selector("#bdDate"); pg.fill("#bdDate", "2026-12-01"); pg.click("#mOk"); pg.wait_for_timeout(800)
             check("날짜 변경 → 서버 저장 + 리스트에서 옮겨짐", any("26-12-01" == o.get("date") for o in DB["orders"]) and "한번손님" not in pg.inner_text("#tableWrap") and not pg.is_visible("#bDateSel"))
+            quick_checks(pg, check, DB, "basics", parcel=False)
         check("상단 「오더혜 문의」 주소", pg.get_attribute("#bAsk", "href") == "https://pf.kakao.com/_xnwteX")
         dif = pg.locator(".fl-dif")
         check("입금 차액 고객 칸: 비어도 「데이터 없음」 표시", dif.count() == 1 and "데이터 없음" in dif.inner_text())

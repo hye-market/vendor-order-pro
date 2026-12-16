@@ -23,6 +23,8 @@ from fast_start import faststart   # 로그인·첫 화면 빨리 (한꺼번에 
 from news import news   # 🆕 업데이트 소식 (사용법 탭 + 한 번 알림)
 from clean_look import cleanlook   # 깔끔한 화면 + 현황판 (PRO 틀만)
 from pl_manage import apply as plmanage   # 📒 손익관리 (오더 PRO 틀만)
+from quick_entry import apply as quickentry   # ⚡ 빠른 입력·사이즈 설정·이름 비우기·엑셀 고객명 첫 줄만 (모든 판)
+from live_close import apply as liveclose   # ⏹ 방송 마감 (모든 판, 택배센터는 있는 판만)
 from mini_board import apply as miniboard   # ▣ 미니 현황창 (위젯)
 from board_more import more   # 현황판: ↩ 반품·교환·불량 판 + PRO 주문 현황 「오늘 | 최근 30일」
 from smooth_start import smooth   # 로그인 직후 버벅임 줄이기 (PRO 틀만)
@@ -91,6 +93,8 @@ def brand(s, is_html):
     s = more(s)
     s = miniboard(s)
     s = plmanage(s)
+    s = quickentry(s)
+    s = liveclose(s)
     s = news(s)
     s = DIAMOND.sub(LOGO, s)
     s = re.sub(r'(<form id="lgForm"[^>]*>\s*)(<h1 id="lgTitle">)', lambda m: m.group(1) + LOGO + "\n      " + m.group(2), s)   # PRO 로그인 카드 맨 위

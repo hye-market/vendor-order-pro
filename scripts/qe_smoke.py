@@ -1,0 +1,56 @@
+"""⚡ 빠른 입력 · ⏹ 방송 마감 공통 시험 (basics·SIMPLE·PRO 시험이 불러써요)
+
+  from qe_smoke import quick_checks
+  quick_checks(pg, check, DB, "basics", parcel=False)
+
+혜마켓 오더는 smoke_test_order.py 에 더 자세한 시험이 있어요. 여기는 업체 판에서 같은 기능이 도는지 확인해요.
+"""
+
+
+def quick_checks(pg, check, DB, tag, parcel=False, settings=True):
+    def cnt(n, p=None):
+        return sum(1 for o in DB["orders"] if o.get("customer_name") == n and (p is None or o.get("product_number") == p))
+
+    def enter():
+        pg.press("#fPrice", "Enter"); pg.wait_for_timeout(700)
+
+    pg.fill("#fName", "빠른손님"); pg.fill("#fProd", "a7 꽈배기"); pg.fill("#fSize", "블랙"); pg.fill("#fPrice", "12000"); enter()
+    check(f"{tag} 빠른 입력: 최근 고객 버튼", pg.is_visible("#qeRecent [data-qen='빠른손님']"))
+    check(f"{tag} 이름 칸에 「비우면 ○○」", "빠른손님" in (pg.get_attribute("#fName", "placeholder") or ""))
+    # 이름 비우고 넣기 = 바로 앞 고객
+    n0 = cnt("빠른손님")
+    pg.fill("#fName", ""); pg.fill("#fProd", "양말"); pg.fill("#fPrice", "3000"); enter()
+    check(f"{tag} 이름 비우고 넣으면 바로 앞 고객", cnt("빠른손님") == n0 + 1 and not any(o.get("customer_name") == "(미입력)" for o in DB["orders"]))
+    # 30초 안 같은 주문 경고
+    n1 = cnt("빠른손님")
+    pg.fill("#fName", "빠른손님"); pg.fill("#fProd", "양말"); pg.fill("#fPrice", "3000"); pg.press("#fPrice", "Enter"); pg.wait_for_timeout(400)
+    check(f"{tag} 30초 안 같은 주문 → 확인창", "방금 같은 주문" in pg.inner_text("#modalRoot"))
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
+    check(f"{tag} 확인창 Esc → 안 들어감", cnt("빠른손님") == n1 and pg.input_value("#fProd") == "양말")
+    # a1 코드 + 사이즈 버튼
+    pg.fill("#fName", ""); pg.fill("#fProd", "a7"); pg.fill("#fPrice", ""); pg.press("#fProd", "Enter"); pg.wait_for_timeout(300)
+    check(f"{tag} 상품 칸 a7 + Enter → 상품·단가", pg.input_value("#fProd") == "a7 꽈배기" and pg.input_value("#fPrice").replace(",", "") == "12000",
+          (pg.input_value("#fProd"), pg.input_value("#fPrice")))
+    pg.wait_for_timeout(300)
+    check(f"{tag} 사이즈 버튼 (그 상품에 쓴 사이즈)", pg.is_visible("#qeSizes [data-qes='블랙']"))
+    pg.click("#qeSizes [data-qes='블랙']"); check(f"{tag} 사이즈 버튼 누르면 채움", pg.input_value("#fSize") == "블랙")
+    pg.focus("#fName"); pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+    check(f"{tag} Esc → 입력칸 비움", pg.input_value("#fName") == "" and pg.input_value("#fProd") == "")
+    if settings:
+        pg.click("#bSettings"); pg.wait_for_selector("#sQeSizes"); pg.fill("#sQeSizes", "230, 235, 240"); pg.click("#mOk"); pg.wait_for_timeout(900)
+        pg.fill("#fProd", "구두"); pg.wait_for_timeout(300)
+        got = pg.locator("#qeSizes [data-qes]").all_inner_texts()
+        check(f"{tag} 설정 「주문 입력 사이즈 버튼」 순서대로", got[:3] == ["230", "235", "240"], got)
+        pg.fill("#fProd", "")
+    # 방송 마감
+    pg.click("#lcBtn"); pg.wait_for_selector(".lc-sum"); t = pg.inner_text("#modalRoot")
+    check(f"{tag} 마감 화면: 결과 한 장", "방송 마감" in t and "미입금" in t and "많이 팔린 상품" in t, t[:200])
+    check(f"{tag} 택배센터 버튼 {'있음' if parcel else '없음(택배센터 없는 판)'}", pg.locator("[data-lc=parcel]").count() == (1 if parcel else 0))
+    pg.click("#mOk"); pg.wait_for_timeout(700)
+    check(f"{tag} 마감하기 → 기록", "회차 마감" in pg.inner_text("body"))
+    pg.fill("#fName", "2회손님"); pg.fill("#fProd", "99"); pg.fill("#fPrice", "7000"); enter()
+    pg.click("#lcBtn"); pg.wait_for_selector(".lc-sum"); t = pg.inner_text("#modalRoot")
+    check(f"{tag} 같은 날 다시 → 다음 회차만 따로", "회차" in t and "1건" in t and "오늘 전체" in t, t[:200])
+    pg.click("[data-lc=unpaid]"); pg.wait_for_timeout(500)
+    check(f"{tag} 미입금 안내 한꺼번에 창", "2회손님" in pg.inner_text("#modalRoot"))
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(300)

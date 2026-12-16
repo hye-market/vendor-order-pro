@@ -5,6 +5,7 @@
 import json, os, re, sys, time, uuid
 from urllib.parse import urlparse, parse_qs, unquote
 from playwright.sync_api import sync_playwright
+from qe_smoke import quick_checks   # ⚡ 빠른 입력 · ⏹ 방송 마감 (2026-12-16)
 
 SHOP_DIR, ASSETS = sys.argv[1], sys.argv[2]
 REF = re.search(r"https://([a-z0-9]{20})\.supabase\.co", open(f"{SHOP_DIR}/index.html", encoding="utf-8").read()).group(1)
@@ -231,6 +232,7 @@ with sync_playwright() as p:
         check(f"[{label}] 출고 필터에 📦 보관 있음", page.locator("#payFilter option[value=hold]").count() == 1)
         check(f"[{label}] 하단 버전 「오더 PRO」 표시", "오더 PRO" in page.locator("footer.pvfoot").inner_text())
         check(f"[{label}] 체험(데모) 문구 없음", "체험" not in page.inner_text("body"))
+        if label == "PC": page.wait_for_timeout(2500); quick_checks(page, check, DB, "[PC]", parcel=True)   # 위 「바뀐 주문만 받기」 시험이 시계를 잠깐 2분 앞당겨 둬서 끝나길 기다려요
         # 사용법
         page.click("#bHelp"); page.wait_for_timeout(300)
         txt = ""
