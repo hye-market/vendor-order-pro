@@ -23,6 +23,7 @@ from fast_start import faststart   # 로그인·첫 화면 빨리 (한꺼번에 
 from news import news   # 🆕 업데이트 소식 (사용법 탭 + 한 번 알림)
 from clean_look import cleanlook   # 깔끔한 화면 + 현황판 (PRO 틀만)
 from pl_manage import apply as plmanage   # 📒 손익관리 (오더 PRO 틀만)
+from mini_board import apply as miniboard   # ▣ 미니 현황창 (위젯)
 from board_more import more   # 현황판: ↩ 반품·교환·불량 판 + PRO 주문 현황 「오늘 | 최근 30일」
 from smooth_start import smooth   # 로그인 직후 버벅임 줄이기 (PRO 틀만)
 from speed_probe import probe   # ⏱ 속도 확인표 (#속도)
@@ -88,6 +89,7 @@ def brand(s, is_html):
     s = probe(s)
     s = cleanlook(s)   # 현황판이 먼저 있어야 news 의 「현황판」 소식이 들어가요
     s = more(s)
+    s = miniboard(s)
     s = plmanage(s)
     s = news(s)
     s = DIAMOND.sub(LOGO, s)
