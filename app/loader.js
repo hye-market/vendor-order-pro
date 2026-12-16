@@ -136,7 +136,7 @@
       // 더하는 상품: 송금링크(QR 실시간 입금) — 혜 2026-12-16 (아이폰 스토어 앱에선 숨김)
       + (ios ? "" : '<div id="hmPayLink" style="text-align:left;border:1px solid #c6c7c1;border-radius:12px;padding:12px 14px;margin:10px 0 0;background:#ecece8">'
         + '<b style="display:block;font-size:15px">송금링크 · QR 실시간 입금</b>'
-        + '<span style="display:block;font-size:13px;color:#5f605b;margin:2px 0 6px">우리 가게 계좌 전용 송금 페이지와 QR. 손님이 찍으면 은행 앱이 바로 열리고 계좌번호가 자동 복사돼서 그 자리에서 입금해요. 상담 후 견적.</span>'
+        + '<span style="display:block;font-size:13px;color:#5f605b;margin:2px 0 6px">우리 가게 계좌 전용 송금 페이지와 QR. 손님이 찍으면 은행 앱이 바로 열리고 계좌번호가 자동 복사돼서 그 자리에서 입금해요. <b style="color:#2a2b28">설치비 5,000원 한 번 · 월 이용료 없음</b></span>'
         + '<a href="../pay/" target="_blank" rel="noopener" style="font-size:13px;font-weight:700;color:#2a2b28">예시 보기 ↗</a></div>')
       + '<div class="hm-apply" id="hmApply"></div>'
       + '<a class="hm-btn hm-line" href="' + KAKAO_CHAT + '" target="_blank" rel="noopener">카카오톡으로 상담하기</a>'
