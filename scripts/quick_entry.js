@@ -47,17 +47,19 @@
   }
   // ── C 사이즈 버튼 (그 상품에 쓴 사이즈 많은 순, 처음 상품이면 기본) ──
   function sizesOf(p) {
-    if (!p) return [];
-    const c = new Map(); for (const o of S.orders) { if (o.productNumber !== p || isExtra(o)) continue; const s = String(o.size || "").trim(); if (s) c.set(s, (c.get(s) || 0) + 1); }
-    const L = [...c.entries()].sort((a, b) => b[1] - a[1]).map((x) => x[0]).slice(0, 8);
-    return L.length ? L : DEF_SIZES;
+    const base = (Array.isArray(S.config.qeSizes) ? S.config.qeSizes : []).map((x) => String(x).trim()).filter(Boolean);   // 설정 「주문 입력 사이즈 버튼」
+    if (!p && !base.length) return [];
+    const c = new Map(); if (p) for (const o of S.orders) { if (o.productNumber !== p || isExtra(o)) continue; const s = String(o.size || "").trim(); if (s) c.set(s, (c.get(s) || 0) + 1); }
+    const used = [...c.entries()].sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+    if (base.length) return [...base, ...used.filter((x) => !base.includes(x)).slice(0, 3)];
+    return used.length ? used.slice(0, 8) : DEF_SIZES;
   }
   function paintSizes() {
     const el = $("#qeSizes"); if (!el) return; const p = $("#fProd").value.trim(), cur = $("#fSize").value.trim(), L = sizesOf(p);
     const h = L.length ? '<span class="qe-l">사이즈</span>' + L.map((s) => `<button type="button" class="qe-c${s === cur ? " on" : ""}" data-qes="${esc(s)}">${esc(s)}</button>`).join("") : "";
     if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
   }
-  let soonT = 0; const soon = () => { clearTimeout(soonT); soonT = setTimeout(() => { paintRecent(); paintSizes(); }, 120); };
+  let soonT = 0; const soon = () => { clearTimeout(soonT); soonT = setTimeout(() => { paintRecent(); paintSizes(); if (typeof namePh === "function") namePh(); }, 120); };
   QE.paint = () => { paintRecent(); paintSizes(); };
 
   // ── F 입력 시간: 첫 글자 ~ 주문 추가 ──
@@ -99,17 +101,26 @@
 
   // ── D 같은 주문 경고 + F 기록: addOrder 감싸기 ──
   const add0 = addOrder;
+  // 이름 칸을 비우고 넣으면 = 바로 앞에 넣은 고객 (같은 날짜일 때만, 혜 요청 2026-12-16)
+  let lastNm = "", lastD = "";
+  const prevName = () => (lastNm && lastD === today() ? lastNm : recent()[0] || "");
+  function namePh() { const n = prevName(), i = $("#fName"); if (i) i.placeholder = n ? `비우면 ${n}` : "이름"; }
+  QE.prevName = prevName;
   addOrder = async function (keepName) {
+    if (!$("#fName").value.trim() && !$("#fProd").value.trim() && !priceVal()) { $("#fName").focus(); return; }   // 빈 칸에서 Enter 만 누르면 아무것도 안 넣어요
+    if (!$("#fName").value.trim()) { const pn = prevName(); if (pn) { $("#fName").value = pn; renderCustHint(); toast(`이름을 비워서 바로 앞 고객 ${pn}님 주문으로 넣었어요`, "ok", 1800); } }
     const nm = $("#fName").value.trim() || "(미입력)", p = $("#fProd").value.trim(), s = $("#fSize").value.trim(), d = today(), now = Date.now();
     const dup = nm !== "(미입력)" && S.orders.find((o) => o.date === d && o.customerName === nm && String(o.productNumber || "").trim() === p && String(o.size || "").trim() === s && !isExtra(o) && now - (o.createdAt || 0) < DUP_MS);
     if (dup && S.canWrite) {
       await new Promise((r) => setTimeout(r, 0));   // 누른 Enter 가 확인창을 바로 누르지 않게
       const sec = Math.max(1, Math.round((now - (dup.createdAt || now)) / 1000));
       const go = await modal({ title: "방금 같은 주문이 있어요", message: `${nm} · ${p || "(상품 없음)"}${s ? " " + s : ""} 주문이 ${sec}초 전에 들어갔어요. 한 번 더 넣을까요?`, okText: "그래도 넣기 (Enter)", cancelText: "취소 (Esc)" });
+      await new Promise((r) => setTimeout(r, 0));   // 확인창을 누른 Enter 가 비워진 입력칸에서 또 주문을 넣지 않게
       if (!go) { $("#fName").focus(); return; }
     }
     record();
-    const r = await add0.apply(this, arguments); soon(); return r;
+    if (nm !== "(미입력)") { lastNm = nm; lastD = today(); }
+    const r = await add0.apply(this, arguments); soon(); namePh(); return r;
   };
 
   // ── E 단축키 표 (+ 입력 시간) ──
@@ -117,7 +128,7 @@
   function keysHTML() {
     const k = (s) => s.split("+").map((x) => `<kbd>${esc(x)}</kbd>`).join("+");
     const rows = [["Enter", "다음 칸으로 · 단가 칸에서 누르면 주문 추가"], ["Shift+Enter", "고객명은 그대로 두고 주문 추가 (같은 고객 여러 개)"], ["Alt+1~9", "즐겨찾기 1~9번 상품으로 바꾸기"],
-      ["a1 + Enter", "상품 칸에 코드만 쓰면 「a1 …」 상품으로 바뀌고 단가도 들어가요"], ["Esc", "입력칸 비우고 고객명으로 (고정한 상품·가격은 남아요)"], ["?", "이 표 열기"]];
+      ["a1 + Enter", "상품 칸에 코드만 쓰면 「a1 …」 상품으로 바뀌고 단가도 들어가요"], ["Esc", "입력칸 비우고 고객명으로 (고정한 상품·가격은 남아요)"], ["이름 비우고 Enter", "바로 앞에 넣은 고객의 주문으로 들어가요 (같은 날짜)"], ["?", "이 표 열기"]];
     const a = times(), n = a.length, first = a.slice(0, 20), last = a.slice(-20);
     let t = "아직 기록이 없어요. 주문을 넣으면 첫 글자부터 「주문 추가」까지 걸린 시간을 이 기기에 모아요.";
     if (n) {
