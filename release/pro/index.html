@@ -4734,7 +4734,7 @@ async function boot() {
 }
 // ohye-news-bar — 새 업데이트가 있으면 24시간 동안 주문 화면이 뜰 때마다 알려 줘요 (scripts/news.py)
 (function () {
-  const ID = "2612182", K = "ohye-news", DAY = 86400000;
+  const ID = "2612192", K = "ohye-news", DAY = 86400000;
   // 이 기기가 이 업데이트를 처음 본 때부터 24시간
   let at = 0; try { const v = JSON.parse(localStorage.getItem(K + "-at") || "null"); if (v && v.id === ID && v.at > 0) at = v.at; else { at = Date.now(); localStorage.setItem(K + "-at", JSON.stringify({ id: ID, at })); } } catch (e) {}
   const live = () => at > 0 && Date.now() - at < DAY;

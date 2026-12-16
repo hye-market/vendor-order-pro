@@ -356,7 +356,7 @@ with sync_playwright() as p:
     check("업체 추가 → 서버에 PRO·월정액·아이디=코드", add and add[-1] == {"p_id": "dara", "p_name": "다라옷장", "p_login": "dara", "p_pin": "4321", "p_edition": "pro", "p_billing": "monthly"})
     check("업체 추가 → 카톡 안내 문구(앱 주소·아이디·비밀번호)", all(x in pg2.inner_text("#addMsg") for x in ("orderhye.github.io/app/", "dara", "4321")))
     dr = [r for r in crm_rows() if r.get("shopCode") == "dara"]
-    check("업체 추가 → 주문관리 고객 자동 생성(담당자·전화·PRO 9,900원)", dr and dr[-1].get("name") == "김다라" and dr[-1].get("phone") == "010-1234-5678" and dr[-1]["billing"].get("amount") == 9900 and dr[-1].get("edition") == "pro")
+    check("업체 추가 → 주문관리 고객 자동 생성(담당자·전화·PRO 새 요금 14,900원)", dr and dr[-1].get("name") == "김다라" and dr[-1].get("phone") == "010-1234-5678" and dr[-1]["billing"].get("amount") == 14900 and dr[-1].get("edition") == "pro")
     pg2.click('[data-shop="gana"]'); pg2.wait_for_selector('[data-edit="gana"]'); pg2.click('[data-edit="gana"] [data-seg="pause"] [data-v="true"]')
     pg2.click('[data-edit="gana"] [data-act="save"]'); pg2.wait_for_timeout(900)
     st = [b for n, b in ADMIN_CALLS if n == "hub_set_shop"]
@@ -384,7 +384,7 @@ with sync_playwright() as p:
     shot(pg2, "admin_calendar")
     pg2.goto(APP + "admin.html#trial"); pg2.wait_for_selector('[data-demo="demo"]')
     dc = pg2.inner_text("#main")
-    check("체험상점: 데모용 사용 중·끝난 기기", "데모용 PRO" in dc and "데모용 basics" in dc and "사용 중 4대" in dc and "끝남 5대" in dc)
+    check("체험상점: 데모용 사용 중·끝난 기기", "데모용 PRO" in dc and "데모용 BASICS" in dc and "사용 중 4대" in dc and "끝남 5대" in dc)
     check("체험상점: 데모에 진짜 계좌 → 빨간 안내", "확인 필요" in dc)
     pg2.click('[data-demo="demo"] [data-dact="clear"]'); pg2.wait_for_timeout(150)
     check("기기 기록 지우기는 한 번 더 눌러야", not any(n == "hub_demo_set" for n, _ in ADMIN_CALLS))
@@ -460,7 +460,7 @@ with sync_playwright() as p:
     check("주문이 토마토 서버에 저장", any(r.get("customer_name") == "김손님" for r in DB.get((T["ref"], "orders"), [])))
     check("다른 업체 서버로는 요청 없음", not any(x.split()[0] not in (T["ref"],) and "/rest/" in x for x in REQ[n0:] if re.match(r"[a-z0-9]{20} ", x)))
     check("로그인 보관 이름 = 예전 주소와 같음", pg.evaluate(f"!!localStorage.getItem('sb-{T['ref']}-auth-token')"))
-    check("PRO 안내 창에 가격", (pg.click("#bUpg"), pg.wait_for_timeout(300), "월 9,900원" in pg.inner_text(".modal"))[2])
+    check("PRO 안내 창에 새 가격 (월 14,900원 · 오픈 특가 없음)", (pg.click("#bUpg"), pg.wait_for_timeout(300), "월 14,900원" in pg.inner_text(".modal") and "특가" not in pg.inner_text(".modal"))[2])
     pg.keyboard.press("Escape")
     pg2 = page(ctx); pg2.goto(APP + "ledger.html"); pg2.wait_for_selector(".hm-h")
     check("basics 가계부 → 「PRO 기능」 안내", "PRO" in pg2.inner_text(".hm-h")); pg2.close()
