@@ -77,6 +77,13 @@
 - 업체 연결은 **업체코드**로 해요 → 업체가 자기 서버든 live-order 공용 서버든 똑같이 연결돼요
 - 앱 안 「사용법」 탭에 자세한 설명. 파일 하나: `admin/index.html` (release 단계 없음, 업체 앱과 무관)
 
+### ⚡ 빠른 입력 A~F (2026-12-16, 혜 결정 「ChatGPT 기획서 검토 → 빠른 입력부터」) — 혜마켓 오더 먼저, 업체 판은 혜가 써 본 뒤
+- 화면: 입력칸 아래 「최근 고객」(이 날짜 방송에서 방금 주문한 5명) · 「사이즈」(그 상품에 쓴 사이즈 많은 순, 처음 상품은 FREE·S·M·L·XL) 버튼
+- 상품 칸에 「a1」 + Enter/Tab → 「a1 …」 상품·단가 (즐겨찾기 먼저, 없으면 최근 상품) · 같은 고객·상품·사이즈 30초 안 → 확인창(Enter 넣기/Esc 취소)
+- 「단축키」 버튼·? 키 = 단축키 표 + 이 기기 평균 입력 시간(처음 20건 대비 %, localStorage ohye-qe-times) · 입력칸 Esc = 비우기
+- 서버·표 변경 없음. 코드 scripts/quick_entry.js, 넣기 `python3 scripts/quick_entry.py ../order/index.html` (다시 돌려도 같음), 사용법 「빠른 입력」 탭
+- 시험: scripts/smoke_test_order.py 에 빠른 입력 시험(PC·폰). 업체 PRO·basics 에 넣을 땐 brand_ohye.py 에서 불러오고 smoke_test 에도 같은 시험 추가
+
 ### 혜마켓 오더 전체 톤 (2026-12-15 밤)
 - `python3 scripts/premium_look.py --login --order ../order/index.html` 처럼 order 에는 `--login`(로그인)·`--order`(프로그램 전체, 로고 주소 ../vendor-order-pro/app/icons/) 둘 다. **스타일은 첫 `</head>` 앞에** 넣어요(order 뒤쪽에 인쇄용 `</head>` 글자가 있어 예전엔 거기 들어가 적용이 안 됐어요).
 - 판매 안내 「앱 받기」 칸은 주소 글자 없이 버튼·QR만.
