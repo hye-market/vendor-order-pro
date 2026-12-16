@@ -4,6 +4,10 @@
 (function () {
   const form = $("#orderForm"); if (!form || form.dataset.qe) return; form.dataset.qe = "1";
   const QE = (window.__qe = {});
+  // 판마다 없는 도우미는 여기서 채워요 (basics·SIMPLE 은 단가 칸이 숫자 칸이고 배송비 줄이 없어요)
+  const isX = typeof isExtra === "function" ? isExtra : () => false;
+  const pv = typeof priceVal === "function" ? priceVal : () => Number(String(($("#fPrice") || {}).value || "").replace(/[^\d.-]/g, "")) || 0;
+  const sp = typeof setPrice === "function" ? setPrice : (v) => { const e = $("#fPrice"); if (e) e.value = v; if (typeof fTotalUpd === "function") fTotalUpd(); };
   const TK = "ohye-qe-times", DUP_MS = 30000, DEF_SIZES = ["FREE", "S", "M", "L", "XL"];
   const css = document.createElement("style"); css.id = "qe-css";
   css.textContent = `#qeRow{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 2px;align-items:center;font-size:12.5px}
@@ -32,7 +36,7 @@
 
   const code = (p) => { const m = String(p || "").trim().match(/^([A-Za-z]{1,2}\d{1,3})(?![A-Za-z0-9])/); return m ? m[1].toLowerCase() : ""; };
   const today = () => fullToShort(S.formDate);
-  const real = (o) => o && !isExtra(o) && o.customerName && o.customerName !== "(미입력)";
+  const real = (o) => o && !isX(o) && o.customerName && o.customerName !== "(미입력)";
 
   // ── A 최근 고객 (지금 보고 있는 날짜 = 이 방송) ──
   function recent() {
@@ -49,7 +53,7 @@
   function sizesOf(p) {
     const base = (Array.isArray(S.config.qeSizes) ? S.config.qeSizes : []).map((x) => String(x).trim()).filter(Boolean);   // 설정 「주문 입력 사이즈 버튼」
     if (!p && !base.length) return [];
-    const c = new Map(); if (p) for (const o of S.orders) { if (o.productNumber !== p || isExtra(o)) continue; const s = String(o.size || "").trim(); if (s) c.set(s, (c.get(s) || 0) + 1); }
+    const c = new Map(); if (p) for (const o of S.orders) { if (o.productNumber !== p || isX(o)) continue; const s = String(o.size || "").trim(); if (s) c.set(s, (c.get(s) || 0) + 1); }
     const used = [...c.entries()].sort((a, b) => b[1] - a[1]).map((x) => x[0]);
     if (base.length) return [...base, ...used.filter((x) => !base.includes(x)).slice(0, 3)];
     return used.length ? used.slice(0, 8) : DEF_SIZES;
@@ -76,7 +80,7 @@
     const b = e.target.closest("button"); if (!b) return; start();
     if (b.dataset.qen != null) {
       $("#fName").value = b.dataset.qen; renderCustHint(); if (typeof markWatch === "function") markWatch(); paintRecent();
-      const pinned = $("#fPin").checked && $("#fProd").value.trim() && priceVal();
+      const pinned = $("#fPin").checked && $("#fProd").value.trim() && pv();
       (pinned ? $("#fName") : $("#fProd")).focus(); return;
     }
     if (b.dataset.qes != null) { $("#fSize").value = b.dataset.qes; paintSizes(); renderFavs(); const q = $("#fQty"); q.focus(); q.select && q.select(); }
@@ -87,7 +91,7 @@
   // ── B 상품 칸 코드: 「a1」 + Enter/Tab → 「a1 꽈배기 니트」 (즐겨찾기 먼저, 없으면 최근 상품) ──
   function byCode(cd) {
     const f = favList().find((x) => x && x.p && code(x.p) === cd); if (f) return { p: f.p, s: f.s || "", pr: Number(f.pr) || 0, fav: true };
-    let best = null, bt = -1; for (const o of S.orders) { if (isExtra(o) || !o.productNumber) continue; const p = String(o.productNumber).trim(); if (code(p) !== cd || p.toLowerCase() === cd) continue; const t = o.createdAt || 0; if (t >= bt) { bt = t; best = { p, s: "", pr: Number(o.unitPrice) || 0 }; } }
+    let best = null, bt = -1; for (const o of S.orders) { if (isX(o) || !o.productNumber) continue; const p = String(o.productNumber).trim(); if (code(p) !== cd || p.toLowerCase() === cd) continue; const t = o.createdAt || 0; if (t >= bt) { bt = t; best = { p, s: "", pr: Number(o.unitPrice) || 0 }; } }
     return best;
   }
   $("#fProd").addEventListener("keydown", (e) => {
@@ -95,7 +99,7 @@
     const v = e.target.value.trim(); if (!/^[A-Za-z]{1,2}\d{1,3}$/.test(v)) return;
     const x = byCode(v.toLowerCase()); if (!x) { toast(`「${v}」 코드로 시작하는 상품이 아직 없어요 — 상품 이름 앞에 「${v.toLowerCase()} 」를 붙여 두면 다음부터 코드로 불러와요`, "warn", 3500); return; }
     e.target.value = x.p; if (x.s && !$("#fSize").value.trim()) $("#fSize").value = x.s;
-    if (x.pr && (x.fav || !priceVal())) setPrice(x.pr);
+    if (x.pr && (x.fav || !pv())) sp(x.pr);
     fTotalUpd(); renderFavs(); soon(); start();
   }, true);   // 원래 Enter(다음 칸) 처리보다 먼저
 
@@ -107,10 +111,10 @@
   function namePh() { const n = prevName(), i = $("#fName"); if (i) i.placeholder = n ? `비우면 ${n}` : "이름"; }
   QE.prevName = prevName;
   addOrder = async function (keepName) {
-    if (!$("#fName").value.trim() && !$("#fProd").value.trim() && !priceVal()) { $("#fName").focus(); return; }   // 빈 칸에서 Enter 만 누르면 아무것도 안 넣어요
+    if (!$("#fName").value.trim() && !$("#fProd").value.trim() && !pv()) { $("#fName").focus(); return; }   // 빈 칸에서 Enter 만 누르면 아무것도 안 넣어요
     if (!$("#fName").value.trim()) { const pn = prevName(); if (pn) { $("#fName").value = pn; renderCustHint(); toast(`이름을 비워서 바로 앞 고객 ${pn}님 주문으로 넣었어요`, "ok", 1800); } }
     const nm = $("#fName").value.trim() || "(미입력)", p = $("#fProd").value.trim(), s = $("#fSize").value.trim(), d = today(), now = Date.now();
-    const dup = nm !== "(미입력)" && S.orders.find((o) => o.date === d && o.customerName === nm && String(o.productNumber || "").trim() === p && String(o.size || "").trim() === s && !isExtra(o) && now - (o.createdAt || 0) < DUP_MS);
+    const dup = nm !== "(미입력)" && S.orders.find((o) => o.date === d && o.customerName === nm && String(o.productNumber || "").trim() === p && String(o.size || "").trim() === s && !isX(o) && now - (o.createdAt || 0) < DUP_MS);
     if (dup && S.canWrite) {
       await new Promise((r) => setTimeout(r, 0));   // 누른 Enter 가 확인창을 바로 누르지 않게
       const sec = Math.max(1, Math.round((now - (dup.createdAt || now)) / 1000));

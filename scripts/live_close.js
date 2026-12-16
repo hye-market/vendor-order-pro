@@ -4,6 +4,11 @@
    표·칸 추가 없음 */
 (function () {
   const form = $("#orderForm"); if (!form || form.dataset.lc) return; form.dataset.lc = "1";
+  // 판마다 없는 도우미는 여기서 채워요 (basics·SIMPLE: saveConfig·택배센터 없음)
+  const isX = typeof isExtra === "function" ? isExtra : () => false;
+  const chs = typeof chList === "function" ? chList : () => ["라방"];
+  const save = typeof patchConfig === "function" ? patchConfig : saveConfig;
+  const HAS_PC = true; /*lc-pc*/
   const css = document.createElement("style"); css.id = "lc-css";
   css.textContent = `.lc-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 12px}
 .lc-sum>div{border:1px solid var(--line,#e2e2dd);border-radius:10px;padding:9px 10px;min-width:0}
@@ -33,19 +38,19 @@
     return { L, from, round: whole ? 0 : cl.length + 1, cl };
   }
   function stats(d, L) {
-    const goods = L.filter((o) => !isExtra(o)), names = [...new Set(L.map((o) => o.customerName).filter((n) => n && n !== "(미입력)"))];
+    const goods = L.filter((o) => !isX(o)), names = [...new Set(L.map((o) => o.customerName).filter((n) => n && n !== "(미입력)"))];
     const sales = L.reduce((s, o) => s + amt(o), 0), paid = L.filter((o) => o.isPaid || o.isCard).reduce((s, o) => s + amt(o), 0);
     const unp = new Map(); L.forEach((o) => { if (!o.isPaid && !o.isCard) unp.set(o.customerName, (unp.get(o.customerName) || 0) + amt(o)); });
     const unpaidN = [...unp.values()].filter((v) => v > 0).length;
     const before = new Set(S.orders.filter((o) => o.date < d).map((o) => o.customerName)); (S.custArchive || []).forEach((c) => before.add(c.customerName));
     const fresh = names.filter((n) => !before.has(n)).length;
     const prod = new Map(); goods.forEach((o) => { const k = (o.productNumber || "상품") + (o.size ? " " + o.size : ""); const p = prod.get(k) || [0, 0]; p[0] += Number(o.quantity) || 0; p[1] += amt(o); prod.set(k, p); });
-    const ch = new Map(); L.forEach((o) => { const k = o.channel || chList()[0]; ch.set(k, (ch.get(k) || 0) + amt(o)); });
+    const ch = new Map(); L.forEach((o) => { const k = o.channel || chs()[0]; ch.set(k, (ch.get(k) || 0) + amt(o)); });
     const ts = goods.map((o) => o.createdAt || 0).filter(Boolean); const t1 = ts.length ? Math.min(...ts) : 0, t2 = ts.length ? Math.max(...ts) : 0;
     const qty = goods.reduce((s, o) => s + (Number(o.quantity) || 0), 0);
     return { n: goods.length, qty, names: names.length, fresh, sales, paid, due: sales - paid, unpaidN, prod: [...prod.entries()].sort((a, b) => b[1][0] - a[1][0] || b[1][1] - a[1][1]), ch: [...ch.entries()].sort((a, b) => b[1] - a[1]), t1, t2 };
   }
-  const dayLabel = (d) => { try { const f = shortToFull(d); return `${ymd2(f)} (${dowOf(f)})`; } catch (e) { return d; } };
+  const dayLabel = (d) => { try { const x = new Date(shortToFull(d) + "T00:00:00"); if (isNaN(x)) return d; return `${x.getMonth() + 1}월 ${x.getDate()}일 (${"일월화수목금토"[x.getDay()]})`; } catch (e) { return d; } };
   function text(d, st, round) {
     const g = S.config.storeName || (typeof CFG !== "undefined" && CFG.title) || "";
     return [`[${g ? g + " " : ""}방송 결과] ${dayLabel(d)}${round > 1 ? ` ${round}회차` : ""}${st.t1 ? ` ${hm(st.t1)}~${hm(st.t2)}` : ""}`,
@@ -64,7 +69,7 @@ ${st.prod.length ? `<div class="lc-sec"><h4>많이 팔린 상품</h4>${st.prod.s
 ${st.ch.length > 1 ? `<div class="lc-sec"><h4>채널</h4>${st.ch.map(([k, v]) => li(k, won(v))).join("")}</div>` : ""}
 <div class="lc-acts">
 <button type="button" class="btn ${st.unpaidN ? "primary" : ""}" data-lc="unpaid"${st.unpaidN ? "" : " disabled"}>미입금 안내 한꺼번에${st.unpaidN ? ` (${st.unpaidN}명)` : ""}</button>
-<button type="button" class="btn" data-lc="parcel" data-pc-open="1">택배센터로 넘기기</button>
+${HAS_PC ? '<button type="button" class="btn" data-lc="parcel" data-pc-open="1">택배센터로 넘기기</button>' : ""}
 <button type="button" class="btn" data-lc="copy">결과 복사 (카톡·기록)</button>
 <button type="button" class="btn" data-lc="day">이 날짜 주문 보기</button></div>
 <p class="muted" style="font-size:11.5px;margin:6px 0 0">「마감하기」를 누르면 지금 시각이 기록돼요. 같은 날 다시 방송하면 그 뒤 주문은 다음 회차로 따로 보여요. 주문은 막히지 않아요.</p>`;
@@ -91,7 +96,7 @@ ${st.ch.length > 1 ? `<div class="lc-sec"><h4>채널</h4>${st.ch.map(([k, v]) =>
       if (!ok) return;
       const m = { ...(S.config.liveClose || {}) }; const L = (m[d] || []).slice(); L.push(Date.now()); m[d] = L.slice(-10);
       const keys = Object.keys(m).sort(); while (keys.length > 60) delete m[keys.shift()];
-      try { await patchConfig({ liveClose: m }); toast(`${dayLabel(d)} ${L.length}회차 마감했어요 · 이 뒤 주문은 ${L.length + 1}회차로 봐요`, "ok", 4500); }
+      try { await save({ liveClose: m }); toast(`${dayLabel(d)} ${L.length}회차 마감했어요 · 이 뒤 주문은 ${L.length + 1}회차로 봐요`, "ok", 4500); }
       catch (e) { console.error(e); toast(errMsg(e), "err"); }
     });
   }

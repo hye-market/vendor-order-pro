@@ -51,11 +51,19 @@ CORE = [
 ]
 
 
+# basics·SIMPLE 설정 화면은 sec(제목) 하나만 받아요 → 같은 칸을 「💰 순이익 계산」 앞에
+_SZ_FIELD = CORE[0][1].split("\n", 1)[1].rsplit("\n", 1)[0]
+CORE.insert(1, ('    ${sec("💰 순이익 계산")}',
+                '    ${sec("주문 입력 사이즈 버튼")}/*qe-sz*/\n' + _SZ_FIELD + '\n    ${sec("💰 순이익 계산")}', "/*qe-sz*/"))
+
+
 def core(s):
     for old, new, mark in CORE:
         if mark in s:
             continue
         if s.count(old) != 1:
+            if any(m == mark and o != old and s.count(o) == 1 for o, _, m in CORE):
+                continue   # 다른 판의 자리 (PRO ↔ basics) — 그쪽 줄이 넣어요
             raise SystemExit("quick_entry: 본체 고칠 자리를 못 찾았어요 — " + old[:40])
         s = s.replace(old, new, 1)
     return s
@@ -78,7 +86,8 @@ def apply(s):
     a = '  { id: "during", tab: "라방 중", steps: ['
     if s.count(a) != 1:
         raise SystemExit("quick_entry: 사용법 넣을 자리를 못 찾았어요")
-    return s.replace(a, HELP + a, 1)
+    h = HELP if "라방 댓글 사용법" in s else HELP.replace(" 라방 댓글 「a1 블랙 L」도 같은 코드로 읽어요.", "")   # 댓글 기능 없는 판
+    return s.replace(a, h + a, 1)
 
 
 if __name__ == "__main__":

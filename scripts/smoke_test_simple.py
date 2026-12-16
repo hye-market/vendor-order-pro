@@ -7,6 +7,7 @@
 import os, json, re, sys, time, uuid
 from urllib.parse import urlparse, parse_qs
 from playwright.sync_api import sync_playwright
+from qe_smoke import quick_checks   # ⚡ 빠른 입력 · ⏹ 방송 마감 (2026-12-16)
 
 SHOP_DIR, ASSETS = sys.argv[1], sys.argv[2]
 CHROME = sys.argv[3] if len(sys.argv) > 3 else None
@@ -22,9 +23,9 @@ LOG = {"rest": [], "errors": []}
 OK, FAIL = [], []
 
 
-def check(name, cond):
+def check(name, cond, detail=""):
     (OK if cond else FAIL).append(name)
-    print(("  ✔ " if cond else "  ✘ ") + name)
+    print(("  ✔ " if cond else "  ✘ ") + name + ("" if cond or detail == "" else f"  ← {detail}"))
 
 
 def jf(route, body, status=200):
@@ -170,6 +171,7 @@ with sync_playwright() as p:
             pg.fill("#sBank", "오더은행"); pg.click("#mOk"); pg.wait_for_timeout(800)
             check("설정 저장", any("오더은행" in json.dumps(r.get("data", {}), ensure_ascii=False) for r in DB["shop_config"]))
             check("화면 아래 버전 「오더 SIMPLE 1.0」", "오더 SIMPLE 1.0" in pg.inner_text("#appVer"))
+            quick_checks(pg, check, DB, "SIMPLE", parcel=False)
         check("상단 「오더혜 문의」 주소", pg.get_attribute("#bAsk", "href") == "https://pf.kakao.com/_xnwteX")
         pg.click("#bUpg"); pg.wait_for_timeout(300)
         body = pg.inner_text(".modal")

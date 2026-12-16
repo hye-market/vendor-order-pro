@@ -29,6 +29,9 @@ def apply(s):
     if 'id="orderForm"' not in s or "async function addOrder(" not in s:
         return s
     js = open(os.path.join(HERE, "live_close.js"), encoding="utf-8").read().rstrip() + "\n"
+    pc = 'closest("[data-pc-open],[data-pc-sel]")' in s   # 택배센터가 있는 판(PRO·혜마켓 오더)만 「택배센터로 넘기기」
+    if not pc:
+        js = js.replace("const HAS_PC = true; /*lc-pc*/", "const HAS_PC = false; /*lc-pc*/")
     if START in s:
         i, j = s.index(START), s.index(END) + len(END) + 1
         s = s[:i] + js + s[j:]
@@ -41,7 +44,8 @@ def apply(s):
     a = '  { id: "after", tab: "라방 후", steps: ['
     if s.count(a) != 1:
         raise SystemExit("live_close: 사용법 넣을 자리를 못 찾았어요")
-    return s.replace(a, HELP + a, 1)
+    h = HELP if pc else re.sub(r'    \["택배센터로 넘기기".*?\n', '', HELP).replace("+ 택배센터로 넘기기 ", "").replace(" + 「택배센터로 넘기기」", "")
+    return s.replace(a, h + a, 1)
 
 
 if __name__ == "__main__":
