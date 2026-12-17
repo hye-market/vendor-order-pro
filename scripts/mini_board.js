@@ -53,7 +53,9 @@
     const sales = L.reduce((s, o) => s + amt(o), 0), paid = L.filter((o) => o.isPaid || o.isCard).reduce((s, o) => s + amt(o), 0);
     const unp = new Map(); L.forEach((o) => { if (!o.isPaid && !o.isCard) unp.set(o.customerName, (unp.get(o.customerName) || 0) + amt(o)); });
     const recent = goods.filter((o) => o.createdAt).sort((a, b) => b.createdAt - a.createdAt).slice(0, 4);
-    return { d, n: goods.length, qty: goods.reduce((s, o) => s + (Number(o.quantity) || 0), 0), names: names.size, sales, paid, due: sales - paid, unpaidN: [...unp.values()].filter((v) => v > 0).length, recent };
+    let late = null, recheck = null;   // 📋 현황판(최근 30일)이 있는 판(혜마켓 PRO)만: 출고 지연 · 주문 재확인
+    try { if (typeof boardGroups === "function" && typeof BOARD_TEST === "object") { const G = [...boardGroups().values()]; late = G.filter(BOARD_TEST.b_late).length; recheck = G.filter(BOARD_TEST.b_recheck).length; } } catch (e) {}
+    return { late, recheck, d, n: goods.length, qty: goods.reduce((s, o) => s + (Number(o.quantity) || 0), 0), names: names.size, sales, paid, due: sales - paid, unpaidN: [...unp.values()].filter((v) => v > 0).length, recent };
   }
   function body() {
     const loading = typeof S === "undefined" || S.mode === "loading" || !Array.isArray(S.orders);
@@ -62,6 +64,7 @@
     const g = loading ? `<div class="mb-b" style="color:var(--muted,#888)">불러오는 중…</div>` : `<div class="mb-b"><div class="mb-g">
 <div><small>주문</small><b>${x.n}건 · ${x.qty}개</b></div><div><small>고객</small><b>${x.names}명</b></div>
 <div class="w"><small>판매</small><b>${won(x.sales)}</b></div>
+${x.late != null ? `<div class="${x.late > 0 ? "bad" : ""}"><small>출고 지연</small><b>${x.late}건</b></div><div class="${x.recheck > 0 ? "bad" : ""}"><small>주문 재확인</small><b>${x.recheck}건</b></div>` : ""}
 <div><small>입금·카드</small><b>${won(x.paid)}</b></div><div class="${x.due > 0 ? "bad" : ""}"><small>미입금 ${x.unpaidN}명</small><b>${won(x.due)}</b></div></div>
 ${x.recent.length ? `<div class="mb-l"><h4>최근 주문</h4>${x.recent.map((o) => `<div><i>${hm(o.createdAt)}</i><span>${esc(o.customerName || "")} · ${esc(o.productNumber || "상품")}${o.size ? " " + esc(o.size) : ""}</span><i>${Number(o.quantity) || 0}개</i></div>`).join("")}</div>` : ""}
 <div class="mb-f"><span>${live ? "실시간 반영 중" : "연결 확인 중"}</span><span>${hm(Date.now())} 기준</span></div></div>`;
