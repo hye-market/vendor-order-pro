@@ -42,7 +42,23 @@
 @media print{#mbFloat{display:none!important}}
 .ck-tabs button.mb-open{flex:0 0 auto;min-width:0;padding:0 14px;margin-left:auto;font-weight:600;font-size:13px}
 @media(min-width:1100px){.ck-tabs .ck-start~button.mb-open{margin-left:12px}}
-.ck-tabs button.mb-open.mbon{background:var(--text,#2a2b28);border-color:var(--text,#2a2b28);color:var(--card,#fff)}`;
+.ck-tabs button.mb-open.mbon{background:var(--text,#2a2b28);border-color:var(--text,#2a2b28);color:var(--card,#fff)}
+/* 고급·심플 (바탕화면 위젯과 같은 흰색 + 샴페인 골드, 다크: 차콜 + 연한 골드) — 혜 요청 2026-12-17 */
+.mb-card{--mb-bg:#fff;--mb-ink:#222;--mb-soft:#6b6b6b;--mb-line:#eee9e3;--mb-gold:#8A6A3F;--mb-tile:#f8f5f1;color:var(--mb-ink);background:var(--mb-bg)}
+@media(prefers-color-scheme:dark){.mb-card{--mb-bg:#1a1a1a;--mb-ink:#f2f0ec;--mb-soft:#b9b7b3;--mb-line:#2e2c2a;--mb-gold:#d9b98c;--mb-tile:#242220}}
+.mb-card .mb-h{border-bottom:1px solid var(--mb-line);padding:10px 12px}
+.mb-card .mb-t{font-weight:600;color:var(--mb-soft)}
+.mb-card .mb-live{background:#c9a27e}.mb-card .mb-live.off{background:var(--mb-line)}
+.mb-card .mb-x{color:var(--mb-soft)}
+.mb-card .mb-b{padding:10px 12px 12px}
+.mb-card .mb-g{gap:8px}
+.mb-card .mb-g>div{border:0;background:var(--mb-tile);border-radius:12px;padding:8px 10px}
+.mb-card .mb-g small{color:var(--mb-soft)}
+.mb-card .mb-g b{font-size:18px;font-weight:700;color:var(--mb-ink)}
+.mb-card .mb-g .bad b{color:var(--mb-gold)}
+.mb-card .mb-l h4,.mb-card .mb-l i,.mb-card .mb-f{color:var(--mb-soft)}
+.mb-card .mb-l div{border-bottom:1px solid var(--mb-line)}
+#mbFloat.mb-card{border:1px solid var(--mb-line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.12)}`;
   const st = document.createElement("style"); st.id = "mb-css"; st.textContent = CSS; document.head.appendChild(st);
 
   function stats() {
@@ -97,7 +113,7 @@ ${x.recent.length ? `<div class="mb-l"><h4>최근 주문</h4>${x.recent.map((o) 
   async function openPip() {
     const w = await window.documentPictureInPicture.requestWindow({ width: 270, height: 330 });
     w.document.title = "현황";
-    const s2 = w.document.createElement("style"); s2.textContent = CSS + `html,body{margin:0;height:100%}body{background:var(--card,#f8f8f5);${themeVars()}}#mbCard{min-height:100%}.mb-g b{font-size:clamp(15px,7vw,30px)}.mb-h .mb-x[data-mb=min]{display:none}`;
+    const s2 = w.document.createElement("style"); s2.textContent = CSS + `html,body{margin:0;height:100%}body{background:var(--card,#f8f8f5);${themeVars()}}body{background:#fff}@media(prefers-color-scheme:dark){body{background:#1a1a1a}}#mbCard{min-height:100%}.mb-card .mb-g b{font-size:clamp(15px,7vw,30px)}.mb-h .mb-x[data-mb=min]{display:none}`;
     w.document.head.appendChild(s2);
     w.document.body.innerHTML = '<div id="mbCard" class="mb-card"></div>';
     w.document.body.addEventListener("click", onAct);
