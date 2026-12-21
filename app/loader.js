@@ -34,7 +34,7 @@
     simple: { main: at("release/simple/index.html", "../release/simple/index.html"), ledger: null,                                                         privacy: at("release/simple/privacy.html", "../release/simple/privacy.html") }
   };
   // 판 이름 (화면 글자) · 신청서 종류
-  function edName(e) { return e === "pro" ? "PRO" : e === "simple" ? "SIMPLE" : "BASICS"; }
+  function edName(e) { return e === "pro" ? "PRO" : e === "simple" ? "SIMPLE" : "BASIC"; }
   function edPlan(e) { return e === "pro" ? "pro" : e === "simple" ? "simple" : "basics"; }
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -87,17 +87,17 @@
   }
   /* ── 처음 열 때 첫 화면 · 요금 안내 (혜 2026-12-15 「다운 후 첫 화면·로그인 유도(카톡)·월정액 소개」) ──
    * 첫 화면: 이 기기에서 로그인한 적이 없고 첫 방문이면 한 번 (로그인 · 3일 무료체험 · 데모 둘러보기)
-   * 요금 안내(?plans=1): SIMPLE·BASICS·PRO·송금링크 카드 (2026-12-16 혜: 월 4,900 · 9,900 · 14,900원, 오픈 특가 없음) + 3일 무료체험 신청서(오더혜 관리 고객 목록으로 자동)
+   * 요금 안내(?plans=1): SIMPLE·BASIC·PRO·송금링크 카드 (2026-12-16 혜: 월 4,900 · 9,900 · 14,900원, 오픈 특가 없음) + 3일 무료체험 신청서(오더혜 관리 고객 목록으로 자동)
    * ★ 아이폰 스토어 앱(사용자 에이전트에 OrderHye-iOS 표시)에서는 애플 규칙상 가격·송금 안내를 숨기고 무료체험 신청만 보여요 */
   var WELCOMED = "hm-welcomed";
   function storeIOS() { return /OrderHye-iOS/.test(navigator.userAgent); }
   var PLANS = [
     { id: "simple", name: "SIMPLE", who: "주문 받고 입금만 확인하면 되는 셀러", price: "4,900", day: "하루 163원",
       pts: ["라방 중 실시간 주문 입력 · 상품·가격 고정", "입금·카드 체크 · 미입금 고객 모아 보기", "입금 안내 문구 카톡 복붙 · 엑셀"] },
-    { id: "basics", name: "BASICS", who: "라방 주문 정리를 처음 시작하는 셀러", price: "9,900", day: "하루 330원",
+    { id: "basics", name: "BASIC", who: "라방 주문 정리를 처음 시작하는 셀러", price: "9,900", day: "하루 330원",
       pts: ["SIMPLE 기능 전부", "고객별 누적·VIP · 순이익 계산", "상품 즐겨찾기·방송별 세트 · 달러 정산서"] },
     { id: "pro", name: "PRO", who: "택배·장부까지 한 번에 끝내는 셀러", price: "14,900", day: "하루 497원", best: true,
-      pts: ["BASICS 기능 전부", "플랫폼별 수익 · 손익관리 · 가계부", "택배센터(송장·주소록)", "킵·주의 고객 · 쿠폰 · 채널별 매출 그래프"] },
+      pts: ["BASIC 기능 전부", "플랫폼별 수익 · 손익관리 · 가계부", "택배센터(송장·주소록)", "킵·주의 고객 · 쿠폰 · 채널별 매출 그래프"] },
     // 송금링크 = 판과 따로 파는 실시간 이체 상품 (혜 2026-12-16: 설치비 5,000원 한 번, 월 이용료 없음)
     { id: "pay", name: "송금링크", tag: "실시간 이체", who: "방송 중에 손님이 QR로 바로 입금하게 하고 싶은 셀러", priceTxt: "설치비 5,000원", day: "한 번만 · 월 이용료 없음", demo: "../pay/",
       pts: ["우리 가게 계좌 전용 송금 페이지 + QR", "손님이 찍으면 은행 앱이 바로 열리고 계좌번호 자동 복사", "이체 수수료 없음 · 어느 판과도 함께"] }
@@ -116,7 +116,7 @@
   // 데모 둘러보기 (첫 화면·데모 고르기 공통): SIMPLE 은 로그인 없이 바로, PRO·basics 는 데모 아이디로 (혜 2026-12-15)
   var DEMO_BOX = '<div class="hm-demos" id="wcDemos"><p class="hm-demos-h">데모 둘러보기 <span>기기마다 1시간</span></p>'
     + '<a class="hm-demo-go" href="./?s=demo-simple"><b>SIMPLE</b><span>로그인 없이 바로</span></a>'
-    + '<a class="hm-demo-go" href="./?s=demo-basics"><b>BASICS</b><span>데모 아이디로</span></a>'
+    + '<a class="hm-demo-go" href="./?s=demo-basics"><b>BASIC</b><span>데모 아이디로</span></a>'
     + '<a class="hm-demo-go" href="./?s=demo"><b>PRO</b><span>데모 아이디로</span></a></div>';
   function demoPick() {
     screen('<div class="hm-card"><img class="hm-mark" src="./icons/logo-mark.png" alt="Order Hye" width="88" height="98"><p class="hm-eye">Demo</p><h1 class="hm-h">데모 둘러보기</h1>'
@@ -141,7 +141,7 @@
       + '<a class="hm-btn hm-line" href="' + KAKAO_CHAT + '" target="_blank" rel="noopener">카카오톡으로 상담하기</a>'
       + (ios ? "" : '<a class="hm-btn hm-line" id="hmPay" href="../pay/" target="_blank" rel="noopener">이용료 송금 (오더혜 송금링크)</a>')
       + '<a class="hm-link" href="./?login=1">이미 아이디가 있어요 · 로그인</a></div>');
-    ohApplyForm({ box: document.getElementById("hmApply"), plan: "pro", plans: [["pro", "PRO"], ["basics", "BASICS"], ["simple", "SIMPLE"]],
+    ohApplyForm({ box: document.getElementById("hmApply"), plan: "pro", plans: [["pro", "PRO"], ["basics", "BASIC"], ["simple", "SIMPLE"]],
       title: "3일 무료체험 신청", sub: "체험 아이디·비밀번호를 카카오톡(또는 문자)으로 보내 드려요.", msg: "앱 요금 안내에서 3일 무료체험 신청", page: "app-plans" + (ios ? "-ios" : ""),
       kakao: KAKAO, rpc: CRM.rpc, key: CRM.key, accent: "#2a2b28" });
   }
@@ -188,7 +188,7 @@
       + '<p class="hm-sub">' + (u.length === 3 ? (+u[1]) + "월 " + (+u[2]) + "일로 " : "") + '오더 ' + ed + ' <b>체험용</b> 기간이 끝났어요.<br>정식으로 이어 쓰시면 <b>넣어 둔 주문·고객 데이터가 그대로</b>예요.</p>'
       + '<div id="hmApply"></div><a class="hm-btn hm-line" href="' + KAKAO + '" target="_blank" rel="noopener">오더혜 문의 (카카오톡)</a>'
       + '<a class="hm-link" href="./?reset=1" id="hbOut2">다른 아이디로 로그인</a></div>');
-    ohApplyForm({ box: document.getElementById("hmApply"), plan: edPlan(d.edition), plans: [[edPlan(d.edition), "정식 " + ed], [d.edition === "pro" ? "basics" : "pro", d.edition === "pro" ? "BASICS로" : "PRO로"]],
+    ohApplyForm({ box: document.getElementById("hmApply"), plan: edPlan(d.edition), plans: [[edPlan(d.edition), "정식 " + ed], [d.edition === "pro" ? "basics" : "pro", d.edition === "pro" ? "BASIC로" : "PRO로"]],
       title: "정식 이용 신청", sub: "체험 계정(" + (me.shop || "") + ")의 데이터를 그대로 이어서 쓰게 해 드려요.", msg: "체험용 " + (me.shop || "") + " 기간 끝 → 정식 신청", page: "app-trial-end:" + (me.shop || ""), kakao: KAKAO, rpc: CRM.rpc, key: CRM.key });
     document.getElementById("hbOut2").onclick = function (e) { e.preventDefault(); hubOut(""); };
   }
@@ -212,7 +212,7 @@
   function hubLogin(msg, prefill) {
     lsDel(DATA + HUB.code); warm(HUB_URL);
     var tq = new URLSearchParams(location.search), tk = tq.get("trial");
-    tk = tk === "pro" ? "PRO" : tk === "basics" ? "BASICS" : tk === "simple" ? "SIMPLE" : "";
+    tk = tk === "pro" ? "PRO" : tk === "basics" ? "BASIC" : tk === "simple" ? "SIMPLE" : "";
     if (prefill == null || prefill === "") { var qid = (tq.get("id") || "").trim().toLowerCase(); if (/^[a-z0-9._-]{2,30}$/.test(qid)) prefill = qid; }
     screen('<div class="hm-card"><img class="hm-mark" src="./icons/logo-mark.png" alt="Order Hye" width="96" height="107">'
       + (tk ? '<h1 class="hm-h"><b class="hm-tag t" style="vertical-align:2px">체험용</b>오더 ' + tk + ' 체험 로그인</h1>' : '')
@@ -226,7 +226,7 @@
       + '<a class="hm-link" href="./?code=1">업체 코드로 들어가기 (기존 업체)</a>'
       + '<a class="hm-link" href="./?plans=1">요금 안내 · 3일 무료체험</a>'
       + '<div class="hm-kind"><p><b class="hm-tag t">체험용</b>오더혜가 보내 준 <b>내 가게 전용 체험 아이디</b>(simple01·basic01·pro01…)는 위에서 로그인해요. 체험 기간 뒤 정식으로 이어 쓰면 데이터 그대로예요.</p>'
-      + '<p><b class="hm-tag d">데모용</b>누구나 둘러보는 <b>홍보용 체험판</b> · 기기마다 1시간</p><div class="hm-demo"><a href="./?s=demo">오더 PRO 데모</a><a href="./?s=demo-basics">오더 BASICS 데모</a><a href="./?s=demo-simple">오더 SIMPLE 데모</a></div></div>'
+      + '<p><b class="hm-tag d">데모용</b>누구나 둘러보는 <b>홍보용 체험판</b> · 기기마다 1시간</p><div class="hm-demo"><a href="./?s=demo">오더 PRO 데모</a><a href="./?s=demo-basics">오더 BASIC 데모</a><a href="./?s=demo-simple">오더 SIMPLE 데모</a></div></div>'
       + '<details class="hm-help"><summary>사용법</summary><ol>'
       + '<li>오더혜가 카톡으로 보내 준 <b>아이디·비밀번호</b>를 넣고 로그인해요. 우리 가게 화면이 바로 열려요.</li>'
       + '<li><b>앱으로 설치</b>: 아래 「앱으로 설치」를 누르면 홈 화면에 오더혜 아이콘이 생겨요(갤럭시 「설치」 · 아이폰은 사파리 공유 → 「홈 화면에 추가」 · 컴퓨터는 크롬 설치). 기능이 바뀌어도 다시 받을 필요 없이 저절로 새 버전이에요. 다른 기기는 orderhye.github.io/download (QR).</li>'
