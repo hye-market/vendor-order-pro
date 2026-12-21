@@ -50,11 +50,11 @@ h = rep(h, "라방 주문 입력부터 입금 확인, 고객 정산서까지<br>
 h = rep(h, "처음이시네요! <b>업체명</b>과 <b>브랜드 색</b>을 먼저 정해 주세요.",
         "처음이시네요! <b>업체명</b>과 <b>입금 계좌</b>를 먼저 넣어 주세요.")
 h = rep(h, 'const BASICS_VER = "1.1"', f'const BASICS_VER = "{SIMPLE_VER}"')
-h = rep(h, "`오더 BASICS ${BASICS_VER}", "`오더 SIMPLE ${BASICS_VER}")
+h = rep(h, "`오더 BASIC ${BASICS_VER}", "`오더 SIMPLE ${BASICS_VER}")
 h = rep(h, '<meta name="viewport"', '<meta name="app-edition" content="simple">\n<meta name="viewport"')
 
 # ── 위쪽 버튼: 업그레이드(basics·PRO 안내) ──
-h = rep(h, 'title="PRO 업그레이드 안내"><svg', 'title="BASICS·PRO 업그레이드 안내"><svg')
+h = rep(h, 'title="PRO 업그레이드 안내"><svg', 'title="BASIC·PRO 업그레이드 안내"><svg')
 h = rep(h, '<b>PRO</b><span class="lbl">업그레이드</span></button>', '<b class="upS">UP</b><span class="lbl">업그레이드</span></button>')   # 폰은 「UP」 (한 줄에 들어가게)
 # 폰 「⋯ 더보기」: 비밀번호 변경·로그아웃만
 h, n = re.subn(r'const items = \[\["bBackup", .*?\], \["bReset", [^\]]*\], (\["bPw")', r'const items = [\1', h, count=1)
@@ -95,8 +95,8 @@ h = rep(h, "(미입금 안내·정산서 문구에 들어가요)", "(미입금·
 
 # ── 업그레이드 안내 창: basics · PRO ──
 UPG = '''const UPG_PLANS = [
-  ["basics", "오더 BASICS", "월 9,900원 (하루 330원)", "${BASICS_DEMO}", ["월 판매총액·순이익(원가표)", "고객 정산서(카톡 복사·엑셀)", "누적 미입금·월/총 누적 합계·VIP", "매출 그래프", "상품 즐겨찾기·방송 세트", "달러·해외 고객 정산서", "엑셀 불러오기·백업·월초기화"]],
-  ["pro", "오더 PRO", "월 14,900원 (하루 497원)", "${PRO_DEMO}", ["BASICS 기능 모두", "플랫폼별 수익 · 손익관리", "택배센터 (LoIS 엑셀·송장·주소록)", "가계부", "킵·주의 고객", "할인/쿠폰 · 택배비 자동", "출고 방법 · 판매채널 · TOP 10"]],
+  ["basics", "오더 BASIC", "월 9,900원 (하루 330원)", "${BASICS_DEMO}", ["월 판매총액·순이익(원가표)", "고객 정산서(카톡 복사·엑셀)", "누적 미입금·월/총 누적 합계·VIP", "매출 그래프", "상품 즐겨찾기·방송 세트", "달러·해외 고객 정산서", "엑셀 불러오기·백업·월초기화"]],
+  ["pro", "오더 PRO", "월 14,900원 (하루 497원)", "${PRO_DEMO}", ["BASIC 기능 모두", "플랫폼별 수익 · 손익관리", "택배센터 (LoIS 엑셀·송장·주소록)", "가계부", "킵·주의 고객", "할인/쿠폰 · 택배비 자동", "출고 방법 · 판매채널 · TOP 10"]],
 ];
 function openUpgrade() {
   modal({ title: "⭐ 업그레이드 안내", okText: "닫기", cancelText: null,
@@ -143,14 +143,14 @@ HELP = '''  { id: "before", tab: "라방 전", steps: [
     ["앱 주소·로그인", "주소 orderhye.github.io/app/ 에서 오더혜가 보내 준 아이디·비밀번호로 로그인하면 우리 가게가 바로 열려요. 컴퓨터·태블릿·폰 모두 같은 주소예요."],
     ["오더혜 문의", "위쪽 노란 「오더혜 문의」(폰은 「문의」)를 누르면 오더혜 카카오톡 채널이 열려요. 궁금한 점이나 오류가 있으면 편하게 물어봐요."],
     ["오더혜 송금", "위쪽 초록 「오더혜 송금」(폰은 「송금」)에서 이용료(월정액, 처음 한 번 설치비 5,000원)를 체크하고 보내요."],
-    ["업그레이드", "위쪽 보라색 「업그레이드」를 누르면 BASICS·PRO에 더 있는 기능과 데모를 볼 수 있어요. 바꿔도 주문·고객·아이디는 그대로예요. 신청은 「업그레이드 문의」로 해요."],
+    ["업그레이드", "위쪽 보라색 「업그레이드」를 누르면 BASIC·PRO에 더 있는 기능과 데모를 볼 수 있어요. 바꿔도 주문·고객·아이디는 그대로예요. 신청은 「업그레이드 문의」로 해요."],
   ] },
 ];
 '''
 h = cut(h, '  { id: "before", tab: "라방 전", steps: [\n', "const KAKAO_URL = ", HELP)
 
 # ── 남으면 안 되는 것 ──
-for bad in ("PRO_DEMO_URL", "PRO_FEATURES", "오더 BASICS ${", "고객 정산서까지"):
+for bad in ("PRO_DEMO_URL", "PRO_FEATURES", "오더 BASIC ${", "고객 정산서까지"):
     if bad in h: sys.exit(f"[실패] SIMPLE 틀에 {bad!r} 가 남았어요")
 for k in ("__SHOP_NAME__", "__SUPABASE_REF__", "__SUPABASE_KEY__", "__AUTH_KEY__"):
     if k not in h: sys.exit(f"[실패] 자리표시 {k} 가 없어요")

@@ -697,7 +697,7 @@ header .ask{background:var(--card)!important;color:var(--ink,var(--text))!import
     <div class="hbtns">
       <a class="btn ask" id="bAsk" href="https://pf.kakao.com/_xnwteX" target="_blank" rel="noopener" title="오더혜 문의하기 (카카오톡 채널)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.4.3.7.6.5l4.3-2.8c.5.1 1 .1 1.4.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg><span class="askL">오더혜 문의</span><span class="askS">문의</span></a>
       <a class="btn pay always" id="bPay" href="https://orderhye.github.io/pay/" target="_blank" rel="noopener" title="오더혜 송금링크 — 이용료·설치비 송금"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg><span class="lbl payL">오더혜 송금</span><span class="lbl payS">송금</span></a>
-      <button class="btn upg" id="bUpg" title="BASICS·PRO 업그레이드 안내"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><b class="upS">UP</b><span class="lbl">업그레이드</span></button>
+      <button class="btn upg" id="bUpg" title="BASIC·PRO 업그레이드 안내"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><b class="upS">UP</b><span class="lbl">업그레이드</span></button>
       <button class="btn" id="bHelp" title="사용법"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg><span class="lbl">사용법</span></button>
       <button class="btn desk-only" id="bBackup" title="백업"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg><span class="lbl">백업</span></button>
       <button class="btn w desk-only" id="bImport" title="엑셀 불러오기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3m0 0L8 7m4-4 4 4M4 21h16"/></svg><span class="lbl">불러오기</span></button>
@@ -850,7 +850,7 @@ const COLORS = { gold: "#b88a2a", pink: "#c9547e", mint: "#1f9483", blue: "#3563
 const INKS = { gold: "#ffffff", pink: "#ffffff", mint: "#ffffff", blue: "#ffffff", green: "#ffffff", purple: "#ffffff", coral: "#ffffff" };
 const DEFAULT_TEMPLATE = "{고객}님 안녕하세요 😊\n{날짜} 주문하신 내역이에요.\n{내역}\n\n총 {금액} 입금 부탁드려요 🙏\n{계좌}";
 const DEFAULT_YEAR_TEMPLATE = "{고객}님 안녕하세요.\n거파금액이 확인되어 앞으로 거래가 제한됨을 알려드립니다.\n\n{내역}\n\n거파금액 합계: {금액}\n{계좌}";
-const BASICS_VER = "1.0", BASICS_BUILD = "2612162123";   // 🏷 화면 맨 아래 버전 (빌드 번호는 build_basics.py 가 찍어요)
+const BASICS_VER = "1.0", BASICS_BUILD = "2612212304";   // 🏷 화면 맨 아래 버전 (빌드 번호는 build_basics.py 가 찍어요)
 const DEFAULT_CONFIG = { usdOn: false, fxRate: 0, fxAt: 0, fxAuto: true, usdIn: true, usdNotice: false, depOn: true, depAmt: {}, favProds: [], favSets: [], difSent: {}, abroadNames: [], storeName: "", color: "gold", profitRate: 20, vipLine: 500000, cardFee: 0, shipFee: 0, packFee: 0, bank: "", account: "", holder: "", template: DEFAULT_TEMPLATE, templateYear: DEFAULT_YEAR_TEMPLATE };
 
 /* ───────── state ───────── */
@@ -1924,7 +1924,7 @@ function pickFile(accept, cb) {
   document.body.appendChild(inp); inp.click();
 }
 const HELP = [
-  { id: "news", tab: "🆕 업데이트", steps: [["12월 16일 · BASICS 이름 · 업그레이드 안내 새 요금", "basics 판 이름이 대문자 「BASICS」로 바뀌었어요(화면 맨 아래 버전·안내 창). 위쪽 「업그레이드」 안내 창에 새 요금(BASICS 월 9,900원 · PRO 월 14,900원)과 업체전용(우리 가게만의 독립 데이터·전용 계정·별도 환경)·맞춤개발(추가 기능·별도 화면·업무방식 변경) 안내가 들어갔어요. 지금 쓰는 판의 이용료는 그대로예요."], ["12월 16일 · 현황창 (작은 창으로 오늘 주문·미입금 보기)", "위쪽 「현황판 · 주문 작업」 줄 끝 「현황창」을 누르면 오늘 주문·고객·판매·입금·미입금과 방금 들어온 주문이 작은 창에 떠요. 컴퓨터(크롬·엣지)는 방송 프로그램 위에도 늘 떠 있고, 폰·태블릿은 화면 위 카드로 떠서 끌어 옮기거나 접어 둘 수 있어요. 자세히: 사용법 「현황창」 탭."], ["12월 16일 · 사이즈 버튼 설정 · 이름 비우면 같은 고객", "「설정 → 주문 입력 사이즈 버튼」에 사이즈를 쉼표로 적으면 주문 입력칸 아래 버튼이 그 순서로 나와요. 고객명 칸을 비우고 넣으면 바로 앞 고객 주문으로 들어가고(칸에 「비우면 ○○」 표시), 엑셀로 받으면 같은 고객이 이어지는 줄은 고객명이 첫 줄에만 나와요."], ["12월 16일 · 방송 마감 버튼 (결과 한 장·미입금 안내·택배센터)", "「주문 입력」 제목 옆 「마감」을 누르면 그 방송의 주문·고객·판매·입금·미입금·많이 팔린 상품이 한 장으로 보여요. 같은 화면에서 「미입금 안내 한꺼번에」「택배센터로 넘기기」「결과 복사」를 바로 눌러요. 「마감하기」를 누르면 같은 날 다시 방송할 때 그 뒤 주문을 2회차로 따로 봐요. 자세히: 사용법 「방송 마감」 탭."], ["12월 16일 · 빠른 입력 (최근 고객·사이즈 버튼·a1 코드·같은 주문 경고)", "입력칸 아래 「최근 고객」 버튼(이 방송에서 방금 주문한 5명)과 「사이즈」 버튼이 생겼어요. 상품 칸에 「a1」처럼 코드만 쓰고 Enter 하면 「a1 …」 상품과 단가가 채워져요. 같은 고객·상품·사이즈가 30초 안에 또 들어오면 확인창이 떠요. 컴퓨터는 「단축키」(또는 ? 키)에서 단축키와 이 기기 평균 입력 시간을 봐요. 입력칸 Esc = 비우기. 자세히: 사용법 「빠른 입력」 탭."], ["12월 15일 · 📲 오더혜 앱으로 설치 (홈 화면 아이콘)", "폰·태블릿·컴퓨터에 오더혜 아이콘을 만들 수 있어요. 받는 곳은 한 주소 orderhye.github.io/download (QR) — 기기를 알아서 구분해요. 갤럭시는 「📲 오더혜 앱 설치」 → 「설치」, 아이폰은 사파리 공유(□↑) → 「홈 화면에 추가」, 컴퓨터는 크롬 주소창 오른쪽 설치 아이콘. 아이콘으로 열면 주소창 없이 꽉 찬 화면이고, 기능이 바뀌어도 다시 받을 필요 없이 저절로 새 버전으로 열려요. 인터넷이 잠깐 끊겨도 아이콘을 누르면 열려요(아이폰은 아이콘에서 한 번만 다시 로그인)."], ["12월 15일 · 📅 체크한 주문 날짜 옮기기", "「✏️ 주문 작업」 주문 리스트에서 주문 왼쪽 네모를 체크하면 위에 「📅 N건 날짜 변경」 버튼이 떠요. 누르고 날짜를 고르면 체크한 주문이 그 날로 옮겨져요(금액·입금 표시는 그대로). 날짜를 잘못 넣었을 때, 킵 손님 주문을 다음 방송 날로 넘길 때 써요. 폰은 리스트 맨 위 「전체 선택」으로 한 번에 체크할 수 있어요."], ["12월 15일 · 폰·태블릿 위쪽 버튼은 글씨로", "폰·태블릿에서 위쪽 버튼이 그림 대신 「택배」「고객」「엑셀」「사용법」「설정」「더보기」처럼 글씨로만 보여요. 무슨 버튼인지 바로 알 수 있어요(컴퓨터 왼쪽 메뉴는 그대로)."], ["12월 15일 · 🔁 연속 입력 (한 고객이 여러 개 살 때)", "「주문 입력」 옆 「연속 입력」을 켜면 주문을 넣어도 고객명이 그대로 남고 상품칸으로 바로 가요. 다음 고객으로 넘어갈 땐 고객명만 고쳐 쓰면 돼요. 끄기 전까지 유지되고 기기마다 기억돼요. 컴퓨터에선 단가칸에서 Shift+Enter 로 그 한 번만 고객명을 남길 수도 있어요. 「상품·가격 고정」과 같이 쓰면 고객명·상품이 모두 남아요."], ["12월 15일 · ⏰ 기준 바꾸기 · 주의 고객 추천 · 📈 월별 보기", "반품·교환·불량 판 아래 「⏰ 3일 기준」을 눌러 회수 알림 날 수를 바꿔요. 최근 90일 반품·불량이 2번 이상인 고객은 「⚠ 주의 고객 추천」에 떠서 「주의에 넣기」 한 번으로 주의 고객이 돼요. 「📈 월별 보기」를 누르면 최근 6개월 반품·교환·불량 건수 그래프와 월별 환불이 보여요."], ["12월 15일 · 환불은 순이익에서 빼기 + ⏰ 회수 3일 넘음", "이번 달 반품·교환·불량 환불 합계가 「이번 달」 순이익(추정)에서 자동으로 빠져요(칸 아래 「환불 −금액」 표시). 「회수 중」으로 3일이 넘은 기록은 ⏰ N일째 표시가 뜨고, 「회수 중」 칸에 ⏰ 건수가 보여요."], ["12월 15일 · 환불 금액 · 📋 안내 문구 · 고객 창 반품 기록", "반품·교환·불량을 「완료」로 넘길 때 환불 금액을 적으면 현황판에 「이번 달 환불」 합계가 보여요. 줄의 📋 버튼은 고객에게 보낼 안내 문구를 복사해요(「안내 문구 바꾸기」로 고치기). 👤 고객 창에도 그 고객의 반품·교환·불량 기록과 환불 합계가 보여요."], ["12월 15일 · 반품 등록은 주문 줄 ↩ 버튼으로 + 엑셀 + 불량 많은 상품", "주문 리스트 줄마다 「↩」 버튼이 생겼어요. 누르면 그 고객·상품이 채워진 반품·교환·불량 등록 창이 떠요. 「↩ 반품·교환·불량」 판 아래 「📥 엑셀로 받기」로 기록 전체를 내려받고, 불량이 있으면 「🔧 불량 많은 상품」에 상품별 건수가 보여요(누르면 그 상품 기록만)."], ["12월 15일 · ↩ 반품·교환·불량 판 + 컴퓨터 처음 화면 고르기", "📊 현황판 아래에 「↩ 반품·교환·불량」 판이 생겼어요. 「+ 등록」으로 종류·고객·상품·메모를 적으면 접수 → 회수 중 → 완료 버튼으로 챙길 수 있고, 이번 달 종류별 건수도 보여요. 컴퓨터는 탭 오른쪽 「컴퓨터는 ✏️ 주문 작업부터 열기」를 켜면 처음부터 주문 작업 화면이 나와요."], ["12월 15일 · 컴퓨터도 첫 화면은 📊 현황판", "컴퓨터로 열어도 「📊 현황판」 화면이 먼저 나와요. 위쪽 「📊 현황판 / ✏️ 주문 작업」 버튼으로 바꿔 보세요. 「✏️ 주문 작업」은 예전처럼 주문 입력·주문 리스트 화면이고, 현황판 칸을 누르면 주문 작업 화면으로 넘어가 그 고객만 보여요."], ["12월 15일 · 입금·카드 버튼 칸 + 그래프·상품 수량은 현황판에", "주문 줄의 「입금」·「카드」 버튼도 고객 줄 버튼처럼 칸이 따로 생겼어요(켜지면 연한 초록·파랑). 폰·태블릿 「📊 현황판」에 상품/품목별 수량과 매출 그래프가 함께 나와요(「✏️ 주문 작업」 화면은 주문 입력·리스트만이라 더 가벼워요)."], ["12월 15일 · 📊 주문 현황판 + 폰·태블릿 첫 화면", "숫자 카드 아래 「주문 현황」 판이 생겼어요: 오늘 주문 건수·주문 고객 → 미입금·입금 완료·카드 고객 수가 한눈에 보여요. 폰·태블릿으로 열면 「📊 현황판」 화면이 먼저 나오고, 위쪽 「✏️ 주문 작업」을 누르면 예전처럼 주문 입력·주문 리스트 화면으로 가요(당일 숫자는 위에 그대로). 현황판 칸을 누르면 주문 작업 화면의 그 자리(미입금 → 고객별 미입금 표)로 바로 가요."], ["12월 15일 · 폰·태블릿 첫 화면은 📊 현황판", "폰·태블릿으로 열면 「📊 현황판」(오늘의 집계·이번 달·주문 현황) 화면이 먼저 나와요. 위쪽 「✏️ 주문 작업」 버튼을 누르면 예전처럼 주문 입력·거파·주의·주문 리스트 화면으로 가요(「오늘의 집계」 숫자는 위에 그대로). 현황판의 칸(미입금·택배 등)을 누르면 주문 작업 화면으로 바로 넘어가 그 고객만 보여요."], ["12월 15일 · 엑셀 도구는 한가할 때 · ⏱ 속도 확인표", "로그인 직후 엑셀 도구(약 0.9MB)를 바로 켜던 것을, 파일만 미리 받아 두고 손님 입력이 잠시 없을 때 켜도록 바꿨어요(첫 화면 직후 멈칫 줄임). 또 주소 끝에 #속도 를 붙여 열고 로그인하면 10초 뒤 화면 아래에 「⏱ 속도 확인」 표가 떠요(서버 확인·주문 받기·화면 그리기·멈칫 횟수). 「복사」해서 보내 주시면 느린 곳을 바로 찾아요."], ["12월 15일 · 화면이 깔끔해졌어요", "PRO 와 같은 깔끔한 화면이 됐어요: 밝은 화면이 기본(어두운 화면이 좋으면 「화면」/🌙 버튼), 컴퓨터에서는 위쪽 버튼들이 왼쪽 남색 메뉴로, 폰·태블릿에서는 버튼이 같은 종류끼리 묶여 칸으로 보여요(설정·사용법 / 엑셀·백업 / 오더혜 문의·송금). 숫자 카드도 더 읽기 쉬워졌어요. 기능·버튼은 그대로예요."], ["12월 11일 · 고객 정산서 카톡 문구는 그날 주문만", "당일 주문 화면에서 「고객 정산서」로 고객을 골라 「카톡용 복사」를 누르면 이제 그날 주문만 담겨요(예전엔 그 달 주문이 모두 나왔어요). 엑셀·달러 정산서도 같아요. 제목 옆에 「📅 날짜 주문만」이 보여요. 여러 날 주문을 한꺼번에 보내려면 「전체 날짜」를 켜고 복사하면 돼요."], ["12월 9일 · 업데이트 소식 24시간 표시", "업데이트가 나오면 24시간 동안 앱을 열 때마다 아래쪽에 「🆕 업데이트」 알림이 뜨고, 위쪽 「사용법」 버튼에 빨간 NEW 표시가 붙어요. 사용법 창도 이 「🆕 업데이트」 탭이 먼저 열려요. ✕를 누르면 이번에만 닫혀요. 24시간이 지나면 알림은 사라지고 이 탭에 기록으로 남아요."], ["12월 9일 · 로그인이 빨라졌어요", "로그인하거나 앱을 다시 열면 주문 화면이 더 빨리 떠요. 가게 확인과 주문·고객 불러오기를 한꺼번에 하고, 주문이 많아도 나눠서 동시에 받아요. 폰 신호가 약할 때 「서버 연결 도구를 불러오지 못했어요」가 뜨던 것도 막았어요. 화면·데이터는 그대로예요."], ["12월 9일 · 엑셀 도구는 화면이 뜬 뒤에", "엑셀 도구는 주문 화면이 뜬 다음에 받아요(그만큼 로그인이 빨라요). 앱을 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."], ["12월 9일 · 입금 차액 고객 칸", "「₩ 입금 차액 고객」 칸이 비어 있어도 다른 칸처럼 「데이터 없음」으로 보여요."], ["12월 9일 · 폰·태블릿 입력칸 확대 막기", "아이폰·아이패드에서 이름·상품·가격 칸을 눌러도 화면이 저절로 커지지 않아요. 두 손가락으로 크게 보기는 그대로 돼요."]] },   /*ohye-news*/
+  { id: "news", tab: "🆕 업데이트", steps: [["12월 21일 · 판 이름 BASIC", "판 이름이 「BASIC」으로 통일됐어요(화면 맨 아래 버전·업그레이드 안내 창). 이름만 바뀌었고 주문·고객·아이디·이용료는 그대로예요."], ["12월 16일 · BASIC 이름 · 업그레이드 안내 새 요금", "basics 판 이름이 대문자 「BASIC」로 바뀌었어요(화면 맨 아래 버전·안내 창). 위쪽 「업그레이드」 안내 창에 새 요금(BASIC 월 9,900원 · PRO 월 14,900원)과 업체전용(우리 가게만의 독립 데이터·전용 계정·별도 환경)·맞춤개발(추가 기능·별도 화면·업무방식 변경) 안내가 들어갔어요. 지금 쓰는 판의 이용료는 그대로예요."], ["12월 16일 · 현황창 (작은 창으로 오늘 주문·미입금 보기)", "위쪽 「현황판 · 주문 작업」 줄 끝 「현황창」을 누르면 오늘 주문·고객·판매·입금·미입금과 방금 들어온 주문이 작은 창에 떠요. 컴퓨터(크롬·엣지)는 방송 프로그램 위에도 늘 떠 있고, 폰·태블릿은 화면 위 카드로 떠서 끌어 옮기거나 접어 둘 수 있어요. 자세히: 사용법 「현황창」 탭."], ["12월 16일 · 사이즈 버튼 설정 · 이름 비우면 같은 고객", "「설정 → 주문 입력 사이즈 버튼」에 사이즈를 쉼표로 적으면 주문 입력칸 아래 버튼이 그 순서로 나와요. 고객명 칸을 비우고 넣으면 바로 앞 고객 주문으로 들어가고(칸에 「비우면 ○○」 표시), 엑셀로 받으면 같은 고객이 이어지는 줄은 고객명이 첫 줄에만 나와요."], ["12월 16일 · 방송 마감 버튼 (결과 한 장·미입금 안내·택배센터)", "「주문 입력」 제목 옆 「마감」을 누르면 그 방송의 주문·고객·판매·입금·미입금·많이 팔린 상품이 한 장으로 보여요. 같은 화면에서 「미입금 안내 한꺼번에」「택배센터로 넘기기」「결과 복사」를 바로 눌러요. 「마감하기」를 누르면 같은 날 다시 방송할 때 그 뒤 주문을 2회차로 따로 봐요. 자세히: 사용법 「방송 마감」 탭."], ["12월 16일 · 빠른 입력 (최근 고객·사이즈 버튼·a1 코드·같은 주문 경고)", "입력칸 아래 「최근 고객」 버튼(이 방송에서 방금 주문한 5명)과 「사이즈」 버튼이 생겼어요. 상품 칸에 「a1」처럼 코드만 쓰고 Enter 하면 「a1 …」 상품과 단가가 채워져요. 같은 고객·상품·사이즈가 30초 안에 또 들어오면 확인창이 떠요. 컴퓨터는 「단축키」(또는 ? 키)에서 단축키와 이 기기 평균 입력 시간을 봐요. 입력칸 Esc = 비우기. 자세히: 사용법 「빠른 입력」 탭."], ["12월 15일 · 📲 오더혜 앱으로 설치 (홈 화면 아이콘)", "폰·태블릿·컴퓨터에 오더혜 아이콘을 만들 수 있어요. 받는 곳은 한 주소 orderhye.github.io/download (QR) — 기기를 알아서 구분해요. 갤럭시는 「📲 오더혜 앱 설치」 → 「설치」, 아이폰은 사파리 공유(□↑) → 「홈 화면에 추가」, 컴퓨터는 크롬 주소창 오른쪽 설치 아이콘. 아이콘으로 열면 주소창 없이 꽉 찬 화면이고, 기능이 바뀌어도 다시 받을 필요 없이 저절로 새 버전으로 열려요. 인터넷이 잠깐 끊겨도 아이콘을 누르면 열려요(아이폰은 아이콘에서 한 번만 다시 로그인)."], ["12월 15일 · 📅 체크한 주문 날짜 옮기기", "「✏️ 주문 작업」 주문 리스트에서 주문 왼쪽 네모를 체크하면 위에 「📅 N건 날짜 변경」 버튼이 떠요. 누르고 날짜를 고르면 체크한 주문이 그 날로 옮겨져요(금액·입금 표시는 그대로). 날짜를 잘못 넣었을 때, 킵 손님 주문을 다음 방송 날로 넘길 때 써요. 폰은 리스트 맨 위 「전체 선택」으로 한 번에 체크할 수 있어요."], ["12월 15일 · 폰·태블릿 위쪽 버튼은 글씨로", "폰·태블릿에서 위쪽 버튼이 그림 대신 「택배」「고객」「엑셀」「사용법」「설정」「더보기」처럼 글씨로만 보여요. 무슨 버튼인지 바로 알 수 있어요(컴퓨터 왼쪽 메뉴는 그대로)."], ["12월 15일 · 🔁 연속 입력 (한 고객이 여러 개 살 때)", "「주문 입력」 옆 「연속 입력」을 켜면 주문을 넣어도 고객명이 그대로 남고 상품칸으로 바로 가요. 다음 고객으로 넘어갈 땐 고객명만 고쳐 쓰면 돼요. 끄기 전까지 유지되고 기기마다 기억돼요. 컴퓨터에선 단가칸에서 Shift+Enter 로 그 한 번만 고객명을 남길 수도 있어요. 「상품·가격 고정」과 같이 쓰면 고객명·상품이 모두 남아요."], ["12월 15일 · ⏰ 기준 바꾸기 · 주의 고객 추천 · 📈 월별 보기", "반품·교환·불량 판 아래 「⏰ 3일 기준」을 눌러 회수 알림 날 수를 바꿔요. 최근 90일 반품·불량이 2번 이상인 고객은 「⚠ 주의 고객 추천」에 떠서 「주의에 넣기」 한 번으로 주의 고객이 돼요. 「📈 월별 보기」를 누르면 최근 6개월 반품·교환·불량 건수 그래프와 월별 환불이 보여요."], ["12월 15일 · 환불은 순이익에서 빼기 + ⏰ 회수 3일 넘음", "이번 달 반품·교환·불량 환불 합계가 「이번 달」 순이익(추정)에서 자동으로 빠져요(칸 아래 「환불 −금액」 표시). 「회수 중」으로 3일이 넘은 기록은 ⏰ N일째 표시가 뜨고, 「회수 중」 칸에 ⏰ 건수가 보여요."], ["12월 15일 · 환불 금액 · 📋 안내 문구 · 고객 창 반품 기록", "반품·교환·불량을 「완료」로 넘길 때 환불 금액을 적으면 현황판에 「이번 달 환불」 합계가 보여요. 줄의 📋 버튼은 고객에게 보낼 안내 문구를 복사해요(「안내 문구 바꾸기」로 고치기). 👤 고객 창에도 그 고객의 반품·교환·불량 기록과 환불 합계가 보여요."], ["12월 15일 · 반품 등록은 주문 줄 ↩ 버튼으로 + 엑셀 + 불량 많은 상품", "주문 리스트 줄마다 「↩」 버튼이 생겼어요. 누르면 그 고객·상품이 채워진 반품·교환·불량 등록 창이 떠요. 「↩ 반품·교환·불량」 판 아래 「📥 엑셀로 받기」로 기록 전체를 내려받고, 불량이 있으면 「🔧 불량 많은 상품」에 상품별 건수가 보여요(누르면 그 상품 기록만)."], ["12월 15일 · ↩ 반품·교환·불량 판 + 컴퓨터 처음 화면 고르기", "📊 현황판 아래에 「↩ 반품·교환·불량」 판이 생겼어요. 「+ 등록」으로 종류·고객·상품·메모를 적으면 접수 → 회수 중 → 완료 버튼으로 챙길 수 있고, 이번 달 종류별 건수도 보여요. 컴퓨터는 탭 오른쪽 「컴퓨터는 ✏️ 주문 작업부터 열기」를 켜면 처음부터 주문 작업 화면이 나와요."], ["12월 15일 · 컴퓨터도 첫 화면은 📊 현황판", "컴퓨터로 열어도 「📊 현황판」 화면이 먼저 나와요. 위쪽 「📊 현황판 / ✏️ 주문 작업」 버튼으로 바꿔 보세요. 「✏️ 주문 작업」은 예전처럼 주문 입력·주문 리스트 화면이고, 현황판 칸을 누르면 주문 작업 화면으로 넘어가 그 고객만 보여요."], ["12월 15일 · 입금·카드 버튼 칸 + 그래프·상품 수량은 현황판에", "주문 줄의 「입금」·「카드」 버튼도 고객 줄 버튼처럼 칸이 따로 생겼어요(켜지면 연한 초록·파랑). 폰·태블릿 「📊 현황판」에 상품/품목별 수량과 매출 그래프가 함께 나와요(「✏️ 주문 작업」 화면은 주문 입력·리스트만이라 더 가벼워요)."], ["12월 15일 · 📊 주문 현황판 + 폰·태블릿 첫 화면", "숫자 카드 아래 「주문 현황」 판이 생겼어요: 오늘 주문 건수·주문 고객 → 미입금·입금 완료·카드 고객 수가 한눈에 보여요. 폰·태블릿으로 열면 「📊 현황판」 화면이 먼저 나오고, 위쪽 「✏️ 주문 작업」을 누르면 예전처럼 주문 입력·주문 리스트 화면으로 가요(당일 숫자는 위에 그대로). 현황판 칸을 누르면 주문 작업 화면의 그 자리(미입금 → 고객별 미입금 표)로 바로 가요."], ["12월 15일 · 폰·태블릿 첫 화면은 📊 현황판", "폰·태블릿으로 열면 「📊 현황판」(오늘의 집계·이번 달·주문 현황) 화면이 먼저 나와요. 위쪽 「✏️ 주문 작업」 버튼을 누르면 예전처럼 주문 입력·거파·주의·주문 리스트 화면으로 가요(「오늘의 집계」 숫자는 위에 그대로). 현황판의 칸(미입금·택배 등)을 누르면 주문 작업 화면으로 바로 넘어가 그 고객만 보여요."], ["12월 15일 · 엑셀 도구는 한가할 때 · ⏱ 속도 확인표", "로그인 직후 엑셀 도구(약 0.9MB)를 바로 켜던 것을, 파일만 미리 받아 두고 손님 입력이 잠시 없을 때 켜도록 바꿨어요(첫 화면 직후 멈칫 줄임). 또 주소 끝에 #속도 를 붙여 열고 로그인하면 10초 뒤 화면 아래에 「⏱ 속도 확인」 표가 떠요(서버 확인·주문 받기·화면 그리기·멈칫 횟수). 「복사」해서 보내 주시면 느린 곳을 바로 찾아요."], ["12월 15일 · 화면이 깔끔해졌어요", "PRO 와 같은 깔끔한 화면이 됐어요: 밝은 화면이 기본(어두운 화면이 좋으면 「화면」/🌙 버튼), 컴퓨터에서는 위쪽 버튼들이 왼쪽 남색 메뉴로, 폰·태블릿에서는 버튼이 같은 종류끼리 묶여 칸으로 보여요(설정·사용법 / 엑셀·백업 / 오더혜 문의·송금). 숫자 카드도 더 읽기 쉬워졌어요. 기능·버튼은 그대로예요."], ["12월 11일 · 고객 정산서 카톡 문구는 그날 주문만", "당일 주문 화면에서 「고객 정산서」로 고객을 골라 「카톡용 복사」를 누르면 이제 그날 주문만 담겨요(예전엔 그 달 주문이 모두 나왔어요). 엑셀·달러 정산서도 같아요. 제목 옆에 「📅 날짜 주문만」이 보여요. 여러 날 주문을 한꺼번에 보내려면 「전체 날짜」를 켜고 복사하면 돼요."], ["12월 9일 · 업데이트 소식 24시간 표시", "업데이트가 나오면 24시간 동안 앱을 열 때마다 아래쪽에 「🆕 업데이트」 알림이 뜨고, 위쪽 「사용법」 버튼에 빨간 NEW 표시가 붙어요. 사용법 창도 이 「🆕 업데이트」 탭이 먼저 열려요. ✕를 누르면 이번에만 닫혀요. 24시간이 지나면 알림은 사라지고 이 탭에 기록으로 남아요."], ["12월 9일 · 로그인이 빨라졌어요", "로그인하거나 앱을 다시 열면 주문 화면이 더 빨리 떠요. 가게 확인과 주문·고객 불러오기를 한꺼번에 하고, 주문이 많아도 나눠서 동시에 받아요. 폰 신호가 약할 때 「서버 연결 도구를 불러오지 못했어요」가 뜨던 것도 막았어요. 화면·데이터는 그대로예요."], ["12월 9일 · 엑셀 도구는 화면이 뜬 뒤에", "엑셀 도구는 주문 화면이 뜬 다음에 받아요(그만큼 로그인이 빨라요). 앱을 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."], ["12월 9일 · 입금 차액 고객 칸", "「₩ 입금 차액 고객」 칸이 비어 있어도 다른 칸처럼 「데이터 없음」으로 보여요."], ["12월 9일 · 폰·태블릿 입력칸 확대 막기", "아이폰·아이패드에서 이름·상품·가격 칸을 눌러도 화면이 저절로 커지지 않아요. 두 손가락으로 크게 보기는 그대로 돼요."]] },   /*ohye-news*/
   { id: "before", tab: "라방 전", steps: [
     ["앱 열기", "컴퓨터·태블릿·폰에서 앱을 열고 아이디·비밀번호로 로그인해요. 위쪽에 「● 실시간 동기화」가 보이면 모든 기기가 같은 주문을 봐요."],
     ["처음 한 번: 설정", "위쪽 ⚙ 설정에서 업체명과 입금 계좌(은행·예금주·계좌번호)를 넣어요. 계좌는 미입금·차액 안내 문구에 자동으로 들어가요."],
@@ -1958,13 +1958,13 @@ const HELP = [
     ["앱 주소·로그인", "주소 orderhye.github.io/app/ 에서 오더혜가 보내 준 아이디·비밀번호로 로그인하면 우리 가게가 바로 열려요. 컴퓨터·태블릿·폰 모두 같은 주소예요."],
     ["오더혜 문의", "위쪽 노란 「오더혜 문의」(폰은 「문의」)를 누르면 오더혜 카카오톡 채널이 열려요. 궁금한 점이나 오류가 있으면 편하게 물어봐요."],
     ["오더혜 송금", "위쪽 초록 「오더혜 송금」(폰은 「송금」)에서 이용료(월정액, 처음 한 번 설치비 5,000원)를 체크하고 보내요."],
-    ["업그레이드", "위쪽 보라색 「업그레이드」를 누르면 BASICS·PRO에 더 있는 기능과 데모를 볼 수 있어요. 바꿔도 주문·고객·아이디는 그대로예요. 신청은 「업그레이드 문의」로 해요."],
+    ["업그레이드", "위쪽 보라색 「업그레이드」를 누르면 BASIC·PRO에 더 있는 기능과 데모를 볼 수 있어요. 바꿔도 주문·고객·아이디는 그대로예요. 신청은 「업그레이드 문의」로 해요."],
   ] },
 ];
 const KAKAO_URL = "https://pf.kakao.com/_xnwteX";
 const UPG_PLANS = [
-  ["basics", "오더 BASICS", "월 9,900원 (하루 330원)", "https://orderhye.github.io/app/?s=demo-basics", ["월 판매총액·순이익(원가표)", "고객 정산서(카톡 복사·엑셀)", "누적 미입금·월/총 누적 합계·VIP", "매출 그래프", "상품 즐겨찾기·방송 세트", "달러·해외 고객 정산서", "엑셀 불러오기·백업·월초기화"]],
-  ["pro", "오더 PRO", "월 14,900원 (하루 497원)", "https://orderhye.github.io/app/?s=demo", ["BASICS 기능 모두", "플랫폼별 수익 · 손익관리", "택배센터 (LoIS 엑셀·송장·주소록)", "가계부", "킵·주의 고객", "할인/쿠폰 · 택배비 자동", "출고 방법 · 판매채널 · TOP 10"]],
+  ["basics", "오더 BASIC", "월 9,900원 (하루 330원)", "https://orderhye.github.io/app/?s=demo-basics", ["월 판매총액·순이익(원가표)", "고객 정산서(카톡 복사·엑셀)", "누적 미입금·월/총 누적 합계·VIP", "매출 그래프", "상품 즐겨찾기·방송 세트", "달러·해외 고객 정산서", "엑셀 불러오기·백업·월초기화"]],
+  ["pro", "오더 PRO", "월 14,900원 (하루 497원)", "https://orderhye.github.io/app/?s=demo", ["BASIC 기능 모두", "플랫폼별 수익 · 손익관리", "택배센터 (LoIS 엑셀·송장·주소록)", "가계부", "킵·주의 고객", "할인/쿠폰 · 택배비 자동", "출고 방법 · 판매채널 · TOP 10"]],
 ];
 function openUpgrade() {
   modal({ title: "⭐ 업그레이드 안내", okText: "닫기", cancelText: null,
@@ -2725,7 +2725,7 @@ async function boot() {
 }
 // ohye-news-bar — 새 업데이트가 있으면 24시간 동안 주문 화면이 뜰 때마다 알려 줘요 (scripts/news.py)
 (function () {
-  const ID = "2612192", K = "ohye-news", DAY = 86400000;
+  const ID = "2612201", K = "ohye-news", DAY = 86400000;
   // 이 기기가 이 업데이트를 처음 본 때부터 24시간
   let at = 0; try { const v = JSON.parse(localStorage.getItem(K + "-at") || "null"); if (v && v.id === ID && v.at > 0) at = v.at; else { at = Date.now(); localStorage.setItem(K + "-at", JSON.stringify({ id: ID, at })); } } catch (e) {}
   const live = () => at > 0 && Date.now() - at < DAY;
@@ -2743,7 +2743,7 @@ async function boot() {
     const b = document.createElement("div"); b.id = "ohNews";
     b.style.cssText = "position:fixed;left:50%;bottom:62px;transform:translateX(-50%);z-index:290;display:flex;align-items:center;gap:8px;max-width:94vw;box-sizing:border-box;padding:9px 10px 9px 14px;border-radius:14px;background:#2b2236;color:#fff;font:600 13px/1.35 Pretendard,system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.28)";
     b.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button type="button" data-n="go" style="flex:none;border:0;border-radius:9px;padding:6px 10px;background:#e9789a;color:#fff;font-weight:800;cursor:pointer">자세히</button><button type="button" data-n="x" aria-label="닫기" style="flex:none;border:0;background:none;color:#cfc6dc;font-size:16px;cursor:pointer">✕</button>`;
-    b.firstChild.textContent = "🆕 업데이트 · 12월 16일 · BASICS 이름 · 업그레이드 안내 새 요금";
+    b.firstChild.textContent = "🆕 업데이트 · 12월 21일 · 판 이름 BASIC";
     b.addEventListener("click", (e) => { const x = e.target.closest("[data-n]"); if (!x) return; close(); if (x.dataset.n === "go") openHelp("news"); });
     document.body.appendChild(b);
   }, 1000);
@@ -2793,7 +2793,23 @@ async function boot() {
 @media print{#mbFloat{display:none!important}}
 .ck-tabs button.mb-open{flex:0 0 auto;min-width:0;padding:0 14px;margin-left:auto;font-weight:600;font-size:13px}
 @media(min-width:1100px){.ck-tabs .ck-start~button.mb-open{margin-left:12px}}
-.ck-tabs button.mb-open.mbon{background:var(--text,#2a2b28);border-color:var(--text,#2a2b28);color:var(--card,#fff)}`;
+.ck-tabs button.mb-open.mbon{background:var(--text,#2a2b28);border-color:var(--text,#2a2b28);color:var(--card,#fff)}
+/* 고급·심플 (바탕화면 위젯과 같은 흰색 + 샴페인 골드, 다크: 차콜 + 연한 골드) — 혜 요청 2026-12-17 */
+.mb-card{--mb-bg:#fff;--mb-ink:#222;--mb-soft:#6b6b6b;--mb-line:#eee9e3;--mb-gold:#8A6A3F;--mb-tile:#f8f5f1;color:var(--mb-ink);background:var(--mb-bg)}
+@media(prefers-color-scheme:dark){.mb-card{--mb-bg:#1a1a1a;--mb-ink:#f2f0ec;--mb-soft:#b9b7b3;--mb-line:#2e2c2a;--mb-gold:#d9b98c;--mb-tile:#242220}}
+.mb-card .mb-h{border-bottom:1px solid var(--mb-line);padding:10px 12px}
+.mb-card .mb-t{font-weight:600;color:var(--mb-soft)}
+.mb-card .mb-live{background:#c9a27e}.mb-card .mb-live.off{background:var(--mb-line)}
+.mb-card .mb-x{color:var(--mb-soft)}
+.mb-card .mb-b{padding:10px 12px 12px}
+.mb-card .mb-g{gap:8px}
+.mb-card .mb-g>div{border:0;background:var(--mb-tile);border-radius:12px;padding:8px 10px}
+.mb-card .mb-g small{color:var(--mb-soft)}
+.mb-card .mb-g b{font-size:18px;font-weight:700;color:var(--mb-ink)}
+.mb-card .mb-g .bad b{color:var(--mb-gold)}
+.mb-card .mb-l h4,.mb-card .mb-l i,.mb-card .mb-f{color:var(--mb-soft)}
+.mb-card .mb-l div{border-bottom:1px solid var(--mb-line)}
+#mbFloat.mb-card{border:1px solid var(--mb-line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.12)}`;
   const st = document.createElement("style"); st.id = "mb-css"; st.textContent = CSS; document.head.appendChild(st);
 
   function stats() {
@@ -2804,7 +2820,9 @@ async function boot() {
     const sales = L.reduce((s, o) => s + amt(o), 0), paid = L.filter((o) => o.isPaid || o.isCard).reduce((s, o) => s + amt(o), 0);
     const unp = new Map(); L.forEach((o) => { if (!o.isPaid && !o.isCard) unp.set(o.customerName, (unp.get(o.customerName) || 0) + amt(o)); });
     const recent = goods.filter((o) => o.createdAt).sort((a, b) => b.createdAt - a.createdAt).slice(0, 4);
-    return { d, n: goods.length, qty: goods.reduce((s, o) => s + (Number(o.quantity) || 0), 0), names: names.size, sales, paid, due: sales - paid, unpaidN: [...unp.values()].filter((v) => v > 0).length, recent };
+    let late = null, recheck = null;   // 📋 현황판(최근 30일)이 있는 판(혜마켓 PRO)만: 출고 지연 · 주문 재확인
+    try { if (typeof boardGroups === "function" && typeof BOARD_TEST === "object") { const G = [...boardGroups().values()]; late = G.filter(BOARD_TEST.b_late).length; recheck = G.filter(BOARD_TEST.b_recheck).length; } } catch (e) {}
+    return { late, recheck, d, n: goods.length, qty: goods.reduce((s, o) => s + (Number(o.quantity) || 0), 0), names: names.size, sales, paid, due: sales - paid, unpaidN: [...unp.values()].filter((v) => v > 0).length, recent };
   }
   function body() {
     const loading = typeof S === "undefined" || S.mode === "loading" || !Array.isArray(S.orders);
@@ -2813,6 +2831,7 @@ async function boot() {
     const g = loading ? `<div class="mb-b" style="color:var(--muted,#888)">불러오는 중…</div>` : `<div class="mb-b"><div class="mb-g">
 <div><small>주문</small><b>${x.n}건 · ${x.qty}개</b></div><div><small>고객</small><b>${x.names}명</b></div>
 <div class="w"><small>판매</small><b>${won(x.sales)}</b></div>
+${x.late != null ? `<div class="${x.late > 0 ? "bad" : ""}"><small>출고 지연</small><b>${x.late}건</b></div><div class="${x.recheck > 0 ? "bad" : ""}"><small>주문 재확인</small><b>${x.recheck}건</b></div>` : ""}
 <div><small>입금·카드</small><b>${won(x.paid)}</b></div><div class="${x.due > 0 ? "bad" : ""}"><small>미입금 ${x.unpaidN}명</small><b>${won(x.due)}</b></div></div>
 ${x.recent.length ? `<div class="mb-l"><h4>최근 주문</h4>${x.recent.map((o) => `<div><i>${hm(o.createdAt)}</i><span>${esc(o.customerName || "")} · ${esc(o.productNumber || "상품")}${o.size ? " " + esc(o.size) : ""}</span><i>${Number(o.quantity) || 0}개</i></div>`).join("")}</div>` : ""}
 <div class="mb-f"><span>${live ? "실시간 반영 중" : "연결 확인 중"}</span><span>${hm(Date.now())} 기준</span></div></div>`;
@@ -2845,7 +2864,7 @@ ${x.recent.length ? `<div class="mb-l"><h4>최근 주문</h4>${x.recent.map((o) 
   async function openPip() {
     const w = await window.documentPictureInPicture.requestWindow({ width: 270, height: 330 });
     w.document.title = "현황";
-    const s2 = w.document.createElement("style"); s2.textContent = CSS + `html,body{margin:0;height:100%}body{background:var(--card,#f8f8f5);${themeVars()}}#mbCard{min-height:100%}.mb-g b{font-size:clamp(15px,7vw,30px)}.mb-h .mb-x[data-mb=min]{display:none}`;
+    const s2 = w.document.createElement("style"); s2.textContent = CSS + `html,body{margin:0;height:100%}body{background:var(--card,#f8f8f5);${themeVars()}}body{background:#fff}@media(prefers-color-scheme:dark){body{background:#1a1a1a}}#mbCard{min-height:100%}.mb-card .mb-g b{font-size:clamp(15px,7vw,30px)}.mb-h .mb-x[data-mb=min]{display:none}`;
     w.document.head.appendChild(s2);
     w.document.body.innerHTML = '<div id="mbCard" class="mb-card"></div>';
     w.document.body.addEventListener("click", onAct);

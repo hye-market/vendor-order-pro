@@ -384,7 +384,7 @@ with sync_playwright() as p:
     shot(pg2, "admin_calendar")
     pg2.goto(APP + "admin.html#trial"); pg2.wait_for_selector('[data-demo="demo"]')
     dc = pg2.inner_text("#main")
-    check("체험상점: 데모용 사용 중·끝난 기기", "데모용 PRO" in dc and "데모용 BASICS" in dc and "사용 중 4대" in dc and "끝남 5대" in dc)
+    check("체험상점: 데모용 사용 중·끝난 기기", "데모용 PRO" in dc and "데모용 BASIC" in dc and "사용 중 4대" in dc and "끝남 5대" in dc)
     check("체험상점: 데모에 진짜 계좌 → 빨간 안내", "확인 필요" in dc)
     pg2.click('[data-demo="demo"] [data-dact="clear"]'); pg2.wait_for_timeout(150)
     check("기기 기록 지우기는 한 번 더 눌러야", not any(n == "hub_demo_set" for n, _ in ADMIN_CALLS))
