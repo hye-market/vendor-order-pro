@@ -41,6 +41,7 @@ GO = ('function ohyeGo(r,href){if(window.OHYE_IN){try{window.top.location.hash="
 
 def build(name, path, out, fixes, banned):
     h = open(os.path.join(src, path), encoding="utf-8").read()
+    from card_sms import strip; h = strip(h)   # 카드 문자 자동 입력은 혜마켓 장부로 들어가므로 오더혜 장부 화면에는 안 넣어요
     for fx in fixes:
         if fx[0] == "re":   # ("re", 정규식, 바꿀 것, 횟수)
             h, c = re.subn(fx[1], fx[2], h, flags=re.S)
