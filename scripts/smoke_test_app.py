@@ -101,7 +101,7 @@ def supa(route, req, ref):
     REQ.append(f"{ref} {m} {path}")
     if path.startswith("/auth/v1/token"):
         pw = json.loads(req.post_data or "{}").get("password")
-        if pw in ("goodpass1", "lo-1234-pin", SHOPS["demo-simple"]["open"]["pw"]):
+        if pw in ("goodpass1", "lo-1234-pin", SHOPS["demo-simple"]["open"]["pw"], SHOPS["demo-zero"]["open"]["pw"]):
             return jf(route, {"access_token": "tok", "token_type": "bearer", "expires_in": 3600, "expires_at": int(time.time()) + 3600, "refresh_token": "r", "user": USER})
         return jf(route, {"error": "invalid_grant", "msg": "Invalid login credentials", "code": "invalid_credentials"}, 400)
     if path.startswith("/auth/v1/user"): return jf(route, USER)
@@ -205,7 +205,7 @@ with sync_playwright() as p:
     pg.goto(APP + "?trial=pro&id=pro03"); pg.wait_for_selector("#hbForm")
     check("체험용 링크(?trial=pro) → 「오더 PRO 체험 로그인」 + 아이디 미리 채움", "체험 로그인" in pg.inner_text(".hm-h") and "PRO" in pg.inner_text(".hm-h") and pg.input_value("#hbId") == "pro03")
     pg.goto(APP + "?login=1"); pg.wait_for_selector("#hbForm")
-    check("로그인 화면: 데모 PRO·basics·SIMPLE 바로가기", pg.get_attribute(".hm-demo a:nth-child(1)", "href") == "./?s=demo" and pg.get_attribute(".hm-demo a:nth-child(2)", "href") == "./?s=demo-basics" and pg.get_attribute(".hm-demo a:nth-child(3)", "href") == "./?s=demo-simple")
+    check("로그인 화면: 데모 PRO·basics·SIMPLE·ZERO 바로가기", pg.get_attribute(".hm-demo a:nth-child(4)", "href") == "./?s=demo-zero" and pg.get_attribute(".hm-demo a:nth-child(1)", "href") == "./?s=demo" and pg.get_attribute(".hm-demo a:nth-child(2)", "href") == "./?s=demo-basics" and pg.get_attribute(".hm-demo a:nth-child(3)", "href") == "./?s=demo-simple")
     pg.fill("#hbId", "gana"); pg.fill("#hbPw", "9999"); pg.click("#hbBtn"); pg.wait_for_timeout(600)
     check("틀린 비밀번호 안내", "맞지 않아요" in pg.inner_text("#hbErr"))
     pg.fill("#hbPw", "1234"); pg.click("#hbBtn")
@@ -357,6 +357,9 @@ with sync_playwright() as p:
     check("업체 추가 → 카톡 안내 문구(앱 주소·아이디·비밀번호)", all(x in pg2.inner_text("#addMsg") for x in ("orderhye.github.io/app/", "dara", "4321")))
     dr = [r for r in crm_rows() if r.get("shopCode") == "dara"]
     check("업체 추가 → 주문관리 고객 자동 생성(담당자·전화·PRO 새 요금 14,900원)", dr and dr[-1].get("name") == "김다라" and dr[-1].get("phone") == "010-1234-5678" and dr[-1]["billing"].get("amount") == 14900 and dr[-1].get("edition") == "pro")
+    pg2.click("#bMore"); pg2.fill("#aName", "제로가게"); pg2.fill("#aId", "zeroshop"); pg2.fill("#aPin", "4321"); pg2.click('[data-seg="aEd"] [data-v="zero"]'); pg2.click("#aBtn"); pg2.wait_for_timeout(1500)
+    add = [b for n, b in ADMIN_CALLS if n == "hub_add_shop"]; zr = [r for r in crm_rows() if r.get("shopCode") == "zeroshop"]
+    check("업체 추가: ZERO → 서버 판 zero · 고객 월 1,900원 · 상품 「오더 ZERO」", add[-1].get("p_edition") == "zero" and zr and zr[-1]["billing"].get("amount") == 1900 and zr[-1].get("products") == ["오더 ZERO"] and "ZERO" in pg2.inner_text('[data-shop="zeroshop"]'))
     pg2.click('[data-shop="gana"]'); pg2.wait_for_selector('[data-edit="gana"]'); pg2.click('[data-edit="gana"] [data-seg="pause"] [data-v="true"]')
     pg2.click('[data-edit="gana"] [data-act="save"]'); pg2.wait_for_timeout(900)
     st = [b for n, b in ADMIN_CALLS if n == "hub_set_shop"]
@@ -411,7 +414,7 @@ with sync_playwright() as p:
     pg2.click("#bExOn"); pg2.wait_for_timeout(600)
     ex = [b for n, b in ADMIN_CALLS if n == "hub_demo_exempt" and b.get("p_on")]
     check("「이 기기 제한 없이」 → 서버에 이 기기 등록", ex and ex[-1]["p_device"] == pg2.evaluate("localStorage.getItem('ohye-dv')") and "(이 기기)" in pg2.inner_text("#main"))
-    check("보낼 링크 4개(베이직·프로 데모/체험용)", all(x in pg2.inner_text("#main") for x in ("?s=demo-basics", "?s=demo", "?trial=basics", "?trial=pro")))
+    check("보낼 링크(제로·베이직·프로 데모/체험용)", all(x in pg2.inner_text("#main") for x in ("?s=demo-zero", "?trial=zero", "?s=demo-basics", "?s=demo", "?trial=basics", "?trial=pro")))
     shot(pg2, "admin_trial")
     pg2.goto(APP + "admin.html#shops"); pg2.wait_for_selector('[data-shop="dara"]'); pg2.click('[data-shop="dara"]'); pg2.wait_for_selector('[data-edit="dara"]')
     pg2.click('[data-edit="dara"] [data-act="del"]'); dlg("darx")
@@ -535,7 +538,9 @@ with sync_playwright() as p:
     pg.goto(APP + "?s=demo-zero"); pg.wait_for_selector("#app:not(.hide) #fQty", state="visible", timeout=15000); pg.wait_for_timeout(1200)
     check("ZERO 데모: 로그인 없이 바로 · 닉네임·상품·사이즈 칸 없는 화면(release/zero) + 남은 시간 띠", "ZERO" in pg.inner_text("#brandName") and not any(pg.is_visible(x) for x in ("#fName", "#fProd", "#fSize")) and "데모용" in (pg.text_content("#ohDemo") or ""))
     pg.click("#ohPillApply"); pg.wait_for_selector("#ohPf form")
-    check("ZERO 데모 신청서: 무료체험만 (정식 요금 정해지기 전)", "정식" not in pg.inner_text("#ohPf form label:first-of-type") and pg.locator('#ohPf input[name="ohPl"]').count() <= 1); pg.click("#ohPfX")
+    check("ZERO 데모 신청서: 무료체험 · 바로 정식 ZERO", "바로 정식 ZERO" in pg.inner_text("#ohPf form")); pg.click("#ohPfX")
+
+    check("ZERO 데모는 SIMPLE 데모와 다른 아이디·로그인 자리 (주문이 섞이지 않게)", SHOPS["demo-zero"]["open"]["id"] != SHOPS["demo-simple"]["open"]["id"] and SHOPS["demo-zero"]["authKey"] != SHOPS["demo-simple"]["authKey"])
 
     print("[정지 · 업체 바꾸기]")
     pg.goto(APP + "?s=paused-test"); pg.wait_for_selector(".hm-h")
