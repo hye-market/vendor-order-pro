@@ -2,8 +2,8 @@
    컴퓨터 자판이 영문(A) 상태여도 입력칸에 치면 두벌식 한글로 들어가요. 웹 화면은 한/영 상태를 직접 못 바꿔서 글자를 바꿔 넣는 방식.
    - 윈도우·맥 자판이 이미 한글이면 아무것도 안 해요 (원래 한글 입력 그대로)
    - 폰·태블릿은 화면 자판에 보이는 글자와 어긋나므로 켜지 않아요
-   - 영어로: 대문자(Shift·Caps Lock) 두 글자 이상은 그대로 · F2 또는 칸 위 「한 | 영」 · 그 칸에 한글 자판으로 쓰다가 한/영으로 바꾼 뒤
-   - 한/영 키를 눌렀다는 것만으로는 끄지 않아요 (칸을 누른 뒤 영문으로 바꿔도 한글로 — 2026-12-24 고침) */
+   - 칸을 누르면 늘 한글로 시작 → 한/영 키(또는 F2, 칸 위 「한 | 영」)를 누를 때마다 한글 ↔ 영어. 대문자 두 글자 이상은 그냥 쳐도 영어
+   - 자판이 영문이던 PC에서 한/영을 누르면 윈도우는 반대로 한글이 돼요 → 「영」일 때 들어온 한글은 친 글쇠의 영문으로 되돌려요 (unko) */
 (function () {
   "use strict";
   var D = document, N = navigator, root = D.documentElement;
@@ -59,7 +59,7 @@
   }
 
   // ── 지금 치는 낱말 ──
-  var run = null, fld = { key: null, en: false, native: false }, outAt = 0, busy = false, caps = false, shift = false;
+  var run = null, fld = { key: null, en: false, native: false, me: false }, outAt = 0, busy = false, caps = false, shift = false;
   function off() { try { return localStorage.getItem("ohye-koi") === "en"; } catch (e) { return false; } }   // 이 기기에서 영문 기본으로 바꿔 둔 경우
   function keyOf(el) { return el.id || el.name || el.getAttribute("data-edit") || el.placeholder || el; }
   function live() {   // 커서가 아직 그 낱말 끝에 있나 (화면이 다시 그려져 칸이 새로 생겨도 이어 써요)
@@ -86,13 +86,55 @@
     if (fld.native && !fld.en) { fld.en = true; tip(el); }   // 한글 자판으로 쓰다가 한/영으로 바꿔 친 영어 = 일부러
     return fld.en;
   }
-  function midWord(head) { return /[A-Za-z][A-Za-z0-9_.-]*$/.test(head) || /[@/]\S*$/.test(head); }   // 이미 영어로 쓴 낱말·@아이디를 이어 쓰는 중
+  // ── 「영」인데 윈도우 자판은 한글일 때: 들어온 한글을 친 글쇠의 영문으로 ──
+  var JF = "ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ", VS = [];
+  VAT.forEach(function (n, i) { VS[n] = VK[i]; }); Object.keys(V2).forEach(function (k) { VS[V2[k]] = k; });
+  function unko(t) {
+    return t.replace(/[ㄱ-ㅣ가-힣]/g, function (c) {
+      var n = c.charCodeAt(0) - 0xac00, i;
+      if (n >= 0) return CK[Math.floor(n / 588)] + VS[Math.floor(n % 588 / 28)] + FIN[n % 28];
+      return (i = VJ.indexOf(c)) >= 0 ? VS[i] : (i = JF.indexOf(c)) >= 0 ? FIN[i + 1] : CK[CJ.indexOf(c)];
+    });
+  }
+  var cs = -1, comp = false, conv = false, quiet = false, hit = "", timer = 0, was = "", wasAt = 0;   // cs: 아직 안 바꾼 한글이 시작된 자리, hit: 그동안 친 글쇠
+  ["focus", "blur", "focusin", "focusout", "change"].forEach(function (n) { addEventListener(n, function (e) { if (quiet) e.stopImmediatePropagation(); }, true); });
+  function flush() {
+    clearTimeout(timer); timer = 0; var el = D.activeElement, a = cs, h = hit; cs = -1; hit = "";
+    if (a < 0 || !ok(el)) return;
+    if (comp) { var p = el.selectionStart; quiet = true; try { el.blur(); el.focus({ preventScroll: true }); if (el.selectionStart !== p) el.setSelectionRange(p, p); } finally { quiet = comp = false; } }   // 조합 끝내기 (앱에는 알리지 않아요)
+    var b = el.selectionStart, old = el.value.slice(a, b), t = unko(old), m = false; if (b <= a || t === old) return;
+    if (h.length > t.length && h.toLowerCase().indexOf(t.toLowerCase()) === 0) { hit = h.slice(t.length); h = h.slice(0, t.length); }   // 글쇠는 눌렀는데 글자는 아직인 것은 다음 차례에
+    if (h && t.toLowerCase().slice(-h.length) === h.toLowerCase()) { t = h; m = true; }   // 대문자는 누른 글쇠대로, 자판이 앞 글자를 한 번 더 보낸 건 버려요
+    else if (!shift) t = t.toLowerCase();
+    if (!m && Date.now() - wasAt < 40 && was.slice(-t.length).toLowerCase() === t.toLowerCase()) { t = ""; hit = h + hit; }
+    else { was = (was + t).slice(-12); wasAt = Date.now(); }
+    run = null; put(el, a, b, t);
+  }
+  D.addEventListener("compositionstart", function (e) {
+    if (root !== D.documentElement || !ok(e.target)) return;
+    comp = true; conv = fld.en && fld.me; if (conv && cs < 0) cs = e.target.selectionStart;
+  }, true);
+
+  // ── 한/영 키 ──
+  var hanDown = false;
+  function isHan(e) { return e.key === "HangulMode" || e.code === "Lang1" || e.keyCode === 21 || (e.code === "AltRight" && (e.key === "Process" || e.keyCode === 229)); }
+  function hanKey(e) {
+    if (root !== D.documentElement || !isHan(e)) return false;
+    var up = e.type === "keyup"; if (up ? hanDown : e.repeat) { if (up) hanDown = false; return true; }   // 누를 때 한 번만 (누름이 안 오는 자판은 뗄 때)
+    hanDown = !up; var el = e.target; if (!ok(el)) return true;
+    flush(); fld.en = !fld.en; fld.me = true; fld.native = false; run = null; tip(el); return true;
+  }
+  addEventListener("keyup", hanKey, true);
+  addEventListener("blur", function (e) { if (e.target === window) hanDown = false; }, true);
+
+  function midWord(head) { return !(fld.me && !fld.en) && (/[A-Za-z][A-Za-z0-9_.-]*$/.test(head) || /[@/]\S*$/.test(head)); }   // 이미 영어로 쓴 낱말·@아이디를 이어 쓰는 중
   var decided = false;
   D.addEventListener("beforeinput", function (e) {
     if (root !== D.documentElement) return;   // 앱 입구가 화면을 통째로 바꿔 그린 뒤 남은 예전 코드
     var el = e.target; if (busy) return; decided = false;
     if (e.isComposing || e.inputType !== "insertText" || !e.data || e.data.length !== 1 || !ok(el)) return;
     var ch = e.data;
+    if (fld.en && fld.me && /[ㄱ-ㅣ가-힣]/.test(ch)) { if (cs < 0) cs = el.selectionStart; if (!timer) timer = setTimeout(flush, 0); return; }   // 조합 없이 바로 넣는 한글 자판
     if (english(el)) { decided = true; return; }
     if (!/[A-Za-z]/.test(ch)) {
       // 「a1」 같은 상품 코드: 글자가 안 된 자음·모음 뒤에 숫자가 오면 영어로 되돌려요 (ㅋㅋ·ㅠㅠ 는 그대로)
@@ -127,7 +169,8 @@
 
   addEventListener("keydown", function (e) {
     caps = !!(e.getModifierState && e.getModifierState("CapsLock")); shift = e.shiftKey;
-    var el = e.target;
+    var el = e.target; if (hanKey(e)) return;
+    if (root === D.documentElement && fld.en && fld.me && /^Key[A-Z]$/.test(e.code) && !e.ctrlKey && !e.altKey && !e.metaKey && (e.isComposing || e.keyCode === 229)) hit += shift !== caps ? e.code[3] : e.code[3].toLowerCase();
     if (root !== D.documentElement || e.isComposing || !ok(el)) return;
     if (e.key === "F2" && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); toggle(el); return; }
     if (e.key === "Backspace" && !e.ctrlKey && !e.altKey && !e.metaKey && live() && run.text !== rawOf(run.ks)) {   // 자음·모음 하나씩, 끝난 글자는 한 글자씩
@@ -137,22 +180,24 @@
   }, true);
   D.addEventListener("compositionupdate", function (e) {   // 자판이 진짜 한글 → 원래 한글 입력에 맡겨요
     if (root !== D.documentElement || !ok(e.target) || !/[ㄱ-ㅣ가-힣]/.test(e.data || "")) return;
+    if (conv) { if (!timer) timer = setTimeout(flush, 0); return; }
     fld.native = true; run = null; if (fld.en) { fld.en = false; tip(e.target); }
   }, true);
   D.addEventListener("compositionend", function (e) {
+    comp = false; if (conv && cs >= 0 && !quiet && !timer) timer = setTimeout(flush, 0);
     var el = e.target, ch = e.data || ""; if (root !== D.documentElement || !/^[A-Za-z]$/.test(ch) || !ok(el)) return;
     setTimeout(function () { if (D.activeElement === el) late(el, ch); }, 0);
   }, true);
   D.addEventListener("focusin", function (e) {
     var el = e.target; if (root !== D.documentElement) return; if (!ok(el)) { hide(); return; }
-    if (keyOf(el) !== fld.key || Date.now() - outAt > 150) { fld = { key: keyOf(el), en: off(), native: false }; run = null; }
+    if (keyOf(el) !== fld.key || Date.now() - outAt > 150) { fld = { key: keyOf(el), en: off(), native: false, me: false }; run = null; cs = -1; hit = ""; }
     tip(el);   // 칸을 누르면 바로 「한 | 영」 표시
   }, true);
   D.addEventListener("focusout", function () { outAt = Date.now(); hide(); }, true);
 
   // ── 한 | 영 바꾸기 ──
   function toggle(el) {
-    var on = !fld.en;
+    var on = !fld.en; flush(); fld.me = true;
     if (on) { if (live()) { var r = run; run = null; put(el, r.start, r.start + r.text.length, rawOf(r.ks)); } fld.en = true; }
     else {
       fld.en = fld.native = false; var p = el.selectionStart, m = /[A-Za-z]+$/.exec(el.value.slice(0, p));
@@ -168,7 +213,7 @@
   function tip(el) {
     if (!D.body) return;
     if (!box) {
-      box = D.createElement("button"); box.type = "button"; box.id = "koiTip"; box.tabIndex = -1; box.title = "이 칸을 한글 / 영어로 (F2)"; box.setAttribute("aria-label", "한글 영어 바꾸기");
+      box = D.createElement("button"); box.type = "button"; box.id = "koiTip"; box.tabIndex = -1; box.title = "이 칸을 한글 / 영어로 (한/영 키 또는 F2)"; box.setAttribute("aria-label", "한글 영어 바꾸기");
       box.style.cssText = "position:fixed;z-index:2147483000;display:none;align-items:center;padding:2px;border:1px solid #cfccc6;border-radius:7px;background:#fff;font:700 11px/18px Pretendard,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)";
       box.innerHTML = "<span>한</span><span>영</span>";
       box.addEventListener("pointerdown", function (e) { e.preventDefault(); });
@@ -194,7 +239,7 @@
     var b = D.createElement("button"); b.type = "button"; b.id = "koiBase"; b.className = "btn sm"; b.style.cssText = "gap:0;padding:0 4px";
     b.innerHTML = "<span>한</span><span>영</span>";
     function paint() { var en = off(); seg(b, en); b.title = "입력칸 기본: " + (en ? "영어 — 누르면 한글로" : "한글 (자판이 영문이어도 한글로) — 누르면 영어로"); b.setAttribute("aria-label", b.title); }
-    b.addEventListener("click", function () { try { localStorage.setItem("ohye-koi", off() ? "ko" : "en"); } catch (e) {} fld.en = off(); run = null; paint(); });
+    b.addEventListener("click", function () { try { localStorage.setItem("ohye-koi", off() ? "ko" : "en"); } catch (e) {} fld.en = off(); fld.me = false; run = null; paint(); });
     paint(); at.insertAdjacentElement("afterend", b);
   }, 300);
 })();

@@ -7,10 +7,21 @@
 """
 
 
+def han_key(pg, sel):
+    """한/영 키: 윈도우 자판이 한글로 넘어가도 「영」이면 영어, 한 번 더 누르면 한글 (자판 신호를 흉내)"""
+    c = pg.context.new_cdp_session(pg); pg.fill(sel, ""); pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(400); pg.focus(sel)
+    def key(k): c.send("Input.dispatchKeyEvent", {"type": "rawKeyDown", **k}); c.send("Input.dispatchKeyEvent", {"type": "keyUp", **k})
+    H = {"key": "HangulMode", "code": "Lang1", "windowsVirtualKeyCode": 21}; key(H)
+    for x in "ㅗㅛㄷ": c.send("Input.imeSetComposition", {"text": x, "selectionStart": 1, "selectionEnd": 1}); pg.wait_for_timeout(350)
+    a = pg.input_value(sel); key(H); pg.keyboard.type("gP"); b = pg.input_value(sel); pg.wait_for_timeout(300); pg.fill(sel, ""); c.detach(); return [a, b]
+
+
 def koi_checks(pg, check, DB, tag):
     """가 자판이 영문이어도 한글로 (ko_input.js) — 진짜로 한 글자씩 쳐서 주문까지. 규칙 시험은 smoke_test_ko.py"""
     def ty(sel, keys): pg.fill(sel, ""); pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(170); pg.focus(sel); pg.keyboard.type(keys); return pg.input_value(sel)
     if pg.viewport_size["width"] >= 1100 or pg.locator("#koiBase").count(): check(f"{tag} 제목 줄에 「한|영」 늘 보임", pg.is_visible("#koiBase"))
+    h = han_key(pg, "#fName"); check(f"{tag} 한/영 키 → 영어, 한 번 더 → 한글", h == ["hye", "hye혜"], h)
+    h = han_key(pg, "#search"); check(f"{tag} 검색 칸 한/영 키", h == ["hye", "hye혜"], h)
     got = [ty("#fName", "gksrmfthssla"), ty("#fProd", "b3 qmffor slxm"), ty("#fSize", "free"), ty("#fPrice", "5000").replace(",", "")]
     check(f"{tag} 영문 자판으로 쳐도 한글 (이름·상품·사이즈·단가)", got == ["한글손님", "b3 블랙 니트", "free", "5000"], got)
     import os

@@ -45,10 +45,40 @@ with sync_playwright() as p:
     pg.fill("#n", ""); pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(170); pg.focus("#n"); c = pg.context.new_cdp_session(pg)
     c.send("Input.imeSetComposition", {"text": "혜", "selectionStart": 1, "selectionEnd": 1}); c.send("Input.insertText", {"text": "혜"}); pg.keyboard.type("abc")
     chk("한글 자판 → 영문 전환은 그대로", pg.input_value("#n"), "혜abc")
-    for nm, prm in [("한/영 키", {"key": "HangulMode", "code": "Lang1", "windowsVirtualKeyCode": 21}), ("오른쪽 Alt 한/영", {"key": "Process", "code": "AltRight", "windowsVirtualKeyCode": 229})]:
-        pg.fill("#n", ""); pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(170); pg.focus("#n")
-        c.send("Input.dispatchKeyEvent", {"type": "rawKeyDown", **prm}); c.send("Input.dispatchKeyEvent", {"type": "keyUp", **prm}); pg.keyboard.type("dkssud")
-        chk(f"칸을 누른 뒤 {nm}로 영문을 골라도 한글", pg.input_value("#n"), "안녕")
+    # 한/영 키: 누를 때마다 한글 ↔ 영어. 윈도우 자판이 어느 쪽이든 「한 | 영」 표시대로 들어가야 해요
+    def fresh(sel="#n"): pg.fill(sel, ""); pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(170); pg.focus(sel)
+    def han(prm, down=True):
+        if down: c.send("Input.dispatchKeyEvent", {"type": "rawKeyDown", **prm})
+        c.send("Input.dispatchKeyEvent", {"type": "keyUp", **prm})
+    def ime(seq, gap=20):   # 윈도우 한글 자판 흉내: (조합 중 글자들, 확정 글자)
+        for steps, done in seq:
+            for x in steps: c.send("Input.imeSetComposition", {"text": x, "selectionStart": len(x), "selectionEnd": len(x)}); pg.wait_for_timeout(gap) if gap else 0
+            if done: c.send("Input.insertText", {"text": done}); pg.wait_for_timeout(gap) if gap else 0
+        pg.wait_for_timeout(40)
+    seg = lambda: pg.evaluate("[...koiTip.children].findIndex(x=>x.style.color==='rgb(255, 255, 255)')")
+    HAN = {"key": "HangulMode", "code": "Lang1", "windowsVirtualKeyCode": 21}
+    for nm, prm in [("한/영 키", HAN), ("오른쪽 Alt 한/영", {"key": "Process", "code": "AltRight", "windowsVirtualKeyCode": 229})]:
+        fresh(); han(prm); pg.keyboard.type("hye"); chk(f"{nm} → 영어", (pg.input_value("#n"), seg()), ("hye", 1))
+        han(prm); pg.keyboard.type(" gP"); chk(f"{nm} 한 번 더 → 한글", (pg.input_value("#n"), seg()), ("hye 혜", 0))
+    fresh(); han(HAN, False); pg.keyboard.type("abc"); chk("누름 신호 없이 뗌만 오는 자판", pg.input_value("#n"), "abc")
+    fresh(); pg.keyboard.type("gP"); han(HAN); ime([("ㅗ", ""), ("ㅛ", ""), ("ㄷ", "")]); chk("자판 영문에서 한/영 → 윈도우는 한글이어도 영어로", (pg.input_value("#n"), seg()), ("혜hye", 1))
+    han(HAN); pg.keyboard.type("gP"); chk("다시 한/영 → 한글", (pg.input_value("#n"), seg()), ("혜hye혜", 0))
+    fresh(); han(HAN)
+    def fast(seq):   # 쉬지 않고 이어 치기: (글쇠, 먼저 확정할 글자, 조합 중 글자)
+        for k, done, x in seq:
+            c.send("Input.dispatchKeyEvent", {"type": "rawKeyDown", "key": "Process", "code": "Key" + k.upper(), "windowsVirtualKeyCode": 229, "modifiers": 8 if k.isupper() else 0})
+            if done: c.send("Input.insertText", {"text": done})
+            c.send("Input.imeSetComposition", {"text": x, "selectionStart": 1, "selectionEnd": 1})
+    fast([("g", "", "ㅎ"), ("H", "", "호"), ("g", "", "홓")])
+    pg.wait_for_timeout(60); chk("빠르게 쳐서 한 글자로 뭉쳐도 (대문자 포함)", pg.input_value("#n"), "gHg")
+    fresh(); han(HAN); fast([("a", "", "ㅁ"), ("b", "", "뮤"), ("c", "뮤", "ㅊ")]); pg.wait_for_timeout(60); pg.keyboard.type(" "); chk("조합이 저절로 끝나도", pg.input_value("#n"), "abc ")
+    fresh(); han(HAN); ime([(["ㄳ"], ""), (["뷁"], ""), (["ㅘ"], "")]); chk("겹받침·겹모음", pg.input_value("#n"), "rtqnpfrhk")
+    fresh(); ime([(["ㅎ", "혜"], "혜")]); han(HAN); pg.keyboard.type("abc"); han(HAN); ime([(["ㅎ", "혜"], "혜")]); chk("자판 한글에서 시작 → 영어 → 한글", (pg.input_value("#n"), seg()), ("혜abc혜", 0))
+    fresh(); ime([(["ㅎ", "혜"], "")]); han(HAN); c.send("Input.insertText", {"text": "혜"}); pg.keyboard.type("a"); chk("조합 중에 한/영을 눌러도 쓰던 한글은 그대로", pg.input_value("#n"), "혜a")
+    fresh(); pg.keyboard.press("F2"); ime([("ㅁ", ""), ("ㅠ", "")]); chk("F2 로 바꿔도 같게", pg.input_value("#n"), "ab")
+    pg.evaluate("window.bl=0;['blur','focus','change'].forEach(k=>n.addEventListener(k,()=>bl++))"); pg.fill("#n", ""); pg.evaluate("bl=0"); ime([("ㅁ", ""), ("ㅠ", "")]); chk("앱에는 칸을 나갔다고 알리지 않음", (pg.evaluate("bl"), pg.input_value("#n")), (0, "ab"))
+    pg.evaluate("document.activeElement.blur()"); chk("진짜 나갈 때는 한 번 알림 (저장)", pg.evaluate("bl"), 2)
+    pg.wait_for_timeout(170); pg.focus("#t"); pg.keyboard.type("gP"); chk("다음 칸은 다시 한글", (pg.input_value("#t")[-1:], seg()), ("혜", 0)); pg.focus("#n")
     pg.fill("#n", ""); c.send("Input.imeSetComposition", {"text": "혜", "selectionStart": 1, "selectionEnd": 1}); c.send("Input.insertText", {"text": "혜"}); pg.keyboard.press("Backspace"); pg.keyboard.type("gP")
     chk("한글 자판으로 쓴 걸 다 지우고 영문으로 치면 다시 한글", pg.input_value("#n"), "혜")
     # 영문이 「조합」으로 들어오는 자판 프로그램
