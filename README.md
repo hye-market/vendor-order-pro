@@ -35,11 +35,11 @@
 
 | 프로그램 | 앞자리 | 지금 | 화면 맨 아래 표기 | 번호가 적힌 곳 |
 |---|---|---|---|---|
-| 혜마켓 오더 | **2.x** | 2.2 (예전 표기 「오더혜 PRO 1.2」) | `혜마켓 오더 2.2 · 빌드 ○○` | `hye-market/order` index.html `APP_VER` |
-| 오더혜 PRO | **1.x** | 1.4 | `오더 PRO 1.4 · 빌드 ○○` | `scripts/build_template.py` `VERSION` |
-| 오더혜 BASIC | **1.x** | 1.3 | `오더 BASIC 1.3 · 빌드 ○○` | `demo-basics/index.html` `BASICS_VER` |
-| 오더혜 SIMPLE | **1.x** | 1.2 | `오더 SIMPLE 1.2 · 빌드 ○○` | `scripts/build_simple.py` `SIMPLE_VER` |
-| 오더혜 ZERO | **1.x** | 1.2 | `오더 ZERO 1.2 · 빌드 ○○` | `scripts/build_zero.py` `ZERO_VER` |
+| 혜마켓 오더 | **2.x** | 2.3 (예전 표기 「오더혜 PRO 1.2」) | `혜마켓 오더 2.3 · 빌드 ○○` | `hye-market/order` index.html `APP_VER` |
+| 오더혜 PRO | **1.x** | 1.5 | `오더 PRO 1.5 · 빌드 ○○` | `scripts/build_template.py` `VERSION` |
+| 오더혜 BASIC | **1.x** | 1.4 | `오더 BASIC 1.4 · 빌드 ○○` | `demo-basics/index.html` `BASICS_VER` |
+| 오더혜 SIMPLE | **1.x** | 1.3 | `오더 SIMPLE 1.3 · 빌드 ○○` | `scripts/build_simple.py` `SIMPLE_VER` |
+| 오더혜 ZERO | **1.x** | 1.3 | `오더 ZERO 1.3 · 빌드 ○○` | `scripts/build_zero.py` `ZERO_VER` |
 | 기존 3업체·데모·체험 | **1.x** | 쓰는 판과 같음 | 위와 같음 | (따로 없음 — 같은 출시본) |
 | 송금링크 | **0.x** | 0.2 | `오더혜 송금링크 0.2` | `pay/index.html` `#ver` |
 
@@ -92,6 +92,15 @@
 - 상단 「❓ 사용법」 버튼 (폰은 ❓만)
 - 업체 연결은 **업체코드**로 해요 → 업체가 자기 서버든 live-order 공용 서버든 똑같이 연결돼요
 - 앱 안 「사용법」 탭에 자세한 설명. 파일 하나: `admin/index.html` (release 단계 없음, 업체 앱과 무관)
+
+### 🔢 수량 단위 개·장·세트 (2026-12-24, 혜 요청 「주문란 수량에 개/장/세트 구별」) — 혜마켓 오더 2.3 · PRO 1.5 · BASIC 1.4 · SIMPLE 1.3 · ZERO 1.3 · 데모
+- 업체 화면: 주문 입력 수량 칸 오른쪽에서 「개 · 장 · 세트」를 골라요 → 주문 줄·정산서·미입금/킵/공구 안내 문구·상품별 수량·방송 마감·현황창·택배 상품 칸·라벨·엑셀(「단위」 칸, 다시 불러와도 읽음)에 「2장」「1세트」
+- 단위는 구분 표시만: 금액은 늘 수량 × 단가. 상품을 쓰면 그 상품에 마지막으로 쓴 단위가, 처음 상품이면 이 기기에서 마지막으로 고른 단위(localStorage ohye-unit)가 골라져요
+- 고치기: 주문 줄 연필(컴퓨터는 표에서, 폰은 수정 창). 단위 없이 넣은 예전 주문은 숫자만 보여요. 손익·AI 비서 같은 분석 합계는 지금처럼 「개」로 더해요. 영문 달러 정산서에는 단위를 안 넣어요
+- **서버 준비**: `sql/qty-unit.sql` (orders·trash 에 unit 칸 추가, 있던 것은 안 바뀜). 화면이 칸이 있는지 스스로 봐서, **칸이 없는 서버는 예전 화면 그대로**(단위 칸 숨김). live-order 한 번 + 기존 3업체는 업체 서버마다 한 번씩 돌려야 보여요. 매일 백업은 칸을 전부 담아서 고칠 것 없음
+- 코드 `scripts/qty_unit.py` (업체 틀은 brand_ohye·build_simple·build_zero 자동, 혜마켓 오더·PRO 틀은 `python3 scripts/qty_unit.py ../order/index.html template/index.html`, 빠른 입력·마감·현황창 스크립트를 다시 돌린 뒤엔 이것도 다시). 단위를 늘리려면 이 파일의 UNITS 와 수량 칸 option
+- 시험: `scripts/smoke_test_unit.py <npm 자료> <화면 폴더>` (PC·폰·칸 없는 서버) — release.py 가 자동으로 돌려요
+- 같이 고침: BASIC·SIMPLE 에서 「최근 고객·사이즈」 버튼 줄이 고객명 옆에 끼어 단가 칸이 아래로 밀리던 것 → 입력칸 아래 한 줄로
 
 ### 가 입력칸 기본 입력 한글 (2026-12-24, 혜 요청 「모든 입력칸 기본 입력을 한글로」) — 혜마켓 오더 2.1 · PRO 1.3 · BASIC 1.2 · SIMPLE 1.1 · ZERO 1.0 · 데모·기존 3업체·가계부
 - 업체 화면: 컴퓨터 자판이 영문이어도 이름·상품·메모·검색 칸에 치면 바로 한글(dkssud → 안녕). 자판이 이미 한글이면 원래 그대로

@@ -18,7 +18,7 @@ import os, re, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "template-basics")
 dst = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "template-simple")
-SIMPLE_VER = "1.2"
+SIMPLE_VER = "1.3"
 BASICS_DEMO = "https://orderhye.github.io/app/?s=demo-basics"
 PRO_DEMO = "https://orderhye.github.io/app/?s=demo"
 
@@ -49,7 +49,7 @@ h = rep(h, "라방 주문 입력부터 입금 확인, 고객 정산서까지<br>
         "주문 받고, 입금 확인하고, 안내 문구 복사까지<br>꼭 필요한 것만 한 화면에 담았어요.")
 h = rep(h, "처음이시네요! <b>업체명</b>과 <b>브랜드 색</b>을 먼저 정해 주세요.",
         "처음이시네요! <b>업체명</b>과 <b>입금 계좌</b>를 먼저 넣어 주세요.")
-h = rep(h, 'const BASICS_VER = "1.3"', f'const BASICS_VER = "{SIMPLE_VER}"')
+h = rep(h, 'const BASICS_VER = "1.4"', f'const BASICS_VER = "{SIMPLE_VER}"')
 h = rep(h, "`오더 BASIC ${BASICS_VER}", "`오더 SIMPLE ${BASICS_VER}")
 h = rep(h, '<meta name="viewport"', '<meta name="app-edition" content="simple">\n<meta name="viewport"')
 
@@ -137,7 +137,7 @@ HELP = '''  { id: "before", tab: "라방 전", steps: [
     ["컴퓨터", "키보드 엔터로 빠르게 입력할 수 있어 라방 중 메인 입력용으로 좋아요."],
     ["태블릿", "가로로 두면 컴퓨터처럼 표로, 세로로 두면 폰처럼 카드로 보여요."],
     ["휴대폰", "주문이 카드 모양으로 보여요. 「입금 | 카드」 버튼으로 켜고 끄고, 연필 버튼으로 고쳐요. 공유 → 「홈 화면에 추가」 하면 앱처럼 열려요. 비밀번호 변경·로그아웃은 ⋯ 안에 있어요."],
-    ["버전 확인", "화면 맨 아래 「오더 SIMPLE 1.2 · 빌드 ○○」가 지금 버전이에요. 문의할 때 같이 알려 주면 더 빨리 도와드려요."],
+    ["버전 확인", "화면 맨 아래 「오더 SIMPLE 1.3 · 빌드 ○○」가 지금 버전이에요. 문의할 때 같이 알려 주면 더 빨리 도와드려요."],
   ] },
   { id: "ask", tab: "문의·업그레이드", steps: [
     ["앱 주소·로그인", "주소 orderhye.github.io/app/ 에서 오더혜가 보내 준 아이디·비밀번호로 로그인하면 우리 가게가 바로 열려요. 컴퓨터·태블릿·폰 모두 같은 주소예요."],
@@ -155,7 +155,10 @@ for bad in ("PRO_DEMO_URL", "PRO_FEATURES", "오더 BASIC ${", "고객 정산서
 for k in ("__SHOP_NAME__", "__SUPABASE_REF__", "__SUPABASE_KEY__", "__AUTH_KEY__"):
     if k not in h: sys.exit(f"[실패] 자리표시 {k} 가 없어요")
 if not re.search(r"</html>\s*$", h): sys.exit("[실패] 파일 끝")
-open(os.path.join(dst, f), "w", encoding="utf-8").write(h)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from qty_unit import apply as qtyunit   # 🔢 수량 단위 (사용법 줄까지)
+h = qtyunit(h)
+open(os.path.join(dst, "index.html"), "w", encoding="utf-8").write(h)
 
 # ── privacy.html: basics 와 같아요 ──
 p = open(os.path.join(src, "privacy.html"), encoding="utf-8").read()

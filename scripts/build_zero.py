@@ -16,9 +16,10 @@ import os, re, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "template-simple")
 dst = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "template-zero")
-ZERO_VER = "1.2"
-NEWS_ID = "z2612242"   # ZERO 전용 소식 번호 (SIMPLE 소식에는 상품·사이즈 이야기가 있어 따로 써요)
-NEWS = [["12월 24일 · 고객명과 고객별 기능이 들어왔어요", "이제 SIMPLE과 똑같고 상품·사이즈 칸만 없어요. 고객명 → 수량 → 단가만 쓰고 엔터를 누르면 돼요. 고객별 구매·입금, 미입금 안내 문구 복사, 입금액 차액, 고객 정보, 검색, 연속 입력, 반품·교환을 모두 쓸 수 있어요."],
+ZERO_VER = "1.3"
+NEWS_ID = "z2612243"   # ZERO 전용 소식 번호 (SIMPLE 소식에는 상품·사이즈 이야기가 있어 따로 써요)
+NEWS = [["12월 24일 · 수량에 개·장·세트 단위", "수량 칸 오른쪽에서 「개 · 장 · 세트」를 골라요. 주문 줄·안내 문구·엑셀에 「2장」「1세트」로 나와요. 금액은 늘 수량 × 단가 그대로예요."],
+        ["12월 24일 · 고객명과 고객별 기능이 들어왔어요", "이제 SIMPLE과 똑같고 상품·사이즈 칸만 없어요. 고객명 → 수량 → 단가만 쓰고 엔터를 누르면 돼요. 고객별 구매·입금, 미입금 안내 문구 복사, 입금액 차액, 고객 정보, 검색, 연속 입력, 반품·교환을 모두 쓸 수 있어요."],
         ["12월 24일 · 오더 ZERO 가 나왔어요", "상품·사이즈를 쓰지 않는 가장 가벼운 오더예요."]]
 
 
@@ -92,13 +93,13 @@ h = rep(h, '<div class="what">${esc(o.productNumber || "상품 없음")}${o.size
 h = rep(h, """    <div class="row" style="gap:10px;margin-top:8px">${f("productNumber", "상품/품목", o.productNumber)}${f("size", "사이즈", o.size || "")}</div>\n""", "")
 h = rep(h, 'productNumber: $("#e_productNumber").value.trim(), size: $("#e_size").value.trim(), ', "")   # 예전 상품·사이즈는 건드리지 않아요
 h = rep(h, 'message: `${o.customerName} · ${o.productNumber || ""} ${won(amt(o))}', 'message: `${o.customerName} · ${zItem(o)} = ${won(amt(o))}')
-h = rep(h, '${esc(t.productNumber || "")}${t.size ? " · " + esc(t.size) : ""} ×${esc(t.quantity)} = ', "${esc(zItem(t))} = ")
-h = rep(h, '${o.productNumber || "상품"}${o.size ? " / " + o.size : ""} ×${o.quantity} = ${won(amt(o))}`', "${zItem(o)} = ${won(amt(o))}`", 2)
-h = rep(h, '· ${esc(o.productNumber || "")}${o.size ? " / " + esc(o.size) : ""} ×${esc(o.quantity)}</span>', "· ${esc(zItem(o))}</span>")
+h = rep(h, '${esc(t.productNumber || "")}${t.size ? " · " + esc(t.size) : ""} ×${uq(t)} = ', "${esc(zItem(t))} = ")
+h = rep(h, '${o.productNumber || "상품"}${o.size ? " / " + o.size : ""} ×${uq(o)} = ${won(amt(o))}`', "${zItem(o)} = ${won(amt(o))}`", 2)
+h = rep(h, '· ${esc(o.productNumber || "")}${o.size ? " / " + esc(o.size) : ""} ×${uq(o)}</span>', "· ${esc(zItem(o))}</span>")
 
 # ── 엑셀: 예전 상품·사이즈가 있는 주문이 섞였을 때만 그 칸을 넣어요 ──
 h = rep(h, "  const data = list.map((o, i) => ({ 날짜: o.date, 고객명: i &&", "  const px = list.some((o) => o.productNumber || o.size);\n  const data = list.map((o, i) => ({ 날짜: o.date, 고객명: i &&")
-h = rep(h, '"상품/품목": o.productNumber, 사이즈: o.size || "", 수량: o.quantity, 단가: o.unitPrice, 합계: amt(o), ...(fx', '...(px ? { "상품/품목": o.productNumber, 사이즈: o.size || "" } : {}), 수량: o.quantity, 단가: o.unitPrice, 합계: amt(o), ...(fx')
+h = rep(h, '"상품/품목": o.productNumber, 사이즈: o.size || "", 수량: o.quantity, ...(S.unitOn ? { 단위: o.unit || "" } : {}), 단가: o.unitPrice, 합계: amt(o), ...(fx', '...(px ? { "상품/품목": o.productNumber, 사이즈: o.size || "" } : {}), 수량: o.quantity, ...(S.unitOn ? { 단위: o.unit || "" } : {}), 단가: o.unitPrice, 합계: amt(o), ...(fx')
 h = rep(h, '고객명: "", "상품/품목": "", 사이즈: "", 수량', '고객명: "", 수량')
 h = rep(h, 'ws["!cols"] = [{ wch: 10 }, { wch: 12 }, { wch: 18 }, { wch: 8 }, ', 'ws["!cols"] = [{ wch: 10 }, { wch: 12 }, ...(px ? [{ wch: 18 }, { wch: 8 }] : []), ')
 
@@ -142,6 +143,9 @@ for k in ("__SHOP_NAME__", "__SUPABASE_REF__", "__SUPABASE_KEY__", "__AUTH_KEY__
     if k not in h: sys.exit(f"[실패] 자리표시 {k} 가 없어요")
 if not re.search(r"</html>\s*$", h): sys.exit("[실패] 파일 끝")
 os.makedirs(dst, exist_ok=True)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from qty_unit import apply as qtyunit   # 🔢 수량 단위 (사용법 줄까지)
+h = qtyunit(h)
 open(os.path.join(dst, "index.html"), "w", encoding="utf-8").write(h)
 open(os.path.join(dst, "privacy.html"), "w", encoding="utf-8").write(open(os.path.join(src, "privacy.html"), encoding="utf-8").read())
 print(f"완료: {dst}/index.html, privacy.html (오더 ZERO 판매용 틀)")

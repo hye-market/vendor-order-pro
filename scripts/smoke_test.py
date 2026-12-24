@@ -93,7 +93,7 @@ def supa(route, req):
             ex = next((x for x in rows if x.get(pk) == r.get(pk)), None)
             if ex: ex.update(r); out.append(ex)
             else: rows.append(r); out.append(r)
-        return fulfill_json(route, out, 201)
+        return fulfill_json(route, out[0] if single and out else out, 201)
     if m == "PATCH":
         b = json.loads(req.post_data or "{}"); out = []
         for r in rows:

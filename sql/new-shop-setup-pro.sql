@@ -37,6 +37,8 @@ create table if not exists public.trash (
   quantity integer not null default 1, unit_price bigint not null default 0,
   is_paid boolean not null default false, is_card boolean not null default false,
   created_at bigint, deleted_at bigint, channel text not null default '', ship smallint not null default 0);
+alter table public.orders add column if not exists unit text not null default '';   -- 수량 단위 개·장·세트 (sql/qty-unit.sql)
+alter table public.trash  add column if not exists unit text not null default '';
 
 create table if not exists public.customers (
   shop_id text not null references public.shops(id) on delete cascade, name text not null,

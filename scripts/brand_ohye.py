@@ -31,6 +31,7 @@ from ko_input import apply as koinput   # 가 입력칸 기본 입력 한글 (�
 from board_more import more   # 현황판: ↩ 반품·교환·불량 판 + PRO 주문 현황 「오늘 | 최근 30일」
 from smooth_start import smooth   # 로그인 직후 버벅임 줄이기 (PRO 틀만)
 from speed_probe import probe   # ⏱ 속도 확인표 (#속도)
+from qty_unit import apply as qtyunit   # 🔢 수량 단위 개·장·세트 (모든 판)
 from premium_look import premium   # Order Hye 고급 톤 (업체 틀만, 맨 마지막 모양)
 
 KAKAO = "https://pf.kakao.com/_xnwteX"
@@ -97,6 +98,7 @@ def brand(s, is_html):
     s = plmanage(s)
     s = quickentry(s)
     s = liveclose(s)
+    s = qtyunit(s)   # 빠른 입력·마감·현황창 다음에 (그 안의 「○개」도 단위로)
     s = koinput(s)
     s = news(s)
     s = DIAMOND.sub(LOGO, s)
