@@ -5,7 +5,7 @@
   PRO로:     python3 add_shop.py <업체코드> --pro
   basics로:  python3 add_shop.py <업체코드> --basics
   SIMPLE로:  python3 add_shop.py <업체코드> --simple   (데이터·로그인 그대로, 화면만 SIMPLE)
-  ZERO로:    python3 add_shop.py <업체코드> --zero     (SIMPLE 에서 닉네임·상품·사이즈 입력을 뺀 화면, 데이터·로그인 그대로)
+  ZERO로:    python3 add_shop.py <업체코드> --zero     (SIMPLE 에서 상품·사이즈만 뺀 화면, 데이터·로그인 그대로)
   정지:      python3 add_shop.py <업체코드> --pause      (이용료 미납 등 — 데이터는 그대로)
   다시 열기: python3 add_shop.py <업체코드> --resume
   요금:      python3 add_shop.py <업체코드> --free      (월정액 없이 무료 — 기존 3업체 basics)

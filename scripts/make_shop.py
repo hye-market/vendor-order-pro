@@ -5,7 +5,7 @@
   PRO(기본값) : index.html + ledger.html(가계부) + privacy.html
   --basics    : index.html + privacy.html  (basics, 「PRO 업그레이드」 안내 포함)
   --simple    : index.html + privacy.html  (가장 가벼운 SIMPLE, 「업그레이드」 안내 = basics·PRO)
-  --zero      : index.html + privacy.html  (SIMPLE 에서 닉네임 입력을 뺀 ZERO)
+  --zero      : index.html + privacy.html  (SIMPLE 에서 상품·사이즈만 뺀 ZERO)
   네 판 모두 같은 설치 SQL(sql/new-shop-setup-pro.sql)을 써요 → basics → PRO는 파일만 바꾸면 돼요
 예:   python3 make_shop.py 토마토 djfeavsjnknxetighrlp sb_publishable_xxx out/tomato
       python3 make_shop.py 토마토 djfeavsjnknxetighrlp sb_publishable_xxx out/tomato --basics
