@@ -12,9 +12,9 @@ begin
     ('hub_me', '[bps]', '[bpsz]'), ('hub_demo_reset', '[bps]', '[bpsz]'), ('hub_demo_cycle', '[bps]', '[bpsz]'), ('hub_set_trial', '[bps]', '[bpsz]'),
     ('_hub_demo_id', '[bps]', '[bpsz]'), ('_hub_demo_id', $q$'basic','simple')$q$, $q$'basic','simple','zero')$q$),
     ('demo_reset', '[bps]', '[bpsz]'),
-    ('demo_reset', $q$  return p_shop || ' 초기화 완료';$q$, $q$  if p_shop like 'demo-z%' then   -- ZERO: 고객명·상품·사이즈 없는 예시 주문
-    update orders set customer_name = '(미입력)', product_number = '', size = '' where shop_id = p_shop;
-    delete from customers where shop_id = p_shop; delete from memos where shop_id = p_shop; delete from product_costs where shop_id = p_shop;
+    ('demo_reset', $q$  return p_shop || ' 초기화 완료';$q$, $q$  if p_shop like 'demo-z%' then   -- ZERO: 상품·사이즈만 없는 예시 주문 (고객명은 그대로)
+    update orders set product_number = '', size = '' where shop_id = p_shop;
+    delete from product_costs where shop_id = p_shop;
   end if;
   return p_shop || ' 초기화 완료';$q$),
     ('demo_account', '(basic|pro|simple)', '(basic|pro|simple|zero)'),
@@ -37,16 +37,17 @@ end $$;
 -- ===== 데모 전용 칸 =====
 insert into public.shops(id, name, demo_hours) values ('zero', '체험상점', 1) on conflict (id) do nothing;
 
--- 예시 주문: basics 데모(basic)에서 수량·단가·입금만 (고객명·상품·사이즈 없이)
+-- 예시 주문: basics 데모(basic)에서 상품·사이즈만 빼고
 do $$
 begin
   if not exists (select 1 from public.orders where shop_id = 'zero') then
     insert into public.orders(shop_id, date, customer_name, product_number, size, quantity, unit_price, is_paid, is_card, created_at)
-      select 'zero', date, '(미입력)', '', '', quantity, unit_price, is_paid, is_card, created_at from public.orders where shop_id = 'basic';
+      select 'zero', date, customer_name, '', '', quantity, unit_price, is_paid, is_card, created_at from public.orders where shop_id = 'basic';
+    insert into public.customers(shop_id, name, phone, address, memo, updated_at) select 'zero', name, phone, address, memo, updated_at from public.customers where shop_id = 'basic' on conflict do nothing;
   end if;
 end $$;
 insert into public.shop_config(shop_id, data, updated_at)
-  values ('zero', '{"storeName":"체험상점","color":"green","usdOn":false}'::jsonb, (extract(epoch from now()) * 1000)::bigint) on conflict (shop_id) do nothing;
+  values ('zero', '{"storeName":"체험상점","color":"green","usdOn":false,"bank":"체험은행","holder":"체험상점","account":"123-456-789012"}'::jsonb, (extract(epoch from now()) * 1000)::bigint) on conflict (shop_id) do nothing;
 
 -- 데모 아이디 zero (비밀번호 = app/s/demo-zero.json 의 open.pw — <PW> 자리에 넣어요)
 do $$

@@ -464,9 +464,9 @@ with sync_playwright() as p:
     shot(pg, "vendor_login")
     check("CSP가 업체 서버만 허용", T["ref"] in (pg.get_attribute('meta[http-equiv="Content-Security-Policy"]', "content") or ""))
     login(pg); pg.wait_for_selector("#fQty", state="visible", timeout=15000)
-    check("토마토: 닉네임·상품·사이즈 칸 없음 (ZERO)", not any(pg.is_visible(x) for x in ("#fName", "#fProd", "#fSize")))
-    pg.fill("#fQty", "2"); pg.fill("#fPrice", "15000"); pg.click("#fSubmit"); pg.wait_for_timeout(800)
-    check("주문이 토마토 서버에 저장", any(r.get("quantity") == 2 and r.get("unit_price") == 15000 for r in DB.get((T["ref"], "orders"), [])))
+    check("토마토: 고객명 칸 있고 상품·사이즈 칸만 없음 (ZERO)", pg.is_visible("#fName") and not any(pg.is_visible(x) for x in ("#fProd", "#fSize")))
+    pg.fill("#fName", "토마토손님"); pg.fill("#fQty", "2"); pg.fill("#fPrice", "15000"); pg.click("#fSubmit"); pg.wait_for_timeout(800)
+    check("주문이 토마토 서버에 저장", any(r.get("customer_name") == "토마토손님" and r.get("quantity") == 2 and r.get("unit_price") == 15000 for r in DB.get((T["ref"], "orders"), [])))
     check("다른 업체 서버로는 요청 없음", not any(x.split()[0] not in (T["ref"],) and "/rest/" in x for x in REQ[n0:] if re.match(r"[a-z0-9]{20} ", x)))
     check("로그인 보관 이름 = 예전 주소와 같음", pg.evaluate(f"!!localStorage.getItem('sb-{T['ref']}-auth-token')"))
     check("PRO 안내 창에 새 가격 (월 14,900원 · 오픈 특가 없음)", (pg.click("#bUpg"), pg.wait_for_timeout(300), "월 14,900원" in pg.inner_text(".modal") and "특가" not in pg.inner_text(".modal"))[2])
@@ -542,7 +542,7 @@ with sync_playwright() as p:
 
     print("[ZERO 데모]")
     pg.goto(APP + "?s=demo-zero"); pg.wait_for_selector("#app:not(.hide) #fQty", state="visible", timeout=15000); pg.wait_for_timeout(1200)
-    check("ZERO 데모: 로그인 없이 바로 · 닉네임·상품·사이즈 칸 없는 화면(release/zero) + 남은 시간 띠", "ZERO" in pg.inner_text("#brandName") and not any(pg.is_visible(x) for x in ("#fName", "#fProd", "#fSize")) and "데모용" in (pg.text_content("#ohDemo") or ""))
+    check("ZERO 데모: 로그인 없이 바로 · 상품·사이즈 칸만 없는 화면(release/zero) + 남은 시간 띠", "ZERO" in pg.inner_text("#brandName") and pg.is_visible("#fName") and not any(pg.is_visible(x) for x in ("#fProd", "#fSize")) and "데모용" in (pg.text_content("#ohDemo") or ""))
     pg.click("#ohPillApply"); pg.wait_for_selector("#ohPf form")
     check("ZERO 데모 신청서: 무료체험 · 바로 정식 ZERO", "바로 정식 ZERO" in pg.inner_text("#ohPf form")); pg.click("#ohPfX")
 

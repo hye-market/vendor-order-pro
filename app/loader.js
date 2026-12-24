@@ -32,7 +32,7 @@
     pro:    { main: at("release/pro/index.html", "../release/pro/index.html"),       ledger: at("release/pro/ledger.html", "../release/pro/ledger.html"), privacy: at("release/pro/privacy.html", "../release/pro/privacy.html") },
     basics: { main: at("release/basics/index.html", "../release/basics/index.html"), ledger: null,                                                         privacy: at("release/basics/privacy.html", "../release/basics/privacy.html") },
     simple: { main: at("release/simple/index.html", "../release/simple/index.html"), ledger: null,                                                         privacy: at("release/simple/privacy.html", "../release/simple/privacy.html") },
-    zero:   { main: at("release/zero/index.html", "../release/zero/index.html"),     ledger: null,                                                         privacy: at("release/zero/privacy.html", "../release/zero/privacy.html") }   // SIMPLE 에서 닉네임·상품·사이즈 입력을 뺀 판 (2026-12-24)
+    zero:   { main: at("release/zero/index.html", "../release/zero/index.html"),     ledger: null,                                                         privacy: at("release/zero/privacy.html", "../release/zero/privacy.html") }   // SIMPLE 에서 상품·사이즈만 뺀 판 (2026-12-24)
   };
   // 판 이름 (화면 글자) · 신청서 종류
   function edName(e) { return e === "pro" ? "PRO" : e === "simple" ? "SIMPLE" : e === "zero" ? "ZERO" : "BASIC"; }
@@ -93,8 +93,8 @@
   var WELCOMED = "hm-welcomed";
   function storeIOS() { return /OrderHye-iOS/.test(navigator.userAgent); }
   var PLANS = [
-    { id: "zero", name: "ZERO", who: "수량과 금액만 빠르게 세면 되는 셀러", price: "1,900", day: "하루 63원",
-      pts: ["수량·단가만 넣는 가장 빠른 입력 · 가격 고정", "입금·카드 체크 · 오늘 판매·입금·미입금 숫자", "방송 마감 결과 · 엑셀 · 휴지통"] },
+    { id: "zero", name: "ZERO", who: "누가 얼마인지만 적으면 되는 셀러", price: "1,900", day: "하루 63원",
+      pts: ["고객명·수량·단가만 넣는 빠른 입력 · 가격 고정", "입금·카드 체크 · 미입금 고객 모아 보기", "입금 안내 문구 카톡 복붙 · 엑셀"] },
     { id: "simple", name: "SIMPLE", who: "주문 받고 입금만 확인하면 되는 셀러", price: "4,900", day: "하루 163원",
       pts: ["라방 중 실시간 주문 입력 · 상품·가격 고정", "입금·카드 체크 · 미입금 고객 모아 보기", "입금 안내 문구 카톡 복붙 · 엑셀"] },
     { id: "basics", name: "BASIC", who: "라방 주문 정리를 처음 시작하는 셀러", price: "9,900", day: "하루 330원",

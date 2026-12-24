@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""오더 ZERO 판매본 화면 시험 (SIMPLE 에서 닉네임·상품·사이즈 입력을 뺀 판) (가짜 Supabase 서버 + npm 자료)
+"""오더 ZERO 판매본 화면 시험 (SIMPLE 에서 상품·사이즈만 뺀 판) (가짜 Supabase 서버 + npm 자료)
 사용: python3 smoke_test_zero.py <make_shop.py --zero 로 만든 폴더> <npm 자료 폴더> [크롬 경로]
-확인: 로그인 → 닉네임·상품·사이즈 칸 없음 → 주문(엔터·고정·빈칸) → 앞 고객 이름을 안 가져옴 → 목록·수정(예전 고객명·상품 보존)·엑셀 → 현황판·마감·현황창 → 설정·업그레이드·사용법 → 폰 → 콘솔 오류 없음
+확인: 로그인 → 상품·사이즈 칸만 없음 → 고객명·수량·단가 엔터 입력 → 고정·연속 입력·최근 고객·같은 주문 경고 → 고객별 칸·안내 문구·차액 → 목록·수정(예전 상품 보존)·검색·엑셀 → 반품·마감 → 설정·업그레이드·사용법 → 폰 → 콘솔 오류 없음
 """
 import os, json, re, sys, time, uuid
 from urllib.parse import urlparse, parse_qs
@@ -99,11 +99,15 @@ def handler(route, req):
 
 
 
-HIDDEN = ["#fName", "#fProd", "#fSize", "#qeRow", "#productPanel", "#ckRx", "#search", "[data-rxo]", "#fCont", "#panels3", "#qeRecent", "#custHint", "#statement", "#costPanel", "#chartPanel", "#panels2", "#bImport", "#bMonth", "#bSales", "#bReset", "#bBackup", "#favBar", "#usdIn"]
+HIDDEN = ["#fProd", "#fSize", "#qeSizes", "#productPanel", "#statement", "#costPanel", "#chartPanel", "#panels2", "#bImport", "#bMonth", "#bSales", "#bReset", "#bBackup", "#favBar", "#usdIn"]
+SHOWN = ["#fName", "#fQty", "#fPrice", "#fSubmit", "#search", "#fPin", "#fCont", "#panels3", "#memo", "#lcBtn"]   # SIMPLE 과 같아야 하는 것
 TODAY = time.strftime("%y-%m-%d")
-# SIMPLE 을 쓰다가 ZERO 로 바꾼 업체처럼: 예전 고객명이 있는 주문 1건
-DB["orders"].append({"id": str(uuid.uuid4()), "shop_id": "shop1", "date": TODAY, "customer_name": "예전손님", "product_number": "모자", "size": "L", "quantity": 1,
+OLD = "예전손님"
+# SIMPLE 을 쓰다가 ZERO 로 바꾼 업체처럼: 예전 상품·사이즈가 있는 주문 1건
+DB["orders"].append({"id": str(uuid.uuid4()), "shop_id": "shop1", "date": TODAY, "customer_name": OLD, "product_number": "모자", "size": "L", "quantity": 1,
                      "unit_price": 5000, "is_paid": True, "is_card": False, "created_at": int(time.time() * 1000) - 3600_000})
+new = lambda: [o for o in DB["orders"] if o.get("customer_name") != OLD]
+foc = lambda pg: pg.evaluate("document.activeElement.id")
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROME) if CHROME else p.chromium.launch()
@@ -119,44 +123,72 @@ with sync_playwright() as p:
         check("로그인 화면: 업체명 + ZERO", NAME in pg.inner_text("#lgTitle") and "ZERO" in pg.inner_text("#lgTitle"))
         pg.fill("#lgId", "boss"); pg.fill("#lgPw", "goodpass1"); pg.click("#lgBtn")
         pg.wait_for_selector("#ckTabs", state="visible", timeout=8000); pg.wait_for_timeout(600)
-        bd = pg.inner_text("#ckBoard")
-        check("현황판: 고객 수 대신 건수", "고객" not in bd and "판매 수량" in bd and "명" not in bd and "반품" not in bd and "상품" not in bd, bd)
-        pg.click("#ckTabs [data-ckv=work]"); pg.wait_for_selector("#fQty", state="visible"); pg.wait_for_timeout(500)
-        check("닉네임·상품·사이즈 칸, 고객별·상품별 칸이 안 보임", all(pg.locator(s).filter(visible=True).count() == 0 for s in HIDDEN), [s for s in HIDDEN if pg.locator(s).filter(visible=True).count()])
-        check("화면 글자에 고객명·상품·사이즈 없음", not any(w in pg.inner_text("#app") for w in ("고객명", "닉네임", "예전손님", "(미입력)", "상품", "사이즈", "모자")), pg.inner_text("#app"))
-        box = {i: pg.locator(i).bounding_box() for i in ("#fQty", "#fPrice")}
-        left = pg.locator("#orderForm").bounding_box()["x"]
-        check("입력칸 배치: 수량칸이 맨 왼쪽, 단가와 한 줄", abs(box["#fQty"]["x"] - left) < 4 and len({round(v["y"]) for v in box.values()}) == 1, box)
+        check("현황판: 고객 수·반품 판이 SIMPLE 과 같음", "주문 고객" in pg.inner_text("#ckBoard") and pg.is_visible("#ckRx .rx-card"))
+        pg.click("#ckTabs [data-ckv=work]"); pg.wait_for_selector("#fName", state="visible"); pg.wait_for_timeout(500)
+        vis = lambda s: pg.locator(s).filter(visible=True).count()
+        check("상품·사이즈 칸과 상품별 수량이 안 보임", not any(vis(s) for s in HIDDEN), [s for s in HIDDEN if vis(s)])
+        # 체크칸(#fPin·#fCont)은 글자(라벨)로 확인
+        check("고객명·고객별 칸·검색·연속 입력 등은 그대로 보임", all(vis(s) or vis(f"label:has({s})") for s in SHOWN), [s for s in SHOWN if not (vis(s) or vis(f"label:has({s})"))])
+        lab = pg.inner_text("#formCard"); check("주문 입력 글자에 상품·사이즈 없음", "고객명" in lab and "상품" not in lab and "사이즈" not in lab, lab)
+        box = {i: pg.locator(i).bounding_box() for i in ("#fName", "#fQty", "#fPrice")}
+        ys = {k: round(v["y"]) for k, v in box.items()}
+        check("입력칸 배치 (컴퓨터 한 줄 · 폰은 고객명 위, 수량·단가 한 줄)", ys["#fQty"] == ys["#fPrice"] and (ys["#fName"] == ys["#fQty"] if label == "컴퓨터" else ys["#fName"] < ys["#fQty"]) and box["#fName"]["x"] <= box["#fQty"]["x"] < box["#fPrice"]["x"], box)
         if label == "컴퓨터":
-            new = lambda: [o for o in DB["orders"] if o.get("customer_name") != "예전손님"]
-            # 엔터로만 입력
-            pg.click("#fQty"); pg.keyboard.press("Control+a"); pg.keyboard.type("2"); pg.keyboard.press("Enter"); pg.keyboard.type("15000"); pg.keyboard.press("Enter"); pg.wait_for_timeout(700)
+            K = pg.keyboard
+            pg.click("#fName"); K.type("김손님"); K.press("Enter"); K.type("2"); K.press("Enter"); K.type("15000"); K.press("Enter"); pg.wait_for_timeout(700)
             o = new()[-1] if new() else {}
-            check("수량→단가 엔터만으로 주문 1건 (상품·사이즈는 빈칸)", len(new()) == 1 and (o.get("product_number"), o.get("size"), o.get("quantity"), o.get("unit_price")) == ("", "", 2, 15000), o)
-            check("앞 고객(예전손님) 이름을 가져오지 않음 → 「(미입력)」", o.get("customer_name") == "(미입력)", o)
-            check("넣은 뒤 커서는 수량칸", pg.evaluate("document.activeElement.id") == "fQty")
-            pg.keyboard.press("Enter"); pg.keyboard.press("Enter"); pg.keyboard.press("Shift+Enter"); pg.wait_for_timeout(300)
-            check("단가 없이 엔터 → 주문 안 들어가고 단가칸으로", len(new()) == 1 and pg.evaluate("document.activeElement.id") == "fPrice")
-            pg.fill("#fQty", "1"); pg.fill("#fPrice", "20000"); pg.check("#fCard"); pg.click("#fSubmit"); pg.wait_for_timeout(700)
+            check("고객명→수량→단가 엔터만으로 주문 1건 (상품·사이즈는 빈칸)", len(new()) == 1 and (o.get("customer_name"), o.get("product_number"), o.get("size"), o.get("quantity"), o.get("unit_price")) == ("김손님", "", "", 2, 15000), o)
+            check("넣은 뒤 커서는 고객명", foc(pg) == "fName")
+            K.press("Enter"); K.press("Enter"); K.press("Enter"); pg.wait_for_timeout(400)
+            check("빈칸에서 엔터만 → 주문 안 들어감", len(new()) == 1)
+            # 카드 + 최근 고객 버튼
+            pg.fill("#fName", "이손님"); pg.fill("#fPrice", "20000"); pg.check("#fCard"); pg.click("#fSubmit"); pg.wait_for_timeout(700)
             check("카드 주문 저장", new()[-1].get("is_card") is True and new()[-1].get("is_paid") is True)
-            # 고정: 수량만 쓰고 엔터 — 같은 주문이 연달아도 확인창 없이
-            pg.fill("#fPrice", "3000"); pg.check("#fPin"); pg.wait_for_timeout(200)
-            check("고정 켜면 커서가 수량칸", pg.evaluate("document.activeElement.id") == "fQty")
-            for _ in range(2): pg.keyboard.press("Enter"); pg.wait_for_timeout(700)
-            check("고정: 수량칸 엔터만으로 2건", [x.get("unit_price") for x in new()][-2:] == [3000, 3000] and len(new()) == 4 and not pg.is_visible(".modal"), len(new()))
-            pg.keyboard.press("Escape"); pg.wait_for_timeout(150); check("고정 중 Esc → 단가는 남음", pg.input_value("#fPrice") == "3000")
-            pg.uncheck("#fPin"); pg.focus("#fPrice"); pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
-            check("Esc → 비우고 수량칸", pg.input_value("#fPrice") == "" and pg.evaluate("document.activeElement.id") == "fQty")
-            mt = pg.inner_text("#metrics")
-            check("숫자 3개 (61,000 / 입금 25,000 / 미입금 36,000)", all(x in mt for x in ("61,000", "25,000", "36,000")), mt)
-            head_ = pg.inner_text("#tableWrap thead"); check("주문 목록에 고객명·상품·사이즈 칸 없음 (칸 수 맞음)", not any(w in head_ for w in ("고객명", "상품", "사이즈")) and pg.locator("#tableWrap thead th").count() == pg.locator("#tableWrap tbody tr").first.locator("td").count() == 8, head_)
-            check("목록에 주문 시간", bool(re.search(r"\d\d:\d\d", pg.locator("#tableWrap tbody tr").last.inner_text())))
-            # 수정: 예전 고객명·상품·사이즈는 그대로
-            row = pg.locator("#tableWrap tbody tr").first; row.locator("[data-act=edit]").click(); pg.wait_for_timeout(200)
-            check("수정 줄 칸 수 맞음 · 수량칸 커서", pg.locator("#tableWrap tbody tr:has([data-edit]) td").count() == 8 and pg.evaluate("document.activeElement.dataset.edit") == "quantity")
+            pg.click('[data-qen="김손님"]'); check("최근 고객 버튼 → 이름이 들어가고 수량칸으로", pg.input_value("#fName") == "김손님" and foc(pg) == "fQty")
+            # 같은 고객, 다른 금액은 바로 / 똑같은 주문은 물어봄
+            K.type("1"); K.press("Enter"); K.type("7000"); K.press("Enter"); pg.wait_for_timeout(700)
+            check("같은 고객 다른 금액 → 확인창 없이 바로", len(new()) == 3 and not vis(".modal"), len(new()))
+            pg.fill("#fName", "김손님"); pg.fill("#fPrice", "7000"); pg.press("#fPrice", "Enter"); pg.wait_for_timeout(400)
+            t = pg.inner_text(".modal") if vis(".modal") else ""
+            check("방금 넣은 똑같은 주문은 물어봄 (금액으로 보여 줌)", "방금 같은 주문" in t and "7,000원 ×1" in t and "상품" not in t, t)
+            K.press("Escape"); pg.wait_for_timeout(300); check("취소하면 안 들어감", len(new()) == 3)
+            pg.focus("#fName"); K.press("Escape"); pg.wait_for_timeout(200); check("Esc → 비우고 고객명으로", pg.input_value("#fPrice") == "" and foc(pg) == "fName")
+            # 가격 고정
+            pg.fill("#fPrice", "3000"); pg.check("#fPin"); pg.wait_for_timeout(200); check("가격 고정 켜면 커서가 고객명", foc(pg) == "fName")
+            for n in ("박손님", "최손님"): K.type(n); K.press("Enter"); pg.wait_for_timeout(700)
+            check("가격 고정: 고객명만 쓰고 엔터로 2건", [(x["customer_name"], x["unit_price"]) for x in new()][-2:] == [("박손님", 3000), ("최손님", 3000)], new()[-2:])
+            pg.uncheck("#fPin"); pg.focus("#fPrice"); K.press("Escape"); pg.wait_for_timeout(200)
+            # 연속 입력
+            pg.check("#fCont"); pg.fill("#fName", "박손님"); pg.fill("#fPrice", "4000"); pg.press("#fPrice", "Enter"); pg.wait_for_timeout(700)
+            check("연속 입력: 고객명이 남고 수량칸으로", pg.input_value("#fName") == "박손님" and foc(pg) == "fQty")
+            pg.uncheck("#fCont"); pg.focus("#fPrice"); K.press("Escape"); pg.wait_for_timeout(200)
+            # 이름 비우면 앞 고객
+            pg.fill("#fPrice", "1000"); pg.press("#fPrice", "Enter"); pg.wait_for_timeout(700)
+            check("이름 비우고 넣으면 바로 앞 고객", new()[-1]["customer_name"] == "박손님", new()[-1])
+            # 단축키 표
+            pg.click("#qeKeys"); pg.wait_for_selector(".qe-keys"); t = pg.inner_text(".modal"); check("단축키 표에 상품 이야기 없음", "상품" not in t and "사이즈" not in t and "Shift" in t, t); K.press("Escape"); pg.wait_for_timeout(200)
+            # 합계: 5000+30000+20000+7000+3000+3000+4000+1000 = 73,000 / 입금 25,000 / 미입금 48,000
+            mt = pg.inner_text("#metrics"); check("숫자 3개 (73,000 / 25,000 / 48,000)", all(x in mt for x in ("73,000", "25,000", "48,000")), mt)
+            p3 = pg.inner_text("#panels3"); check("고객별 구매·입금 + 미입금 + 차액 칸", all(x in p3 for x in ("고객별 구매·입금", "고객별 미입금", "입금 차액 고객")))
+            pg.locator('[data-act="unpaidall"]').first.click(); pg.wait_for_timeout(400)
+            check("미입금 「한 번에」 창", vis(".modal") and "김손님" in pg.inner_text(".modal")); K.press("Escape"); pg.wait_for_timeout(300)
+            pg.locator('[data-act="unpaidcopy"][data-name="김손님"]').click(); pg.wait_for_timeout(400); clip = pg.evaluate("navigator.clipboard.readText()")
+            check("미입금 안내 문구: 단가 ×수량 = 금액", "· 15,000원 ×2 = 30,000원" in clip and "37,000원" in clip and "상품 ×" not in clip, clip)
+            pg.locator('[data-act="depamt"][data-name="김손님"]').click(); pg.wait_for_selector("#depIn"); pg.fill("#depIn", "30000"); pg.wait_for_timeout(100); pg.click("#mOk"); pg.wait_for_timeout(900)
+            dif = pg.inner_text(".fl-dif"); check("입금 차액 고객: 김손님 7,000원 부족", "김손님" in dif and "7,000" in dif and "부족" in dif, dif)
+            pg.locator('#panels3 [data-act="cust"][data-name="김손님"]').first.click(); pg.wait_for_selector("#cuMemo"); t = pg.inner_text(".modal")
+            check("고객 정보 창 (최근 주문은 단가 ×수량)", "15,000원 ×2" in t, t); K.press("Escape"); pg.wait_for_timeout(300)
+            # 목록
+            head_ = pg.inner_text("#tableWrap thead"); ncell = pg.locator("#tableWrap thead th").count()
+            check("주문 목록: 고객명 있고 상품·사이즈 칸 없음 (칸 수 맞음)", "고객명" in head_ and "상품" not in head_ and "사이즈" not in head_ and ncell == 9 == pg.locator("#tableWrap tbody tr:has([data-act=edit])").first.locator("td").count(), (head_, ncell))
+            pg.fill("#search", OLD); pg.wait_for_timeout(300)
+            check("고객 검색", pg.locator("#tableWrap tbody tr:has([data-act=edit])").count() == 1 and "모자 / L" in pg.inner_text("#tableWrap tbody"), pg.inner_text("#tableWrap tbody"))
+            pg.locator("#tableWrap [data-act=edit]").first.click(); pg.wait_for_timeout(200)
+            check("수정 줄 칸 수 맞음 · 고객명칸 커서", pg.locator("#tableWrap tbody tr:has([data-edit]) td").count() == 9 and pg.evaluate("document.activeElement.dataset.edit") == "customerName")
             pg.fill("[data-edit=quantity]", "2"); pg.fill("[data-edit=unitPrice]", "2500"); pg.click("[data-act=save]"); pg.wait_for_timeout(700)
-            old = [x for x in DB["orders"] if x.get("customer_name") == "예전손님"]
-            check("수정해도 예전 고객명·상품·사이즈 보존", len(old) == 1 and (old[0].get("quantity"), old[0].get("product_number"), old[0].get("size")) == (2, "모자", "L"), old)
+            old = [x for x in DB["orders"] if x.get("customer_name") == OLD]
+            check("수정해도 예전 상품·사이즈 보존", len(old) == 1 and (old[0].get("quantity"), old[0].get("product_number"), old[0].get("size")) == (2, "모자", "L"), old)
+            pg.fill("#search", ""); pg.wait_for_timeout(300)
             # 엑셀
             def xl():
                 with pg.expect_download() as d: pg.click("#bExcel")
@@ -164,30 +196,34 @@ with sync_playwright() as p:
             pg.wait_for_function("window.XLSX", timeout=15000)
             x1 = xl(); main_ = pg; old_ = DB["orders"].pop(0)   # 예전 주문이 없는 가게로 새 창에서 한 번 더
             pg = ctx.new_page(); pg.goto(ORIGIN + "index.html"); pg.wait_for_selector("#ckTabs", state="visible", timeout=8000); pg.wait_for_timeout(1500); x2 = xl(); pg.close(); pg = main_
-            check("엑셀: ZERO 주문만이면 고객명·상품·사이즈 칸 없음, 예전 것이 있으면 남김", all(w in x1 for w in ("고객명", "상품/품목", "사이즈")) and not any(w in x2 for w in ("고객명", "상품", "사이즈")) and "수량" in x2, (x1, x2))
+            check("엑셀: 고객명은 늘, 상품·사이즈 칸은 예전 것이 있을 때만", all(w in x1 for w in ("고객명", "상품/품목", "사이즈")) and "고객명" in x2 and "상품" not in x2 and "사이즈" not in x2, (x1, x2))
             DB["orders"].insert(0, old_)
-            # 삭제 확인 글·휴지통
+            # 반품·교환
+            pg.locator("#tableWrap [data-rxo]").first.click(); pg.wait_for_selector("#rxN")
+            check("반품·교환 등록: 고객 이름 채워짐, 상품 칸 없음", pg.input_value("#rxN") != "" and not pg.is_visible("#rxP")); pg.click("#mOk"); pg.wait_for_timeout(700)
+            check("반품·교환 저장", any("rx" in json.dumps(list(r.get("data", {}).keys())) for r in DB["shop_config"]), DB["shop_config"])
+            # 방송 마감
             pg.click("#lcBtn"); pg.wait_for_selector(".lc-sum"); t = pg.inner_text("#modalRoot")
-            check("방송 마감: 고객·미입금 안내 버튼 없음", "고객" not in t and "미입금 안내" not in t and "상품" not in t and "미입금 3건" in t, t)
-            pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
-            pg.click("#bSettings"); pg.wait_for_selector("#sName")
-            check("설정: 업체명만 (사이즈·계좌·차액·문구 숨김)", pg.is_visible("#sName") and not any(pg.is_visible(s) for s in ("#sQeSizes", "#sAcc", "#sDepOn", "#sTpl", "#sRate", "#sFx", "#sTplYear")))
+            check("방송 마감: 고객 수·미입금 안내 있고 많이 팔린 상품 없음", "고객" in t and "미입금 안내 한꺼번에" in t and "상품" not in t, t); K.press("Escape"); pg.wait_for_timeout(300)
+            pg.click("#bSettings"); pg.wait_for_selector("#sBank")
+            check("설정: 계좌·차액·문구 있고 사이즈 버튼만 없음", all(pg.is_visible(s) for s in ("#sName", "#sBank", "#sAcc", "#sDepOn", "#sTpl")) and not any(pg.is_visible(s) for s in ("#sQeSizes", "#sRate", "#sFx", "#sTplYear")))
             pg.fill("#sName", "제로가게"); pg.click("#mOk"); pg.wait_for_timeout(800)
             check("설정 저장", "제로가게" in pg.inner_text("#brandName") and "ZERO" in pg.inner_text("#brandName"))
-            check("화면 아래 버전 「오더 ZERO 1.1」", "오더 ZERO 1.1" in pg.inner_text("#appVer"))
+            check("화면 아래 버전 「오더 ZERO 1.2」", "오더 ZERO 1.2" in pg.inner_text("#appVer"))
         else:
-            n0 = len(DB["orders"]); pg.fill("#fPrice", "9000"); pg.click("#fSubmit"); pg.wait_for_timeout(700)
-            check("폰: 주문 추가", len(DB["orders"]) == n0 + 1 and "9,000원" in pg.text_content("#tableWrap"), (n0, len(DB["orders"])))   # 화면 밖 카드는 inner_text 에 안 잡혀요(content-visibility)
-            pg.locator("[data-act=medit]").last.click(); pg.wait_for_selector("#e_quantity")
-            check("폰 수정 창: 고객명·상품·사이즈 칸 없음", pg.locator("#e_customerName, #e_productNumber, #e_size").count() == 0)
+            n0 = len(DB["orders"]); pg.fill("#fName", "폰손님"); pg.fill("#fPrice", "9000"); pg.click("#fSubmit"); pg.wait_for_timeout(700)
+            check("폰: 주문 추가", len(DB["orders"]) == n0 + 1 and "9,000원" in pg.text_content("#tableWrap") and "폰손님" in pg.text_content("#tableWrap"), (n0, len(DB["orders"])))   # 화면 밖 카드는 inner_text 에 안 잡혀요(content-visibility)
+            pg.locator('.ocard:has([data-name="폰손님"]) [data-act=medit]').click(); pg.wait_for_selector("#e_quantity")
+            check("폰 수정 창: 고객명 있고 상품·사이즈 칸 없음", pg.input_value("#e_customerName") == "폰손님" and pg.locator("#e_productNumber, #e_size").count() == 0)
             pg.fill("#e_quantity", "3"); pg.click("#mOk"); pg.wait_for_timeout(700)
-            check("폰 수정 저장", any(x.get("quantity") == 3 for x in DB["orders"]))
+            check("폰 수정 저장", any(x.get("quantity") == 3 and x["customer_name"] == "폰손님" for x in DB["orders"]))
             check("폰 폭에서 가로 넘침 없음", pg.evaluate("document.documentElement.scrollWidth") <= 392)
+        if os.environ.get("ZSHOT"): pg.evaluate("scrollTo(0,0)"); pg.wait_for_timeout(300); pg.screenshot(path=f"{os.environ['ZSHOT']}/zero-{'pc' if label == '컴퓨터' else 'phone'}.png", full_page=True)
         pg.click("#bUpg"); pg.wait_for_timeout(300); body = pg.inner_text(".modal")
         check("업그레이드 창 (SIMPLE·BASIC·PRO)", all(x in body for x in ("오더 ZERO", "오더 SIMPLE", "월 4,900원", "오더 BASIC", "월 9,900원", "오더 PRO", "월 14,900원")))
         pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
         pg.click("#bHelp"); pg.wait_for_selector("#helpTabs"); pg.click('#helpTabs [data-help="during"]'); pg.wait_for_timeout(150)
-        hb = pg.inner_text("#helpBody"); check("사용법: 수량·단가만 쓰는 방법", "닉네임·상품·사이즈는 쓰지 않아요" in hb and "고객명" not in hb and "연속 입력" not in hb)
+        hb = pg.inner_text("#helpBody"); check("사용법: 고객명 → 수량 → 단가", "고객명 → 수량 → 단가" in hb and "연속 입력" in hb and "사이즈" not in hb and "상품" not in hb, hb)
         pg.keyboard.press("Escape")
         ctx.close()
     b.close()
