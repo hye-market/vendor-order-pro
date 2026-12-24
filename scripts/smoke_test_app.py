@@ -532,8 +532,8 @@ with sync_playwright() as p:
           and not pg.is_visible("#statement") and not pg.is_visible("#costPanel"))
 
     print("[ZERO 데모]")
-    pg.goto(APP + "?s=demo-zero"); pg.wait_for_selector("#app:not(.hide) #fProd", state="visible", timeout=15000); pg.wait_for_timeout(1200)
-    check("ZERO 데모: 로그인 없이 바로 · 닉네임 칸 없는 화면(release/zero) + 남은 시간 띠", "ZERO" in pg.inner_text("#brandName") and not pg.is_visible("#fName") and "데모용" in (pg.text_content("#ohDemo") or ""))
+    pg.goto(APP + "?s=demo-zero"); pg.wait_for_selector("#app:not(.hide) #fQty", state="visible", timeout=15000); pg.wait_for_timeout(1200)
+    check("ZERO 데모: 로그인 없이 바로 · 닉네임·상품·사이즈 칸 없는 화면(release/zero) + 남은 시간 띠", "ZERO" in pg.inner_text("#brandName") and not any(pg.is_visible(x) for x in ("#fName", "#fProd", "#fSize")) and "데모용" in (pg.text_content("#ohDemo") or ""))
     pg.click("#ohPillApply"); pg.wait_for_selector("#ohPf form")
     check("ZERO 데모 신청서: 무료체험만 (정식 요금 정해지기 전)", "정식" not in pg.inner_text("#ohPf form label:first-of-type") and pg.locator('#ohPf input[name="ohPl"]').count() <= 1); pg.click("#ohPfX")
 

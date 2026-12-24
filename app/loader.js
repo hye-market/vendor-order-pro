@@ -32,7 +32,7 @@
     pro:    { main: at("release/pro/index.html", "../release/pro/index.html"),       ledger: at("release/pro/ledger.html", "../release/pro/ledger.html"), privacy: at("release/pro/privacy.html", "../release/pro/privacy.html") },
     basics: { main: at("release/basics/index.html", "../release/basics/index.html"), ledger: null,                                                         privacy: at("release/basics/privacy.html", "../release/basics/privacy.html") },
     simple: { main: at("release/simple/index.html", "../release/simple/index.html"), ledger: null,                                                         privacy: at("release/simple/privacy.html", "../release/simple/privacy.html") },
-    zero:   { main: at("release/zero/index.html", "../release/zero/index.html"),     ledger: null,                                                         privacy: at("release/zero/privacy.html", "../release/zero/privacy.html") }   // SIMPLE 에서 닉네임 입력을 뺀 판 (2026-12-24)
+    zero:   { main: at("release/zero/index.html", "../release/zero/index.html"),     ledger: null,                                                         privacy: at("release/zero/privacy.html", "../release/zero/privacy.html") }   // SIMPLE 에서 닉네임·상품·사이즈 입력을 뺀 판 (2026-12-24)
   };
   // 판 이름 (화면 글자) · 신청서 종류
   function edName(e) { return e === "pro" ? "PRO" : e === "simple" ? "SIMPLE" : e === "zero" ? "ZERO" : "BASIC"; }
