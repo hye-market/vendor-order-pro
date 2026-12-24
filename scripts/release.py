@@ -10,6 +10,7 @@
 출시 후 커밋·푸시해야 업체에 나가요 (1~2분).
 """
 import datetime, json, os, re, shutil, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 REL = os.path.join(ROOT, "release")
@@ -85,18 +86,22 @@ for ed, (src, names) in FILES.items():
 py = sys.executable; S = os.path.join(ROOT, "scripts")
 tmp = tempfile.mkdtemp()
 def run(name, cmd):
-    print(f"── 시험: {name}"); r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=900)
-    lines = r.stdout.strip().splitlines(); last = (lines or ["(출력 없음)"])[-1]; print("   ", last)
+    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=900)
+    lines = r.stdout.strip().splitlines(); last = (lines or ["(출력 없음)"])[-1]; print(f"── 시험: {name}\n   ", last)
     if r.returncode:   # 실패하면 어느 시험이 왜 떨어졌는지 같이 보여 줘요
         for l in [l for l in lines if ("✘" in l or "❌" in l or "오류:" in l or "viewport:" in l)][:15]: print("   ", l.strip())
         if r.stderr.strip(): print("   ", r.stderr.strip().splitlines()[-1])
     return r.returncode == 0
 mk = lambda out, *x: subprocess.run([py, f"{S}/make_shop.py", "테스트상점", "abcdefghijklmnopqrst", "sb_publishable_TEST", out, *x], cwd=ROOT, capture_output=True, check=True)
 mk(f"{tmp}/p"); mk(f"{tmp}/b", "--basics"); mk(f"{tmp}/s", "--simple")
-ok = run("앱(업체 코드·basics·PRO·가계부·정지·폰)", [py, f"{S}/smoke_test_app.py", assets] + ([chrome] if chrome else [])) \
-     and run("basics", [py, f"{S}/smoke_test_basics.py", f"{tmp}/b", assets] + ([chrome] if chrome else [])) \
-     and run("SIMPLE", [py, f"{S}/smoke_test_simple.py", f"{tmp}/s", assets] + ([chrome] if chrome else [])) \
-     and run("PRO", [py, f"{S}/smoke_test.py", f"{tmp}/p", assets])
+ch = [chrome] if chrome else []
+JOBS = [("앱(업체 코드·basics·PRO·가계부·정지·폰)", [py, f"{S}/smoke_test_app.py", assets] + ch),
+        ("basics", [py, f"{S}/smoke_test_basics.py", f"{tmp}/b", assets] + ch),
+        ("SIMPLE", [py, f"{S}/smoke_test_simple.py", f"{tmp}/s", assets] + ch),
+        ("PRO", [py, f"{S}/smoke_test.py", f"{tmp}/p", assets]),
+        ("한글 기본 입력", [py, f"{S}/smoke_test_ko.py"])]
+with ThreadPoolExecutor(max(1, min(len(JOBS), (os.cpu_count() or 2) // 2))) as ex:   # 서로 따로 도는 시험이라 한꺼번에 (컴퓨터 여유만큼)
+    ok = all(list(ex.map(lambda j: run(*j), JOBS)))
 if not ok:
     restore(backup)
     sys.exit("[출시 취소] 시험에 실패해서 release/는 원래대로 두었어요. 업체 화면은 바뀌지 않아요")

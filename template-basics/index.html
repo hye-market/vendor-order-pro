@@ -7,6 +7,159 @@
 <script>/* 다른 사이트 안에 몰래 넣어 띄우는 것(클릭재킹) 막기 */if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location = window.self.location.href; } catch (e) {} }</script>
 <meta name="ohye-clean" content="basic">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script data-koi-js>/* 가 한글 기본 입력 (scripts/ko_input.py 가 화면마다 넣어요 — 여기만 고쳐요)
+   컴퓨터 자판이 영문(A) 상태여도 입력칸에 치면 두벌식 한글로 들어가요. 웹 화면은 한/영 상태를 직접 못 바꿔서 글자를 바꿔 넣는 방식.
+   - 윈도우·맥 자판이 이미 한글이면 아무것도 안 해요 (원래 한글 입력 그대로)
+   - 폰·태블릿은 화면 자판에 보이는 글자와 어긋나므로 켜지 않아요
+   - 영어로: 대문자(Shift·Caps Lock) 두 글자 이상은 그대로 · F2 또는 칸 위 「한 | 영」 · 한/영 키로 영문을 고른 칸 */
+(function () {
+  "use strict";
+  var D = document, N = navigator, root = D.documentElement;
+  if (root.hasAttribute("data-koi")) return;
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(N.userAgent) || (/Macintosh/.test(N.userAgent) && N.maxTouchPoints > 1)) return;
+  root.setAttribute("data-koi", "1");
+
+  // ── 두벌식 조합 ──
+  var CK = "rRseEfaqQtTdwWczxvg", VK = "koiOjpuPhynbml", VAT = [0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 13, 17, 18, 20];
+  var CJ = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", VJ = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ";
+  var V2 = { hk: 9, ho: 10, hl: 11, nj: 14, np: 15, nl: 16, ml: 19 };
+  var FIN = ["", "r", "R", "rt", "s", "sw", "sg", "e", "f", "fr", "fa", "fq", "ft", "fx", "fv", "fg", "a", "q", "qt", "t", "T", "d", "w", "c", "z", "x", "v", "g"];
+  function syl(c) {
+    var v = c.v.length === 2 ? V2[c.v] : c.v ? VAT[VK.indexOf(c.v)] : -1;
+    if (!c.c) return VJ[v];
+    if (v < 0) return CJ[CK.indexOf(c.c)];
+    return String.fromCharCode(0xac00 + (CK.indexOf(c.c) * 21 + v) * 28 + FIN.indexOf(c.f));
+  }
+  function compose(ks) {   // → [{ t: 글자, n: 누른 키 수 }]
+    var out = [], c = null;
+    function push() { if (c) out.push({ t: syl(c), n: c.n }); c = null; }
+    ks.forEach(function (k) {
+      var j = k.j; if (!/[QWERTOP]/.test(j)) j = j.toLowerCase();
+      if (VK.indexOf(j) < 0) {
+        if (c && c.c && c.v && FIN.indexOf(c.f + j) > 0) { c.f += j; c.n++; }
+        else { push(); c = { c: j, v: "", f: "", n: 1 }; }
+      } else if (c && c.f) {
+        var x = c.f.slice(-1); c.f = c.f.slice(0, -1); c.n--; push(); c = { c: x, v: j, f: "", n: 2 };
+      } else if (c && !c.v) { c.v = j; c.n++; }
+      else if (c && c.v.length === 1 && V2[c.v + j]) { c.v += j; c.n++; }
+      else { push(); c = { c: "", v: j, f: "", n: 1 }; }
+    });
+    push(); return out;
+  }
+  function text(a) { return a.map(function (x) { return x.t; }).join(""); }
+  function rawOf(ks) { return ks.map(function (k) { return k.c; }).join(""); }
+
+  // ── 어느 칸에 적용할지 (아이디·비밀번호·숫자·전화·이메일·주소 링크 칸은 빼요) ──
+  function ok(el) {
+    if (!el || el.readOnly || el.disabled) return false;
+    if (el.tagName === "INPUT") { if (!/^(text|search)$/.test(el.type)) return false; } else if (el.tagName !== "TEXTAREA") return false;
+    var a = function (n) { return el.getAttribute(n) || ""; };
+    return !(/^(numeric|decimal|tel|email|url|none)$/.test(a("inputmode")) || /^(none|off)$/.test(a("autocapitalize"))
+      || /username|password|email|url|tel|one-time/.test(a("autocomplete")) || /link|url|email|token|apikey/i.test(el.id + " " + el.name) || /https?:|@/.test(a("placeholder")) || a("data-koi") === "off");
+  }
+  function isSize(el) { return /size/i.test(el.id + " " + el.name + " " + (el.getAttribute("data-edit") || "")) || /사이즈/.test(el.placeholder) && el.placeholder.length < 8; }
+  // 이 글자 묶음은 영어 그대로 두기: XL·FREE 같은 대문자, 사이즈 칸의 s·m·l·xl·free
+  function keepEn(el, s) { return /^[A-Z]{2,}$/.test(s) || /^[ASDFGHJKLZXCVBNMYUI]$/.test(s) || isSize(el) && /^(x{0,4}[sl]|m|f|free(size)?)$/i.test(s); }
+  function view(el, ks) {
+    var s = rawOf(ks); if (keepEn(el, s)) return s;
+    var m = /^(X{1,4}L|XS|FREE)(?=[a-z])/.exec(s), n = m ? m[0].length : 0;   // 「XL블랙」처럼 바로 이어 쓴 경우
+    return s.slice(0, n) + text(compose(ks.slice(n)));
+  }
+
+  // ── 지금 치는 낱말 ──
+  var run = null, fld = { key: null, en: false, native: false, shown: false }, outAt = 0, busy = false, caps = false, shift = false;
+  function keyOf(el) { return el.id || el.name || el.getAttribute("data-edit") || el.placeholder || el; }
+  function live() {   // 커서가 아직 그 낱말 끝에 있나 (화면이 다시 그려져 칸이 새로 생겨도 이어 써요)
+    var el = D.activeElement; if (!run || !el || !ok(el) || keyOf(el) !== run.key) return false;
+    var e = run.start + run.text.length;
+    return el.selectionStart === e && el.selectionEnd === e && el.value.slice(run.start, e) === run.text;
+  }
+  function put(el, from, to, t) {
+    var old = el.value.slice(from, to), p = 0;
+    if (old === t) { el.setSelectionRange(to, to); return; }
+    while (p < old.length && p < t.length && old[p] === t[p]) p++;   // 바뀐 글자만
+    from += p; t = t.slice(p); busy = true;
+    try {
+      el.setSelectionRange(from, to); var before = el.value;
+      var done = false; try { done = D.execCommand(t ? "insertText" : "delete", false, t); } catch (e) {}
+      if (!done && el.value === before) { el.setRangeText(t, from, to, "end"); el.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: t })); }
+    } finally { busy = false; }
+  }
+  function draw(el, ks, open) { var t = view(el, ks), s = run.start, e = s + run.text.length; run = ks.length ? { key: run.key, start: s, ks: ks, text: t, open: open } : null; put(el, s, e, t); }
+
+  D.addEventListener("beforeinput", function (e) {
+    var el = e.target; if (busy || e.isComposing || e.inputType !== "insertText" || !e.data || e.data.length !== 1 || !ok(el)) return;
+    var ch = e.data;
+    if (fld.en || fld.native) return;
+    if (!/[A-Za-z]/.test(ch)) {
+      // 「a1」 같은 상품 코드: 글자가 안 된 자음·모음 뒤에 숫자가 오면 영어로 되돌려요 (ㅋㅋ·ㅠㅠ 는 그대로)
+      if (/[0-9-]/.test(ch) && live() && run.ks.length < 3 && /^[ㄱ-ㅣ]+$/.test(run.text) && !/^(.)\1$/.test(run.text) && e.cancelable) {
+        e.preventDefault(); var r = run; run = null; put(el, r.start, r.start + r.text.length, rawOf(r.ks) + ch);
+      } else run = null;
+      return;
+    }
+    if (!e.cancelable) return;
+    var k = { c: ch, j: caps ? (shift ? ch.toUpperCase() : ch.toLowerCase()) : ch };
+    if (!live()) {
+      var a = el.selectionStart, b = el.selectionEnd, head = el.value.slice(0, a);
+      if (/[A-Za-z][A-Za-z0-9_.-]*$/.test(head) || /[@/]\S*$/.test(head)) { run = null; return; }   // 이미 영어로 쓴 낱말·@아이디를 이어 쓰는 중
+      e.preventDefault(); var t = view(el, [k]);
+      run = { key: keyOf(el), start: a, ks: [k], text: t, open: true }; put(el, a, b, t);
+    } else { e.preventDefault(); draw(el, run.ks.concat(k), true); }
+    fld.shown = true; tip(el);
+  }, true);
+
+  addEventListener("keydown", function (e) {
+    caps = !!(e.getModifierState && e.getModifierState("CapsLock")); shift = e.shiftKey;
+    var el = e.target;
+    if (e.key === "HangulMode" || e.code === "Lang1" || e.keyCode === 21 || (e.keyCode === 229 && e.code === "AltRight") || (e.code === "CapsLock" && /Mac/.test(N.platform))) { if (ok(el)) { fld.native = true; run = null; hide(); } return; }
+    if (e.isComposing || !ok(el)) return;
+    if (e.key === "F2" && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); toggle(el); return; }
+    if (e.key === "Backspace" && !e.ctrlKey && !e.altKey && !e.metaKey && live() && run.text !== rawOf(run.ks)) {   // 자음·모음 하나씩, 끝난 글자는 한 글자씩
+      var a = compose(run.ks), last = a[a.length - 1]; e.preventDefault();
+      var one = run.open && last.n > 1; draw(el, run.ks.slice(0, one ? -1 : -last.n), one);
+    }
+  }, true);
+  D.addEventListener("compositionstart", function (e) { if (ok(e.target)) { fld.native = true; run = null; hide(); } }, true);   // 자판이 진짜 한글 → 그 뒤 영문은 일부러 바꾼 것
+  D.addEventListener("focusin", function (e) {
+    var el = e.target; if (!ok(el)) { hide(); return; }
+    if (keyOf(el) !== fld.key || Date.now() - outAt > 150) { fld = { key: keyOf(el), en: false, native: false, shown: false }; run = null; hide(); } else if (fld.shown) tip(el);
+  }, true);
+  D.addEventListener("focusout", function () { outAt = Date.now(); hide(); }, true);
+
+  // ── 한 | 영 바꾸기 ──
+  function toggle(el) {
+    var on = !fld.en && !fld.native;
+    if (on) { if (live()) { var r = run; run = null; put(el, r.start, r.start + r.text.length, rawOf(r.ks)); } fld.en = true; }
+    else {
+      fld.en = fld.native = false; var p = el.selectionStart, m = /[A-Za-z]+$/.exec(el.value.slice(0, p));
+      if (m && p === el.selectionEnd) {
+        var ks = m[0].split("").map(function (c) { return { c: c, j: c }; });
+        run = { key: keyOf(el), start: p - m[0].length, ks: ks, text: m[0], open: true }; draw(el, ks, true);
+      }
+    }
+    fld.shown = true; tip(el);
+  }
+  var box = null;
+  function hide() { if (box) box.style.display = "none"; }
+  function tip(el) {
+    if (!D.body) return;
+    if (!box) {
+      box = D.createElement("button"); box.type = "button"; box.id = "koiTip"; box.tabIndex = -1; box.title = "이 칸을 한글 / 영어로 (F2)"; box.setAttribute("aria-label", "한글 영어 바꾸기");
+      box.style.cssText = "position:fixed;z-index:2147483000;display:none;align-items:center;padding:2px;border:1px solid #cfccc6;border-radius:7px;background:#fff;font:700 11px/18px Pretendard,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)";
+      box.innerHTML = "<span>한</span><span>영</span>";
+      box.addEventListener("pointerdown", function (e) { e.preventDefault(); });
+      box.addEventListener("mousedown", function (e) { e.preventDefault(); });
+      box.addEventListener("click", function (e) { e.stopPropagation(); var a = D.activeElement; if (ok(a)) toggle(a); });
+    }
+    if (!box.isConnected) D.body.appendChild(box);
+    [].forEach.call(box.children, function (s, i) { var sel = (i === 1) === fld.en; s.style.cssText = "padding:0 6px;border-radius:5px;background:" + (sel ? "#2a2826" : "transparent") + ";color:" + (sel ? "#fff" : "#8b8780"); });
+    if (D.activeElement !== el) el = D.activeElement;
+    var r = el.getBoundingClientRect(); box.style.display = "flex";
+    box.style.left = Math.max(4, Math.min(innerWidth, r.right) - box.offsetWidth) + "px"; box.style.top = (r.top > 30 ? r.top - 27 : r.bottom + 4) + "px";
+  }
+  addEventListener("scroll", hide, true); addEventListener("resize", hide);
+})();</script>
 <script data-nozoom>(function(n,m){if(m&&/iPhone|iPad|iPod|Macintosh/.test(n.userAgent)&&(n.maxTouchPoints>1||!/Macintosh/.test(n.userAgent)))m.setAttribute("content",m.getAttribute("content").replace(/,\s*maximum-scale=[\d.]+/g,"")+",maximum-scale=1")})(navigator,document.querySelector('meta[name="viewport"]'))</script>
 <meta name="google" content="notranslate">
 <title>__SHOP_NAME__ 오더</title>
@@ -848,7 +1001,7 @@ const COLORS = { gold: "#b88a2a", pink: "#c9547e", mint: "#1f9483", blue: "#3563
 const INKS = { gold: "#ffffff", pink: "#ffffff", mint: "#ffffff", blue: "#ffffff", green: "#ffffff", purple: "#ffffff", coral: "#ffffff" };
 const DEFAULT_TEMPLATE = "{고객}님 안녕하세요 😊\n{날짜} 주문하신 내역이에요.\n{내역}\n\n총 {금액} 입금 부탁드려요 🙏\n{계좌}";
 const DEFAULT_YEAR_TEMPLATE = "{고객}님 안녕하세요.\n거파금액이 확인되어 앞으로 거래가 제한됨을 알려드립니다.\n\n{내역}\n\n거파금액 합계: {금액}\n{계좌}";
-const BASICS_VER = "1.1", BASICS_BUILD = "2612212304";   // 🏷 화면 맨 아래 버전 (빌드 번호는 build_basics.py 가 찍어요)
+const BASICS_VER = "1.2", BASICS_BUILD = "2612241934";   // 🏷 화면 맨 아래 버전 (빌드 번호는 build_basics.py 가 찍어요)
 const DEFAULT_CONFIG = { usdOn: false, fxRate: 0, fxAt: 0, fxAuto: true, usdIn: true, usdNotice: false, depOn: true, depAmt: {}, favProds: [], favSets: [], difSent: {}, abroadNames: [], storeName: "", color: "gold", profitRate: 20, vipLine: 500000, cardFee: 0, shipFee: 0, packFee: 0, bank: "", account: "", holder: "", template: DEFAULT_TEMPLATE, templateYear: DEFAULT_YEAR_TEMPLATE };
 
 /* ───────── state ───────── */
@@ -1924,7 +2077,7 @@ function pickFile(accept, cb) {
   document.body.appendChild(inp); inp.click();
 }
 const HELP = [
-  { id: "news", tab: "🆕 업데이트", steps: [["12월 21일 · 판 이름 BASIC", "판 이름이 「BASIC」으로 통일됐어요(화면 맨 아래 버전·업그레이드 안내 창). 이름만 바뀌었고 주문·고객·아이디·이용료는 그대로예요."], ["12월 16일 · BASIC 이름 · 업그레이드 안내 새 요금", "basics 판 이름이 대문자 「BASIC」로 바뀌었어요(화면 맨 아래 버전·안내 창). 위쪽 「업그레이드」 안내 창에 새 요금(BASIC 월 9,900원 · PRO 월 14,900원)과 업체전용(우리 가게만의 독립 데이터·전용 계정·별도 환경)·맞춤개발(추가 기능·별도 화면·업무방식 변경) 안내가 들어갔어요. 지금 쓰는 판의 이용료는 그대로예요."], ["12월 16일 · 현황창 (작은 창으로 오늘 주문·미입금 보기)", "위쪽 「현황판 · 주문 작업」 줄 끝 「현황창」을 누르면 오늘 주문·고객·판매·입금·미입금과 방금 들어온 주문이 작은 창에 떠요. 컴퓨터(크롬·엣지)는 방송 프로그램 위에도 늘 떠 있고, 폰·태블릿은 화면 위 카드로 떠서 끌어 옮기거나 접어 둘 수 있어요. 자세히: 사용법 「현황창」 탭."], ["12월 16일 · 사이즈 버튼 설정 · 이름 비우면 같은 고객", "「설정 → 주문 입력 사이즈 버튼」에 사이즈를 쉼표로 적으면 주문 입력칸 아래 버튼이 그 순서로 나와요. 고객명 칸을 비우고 넣으면 바로 앞 고객 주문으로 들어가고(칸에 「비우면 ○○」 표시), 엑셀로 받으면 같은 고객이 이어지는 줄은 고객명이 첫 줄에만 나와요."], ["12월 16일 · 방송 마감 버튼 (결과 한 장·미입금 안내·택배센터)", "「주문 입력」 제목 옆 「마감」을 누르면 그 방송의 주문·고객·판매·입금·미입금·많이 팔린 상품이 한 장으로 보여요. 같은 화면에서 「미입금 안내 한꺼번에」「택배센터로 넘기기」「결과 복사」를 바로 눌러요. 「마감하기」를 누르면 같은 날 다시 방송할 때 그 뒤 주문을 2회차로 따로 봐요. 자세히: 사용법 「방송 마감」 탭."], ["12월 16일 · 빠른 입력 (최근 고객·사이즈 버튼·a1 코드·같은 주문 경고)", "입력칸 아래 「최근 고객」 버튼(이 방송에서 방금 주문한 5명)과 「사이즈」 버튼이 생겼어요. 상품 칸에 「a1」처럼 코드만 쓰고 Enter 하면 「a1 …」 상품과 단가가 채워져요. 같은 고객·상품·사이즈가 30초 안에 또 들어오면 확인창이 떠요. 컴퓨터는 「단축키」(또는 ? 키)에서 단축키와 이 기기 평균 입력 시간을 봐요. 입력칸 Esc = 비우기. 자세히: 사용법 「빠른 입력」 탭."], ["12월 15일 · 📲 오더혜 앱으로 설치 (홈 화면 아이콘)", "폰·태블릿·컴퓨터에 오더혜 아이콘을 만들 수 있어요. 받는 곳은 한 주소 orderhye.github.io/download (QR) — 기기를 알아서 구분해요. 갤럭시는 「📲 오더혜 앱 설치」 → 「설치」, 아이폰은 사파리 공유(□↑) → 「홈 화면에 추가」, 컴퓨터는 크롬 주소창 오른쪽 설치 아이콘. 아이콘으로 열면 주소창 없이 꽉 찬 화면이고, 기능이 바뀌어도 다시 받을 필요 없이 저절로 새 버전으로 열려요. 인터넷이 잠깐 끊겨도 아이콘을 누르면 열려요(아이폰은 아이콘에서 한 번만 다시 로그인)."], ["12월 15일 · 📅 체크한 주문 날짜 옮기기", "「✏️ 주문 작업」 주문 리스트에서 주문 왼쪽 네모를 체크하면 위에 「📅 N건 날짜 변경」 버튼이 떠요. 누르고 날짜를 고르면 체크한 주문이 그 날로 옮겨져요(금액·입금 표시는 그대로). 날짜를 잘못 넣었을 때, 킵 손님 주문을 다음 방송 날로 넘길 때 써요. 폰은 리스트 맨 위 「전체 선택」으로 한 번에 체크할 수 있어요."], ["12월 15일 · 폰·태블릿 위쪽 버튼은 글씨로", "폰·태블릿에서 위쪽 버튼이 그림 대신 「택배」「고객」「엑셀」「사용법」「설정」「더보기」처럼 글씨로만 보여요. 무슨 버튼인지 바로 알 수 있어요(컴퓨터 왼쪽 메뉴는 그대로)."], ["12월 15일 · 🔁 연속 입력 (한 고객이 여러 개 살 때)", "「주문 입력」 옆 「연속 입력」을 켜면 주문을 넣어도 고객명이 그대로 남고 상품칸으로 바로 가요. 다음 고객으로 넘어갈 땐 고객명만 고쳐 쓰면 돼요. 끄기 전까지 유지되고 기기마다 기억돼요. 컴퓨터에선 단가칸에서 Shift+Enter 로 그 한 번만 고객명을 남길 수도 있어요. 「상품·가격 고정」과 같이 쓰면 고객명·상품이 모두 남아요."], ["12월 15일 · ⏰ 기준 바꾸기 · 주의 고객 추천 · 📈 월별 보기", "반품·교환·불량 판 아래 「⏰ 3일 기준」을 눌러 회수 알림 날 수를 바꿔요. 최근 90일 반품·불량이 2번 이상인 고객은 「⚠ 주의 고객 추천」에 떠서 「주의에 넣기」 한 번으로 주의 고객이 돼요. 「📈 월별 보기」를 누르면 최근 6개월 반품·교환·불량 건수 그래프와 월별 환불이 보여요."], ["12월 15일 · 환불은 순이익에서 빼기 + ⏰ 회수 3일 넘음", "이번 달 반품·교환·불량 환불 합계가 「이번 달」 순이익(추정)에서 자동으로 빠져요(칸 아래 「환불 −금액」 표시). 「회수 중」으로 3일이 넘은 기록은 ⏰ N일째 표시가 뜨고, 「회수 중」 칸에 ⏰ 건수가 보여요."], ["12월 15일 · 환불 금액 · 📋 안내 문구 · 고객 창 반품 기록", "반품·교환·불량을 「완료」로 넘길 때 환불 금액을 적으면 현황판에 「이번 달 환불」 합계가 보여요. 줄의 📋 버튼은 고객에게 보낼 안내 문구를 복사해요(「안내 문구 바꾸기」로 고치기). 👤 고객 창에도 그 고객의 반품·교환·불량 기록과 환불 합계가 보여요."], ["12월 15일 · 반품 등록은 주문 줄 ↩ 버튼으로 + 엑셀 + 불량 많은 상품", "주문 리스트 줄마다 「↩」 버튼이 생겼어요. 누르면 그 고객·상품이 채워진 반품·교환·불량 등록 창이 떠요. 「↩ 반품·교환·불량」 판 아래 「📥 엑셀로 받기」로 기록 전체를 내려받고, 불량이 있으면 「🔧 불량 많은 상품」에 상품별 건수가 보여요(누르면 그 상품 기록만)."], ["12월 15일 · ↩ 반품·교환·불량 판 + 컴퓨터 처음 화면 고르기", "📊 현황판 아래에 「↩ 반품·교환·불량」 판이 생겼어요. 「+ 등록」으로 종류·고객·상품·메모를 적으면 접수 → 회수 중 → 완료 버튼으로 챙길 수 있고, 이번 달 종류별 건수도 보여요. 컴퓨터는 탭 오른쪽 「컴퓨터는 ✏️ 주문 작업부터 열기」를 켜면 처음부터 주문 작업 화면이 나와요."], ["12월 15일 · 컴퓨터도 첫 화면은 📊 현황판", "컴퓨터로 열어도 「📊 현황판」 화면이 먼저 나와요. 위쪽 「📊 현황판 / ✏️ 주문 작업」 버튼으로 바꿔 보세요. 「✏️ 주문 작업」은 예전처럼 주문 입력·주문 리스트 화면이고, 현황판 칸을 누르면 주문 작업 화면으로 넘어가 그 고객만 보여요."], ["12월 15일 · 입금·카드 버튼 칸 + 그래프·상품 수량은 현황판에", "주문 줄의 「입금」·「카드」 버튼도 고객 줄 버튼처럼 칸이 따로 생겼어요(켜지면 연한 초록·파랑). 폰·태블릿 「📊 현황판」에 상품/품목별 수량과 매출 그래프가 함께 나와요(「✏️ 주문 작업」 화면은 주문 입력·리스트만이라 더 가벼워요)."], ["12월 15일 · 📊 주문 현황판 + 폰·태블릿 첫 화면", "숫자 카드 아래 「주문 현황」 판이 생겼어요: 오늘 주문 건수·주문 고객 → 미입금·입금 완료·카드 고객 수가 한눈에 보여요. 폰·태블릿으로 열면 「📊 현황판」 화면이 먼저 나오고, 위쪽 「✏️ 주문 작업」을 누르면 예전처럼 주문 입력·주문 리스트 화면으로 가요(당일 숫자는 위에 그대로). 현황판 칸을 누르면 주문 작업 화면의 그 자리(미입금 → 고객별 미입금 표)로 바로 가요."], ["12월 15일 · 폰·태블릿 첫 화면은 📊 현황판", "폰·태블릿으로 열면 「📊 현황판」(오늘의 집계·이번 달·주문 현황) 화면이 먼저 나와요. 위쪽 「✏️ 주문 작업」 버튼을 누르면 예전처럼 주문 입력·거파·주의·주문 리스트 화면으로 가요(「오늘의 집계」 숫자는 위에 그대로). 현황판의 칸(미입금·택배 등)을 누르면 주문 작업 화면으로 바로 넘어가 그 고객만 보여요."], ["12월 15일 · 엑셀 도구는 한가할 때 · ⏱ 속도 확인표", "로그인 직후 엑셀 도구(약 0.9MB)를 바로 켜던 것을, 파일만 미리 받아 두고 손님 입력이 잠시 없을 때 켜도록 바꿨어요(첫 화면 직후 멈칫 줄임). 또 주소 끝에 #속도 를 붙여 열고 로그인하면 10초 뒤 화면 아래에 「⏱ 속도 확인」 표가 떠요(서버 확인·주문 받기·화면 그리기·멈칫 횟수). 「복사」해서 보내 주시면 느린 곳을 바로 찾아요."], ["12월 15일 · 화면이 깔끔해졌어요", "PRO 와 같은 깔끔한 화면이 됐어요: 밝은 화면이 기본(어두운 화면이 좋으면 「화면」/🌙 버튼), 컴퓨터에서는 위쪽 버튼들이 왼쪽 남색 메뉴로, 폰·태블릿에서는 버튼이 같은 종류끼리 묶여 칸으로 보여요(설정·사용법 / 엑셀·백업 / 오더혜 문의·송금). 숫자 카드도 더 읽기 쉬워졌어요. 기능·버튼은 그대로예요."], ["12월 11일 · 고객 정산서 카톡 문구는 그날 주문만", "당일 주문 화면에서 「고객 정산서」로 고객을 골라 「카톡용 복사」를 누르면 이제 그날 주문만 담겨요(예전엔 그 달 주문이 모두 나왔어요). 엑셀·달러 정산서도 같아요. 제목 옆에 「📅 날짜 주문만」이 보여요. 여러 날 주문을 한꺼번에 보내려면 「전체 날짜」를 켜고 복사하면 돼요."], ["12월 9일 · 업데이트 소식 24시간 표시", "업데이트가 나오면 24시간 동안 앱을 열 때마다 아래쪽에 「🆕 업데이트」 알림이 뜨고, 위쪽 「사용법」 버튼에 빨간 NEW 표시가 붙어요. 사용법 창도 이 「🆕 업데이트」 탭이 먼저 열려요. ✕를 누르면 이번에만 닫혀요. 24시간이 지나면 알림은 사라지고 이 탭에 기록으로 남아요."], ["12월 9일 · 로그인이 빨라졌어요", "로그인하거나 앱을 다시 열면 주문 화면이 더 빨리 떠요. 가게 확인과 주문·고객 불러오기를 한꺼번에 하고, 주문이 많아도 나눠서 동시에 받아요. 폰 신호가 약할 때 「서버 연결 도구를 불러오지 못했어요」가 뜨던 것도 막았어요. 화면·데이터는 그대로예요."], ["12월 9일 · 엑셀 도구는 화면이 뜬 뒤에", "엑셀 도구는 주문 화면이 뜬 다음에 받아요(그만큼 로그인이 빨라요). 앱을 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."], ["12월 9일 · 입금 차액 고객 칸", "「₩ 입금 차액 고객」 칸이 비어 있어도 다른 칸처럼 「데이터 없음」으로 보여요."], ["12월 9일 · 폰·태블릿 입력칸 확대 막기", "아이폰·아이패드에서 이름·상품·가격 칸을 눌러도 화면이 저절로 커지지 않아요. 두 손가락으로 크게 보기는 그대로 돼요."]] },   /*ohye-news*/
+  { id: "news", tab: "🆕 업데이트", steps: [["12월 24일 · 입력칸은 처음부터 한글 (컴퓨터)", "컴퓨터 자판이 영문이어도 이름·상품·메모·검색 칸에 치면 바로 한글로 들어가요(dkssud → 안녕). 영어로 쓸 땐 XL·FREE 처럼 대문자로 치거나, F2 키 또는 칸 위 「한 | 영」을 누르면 방금 친 낱말까지 영어로 바뀌어요. 사이즈 칸의 s·m·l·free, 상품 코드 a1 은 그냥 쳐도 돼요. 아이디·비밀번호·숫자 칸은 그대로예요. 폰·태블릿은 마지막에 쓰던 자판이 떠요. 자세히: 사용법 「한글 입력」 탭."], ["12월 21일 · 판 이름 BASIC", "판 이름이 「BASIC」으로 통일됐어요(화면 맨 아래 버전·업그레이드 안내 창). 이름만 바뀌었고 주문·고객·아이디·이용료는 그대로예요."], ["12월 16일 · BASIC 이름 · 업그레이드 안내 새 요금", "basics 판 이름이 대문자 「BASIC」로 바뀌었어요(화면 맨 아래 버전·안내 창). 위쪽 「업그레이드」 안내 창에 새 요금(BASIC 월 9,900원 · PRO 월 14,900원)과 업체전용(우리 가게만의 독립 데이터·전용 계정·별도 환경)·맞춤개발(추가 기능·별도 화면·업무방식 변경) 안내가 들어갔어요. 지금 쓰는 판의 이용료는 그대로예요."], ["12월 16일 · 현황창 (작은 창으로 오늘 주문·미입금 보기)", "위쪽 「현황판 · 주문 작업」 줄 끝 「현황창」을 누르면 오늘 주문·고객·판매·입금·미입금과 방금 들어온 주문이 작은 창에 떠요. 컴퓨터(크롬·엣지)는 방송 프로그램 위에도 늘 떠 있고, 폰·태블릿은 화면 위 카드로 떠서 끌어 옮기거나 접어 둘 수 있어요. 자세히: 사용법 「현황창」 탭."], ["12월 16일 · 사이즈 버튼 설정 · 이름 비우면 같은 고객", "「설정 → 주문 입력 사이즈 버튼」에 사이즈를 쉼표로 적으면 주문 입력칸 아래 버튼이 그 순서로 나와요. 고객명 칸을 비우고 넣으면 바로 앞 고객 주문으로 들어가고(칸에 「비우면 ○○」 표시), 엑셀로 받으면 같은 고객이 이어지는 줄은 고객명이 첫 줄에만 나와요."], ["12월 16일 · 방송 마감 버튼 (결과 한 장·미입금 안내·택배센터)", "「주문 입력」 제목 옆 「마감」을 누르면 그 방송의 주문·고객·판매·입금·미입금·많이 팔린 상품이 한 장으로 보여요. 같은 화면에서 「미입금 안내 한꺼번에」「택배센터로 넘기기」「결과 복사」를 바로 눌러요. 「마감하기」를 누르면 같은 날 다시 방송할 때 그 뒤 주문을 2회차로 따로 봐요. 자세히: 사용법 「방송 마감」 탭."], ["12월 16일 · 빠른 입력 (최근 고객·사이즈 버튼·a1 코드·같은 주문 경고)", "입력칸 아래 「최근 고객」 버튼(이 방송에서 방금 주문한 5명)과 「사이즈」 버튼이 생겼어요. 상품 칸에 「a1」처럼 코드만 쓰고 Enter 하면 「a1 …」 상품과 단가가 채워져요. 같은 고객·상품·사이즈가 30초 안에 또 들어오면 확인창이 떠요. 컴퓨터는 「단축키」(또는 ? 키)에서 단축키와 이 기기 평균 입력 시간을 봐요. 입력칸 Esc = 비우기. 자세히: 사용법 「빠른 입력」 탭."], ["12월 15일 · 📲 오더혜 앱으로 설치 (홈 화면 아이콘)", "폰·태블릿·컴퓨터에 오더혜 아이콘을 만들 수 있어요. 받는 곳은 한 주소 orderhye.github.io/download (QR) — 기기를 알아서 구분해요. 갤럭시는 「📲 오더혜 앱 설치」 → 「설치」, 아이폰은 사파리 공유(□↑) → 「홈 화면에 추가」, 컴퓨터는 크롬 주소창 오른쪽 설치 아이콘. 아이콘으로 열면 주소창 없이 꽉 찬 화면이고, 기능이 바뀌어도 다시 받을 필요 없이 저절로 새 버전으로 열려요. 인터넷이 잠깐 끊겨도 아이콘을 누르면 열려요(아이폰은 아이콘에서 한 번만 다시 로그인)."], ["12월 15일 · 📅 체크한 주문 날짜 옮기기", "「✏️ 주문 작업」 주문 리스트에서 주문 왼쪽 네모를 체크하면 위에 「📅 N건 날짜 변경」 버튼이 떠요. 누르고 날짜를 고르면 체크한 주문이 그 날로 옮겨져요(금액·입금 표시는 그대로). 날짜를 잘못 넣었을 때, 킵 손님 주문을 다음 방송 날로 넘길 때 써요. 폰은 리스트 맨 위 「전체 선택」으로 한 번에 체크할 수 있어요."], ["12월 15일 · 폰·태블릿 위쪽 버튼은 글씨로", "폰·태블릿에서 위쪽 버튼이 그림 대신 「택배」「고객」「엑셀」「사용법」「설정」「더보기」처럼 글씨로만 보여요. 무슨 버튼인지 바로 알 수 있어요(컴퓨터 왼쪽 메뉴는 그대로)."], ["12월 15일 · 🔁 연속 입력 (한 고객이 여러 개 살 때)", "「주문 입력」 옆 「연속 입력」을 켜면 주문을 넣어도 고객명이 그대로 남고 상품칸으로 바로 가요. 다음 고객으로 넘어갈 땐 고객명만 고쳐 쓰면 돼요. 끄기 전까지 유지되고 기기마다 기억돼요. 컴퓨터에선 단가칸에서 Shift+Enter 로 그 한 번만 고객명을 남길 수도 있어요. 「상품·가격 고정」과 같이 쓰면 고객명·상품이 모두 남아요."], ["12월 15일 · ⏰ 기준 바꾸기 · 주의 고객 추천 · 📈 월별 보기", "반품·교환·불량 판 아래 「⏰ 3일 기준」을 눌러 회수 알림 날 수를 바꿔요. 최근 90일 반품·불량이 2번 이상인 고객은 「⚠ 주의 고객 추천」에 떠서 「주의에 넣기」 한 번으로 주의 고객이 돼요. 「📈 월별 보기」를 누르면 최근 6개월 반품·교환·불량 건수 그래프와 월별 환불이 보여요."], ["12월 15일 · 환불은 순이익에서 빼기 + ⏰ 회수 3일 넘음", "이번 달 반품·교환·불량 환불 합계가 「이번 달」 순이익(추정)에서 자동으로 빠져요(칸 아래 「환불 −금액」 표시). 「회수 중」으로 3일이 넘은 기록은 ⏰ N일째 표시가 뜨고, 「회수 중」 칸에 ⏰ 건수가 보여요."], ["12월 15일 · 환불 금액 · 📋 안내 문구 · 고객 창 반품 기록", "반품·교환·불량을 「완료」로 넘길 때 환불 금액을 적으면 현황판에 「이번 달 환불」 합계가 보여요. 줄의 📋 버튼은 고객에게 보낼 안내 문구를 복사해요(「안내 문구 바꾸기」로 고치기). 👤 고객 창에도 그 고객의 반품·교환·불량 기록과 환불 합계가 보여요."], ["12월 15일 · 반품 등록은 주문 줄 ↩ 버튼으로 + 엑셀 + 불량 많은 상품", "주문 리스트 줄마다 「↩」 버튼이 생겼어요. 누르면 그 고객·상품이 채워진 반품·교환·불량 등록 창이 떠요. 「↩ 반품·교환·불량」 판 아래 「📥 엑셀로 받기」로 기록 전체를 내려받고, 불량이 있으면 「🔧 불량 많은 상품」에 상품별 건수가 보여요(누르면 그 상품 기록만)."], ["12월 15일 · ↩ 반품·교환·불량 판 + 컴퓨터 처음 화면 고르기", "📊 현황판 아래에 「↩ 반품·교환·불량」 판이 생겼어요. 「+ 등록」으로 종류·고객·상품·메모를 적으면 접수 → 회수 중 → 완료 버튼으로 챙길 수 있고, 이번 달 종류별 건수도 보여요. 컴퓨터는 탭 오른쪽 「컴퓨터는 ✏️ 주문 작업부터 열기」를 켜면 처음부터 주문 작업 화면이 나와요."], ["12월 15일 · 컴퓨터도 첫 화면은 📊 현황판", "컴퓨터로 열어도 「📊 현황판」 화면이 먼저 나와요. 위쪽 「📊 현황판 / ✏️ 주문 작업」 버튼으로 바꿔 보세요. 「✏️ 주문 작업」은 예전처럼 주문 입력·주문 리스트 화면이고, 현황판 칸을 누르면 주문 작업 화면으로 넘어가 그 고객만 보여요."], ["12월 15일 · 입금·카드 버튼 칸 + 그래프·상품 수량은 현황판에", "주문 줄의 「입금」·「카드」 버튼도 고객 줄 버튼처럼 칸이 따로 생겼어요(켜지면 연한 초록·파랑). 폰·태블릿 「📊 현황판」에 상품/품목별 수량과 매출 그래프가 함께 나와요(「✏️ 주문 작업」 화면은 주문 입력·리스트만이라 더 가벼워요)."], ["12월 15일 · 📊 주문 현황판 + 폰·태블릿 첫 화면", "숫자 카드 아래 「주문 현황」 판이 생겼어요: 오늘 주문 건수·주문 고객 → 미입금·입금 완료·카드 고객 수가 한눈에 보여요. 폰·태블릿으로 열면 「📊 현황판」 화면이 먼저 나오고, 위쪽 「✏️ 주문 작업」을 누르면 예전처럼 주문 입력·주문 리스트 화면으로 가요(당일 숫자는 위에 그대로). 현황판 칸을 누르면 주문 작업 화면의 그 자리(미입금 → 고객별 미입금 표)로 바로 가요."], ["12월 15일 · 폰·태블릿 첫 화면은 📊 현황판", "폰·태블릿으로 열면 「📊 현황판」(오늘의 집계·이번 달·주문 현황) 화면이 먼저 나와요. 위쪽 「✏️ 주문 작업」 버튼을 누르면 예전처럼 주문 입력·거파·주의·주문 리스트 화면으로 가요(「오늘의 집계」 숫자는 위에 그대로). 현황판의 칸(미입금·택배 등)을 누르면 주문 작업 화면으로 바로 넘어가 그 고객만 보여요."], ["12월 15일 · 엑셀 도구는 한가할 때 · ⏱ 속도 확인표", "로그인 직후 엑셀 도구(약 0.9MB)를 바로 켜던 것을, 파일만 미리 받아 두고 손님 입력이 잠시 없을 때 켜도록 바꿨어요(첫 화면 직후 멈칫 줄임). 또 주소 끝에 #속도 를 붙여 열고 로그인하면 10초 뒤 화면 아래에 「⏱ 속도 확인」 표가 떠요(서버 확인·주문 받기·화면 그리기·멈칫 횟수). 「복사」해서 보내 주시면 느린 곳을 바로 찾아요."], ["12월 15일 · 화면이 깔끔해졌어요", "PRO 와 같은 깔끔한 화면이 됐어요: 밝은 화면이 기본(어두운 화면이 좋으면 「화면」/🌙 버튼), 컴퓨터에서는 위쪽 버튼들이 왼쪽 남색 메뉴로, 폰·태블릿에서는 버튼이 같은 종류끼리 묶여 칸으로 보여요(설정·사용법 / 엑셀·백업 / 오더혜 문의·송금). 숫자 카드도 더 읽기 쉬워졌어요. 기능·버튼은 그대로예요."], ["12월 11일 · 고객 정산서 카톡 문구는 그날 주문만", "당일 주문 화면에서 「고객 정산서」로 고객을 골라 「카톡용 복사」를 누르면 이제 그날 주문만 담겨요(예전엔 그 달 주문이 모두 나왔어요). 엑셀·달러 정산서도 같아요. 제목 옆에 「📅 날짜 주문만」이 보여요. 여러 날 주문을 한꺼번에 보내려면 「전체 날짜」를 켜고 복사하면 돼요."], ["12월 9일 · 업데이트 소식 24시간 표시", "업데이트가 나오면 24시간 동안 앱을 열 때마다 아래쪽에 「🆕 업데이트」 알림이 뜨고, 위쪽 「사용법」 버튼에 빨간 NEW 표시가 붙어요. 사용법 창도 이 「🆕 업데이트」 탭이 먼저 열려요. ✕를 누르면 이번에만 닫혀요. 24시간이 지나면 알림은 사라지고 이 탭에 기록으로 남아요."], ["12월 9일 · 로그인이 빨라졌어요", "로그인하거나 앱을 다시 열면 주문 화면이 더 빨리 떠요. 가게 확인과 주문·고객 불러오기를 한꺼번에 하고, 주문이 많아도 나눠서 동시에 받아요. 폰 신호가 약할 때 「서버 연결 도구를 불러오지 못했어요」가 뜨던 것도 막았어요. 화면·데이터는 그대로예요."], ["12월 9일 · 엑셀 도구는 화면이 뜬 뒤에", "엑셀 도구는 주문 화면이 뜬 다음에 받아요(그만큼 로그인이 빨라요). 앱을 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."], ["12월 9일 · 입금 차액 고객 칸", "「₩ 입금 차액 고객」 칸이 비어 있어도 다른 칸처럼 「데이터 없음」으로 보여요."], ["12월 9일 · 폰·태블릿 입력칸 확대 막기", "아이폰·아이패드에서 이름·상품·가격 칸을 눌러도 화면이 저절로 커지지 않아요. 두 손가락으로 크게 보기는 그대로 돼요."]] },   /*ohye-news*/
   { id: "before", tab: "라방 전", steps: [
     ["앱 열기", "컴퓨터·태블릿·폰 중 쓸 기기에서 이 앱을 열고 아이디·비밀번호로 로그인해요. 위쪽에 「● 실시간 동기화」가 보이면 모든 기기가 같은 주문을 봐요. 로그인하면 가게 확인과 주문·고객 불러오기를 한꺼번에 해서 바로 열려요(주문이 많거나 폰 신호가 약해도 빨라요). 엑셀 도구는 주문 화면이 뜬 뒤에 받아요 — 막 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."],
     ["📊 현황판", "맨 위 숫자 카드 아래 「주문 현황」은 보고 있는 날짜의 주문 건수·주문 고객, 미입금·입금 완료·카드 고객 수예요. 폰·태블릿·컴퓨터 모두 처음 열면 「📊 현황판」 화면(숫자 카드 + 주문 현황 + ↩ 반품·교환·불량)이 먼저 나오고, 위쪽 「✏️ 주문 작업」을 누르면 주문 입력·주문 리스트·고객별 표 화면으로 가요(당일 숫자 카드는 위에 그대로). 현황판 칸을 누르면 주문 작업 화면의 그 자리(미입금 → 고객별 미입금 표, 주문 → 주문 리스트)로 바로 가요. 「↩ 반품·교환·불량」은 「+ 등록」(또는 주문 리스트 줄의 「↩」)으로 적고 접수 → 회수 중 → 완료 버튼으로 챙겨요. 「📥 엑셀로 받기」·「🔧 불량 많은 상품」도 있어요."],
@@ -1942,6 +2095,12 @@ const HELP = [
     ["Esc 비우기", "입력칸에서 Esc 를 누르면 고객명·수량이 비워지고 고객명 칸으로 가요. 「상품·가격 고정」이 켜져 있으면 상품·사이즈·단가는 남아요."],
     ["입력 시간 재기", "첫 글자부터 주문 추가까지 걸린 시간을 이 기기에만 모아요(서버로 안 가요). 「단축키」 표 아래에 최근 20건 평균과, 40건이 넘으면 처음 20건보다 몇 % 빨라졌는지 보여요. 「기록 지우기」로 처음부터 다시 잴 수 있어요."],
   ] },
+  { id: "koi", tab: "한글 입력", steps: [
+    ["입력칸은 처음부터 한글", "컴퓨터 자판이 영문(A)이어도 이름·상품·메모·검색 칸에 치면 한글로 들어가요(dkssud → 안녕). 한/영 키를 누르지 않아도 돼요. 아이디·비밀번호·숫자·전화·링크 주소 칸은 영문·숫자 그대로예요."],
+    ["영어로 쓰고 싶을 때", "① XL·FREE 처럼 대문자로 두 글자 이상 치면 영어 그대로 ② F2 키 또는 칸 위 「한 | 영」 버튼을 누르면 방금 친 낱말이 영어로 바뀌고 그 칸은 계속 영어 ③ 다음 칸으로 가면 다시 한글이 기본이에요."],
+    ["사이즈·상품 코드", "사이즈 칸의 s·m·l·xl·free 와 상품 코드 a1·b12 는 그냥 쳐도 영어로 들어가요. @아이디처럼 @ 뒤에 쓰는 글자도 영어예요."],
+    ["폰·태블릿", "화면 자판은 앱이 언어를 정할 수 없어서 마지막에 쓰던 자판이 떠요. 지구본(🌐)이나 한/영으로 한 번 한글로 바꿔 두면 계속 한글로 떠요."]
+  ] },
   { id: "during", tab: "라방 중", steps: [
     ["📌 상품·가격 고정", "라방에서 한 상품을 여러 고객이 살 때 써요. 상품·사이즈·단가를 넣고 「주문 입력」 옆 「상품·가격 고정」을 켜면, 주문을 넣어도 상품·사이즈·단가가 그대로 남아요(초록 테두리 + 📌). 그다음부터는 고객명만 쓰고 엔터 → 바로 들어가요. 칸을 고쳐 쓰면 그 상품으로 다시 고정돼요. 새로고침해도 기억돼요."],
     ["주문 받기", "고객명 → 상품 → 사이즈 → 수량 → 단가 순서로 쓰고 엔터를 누르면 다음 칸으로, 마지막 칸에서 엔터를 누르면 주문이 들어가요. 폰에서는 「추가」 버튼을 눌러요."],
@@ -1954,7 +2113,7 @@ const HELP = [
   ] },
   { id: "mini", tab: "현황창", steps: [
     ["여는 법", "위쪽 「현황판 · 주문 작업」 줄 끝의 「현황창」을 눌러요. 다시 누르거나 창의 ×를 누르면 닫혀요."],
-    ["보이는 것", "주문 입력 날짜(보통 오늘)의 주문 건수·개수, 고객 수, 판매 금액, 입금·카드, 미입금 고객 수와 금액, 방금 들어온 주문 4건이 작게 보여요. 혜마켓 PRO는 현황판의 출고 지연·주문 재확인(최근 30일) 건수도 함께 보여요. 주문·입금 표시가 바뀌면 1~2초 안에 저절로 바뀌어요(다른 기기에서 넣은 주문도)."],
+    ["보이는 것", "주문 입력 날짜(보통 오늘)의 주문 건수·개수, 고객 수, 판매 금액, 입금·카드, 미입금 고객 수와 금액, 방금 들어온 주문 4건이 작게 보여요. PRO는 현황판의 출고 지연·주문 재확인(최근 30일) 건수도 함께 보여요. 주문·입금 표시가 바뀌면 1~2초 안에 저절로 바뀌어요(다른 기기에서 넣은 주문도)."],
     ["컴퓨터에서", "크롬·엣지에서는 현황창이 따로 떠서 방송 프로그램·다른 창 위에 늘 보여요. 창 모서리를 끌면 크기가 바뀌고, 크게 늘리면 숫자도 커져요. 앱 탭을 닫으면 같이 닫혀요."],
     ["폰·태블릿에서", "앱 화면 위에 작은 카드로 떠요. 제목 줄을 끌어 원하는 곳에 두고, 「–」로 접어 둘 수 있어요. 앱을 다시 열어도 그 자리에 그대로 떠 있어요."],
     ["앱 아이콘에서 바로", "앱으로 설치했다면 홈 화면·바탕화면의 앱 아이콘을 길게 누르거나(폰) 오른쪽 클릭(컴퓨터)해서 「현황창」「주문 작업」을 고르면 그 화면으로 바로 열려요."],
@@ -1991,7 +2150,7 @@ const HELP = [
     ["태블릿", "가로로 두면 컴퓨터처럼 표로, 세로로 두면 폰처럼 카드로 보여요."],
     ["화면 읽는 법", "맨 위 숫자 칸은 판매총액(흰 글씨) · 입금(초록) · 미입금(빨강)이에요. 칸 제목 왼쪽 작은 막대와 버튼 색은 ⚙ 설정의 「브랜드 색」을 따라가요. 해·달 버튼으로 밝은 화면/어두운 화면을 바꿔요."],
     ["휴대폰", "주문 목록이 카드 모양으로 보여요. 주문마다 「입금 | 카드」 버튼을 눌러 켜고 꺼요 (켜지면 입금은 초록, 카드는 브랜드 색). 연필 버튼을 누르면 수정 창이 떠요. 사파리·크롬 같은 인터넷 창에서 열면 돼요."],
-    ["버전 확인", "화면 맨 아래 「오더 BASIC 1.1 · 빌드 ○○」가 지금 버전이에요. 문의할 때 같이 알려 주면 더 빨리 도와드려요."],
+    ["버전 확인", "화면 맨 아래 「오더 BASIC 1.2 · 빌드 ○○」가 지금 버전이에요. 문의할 때 같이 알려 주면 더 빨리 도와드려요."],
     ["모든 기기 공통", "아이디·비밀번호로 한 번 로그인하면 계속 로그인돼 있어요. 폰에서는 공유 버튼 → 「홈 화면에 추가」를 하면 앱처럼 바로 열려요."],
     ["여러 기기 같이 쓰기", "폰·컴퓨터·태블릿에서 같이 써도 돼요. 다른 기기에서 넣은 주문은 실시간으로 바로 보이고, 잠깐 다른 앱을 보다 돌아오면 그사이 「바뀐 주문만」 받아서 맞춰요. 그래서 주문이 많아도 빠르고 데이터도 적게 써요. 1분 안에 돌아오면(카톡 보내고 오기 등) 다시 받지 않아요."],
   ] },
@@ -2773,7 +2932,7 @@ async function boot() {
 }
 // ohye-news-bar — 새 업데이트가 있으면 24시간 동안 주문 화면이 뜰 때마다 알려 줘요 (scripts/news.py)
 (function () {
-  const ID = "2612201", K = "ohye-news", DAY = 86400000;
+  const ID = "2612242", K = "ohye-news", DAY = 86400000;
   // 이 기기가 이 업데이트를 처음 본 때부터 24시간
   let at = 0; try { const v = JSON.parse(localStorage.getItem(K + "-at") || "null"); if (v && v.id === ID && v.at > 0) at = v.at; else { at = Date.now(); localStorage.setItem(K + "-at", JSON.stringify({ id: ID, at })); } } catch (e) {}
   const live = () => at > 0 && Date.now() - at < DAY;
@@ -2791,7 +2950,7 @@ async function boot() {
     const b = document.createElement("div"); b.id = "ohNews";
     b.style.cssText = "position:fixed;left:50%;bottom:62px;transform:translateX(-50%);z-index:290;display:flex;align-items:center;gap:8px;max-width:94vw;box-sizing:border-box;padding:9px 10px 9px 14px;border-radius:14px;background:#2b2236;color:#fff;font:600 13px/1.35 Pretendard,system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.28)";
     b.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button type="button" data-n="go" style="flex:none;border:0;border-radius:9px;padding:6px 10px;background:#e9789a;color:#fff;font-weight:800;cursor:pointer">자세히</button><button type="button" data-n="x" aria-label="닫기" style="flex:none;border:0;background:none;color:#cfc6dc;font-size:16px;cursor:pointer">✕</button>`;
-    b.firstChild.textContent = "🆕 업데이트 · 12월 21일 · 판 이름 BASIC";
+    b.firstChild.textContent = "🆕 업데이트 · 12월 24일 · 입력칸은 처음부터 한글 (컴퓨터)";
     b.addEventListener("click", (e) => { const x = e.target.closest("[data-n]"); if (!x) return; close(); if (x.dataset.n === "go") openHelp("news"); });
     document.body.appendChild(b);
   }, 1000);

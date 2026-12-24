@@ -42,7 +42,8 @@ def apply(s):
     a = '  { id: "after", tab: "라방 후", steps: ['
     if s.count(a) != 1:
         raise SystemExit("mini_board: 사용법 넣을 자리를 못 찾았어요")
-    return s.replace(a, HELP + a, 1)
+    h = HELP.replace("혜마켓 PRO는 현황판의", "PRO는 현황판의") if "__SUPABASE_REF__" in s else HELP   # 업체 틀에는 혜마켓 이름을 안 넣어요
+    return s.replace(a, h + a, 1)
 
 
 if __name__ == "__main__":
