@@ -272,12 +272,17 @@ rep('.hbtns .btn.ask{width:auto;padding:0 10px}\n', '.hbtns .btn.ask{width:auto;
 
 # ───────── 판매본 표시 + 새 버전 알림용 빌드 번호 ─────────
 import datetime as _dt
-VERSION = "1.2"
+VERSION = "1.2"   # 업체용은 늘 1.x (혜마켓 오더 2.x · 송금링크 0.x — README 「버전 번호 규칙」)
+if not VERSION.startswith("1."): sys.exit("[실패] 업체용 PRO 버전은 1.x 여야 해요")
+rep_re(r'const APP_VER = "[^"]*";[^\n]*', f'const APP_VER = "{VERSION}";')
+rep('"혜마켓 오더 " + APP_VER', '"오더 PRO " + APP_VER')
 stamp = _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=9))).strftime("%y%m%d%H%M")
 rep_re(r'<meta name="app-build" content="[^"]*">', f'<meta name="app-build" content="{stamp}">\n<meta name="app-version" content="PRO {VERSION}">')
 rep('<span class="appver" id="appVer"></span>', f'<span class="appver" id="appVer">오더 PRO {VERSION} · 빌드 {stamp}</span>')
 
-rep('화면 맨 아래 가운데에 「오더혜 PRO 1.2 · 빌드 ○○」처럼', '화면 맨 아래 가운데에 「오더 PRO 1.2 · 빌드 ○○」처럼')
+rep_re(r'화면 맨 아래 가운데에 「혜마켓 오더 [\d.]+ · 빌드 ○○」처럼', f'화면 맨 아래 가운데에 「오더 PRO {VERSION} · 빌드 ○○」처럼')
+h = re.sub(r'\["[^"]*혜마켓 오더 2\.\d[^"]*", "[^"]*"\], ', '', h)   # 혜마켓 오더 2.x 소식은 업체 판에 넣지 않아요
+h = re.sub(r'"🆕 업데이트 · [^"]*혜마켓 오더 2\.\d[^"]*"', '"🆕 업데이트"', h)   # 알림 제목은 brand → news.py 가 다시 채워요
 # ───────── 마지막 점검 ─────────
 left = [m for m in re.findall(r"[^\n]{0,40}혜마켓[^\n]{0,40}", h)]
 if left:
