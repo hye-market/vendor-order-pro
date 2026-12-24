@@ -822,6 +822,18 @@ body:not(.light) .pmb.gg.on{color:#f08ad6}
 .rx-form label.w{grid-column:1/-1}.rx-form label.ck{flex-direction:row;align-items:center;gap:6px;color:var(--text)}.rx-form .inp{width:100%}
 @media(max-width:520px){.rx-row{flex-wrap:wrap}.rx-p{flex-basis:100%;order:9;padding-left:2px}.rx-n{max-width:none}.rx-st{margin-left:auto}}
 </style>
+<style id="ohye-fast-table">/* 주문 표: 화면에 보이는 줄만 그려요 (scripts/fast_table.py) */
+@supports (content-visibility:auto){
+#tableWrap>table,#tableWrap>table>thead,#tableWrap>table>tbody{display:block}
+#tableWrap>table>*>tr{display:grid;grid-template-columns:38px minmax(76px,1fr) minmax(104px,1.4fr) minmax(66px,.6fr) minmax(92px,1.05fr) minmax(96px,1.1fr) minmax(42px,.55fr) minmax(42px,.55fr) minmax(126px,1.3fr)}
+#tableWrap>table>*>tr>*{display:block;min-width:0;overflow-wrap:anywhere;align-content:center}
+#tableWrap>table>*>tr>[colspan]{grid-column:1/-1}
+#tableWrap>table>*>tr>td>[data-edit]{max-width:100%}#tableWrap>table>*>tr>td>select[data-edit]{display:block;width:100%;height:26px;margin:4px 0 0;padding:0 0 0 5px}
+#tableWrap>table>tbody>tr{content-visibility:auto;contain-intrinsic-size:auto 48px}
+#tableWrap>table>tbody>tr.grp{contain-intrinsic-size:auto 42px}
+.ogrp{content-visibility:auto;contain-intrinsic-size:auto 190px}
+@media(max-width:920px){#tableWrap>table>*>tr{grid-template-columns:38px minmax(72px,.9fr) minmax(86px,1.4fr) minmax(66px,.55fr) minmax(80px,1fr) minmax(82px,1.05fr) minmax(40px,.5fr) minmax(40px,.5fr) minmax(116px,1.1fr)}#tableWrap>table>*>tr>td>[data-edit=date]{padding:0 3px}}
+}</style>
 <style id="ohye-premium">
 /* ══ Order Hye 고급 톤 (scripts/premium_look.py) ══ */
 body.light{--bg:#ebebe6;--card:#f8f8f5;--card2:#f1f1ec;--border:#d9d9d2;--line:#e6e6e0;--text:#23241f;--muted:#6b6c65;--success:#2e7a57;--danger:#b4433b;--warn:#93680f;
@@ -1092,7 +1104,7 @@ const COLORS = { gold: "#b88a2a", pink: "#c9547e", mint: "#1f9483", blue: "#3563
 const INKS = { gold: "#ffffff", pink: "#ffffff", mint: "#ffffff", blue: "#ffffff", green: "#ffffff", purple: "#ffffff", coral: "#ffffff" };
 const DEFAULT_TEMPLATE = "{고객}님 안녕하세요 😊\n{날짜} 주문하신 내역이에요.\n{내역}\n\n총 {금액} 입금 부탁드려요 🙏\n{계좌}";
 const DEFAULT_YEAR_TEMPLATE = "{고객}님 안녕하세요.\n거파금액이 확인되어 앞으로 거래가 제한됨을 알려드립니다.\n\n{내역}\n\n거파금액 합계: {금액}\n{계좌}";
-const BASICS_VER = "1.3", BASICS_BUILD = "2612242024";   // 🏷 화면 맨 아래 버전 (빌드 번호는 build_basics.py 가 찍어요)
+const BASICS_VER = "1.4", BASICS_BUILD = "2612242036";   // 🏷 화면 맨 아래 버전 (빌드 번호는 build_basics.py 가 찍어요)
 const DEFAULT_CONFIG = { usdOn: false, fxRate: 0, fxAt: 0, fxAuto: true, usdIn: true, usdNotice: false, depOn: true, depAmt: {}, favProds: [], favSets: [], difSent: {}, abroadNames: [], storeName: "", color: "gold", profitRate: 20, vipLine: 500000, cardFee: 0, shipFee: 0, packFee: 0, bank: "", account: "", holder: "", template: DEFAULT_TEMPLATE, templateYear: DEFAULT_YEAR_TEMPLATE };
 
 /* ───────── state ───────── */
@@ -2171,7 +2183,7 @@ function pickFile(accept, cb) {
   document.body.appendChild(inp); inp.click();
 }
 const HELP = [
-  { id: "news", tab: "🆕 업데이트", steps: [["12월 24일 · 수량에 개·장·세트 단위", "수량 칸 오른쪽에서 「개 · 장 · 세트」를 골라요. 주문 줄·안내 문구·엑셀에 「2장」「1세트」로 나와요. 금액은 늘 수량 × 단가 그대로예요."], ["12월 24일 · 고객명과 고객별 기능이 들어왔어요", "이제 SIMPLE과 똑같고 상품·사이즈 칸만 없어요. 고객명 → 수량 → 단가만 쓰고 엔터를 누르면 돼요. 고객별 구매·입금, 미입금 안내 문구 복사, 입금액 차액, 고객 정보, 검색, 연속 입력, 반품·교환을 모두 쓸 수 있어요."], ["12월 24일 · 오더 ZERO 가 나왔어요", "상품·사이즈를 쓰지 않는 가장 가벼운 오더예요."]] },
+  { id: "news", tab: "🆕 업데이트", steps: [["12월 24일 · 버벅임 없이 빠르게", "주문이 많은 날에도 글자 치기·주문 저장·입금 체크·검색·화면 넘기기가 바로 반응해요. 화면에 보이는 주문 줄만 그리도록 바꿨어요. 주문·버튼·쓰는 방법은 그대로이고, 표의 칸 너비만 늘 같은 자리로 고정돼요. 새로고침 한 번이면 적용돼요."], ["12월 24일 · 수량에 개·장·세트 단위", "수량 칸 오른쪽에서 「개 · 장 · 세트」를 골라요. 주문 줄·안내 문구·엑셀에 「2장」「1세트」로 나와요. 금액은 늘 수량 × 단가 그대로예요."], ["12월 24일 · 고객명과 고객별 기능이 들어왔어요", "이제 SIMPLE과 똑같고 상품·사이즈 칸만 없어요. 고객명 → 수량 → 단가만 쓰고 엔터를 누르면 돼요. 고객별 구매·입금, 미입금 안내 문구 복사, 입금액 차액, 고객 정보, 검색, 연속 입력, 반품·교환을 모두 쓸 수 있어요."], ["12월 24일 · 오더 ZERO 가 나왔어요", "상품·사이즈를 쓰지 않는 가장 가벼운 오더예요."]] },
   { id: "before", tab: "라방 전", steps: [
     ["앱 열기", "컴퓨터·태블릿·폰에서 앱을 열고 아이디·비밀번호로 로그인해요. 위쪽에 「● 실시간 동기화」가 보이면 모든 기기가 같은 주문을 봐요."],
     ["처음 한 번: 설정", "위쪽 ⚙ 설정에서 업체명과 입금 계좌(은행·예금주·계좌번호)를 넣어요. 계좌는 미입금·차액 안내 문구에 자동으로 들어가요."],
@@ -2199,7 +2211,7 @@ const HELP = [
     ["컴퓨터", "키보드 엔터로 빠르게 입력할 수 있어 라방 중 메인 입력용으로 좋아요."],
     ["태블릿", "가로로 두면 컴퓨터처럼 표로, 세로로 두면 폰처럼 카드로 보여요."],
     ["휴대폰", "주문이 카드 모양으로 보여요. 「입금 | 카드」 버튼으로 켜고 끄고, 연필 버튼으로 고쳐요. 공유 → 「홈 화면에 추가」 하면 앱처럼 열려요. 비밀번호 변경·로그아웃은 ⋯ 안에 있어요."],
-    ["버전 확인", "화면 맨 아래 「오더 ZERO 1.3 · 빌드 ○○」가 지금 버전이에요. 문의할 때 같이 알려 주면 더 빨리 도와드려요."],
+    ["버전 확인", "화면 맨 아래 「오더 ZERO 1.4 · 빌드 ○○」가 지금 버전이에요. 문의할 때 같이 알려 주면 더 빨리 도와드려요."],
   ] },
   { id: "ask", tab: "문의·업그레이드", steps: [
     ["앱 주소·로그인", "주소 orderhye.github.io/app/ 에서 오더혜가 보내 준 아이디·비밀번호로 로그인하면 우리 가게가 바로 열려요. 컴퓨터·태블릿·폰 모두 같은 주소예요."],
@@ -2973,7 +2985,7 @@ async function boot() {
 }
 // ohye-news-bar — 새 업데이트가 있으면 24시간 동안 주문 화면이 뜰 때마다 알려 줘요 (scripts/news.py)
 (function () {
-  const ID = "z2612243", K = "ohye-news", DAY = 86400000;
+  const ID = "z2612244", K = "ohye-news", DAY = 86400000;
   // 이 기기가 이 업데이트를 처음 본 때부터 24시간
   let at = 0; try { const v = JSON.parse(localStorage.getItem(K + "-at") || "null"); if (v && v.id === ID && v.at > 0) at = v.at; else { at = Date.now(); localStorage.setItem(K + "-at", JSON.stringify({ id: ID, at })); } } catch (e) {}
   const live = () => at > 0 && Date.now() - at < DAY;
@@ -2991,7 +3003,7 @@ async function boot() {
     const b = document.createElement("div"); b.id = "ohNews";
     b.style.cssText = "position:fixed;left:50%;bottom:62px;transform:translateX(-50%);z-index:290;display:flex;align-items:center;gap:8px;max-width:94vw;box-sizing:border-box;padding:9px 10px 9px 14px;border-radius:14px;background:#2b2236;color:#fff;font:600 13px/1.35 Pretendard,system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.28)";
     b.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button type="button" data-n="go" style="flex:none;border:0;border-radius:9px;padding:6px 10px;background:#e9789a;color:#fff;font-weight:800;cursor:pointer">자세히</button><button type="button" data-n="x" aria-label="닫기" style="flex:none;border:0;background:none;color:#cfc6dc;font-size:16px;cursor:pointer">✕</button>`;
-    b.firstChild.textContent = "🆕 업데이트 · 12월 24일 · 수량에 개·장·세트 단위";
+    b.firstChild.textContent = "🆕 업데이트 · 12월 24일 · 버벅임 없이 빠르게";
     b.addEventListener("click", (e) => { const x = e.target.closest("[data-n]"); if (!x) return; close(); if (x.dataset.n === "go") openHelp("news"); });
     document.body.appendChild(b);
   }, 1000);

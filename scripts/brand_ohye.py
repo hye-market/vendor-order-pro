@@ -28,6 +28,7 @@ from quick_entry import apply as quickentry   # ⚡ 빠른 입력·사이즈 설
 from live_close import apply as liveclose   # ⏹ 방송 마감 (모든 판, 택배센터는 있는 판만)
 from mini_board import apply as miniboard   # ▣ 미니 현황창 (위젯)
 from ko_input import apply as koinput   # 가 입력칸 기본 입력 한글 (모든 판·가계부, 컴퓨터)
+from fast_table import apply as fasttable   # ⚡ 주문 표: 화면에 보이는 줄만 그리기 (모든 판)
 from board_more import more   # 현황판: ↩ 반품·교환·불량 판 + PRO 주문 현황 「오늘 | 최근 30일」
 from smooth_start import smooth   # 로그인 직후 버벅임 줄이기 (PRO 틀만)
 from speed_probe import probe   # ⏱ 속도 확인표 (#속도)
@@ -100,6 +101,7 @@ def brand(s, is_html):
     s = liveclose(s)
     s = qtyunit(s)   # 빠른 입력·마감·현황창 다음에 (그 안의 「○개」도 단위로)
     s = koinput(s)
+    s = fasttable(s)
     s = news(s)
     s = DIAMOND.sub(LOGO, s)
     s = re.sub(r'(<form id="lgForm"[^>]*>\s*)(<h1 id="lgTitle">)', lambda m: m.group(1) + LOGO + "\n      " + m.group(2), s)   # PRO 로그인 카드 맨 위

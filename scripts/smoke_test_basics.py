@@ -145,7 +145,7 @@ with sync_playwright() as p:
             pg.locator("#tableWrap tr", has_text="한번손님").first.locator("[data-act=sel]").check(); pg.wait_for_timeout(300)
             check("주문 체크 → 「📅 N건 날짜 변경」 버튼", pg.is_visible("#bDateSel") and "날짜 변경" in pg.inner_text("#bDateSel"))
             pg.click("#bDateSel"); pg.wait_for_selector("#bdDate"); pg.fill("#bdDate", "2026-12-01"); pg.click("#mOk"); pg.wait_for_timeout(800)
-            check("날짜 변경 → 서버 저장 + 리스트에서 옮겨짐", any("26-12-01" == o.get("date") for o in DB["orders"]) and "한번손님" not in pg.inner_text("#tableWrap") and not pg.is_visible("#bDateSel"))
+            check("날짜 변경 → 서버 저장 + 리스트에서 옮겨짐", any("26-12-01" == o.get("date") for o in DB["orders"]) and "한번손님" not in pg.text_content("#tableWrap") and not pg.is_visible("#bDateSel"))
             quick_checks(pg, check, DB, "basics", parcel=False)
         check("상단 「오더혜 문의」 주소", pg.get_attribute("#bAsk", "href") == "https://pf.kakao.com/_xnwteX")
         dif = pg.locator(".fl-dif")
