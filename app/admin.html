@@ -182,13 +182,14 @@ const SB_KEY='sb_publishable_eKlArOsIwfV7x49EjAV19A_KlU4blFi';
 const ID_DOMAIN='@hyemarket.app';
 const CACHE='crm-cache-v2', OLD_KEY='hye_app_orders_v1';
 const REPO_API='https://api.github.com/repos/hye-market/vendor-order-pro/contents/app/s';
-const VERSION='오더혜 관리 3.16';
+const VERSION='오더혜 관리 3.17';
 /* 새로 바뀐 점: 관리 화면을 고칠 때마다 ADMIN_NEWS 맨 앞에 한 줄 + ADMIN_NEWS_ID·ADMIN_NEWS_AT(출시 시각)·VERSION 바꾸기
    출시 후 24시간 동안은 열 때마다 아래 알림줄 + 메뉴 「사용법」에 NEW 표시 (24시간이 지나도 아직 안 본 기기엔 한 번 더) */
-const ADMIN_NEWS_ID='2026-12-17b';
-const ADMIN_NEWS_AT=Date.parse('2026-12-21T14:30:00Z');
+const ADMIN_NEWS_ID='2026-12-24';
+const ADMIN_NEWS_AT=Date.parse('2026-12-24T10:45:00Z');
 const NEWS_HOURS=24;
 const ADMIN_NEWS=[
+ ['12월 24일','3.17 프로그램별 버전 번호','버전 앞자리로 어떤 프로그램인지 바로 알 수 있어요: 혜마켓 오더 2.x(지금 2.0) · 오더혜 1.x(지금 SIMPLE 1.0 · BASIC 1.1 · PRO 1.2, 토마토·찌누네·러브유어룩도 쓰는 판과 같음) · 송금링크 0.x(지금 0.1). 각 화면 맨 아래에 보여요. 고객 창 「버전 추가」를 누르면 송금링크만 산 고객은 0.x, 나머지는 1.x 로 번호가 채워져요. 이미 적어 둔 고객 버전은 그대로예요.'],
  ['12월 21일','3.16 판 이름 BASIC','basics 판의 화면 이름이 「BASIC」으로 통일됐어요(관리·판매 안내·앱 요금 화면·송금 페이지·업체 앱 업그레이드 창·홍보 이미지). 주소(demo-basics)와 저장된 판 코드는 그대로라 업체 데이터·로그인은 바뀌지 않아요.'],
  ['12월 16일','3.15 송금링크 상품 · 이용료 송금 버튼','판매 안내 두 곳과 앱 요금 화면에 「송금링크(실시간 이체)」가 SIMPLE·BASIC·PRO 같은 카드로 생겼어요: 설치비 5,000원 한 번, 월 이용료 없음. 상품 목록의 송금링크 설치비도 5,000원이 됐어요. 판매 안내 위쪽·가격 안내·맨 아래·자주 묻는 질문과 앱 요금 화면에 「이용료 송금」(오더혜 송금링크) 버튼도 넣었어요. 신청서 「더할 상품」에서 송금링크를 고르면 고객 메모 앞에 [더할 상품: 송금링크] 로 들어와요.'],
  ['12월 16일','3.14 새 요금 · BASIC · 업체전용·맞춤개발','월정액이 SIMPLE 4,900원 · BASIC 9,900원 · PRO 14,900원으로 바뀌었어요(오픈 특가 끝). 업체 추가 화면·상품 목록 기본 금액·판 바꿀 때 금액이 새 요금이고, 지금 쓰는 업체의 청구 금액은 그대로예요. basics 는 화면에 대문자 BASIC 로 보여요. 판매 안내에 「업체전용(독립 데이터·전용 계정·별도 환경)」「맞춤개발(추가 기능·별도 화면·업무방식 변경)」 칸과 PRO 기능 소개가 생겼고, 신청서에서 「더할 상품」을 고르면 고객 메모 맨 앞에 [더할 상품: …] 으로 들어와요(상담 신청).'],
@@ -1357,6 +1358,7 @@ function vHelp(){
    <li><b>오더혜 사용현황</b>: 앱 아이디로 들어오는 업체(관리)와 예전 주소 업체(토마토·찌누네·러브유어룩)를 함께 보여줘요. 「방식」 칸에 어느 쪽인지 나와요. 고객과 연결 안 된 업체는 「고객 등록」 한 번으로 만들어요.</li></ul>
   <h3>4. 고객 · 고객 창</h3><ul>
    <li>고객 목록은 한 줄 보기(업체명·등록일·고객명·유형·유입경로·버전·결제일·예치금·미수금·상태). 검색·거르기·정렬, 엑셀(CSV).</li>
+   <li><b>버전 번호</b>: 혜마켓 오더 2.x · 오더혜(SIMPLE·BASIC·PRO·기존 3업체) 1.x · 송금링크 0.x. 각 화면 맨 아래에서 확인해요.</li>
    <li>고객 창 탭: 기본 / 결제·예치금 / 일정·버전 / 상담 / 추가기능 / 문자. 정기결제를 켜면 결제일에 청구가 자동으로 생기고 다음 결제일이 한 달 뒤로 넘어가요. 예치금이 있으면 자동 차감돼요.</li>
    <li><b>고객 삭제</b>: 고객 창 왼쪽 아래 「고객 삭제」. 연결된 앱 업체는 남아요(지우려면 관리에서).</li></ul>
   <h3>5. 캘린더 · 상담·진행 · 결제 · 통계</h3><ul>
@@ -1489,7 +1491,7 @@ function tSch(c){return `
   <button class="btn sm" id="addSch" style="margin-top:6px">+ 일정 추가</button> <span class="muted">예: 시안 전달, 납품, 사용법 교육, 점검</span>
   <div class="sec">버전 기록</div><div class="scroll mini"><table><tr><th>버전</th><th>배포일</th><th>바뀐 내용</th><th></th></tr>
   ${c.versions.map(v=>`<tr><td>${ci('versions',v,'ver','text','width:90px')}</td><td>${ci('versions',v,'date','date')}</td><td>${ci('versions',v,'note','text','width:100%;min-width:160px')}</td><td>${cx('versions',v)}</td></tr>`).join('')}</table></div>
-  <button class="btn sm" id="addVer" style="margin-top:6px">+ 버전 추가</button> <span class="muted">가장 최근 버전이 고객 목록에 보여요 (기본 탭의 「프로그램 버전」을 넣으면 그게 우선)</span>`}
+  <button class="btn sm" id="addVer" style="margin-top:6px">+ 버전 추가</button> <span class="muted">가장 최근 버전이 고객 목록에 보여요 (기본 탭의 「프로그램 버전」을 넣으면 그게 우선)<br>앞자리: 오더혜 1.x · 송금링크 0.x · 혜마켓 오더 2.x</span>`}
 function tCon(c){return `<div class="scroll mini"><table><tr><th>날짜</th><th>방법</th><th>내용</th><th>다음 연락일</th><th>완료</th><th></th></tr>
   ${c.consults.slice().sort((x,y)=>(y.date||'').localeCompare(x.date||'')).map(x=>`<tr><td>${ci('consults',x,'date','date')}</td><td>${cs_('consults',x,'how',['카톡','전화','문자','방문','메모'])}</td><td>${ci('consults',x,'content','text','width:100%;min-width:180px')}</td><td>${ci('consults',x,'next','date')}</td><td><input type="checkbox" data-l="consults" data-i="${x.id}" data-k="nextDone" ${x.nextDone?'checked':''} style="width:20px;height:20px"></td><td>${cx('consults',x)}</td></tr>`).join('')}</table></div>
   <button class="btn sm" id="addCon" style="margin-top:6px">+ 상담 기록</button>
@@ -1529,7 +1531,7 @@ function bindModal(){
   add('addPay','payments',()=>({date:T,kind:'기본',method:'계좌이체',amount:0,memo:''}));
   add('addDep','deposits',()=>({date:T,amount:0,memo:'예치금 충전'}));
   add('addSch','schedules',()=>({date:T,title:'',done:false}));
-  add('addVer','versions',()=>({ver:'v1.'+c.versions.length,date:T,note:''}));
+  add('addVer','versions',()=>({ver:(!c.edition&&c.products.length&&c.products.every(p=>p==='송금링크')?'v0.'+(c.versions.length+1):'v1.'+c.versions.length),date:T,note:''}));
   add('addCon','consults',()=>({date:T,how:'카톡',content:'',next:''}));
   add('addFeat','features',()=>({date:T,title:'',status:'요청',due:'',amount:0}));
   M.querySelectorAll('[data-chp]').forEach(b=>b.onclick=()=>{const p=prodPrice(b.dataset.chp);c.charges.push({id:sid(),date:T,due:T,title:b.dataset.chp+' 설치비',product:b.dataset.chp,kind:'기본',amount:N(p.price)});mark();drawModal()});
