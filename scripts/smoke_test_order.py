@@ -60,9 +60,9 @@ with sync_playwright() as p:
             chk("환불이 이번 달 순이익(추정)에서 빠짐", "환불 −15,000원" in pg.inner_text("#metrics"))
             pg.click("#ckRx [data-rx=add]"); pg.wait_for_selector("#rxN"); pg.wait_for_timeout(100); pg.fill("#rxN", "늦은손님"); pg.click("#mOk"); pg.wait_for_timeout(600)
             pg.locator("#ckRx .rx-row", has_text="늦은손님").locator("[data-rx=next]").click(); pg.wait_for_timeout(500)
-            pg.evaluate("Date._n=Date.now;Date.now=()=>Date._n()+5*864e5"); pg.click("#ckRx [data-rx=all]"); pg.wait_for_timeout(300); pg.click("#ckRx [data-rx=all]"); pg.wait_for_timeout(300)   # 5일 뒤
-            chk("회수 중 3일 넘으면 ⏰", pg.locator("#ckRx .rx-row.late").count() == 1 and "⏰" in pg.inner_text("#ckRx .rx-k.late"), pg.inner_text("#ckRx")[:300])
-            pg.evaluate("Date.now=Date._n")
+            # 5일 뒤: 한순간만 시계를 옮겨요 (오래 두면 로그인 자동 연장이 돌아 가짜 서버에서 로그아웃돼 시험이 가끔 멈췄어요)
+            lt = pg.evaluate("""()=>{const n=Date.now,c=()=>document.querySelector("#ckRx [data-rx=all]").click();Date.now=()=>n()+5*864e5;try{c();c();const k=document.querySelector("#ckRx .rx-k.late");return [document.querySelectorAll("#ckRx .rx-row.late").length,k?k.innerText:""]}finally{Date.now=n}}""")
+            chk("회수 중 3일 넘으면 ⏰", lt[0] == 1 and "⏰" in lt[1], lt)
             pg.click("#ckRx [data-rx=late]"); pg.wait_for_selector("#rxLateIn"); pg.fill("#rxLateIn", "7"); pg.click("#mOk"); pg.wait_for_timeout(400)
             chk("⏰ 기준 날 수 바꾸기 (7일 → ⏰ 사라짐)", "⏰ 7일 기준" in pg.inner_text("#ckRx") and pg.locator("#ckRx .rx-row.late").count() == 0)
             for nm in ("반품손님", "반품손님"):
