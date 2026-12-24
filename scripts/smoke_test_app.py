@@ -210,6 +210,7 @@ with sync_playwright() as p:
     check("틀린 비밀번호 안내", "맞지 않아요" in pg.inner_text("#hbErr"))
     pg.fill("#hbPw", "1234"); pg.click("#hbBtn")
     pg.wait_for_selector("#app:not(.hide)", timeout=20000); pg.wait_for_timeout(500)
+    pg.focus("#fName"); pg.keyboard.type("dkssud"); check("앱 주소로 열어도 영문 자판 → 한글", pg.input_value("#fName") == "안녕"); pg.fill("#fName", "")
     check("로그인 → 서버가 알려 준 업체·PRO 화면", "가나상회" in pg.title() and "PRO" in pg.title() and not pg.is_visible("#login"))
     # 🆕 업데이트 소식: 24시간 동안 주문 화면이 뜰 때마다 알림 + 사용법 NEW 표시 → 「자세히」 = 사용법 「🆕 업데이트」 탭
     try: pg.wait_for_selector("#ohNews", state="visible", timeout=6000); nb = True
@@ -424,6 +425,10 @@ with sync_playwright() as p:
     check("업체 삭제 → 서버 (코드 확인)", any(n == "hub_delete_shop" and b == {"p_id": "dara", "p_confirm": "dara"} for n, b in ADMIN_CALLS))
     dr = [r for r in crm_rows() if r.get("shopCode") == "dara"]
     check("업체 삭제 → 「남기기」면 주문관리 고객은 해지로", dr and dr[-1].get("status") == "해지" and "dara" not in pg2.inner_text("#main"))
+    pg2.goto(APP + "admin.html#cust"); pg2.wait_for_timeout(500)
+    pg2.wait_for_timeout(500)
+    if pg2.locator("#fq").count(): pg2.focus("#fq"); pg2.keyboard.type("dkssud"); check("관리 검색 칸도 영문 자판 → 한글", pg2.input_value("#fq") == "안녕"); pg2.fill("#fq", "")
+    else: check("관리 검색 칸 찾음", False)
     pg2.set_viewport_size({"width": 390, "height": 800}); pg2.goto(APP + "admin.html#dash"); pg2.wait_for_selector(".cards"); pg2.wait_for_timeout(500)
     check("폰: 메뉴 숨김 → ☰ 로 열림, 가로 넘침 없음", not pg2.is_visible("#side .grp") or pg2.evaluate("document.documentElement.scrollWidth") <= 391)
     pg2.click("#menuB"); pg2.wait_for_timeout(350)

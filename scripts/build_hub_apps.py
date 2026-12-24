@@ -54,6 +54,7 @@ def build(name, path, out, fixes, banned):
         h = h.replace(old, new)
     for bad in banned:
         if bad in h: i = h.index(bad); sys.exit(f"[멈춤] {name}: 남으면 안 되는 것이 남았어요: {bad!r} … {h[max(0, i - 80):i + 40]!r}")
+    from ko_input import apply as koinput; h = koinput(h)   # 가 입력칸 기본 입력 한글
     open(os.path.join(ROOT, "app", out), "w", encoding="utf-8").write(h)
     print(f"완료: app/{out} ({len(h):,}자)")
 
