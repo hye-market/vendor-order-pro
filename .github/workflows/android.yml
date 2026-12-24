@@ -24,6 +24,12 @@ jobs:
         with:
           name: orderhye-test-apk
           path: android/app/build/outputs/apk/debug/*.apk
+      - name: Publish test APK to release android-test (debug 서명 — 키 없음, 시험용)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk orderhye-test.apk
+          gh release view android-test >/dev/null 2>&1 || gh release create android-test --prerelease --title "오더혜 갤럭시 앱 시험용 (폰에 직접 설치)" --notes "debug 서명 시험용. 스토어 앱을 깔기 전에 지우고 깔아요." --target "${{ github.sha }}"
+          gh release upload android-test orderhye-test.apk --clobber
       - uses: actions/upload-artifact@v4
         with:
           name: orderhye-android-unsigned
