@@ -821,6 +821,16 @@ body:not(.light) .pmb.gg.on{color:#f08ad6}
 .rx-form label.w{grid-column:1/-1}.rx-form label.ck{flex-direction:row;align-items:center;gap:6px;color:var(--text)}.rx-form .inp{width:100%}
 @media(max-width:520px){.rx-row{flex-wrap:wrap}.rx-p{flex-basis:100%;order:9;padding-left:2px}.rx-n{max-width:none}.rx-st{margin-left:auto}}
 </style>
+<style id="unit-css">.usel{flex:none;width:62px;padding:0 4px 0 8px;font-weight:600}#fUnit{display:none}.unit-on #fUnit{display:block}.uqw{display:flex;gap:4px}.uqw #fQty{flex:1;min-width:0}
+.qstep #fUnit{border-radius:0 var(--r-md) var(--r-md) 0;border-left:0;background:var(--card2)}.qstep .qb+#fUnit{margin-left:0}
+body:not(.unit-on) .qstep .qb:nth-last-child(2){border-radius:0 var(--r-md) var(--r-md) 0;border-left:0}.unit-on .qstep .qb:nth-last-child(2){border-left:0}
+@media(max-width:480px){.unit-on .qstep .qb{width:30px}.unit-on .qstep #fUnit{width:56px;padding:0 0 0 6px}}
+.fields>#qeRow{grid-column:1/-1;order:1;margin:0}.fields>.favbar,.fields>.bfoot{order:2}
+td .usel{display:inline-block;height:auto;width:58px;margin-left:4px;font-size:12.5px}
+.unit-on .ofm-grid{grid-template-areas:"ch ch name name name name" "prod prod prod prod size size" "qty qty qty price price price"}
+@container (min-width:560px){.unit-on .ofm-grid{grid-template-areas:"ch ch ch name name name name prod prod prod prod prod" "size size size qty qty qty qty price price price price price"}}
+@container (min-width:860px){.unit-on .ofm-grid{grid-template-columns:110px minmax(0,1.15fr) minmax(0,1.6fr) minmax(0,.7fr) 186px minmax(0,1fr);grid-template-areas:"ch name prod size qty price"}}
+@media(min-width:900px){.unit-on .fields{grid-template-columns:1.2fr 1.6fr .8fr 1fr 1fr}}</style>
 <style id="ohye-premium">
 /* ══ Order Hye 고급 톤 (scripts/premium_look.py) ══ */
 body.light{--bg:#ebebe6;--card:#f8f8f5;--card2:#f1f1ec;--border:#d9d9d2;--line:#e6e6e0;--text:#23241f;--muted:#6b6c65;--success:#2e7a57;--danger:#b4433b;--warn:#93680f;
@@ -948,7 +958,7 @@ header .ask{background:var(--card)!important;color:var(--ink,var(--text))!import
         <div class="field"><label>고객명</label><input class="inp" id="fName" placeholder="이름" autocomplete="off" enterkeyhint="next"><datalist id="custList"></datalist></div>
         <div class="field"><label>상품/품목</label><input class="inp" id="fProd" placeholder="상품명·번호" enterkeyhint="next"></div>
         <div class="field"><label>사이즈</label><input class="inp" id="fSize" placeholder="FREE" enterkeyhint="next"></div>
-        <div class="field"><label>수량</label><input class="inp" id="fQty" type="number" min="1" value="1" inputmode="numeric"></div>
+        <div class="field"><label>수량</label><div class="uqw"><input class="inp" id="fQty" type="number" min="1" value="1" inputmode="numeric"><select class="inp usel" id="fUnit" aria-label="수량 단위" title="수량 단위 — 구분 표시만, 금액은 수량 × 단가 그대로"><option>개</option><option>장</option><option>세트</option></select></div></div>
         <div class="field"><label>단가</label><input class="inp num" id="fPrice" type="number" min="0" placeholder="0" inputmode="numeric" enterkeyhint="done"></div>
         <div class="favbar" id="favBar"></div>
         <div class="bfoot">
@@ -1032,6 +1042,37 @@ const fullToShort = (s) => s ? s.slice(2) : "";
 let collator; try { collator = new Intl.Collator("ko"); } catch { collator = null; }
 const cmp = (a, b) => collator ? collator.compare(a || "", b || "") : String(a || "").localeCompare(String(b || ""));
 const amt = (o) => (Number(o.quantity) || 0) * (Number(o.unitPrice) || 0);
+/* 🔢 수량 단위 (scripts/qty_unit.py) */
+const UNITS = ["개", "장", "세트"];
+const uOk = (v) => { const u = String(v == null ? "" : v).trim(); return UNITS.includes(u) ? u : ""; };
+const uq = (o) => `${Number(o.quantity) || 0}${o.unit || ""}`;            // 2장 · 예전 주문은 2
+const uq1 = (o) => `${Number(o.quantity) || 0}${o.unit || "개"}`;          // 2장 · 예전 주문은 2개
+function uAdd(t, o) { t = t || {}; const u = o.unit || "개"; t[u] = (t[u] || 0) + (Number(o.quantity) || 0); return t; }   // 단위별로 따로 더하기
+const uKeys = (t) => Object.keys(t || {}).filter((u) => t[u]).sort((a, b) => UNITS.indexOf(a) - UNITS.indexOf(b));
+const uSum = (t) => uKeys(t).map((u) => `${t[u].toLocaleString()}${u}`).join(" · ") || "0개";   // 3장 · 2세트
+const uCol = (t) => { const k = uKeys(t); return k.length > 1 ? uSum(t) : k[0] || "개"; };        // 엑셀 「단위」 칸
+const unitSel = (v, attr) => S.unitOn ? `<select class="inp usel on" ${attr} aria-label="단위">${v ? "" : '<option value="">단위</option>'}${UNITS.map((u) => `<option${u === v ? " selected" : ""}>${u}</option>`).join("")}</select>` : "";
+const unitNow = () => (S.unitOn && $("#fUnit") ? uOk($("#fUnit").value) : "");
+// 상품을 바꾸면 그 상품에 마지막으로 쓴 단위로, 처음 상품이면 이 기기에서 마지막으로 고른 단위로
+let uLastP = "";
+function unitAuto() {
+  const el = $("#fUnit"), i = $("#fProd"); if (!el || !i || !S.unitOn) return;
+  const p = i.value.trim(); if (p === uLastP) return; uLastP = p; if (!p) return;
+  let u = "", t = -1; for (const o of S.orders) if (o.unit && (o.createdAt || 0) > t && String(o.productNumber || "").trim() === p) { u = o.unit; t = o.createdAt || 0; }
+  el.value = u || uOk(lsGet("ohye-unit", "")) || "개";
+}
+function unitShow(on) {
+  const ch = S.unitOn !== on; S.unitOn = on; document.body.classList.toggle("unit-on", on);
+  const el = $("#fUnit"); if (el && !el.dataset.r) { el.dataset.r = "1"; el.value = uOk(lsGet("ohye-unit", "")) || "개"; el.addEventListener("change", () => { try { localStorage.setItem("ohye-unit", JSON.stringify(el.value)); } catch (e) {} }); el.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("#fPrice").focus(); } }); const p = $("#fProd"); if (p) p.addEventListener("input", unitAuto); }
+  return ch;
+}
+// 서버 주문 표에 unit 칸이 있는지 (받은 주문이 있으면 그걸로, 없으면 한 번 물어봐요)
+async function unitCheck(raw) {
+  let on = false;
+  if (raw.length) on = "unit" in raw[0]; else { try { await q(sb.from("orders").select("unit").limit(1)); on = true; } catch (e) { on = false; } }
+  if (unitShow(on)) render();
+}
+/* 🔢 수량 단위 끝 */
 const monthOf = (short) => { const p = String(short).split("-"); return p.length >= 2 ? `${p[0]}-${p[1]}` : ""; };
 const isCurrentMonth = (short) => { const p = String(short).split("-"); if (p.length !== 3) return false; const n = new Date(); return 2000 + Number(p[0]) === n.getFullYear() && Number(p[1]) - 1 === n.getMonth(); };
 const curMonthKey = () => { const n = new Date(); return `${n.getFullYear()}-${pad(n.getMonth() + 1)}`; };
@@ -1048,7 +1089,7 @@ const COLORS = { gold: "#b88a2a", pink: "#c9547e", mint: "#1f9483", blue: "#3563
 const INKS = { gold: "#ffffff", pink: "#ffffff", mint: "#ffffff", blue: "#ffffff", green: "#ffffff", purple: "#ffffff", coral: "#ffffff" };
 const DEFAULT_TEMPLATE = "{고객}님 안녕하세요 😊\n{날짜} 주문하신 내역이에요.\n{내역}\n\n총 {금액} 입금 부탁드려요 🙏\n{계좌}";
 const DEFAULT_YEAR_TEMPLATE = "{고객}님 안녕하세요.\n거파금액이 확인되어 앞으로 거래가 제한됨을 알려드립니다.\n\n{내역}\n\n거파금액 합계: {금액}\n{계좌}";
-const BASICS_VER = "1.3", BASICS_BUILD = "2612242007";   // 🏷 화면 맨 아래 버전 (빌드 번호는 build_basics.py 가 찍어요)
+const BASICS_VER = "1.4", BASICS_BUILD = "2612242024";   // 🏷 화면 맨 아래 버전 (빌드 번호는 build_basics.py 가 찍어요)
 const DEFAULT_CONFIG = { usdOn: false, fxRate: 0, fxAt: 0, fxAuto: true, usdIn: true, usdNotice: false, depOn: true, depAmt: {}, favProds: [], favSets: [], difSent: {}, abroadNames: [], storeName: "", color: "gold", profitRate: 20, vipLine: 500000, cardFee: 0, shipFee: 0, packFee: 0, bank: "", account: "", holder: "", template: DEFAULT_TEMPLATE, templateYear: DEFAULT_YEAR_TEMPLATE };
 
 /* ───────── state ───────── */
@@ -1063,7 +1104,7 @@ const CFG = window.LIVE_ORDER_CONFIG || {};
 let sb = null, SHOP = null, channel = null;
 
 /* ───────── storage layer: 수파베이스 (업체별로 분리된 데이터) ───────── */
-const fromOrder = (r) => ({ id: r.id, date: r.date, customerName: r.customer_name, productNumber: r.product_number || "", size: r.size || "", quantity: Number(r.quantity) || 0, unitPrice: Number(r.unit_price) || 0, isPaid: !!r.is_paid, isCard: !!r.is_card, createdAt: Number(r.created_at) || 0 });
+const fromOrder = (r) => ({ id: r.id, date: r.date, customerName: r.customer_name, productNumber: r.product_number || "", size: r.size || "", quantity: Number(r.quantity) || 0, unit: uOk(r.unit), unitPrice: Number(r.unit_price) || 0, isPaid: !!r.is_paid, isCard: !!r.is_card, createdAt: Number(r.created_at) || 0 });
 function toOrder(o) {
   const r = {};
   if ("date" in o) r.date = o.date;
@@ -1071,6 +1112,7 @@ function toOrder(o) {
   if ("productNumber" in o) r.product_number = o.productNumber || "";
   if ("size" in o) r.size = o.size || "";
   if ("quantity" in o) r.quantity = Number(o.quantity) || 0;
+  if (S.unitOn && "unit" in o) r.unit = uOk(o.unit);
   if ("unitPrice" in o) r.unit_price = Number(o.unitPrice) || 0;
   if ("isPaid" in o) r.is_paid = !!o.isPaid;
   if ("isCard" in o) r.is_card = !!o.isCard;
@@ -1157,7 +1199,7 @@ const loaders = {
     S.cutoff = cut;
     const olderP = cut ? q(sb.rpc("order_totals_before", { cutoff: cut })).catch((e) => { console.warn("order_totals_before 없음", e); return null; }) : null;   // 지난 합계도 동시에
     const raw = await selectAll("orders", "created_at", cut ? (qq) => qq.gte("date", cut) : null);
-    S.orders = raw.map(fromOrder); syncMark(raw);
+    S.orders = raw.map(fromOrder); syncMark(raw); unitCheck(raw);
     // 불러오지 않은 지난 주문은 서버에서 고객별 합계만 받아와요 (총 누적 합계가 정확하도록)
     const older = {}; let olderCount = 0;
     if (cut) {
@@ -1195,7 +1237,7 @@ function patchOrderEvent(p) {
   if (i >= 0) {
     const c = S.orders[i];
     // 내 기기에서 이미 반영한 변경이 되돌아온 경우: 같으면 다시 그리지 않아요
-    if (c.date === n.date && c.customerName === n.customerName && c.productNumber === n.productNumber && c.size === n.size && c.quantity === n.quantity && c.unitPrice === n.unitPrice && c.isPaid === n.isPaid && c.isCard === n.isCard) return;
+    if (c.date === n.date && c.customerName === n.customerName && c.productNumber === n.productNumber && c.size === n.size && c.quantity === n.quantity && c.unit === n.unit && c.unitPrice === n.unitPrice && c.isPaid === n.isPaid && c.isCard === n.isCard) return;
     S.orders[i] = n;
   } else S.orders.push(n);
   renderSoon();
@@ -1333,12 +1375,12 @@ function stInvoice(name) {
 }
 function ordersWorkbook(list, sheet = "주문", usdForce = false) {
   const U = (w) => Math.round(usdOf(w) * 100) / 100; const fx = fxOn() || (usdForce && rateOk());
-  const data = list.map((o, i) => ({ 날짜: o.date, 고객명: i && list[i - 1].customerName === o.customerName && list[i - 1].date === o.date ? "" : o.customerName, "상품/품목": o.productNumber, 사이즈: o.size || "", 수량: o.quantity, 단가: o.unitPrice, 합계: amt(o), ...(fx ? { "단가($)": U(o.unitPrice), "합계($)": U(amt(o)) } : {}), 입금여부: o.isPaid ? "✅" : "❌", 카드: o.isCard ? "✅" : "❌" }));
+  const data = list.map((o, i) => ({ 날짜: o.date, 고객명: i && list[i - 1].customerName === o.customerName && list[i - 1].date === o.date ? "" : o.customerName, "상품/품목": o.productNumber, 사이즈: o.size || "", 수량: o.quantity, ...(S.unitOn ? { 단위: o.unit || "" } : {}), 단가: o.unitPrice, 합계: amt(o), ...(fx ? { "단가($)": U(o.unitPrice), "합계($)": U(amt(o)) } : {}), 입금여부: o.isPaid ? "✅" : "❌", 카드: o.isCard ? "✅" : "❌" }));
   const total = list.reduce((s, o) => s + amt(o), 0);
   const paid = list.filter((o) => o.isPaid || o.isCard).reduce((s, o) => s + amt(o), 0);
   const ws = XLSX.utils.json_to_sheet(data.length ? data : [{ 날짜: "", 고객명: "", "상품/품목": "", 사이즈: "", 수량: "", 단가: "", 합계: "", 입금여부: "", 카드: "" }]);
   XLSX.utils.sheet_add_aoa(ws, fx ? [[""], ["정산 요약", "원(₩)", "달러($)"], ["총합계", total, U(total)], ["입금액", paid, U(paid)], ["미입금액", total - paid, U(total - paid)], ["환율", `1달러 = ${fxRateTxt(S.config.fxRate)}`]] : [[""], ["정산 요약"], ["총합계", total], ["입금액", paid], ["미입금액", total - paid]], { origin: `A${data.length + 3}` });
-  ws["!cols"] = [{ wch: 10 }, { wch: 12 }, { wch: 18 }, { wch: 8 }, { wch: 6 }, { wch: 10 }, { wch: 12 }, { wch: 8 }, { wch: 6 }];
+  ws["!cols"] = [{ wch: 10 }, { wch: 12 }, { wch: 18 }, { wch: 8 }, { wch: 6 }, ...(S.unitOn ? [{ wch: 6 }] : []), { wch: 10 }, { wch: 12 }, { wch: 8 }, { wch: 6 }];
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, sheet.slice(0, 30) || "주문"); return wb;
 }
 
@@ -1617,7 +1659,7 @@ function renderTable(D) {
   const cached = (o, build) => {
     // 바뀌지 않은 주문 줄은 전에 만든 화면 글을 그대로 써요
     if (S.editingId === o.id) return build();
-    const sig = `${o.date}\u0001${o.customerName}\u0001${o.productNumber}\u0001${o.size}\u0001${o.quantity}\u0001${o.unitPrice}\u0001${o.isPaid}\u0001${o.isCard}\u0001${S.selected.has(o.id)}`;
+    const sig = `${o.date}\u0001${o.customerName}\u0001${o.productNumber}\u0001${o.size}\u0001${uq(o)}\u0001${o.unitPrice}\u0001${o.isPaid}\u0001${o.isCard}\u0001${S.selected.has(o.id)}`;
     const k = mode + o.id; const c = RC.get(k);
     if (c && c.sig === sig) return c.html;
     const html = build(); RC.set(k, { sig, html }); return html;
@@ -1629,7 +1671,7 @@ function renderTable(D) {
       items.push({ key: o.id, html: cached(o, () => { const id = esc(o.id), a = amt(o); return `<div class="ocard ${S.selected.has(o.id) ? "sel" : ""}">
         <input type="checkbox" data-act="sel" data-id="${id}" ${S.selected.has(o.id) ? "checked" : ""} style="grid-row:1/3">
         <div class="who"><button type="button" class="linkbtn" data-act="cust" data-name="${esc(o.customerName)}">${esc(o.customerName)}</button><small>${esc(o.date)}</small></div>
-        <div class="money">${won(a)}<small>${o.unitPrice ? won(o.unitPrice) : "0원"} × ${esc(o.quantity)}</small></div>
+        <div class="money">${won(a)}<small>${o.unitPrice ? won(o.unitPrice) : "0원"} × ${uq(o)}</small></div>
         <div class="what">${esc(o.productNumber || "상품 없음")}${o.size ? ` · ${esc(o.size)}` : ""}</div>
         <div class="acts">
           <span class="seg"><label class="pill ${o.isPaid ? "on" : ""}"><input type="checkbox" data-act="paid" data-id="${id}" ${o.isPaid ? "checked" : ""}><i class="ic ic-pay"></i>입금</label><label class="pill pcd ${o.isCard ? "on" : ""}"><input type="checkbox" data-act="card" data-id="${id}" ${o.isCard ? "checked" : ""}><i class="ic ic-card"></i>카드</label></span>
@@ -1647,10 +1689,10 @@ function renderTable(D) {
     const pay = `<td class="c"><input type="checkbox" data-act="paid" data-id="${id}" ${o.isPaid ? "checked" : ""}></td><td class="c"><input type="checkbox" data-act="card" data-id="${id}" ${o.isCard ? "checked" : ""}></td>`;
     if (S.editingId === o.id) {
       const e = S.editData; const f = (k, t = "text", w = "") => `<td style="padding:5px 6px"><input class="inp sm" data-edit="${k}" type="${t}" value="${esc(e[k])}" style="${w}"></td>`;
-      return `<tr>${chk}${f("date", "text", "width:84px")}${f("customerName")}${f("productNumber")}${f("size", "text", "width:70px")}${f("quantity", "number", "width:64px;text-align:right")}${f("unitPrice", "number", "width:90px;text-align:right")}<td class="r amt">${won((Number(e.quantity) || 0) * (Number(e.unitPrice) || 0))}</td>${pay}<td class="c"><button class="ib" data-act="save" data-id="${id}" title="저장" style="color:var(--success)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5L20 7"/></svg></button><button class="ib" data-act="cancel" title="취소" style="color:var(--danger)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6 6 18"/></svg></button></td></tr>`;
+      return `<tr>${chk}${f("date", "text", "width:84px")}${f("customerName")}${f("productNumber")}${f("size", "text", "width:70px")}${f("quantity", "number", "width:64px;text-align:right").replace("</td>", unitSel(e.unit, 'data-edit="unit"') + "</td>").replace("<td style=\"", "<td style=\"white-space:nowrap;")}${f("unitPrice", "number", "width:90px;text-align:right")}<td class="r amt">${won((Number(e.quantity) || 0) * (Number(e.unitPrice) || 0))}</td>${pay}<td class="c"><button class="ib" data-act="save" data-id="${id}" title="저장" style="color:var(--success)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5L20 7"/></svg></button><button class="ib" data-act="cancel" title="취소" style="color:var(--danger)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6 6 18"/></svg></button></td></tr>`;
     }
     const a = amt(o);
-    return `<tr>${chk}<td>${esc(o.date)}</td><td style="font-weight:600"><button type="button" class="linkbtn" data-act="cust" data-name="${esc(o.customerName)}">${esc(o.customerName)}</button></td><td>${esc(o.productNumber)}</td><td>${esc(o.size)}</td><td class="r">${esc(o.quantity)}</td><td class="r">${o.unitPrice ? won(o.unitPrice) : ""}</td><td class="r amt">${a ? won(a) : ""}</td>${pay}<td class="c"><button type="button" class="ib w rxb" data-rxo="${id}" title="↩ 반품·교환·불량 등록 (이 고객·상품이 채워져요)" aria-label="반품·교환·불량 등록">↩</button><button class="ib w" data-act="edit" data-id="${id}" title="수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></td></tr>`;
+    return `<tr>${chk}<td>${esc(o.date)}</td><td style="font-weight:600"><button type="button" class="linkbtn" data-act="cust" data-name="${esc(o.customerName)}">${esc(o.customerName)}</button></td><td>${esc(o.productNumber)}</td><td>${esc(o.size)}</td><td class="r">${uq(o)}</td><td class="r">${o.unitPrice ? won(o.unitPrice) : ""}</td><td class="r amt">${a ? won(a) : ""}</td>${pay}<td class="c"><button type="button" class="ib w rxb" data-rxo="${id}" title="↩ 반품·교환·불량 등록 (이 고객·상품이 채워져요)" aria-label="반품·교환·불량 등록">↩</button><button class="ib w" data-act="edit" data-id="${id}" title="수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></td></tr>`;
   }) });
   patchList(wrap.querySelector("tbody"), items);
 }
@@ -1721,15 +1763,15 @@ function renderPanels(D) {
   setHTML($("#panels2"), panel("monthly", "월 누적 합계", D.monthlyCust, { grade: true, excel: "월_누적_합계" }) + panel("grand", "고객별 총 누적 합계", D.grandCust, { grade: true, excel: "고객별_총_누적_합계" }));
 }
 function renderProducts(D) {
-  const m = {};
-  D.productScope.forEach((o) => { if (!o.productNumber) return; const k = o.size ? `${o.productNumber} / ${o.size}` : o.productNumber; m[k] = (m[k] || 0) + (Number(o.quantity) || 0); });
-  const rows = Object.entries(m).map(([product, quantity]) => ({ product, quantity })).sort((a, b) => cmp(a.product, b.product));
+  const m = {}, mU = {};
+  D.productScope.forEach((o) => { if (!o.productNumber) return; const k = o.size ? `${o.productNumber} / ${o.size}` : o.productNumber; m[k] = (m[k] || 0) + (Number(o.quantity) || 0); mU[k] = uAdd(mU[k], o); });
+  const rows = Object.entries(m).map(([product, quantity]) => ({ product, quantity, u: mU[product] })).sort((a, b) => cmp(a.product, b.product));
   S.productRows = rows;
   const el = $("#productPanel");
   if (!rows.length) { el.classList.add("hide"); return; }
   el.classList.remove("hide");
   const exp = !!S.expanded.products; const vis = exp ? rows : rows.slice(0, 10);
-  setHTML(el, `<div class="row between"><h2 class="ttl">상품/품목별 수량</h2><button class="btn sm" data-act="prodexcel"><span class="always" style="display:inline"><i class="ic ic-down"></i>엑셀</span></button></div><div class="list">${vis.map((r, i) => `<div class="item"><div class="l"><span class="n">${i + 1}</span><span class="nm">${esc(r.product)}</span></div><span class="v">${r.quantity}개</span></div>`).join("")}</div>${rows.length > 10 ? `<button class="more" data-act="more" data-key="products">${exp ? "▲ 접기" : `▼ 더보기 (${rows.length - 10}개)`}</button>` : ""}`);
+  setHTML(el, `<div class="row between"><h2 class="ttl">상품/품목별 수량</h2><button class="btn sm" data-act="prodexcel"><span class="always" style="display:inline"><i class="ic ic-down"></i>엑셀</span></button></div><div class="list">${vis.map((r, i) => `<div class="item"><div class="l"><span class="n">${i + 1}</span><span class="nm">${esc(r.product)}</span></div><span class="v">${uSum(r.u)}</span></div>`).join("")}</div>${rows.length > 10 ? `<button class="more" data-act="more" data-key="products">${exp ? "▲ 접기" : `▼ 더보기 (${rows.length - 10}개)`}</button>` : ""}`);
 }
 function renderCosts(D) {
   const names = Object.keys(S.costs).sort(cmp);
@@ -1814,7 +1856,7 @@ function copyText(text, okMsg) {
 function unpaidText(name) {
   const list = (S.showAll ? S.orders : S.orders.filter((o) => o.date === S.dateFilter)).filter((o) => o.customerName === name && !o.isPaid && !o.isCard).sort((a, b) => cmp(a.date, b.date));
   const total = list.reduce((s, o) => s + amt(o), 0);
-  const items = list.map((o) => `· ${S.showAll ? o.date + " " : ""}${o.productNumber || "상품"}${o.size ? " / " + o.size : ""} ×${o.quantity} = ${won(amt(o))}`).join("\n");
+  const items = list.map((o) => `· ${S.showAll ? o.date + " " : ""}${o.productNumber || "상품"}${o.size ? " / " + o.size : ""} ×${uq(o)} = ${won(amt(o))}`).join("\n");
   const acc = accountLine() || "(계좌는 설정에서 입력해 주세요)";
   const tpl = S.config.template || DEFAULT_TEMPLATE;
   const ux = fxOn() ? `≈ ${usd(total)}` : "";
@@ -1862,7 +1904,7 @@ function openTrash() {
     const left = (t) => Math.max(0, TRASH_DAYS - Math.floor((Date.now() - (t || 0)) / 86400000));
     r.querySelector("#trBody").innerHTML = list.length
       ? `<div class="muted" style="font-size:12px;margin-bottom:8px">지운 주문 ${list.length}건 · 월초기화를 하거나 ${TRASH_DAYS}일이 지나면 완전히 지워져요.</div>
-        <div style="display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto">${list.map((t) => `<div class="item" style="flex-wrap:wrap"><div style="min-width:0;flex:1"><div><b>${esc(t.customerName)}</b> <span class="muted" style="font-size:12px">${esc(t.date)}</span></div><div class="muted" style="font-size:12px">${esc(t.productNumber || "")}${t.size ? " · " + esc(t.size) : ""} ×${esc(t.quantity)} = <b class="c-primary">${won(amt(t))}</b> · ${fmt(t.deletedAt)} 삭제 · ${left(t.deletedAt)}일 남음</div></div>
+        <div style="display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto">${list.map((t) => `<div class="item" style="flex-wrap:wrap"><div style="min-width:0;flex:1"><div><b>${esc(t.customerName)}</b> <span class="muted" style="font-size:12px">${esc(t.date)}</span></div><div class="muted" style="font-size:12px">${esc(t.productNumber || "")}${t.size ? " · " + esc(t.size) : ""} ×${uq(t)} = <b class="c-primary">${won(amt(t))}</b> · ${fmt(t.deletedAt)} 삭제 · ${left(t.deletedAt)}일 남음</div></div>
           <div class="row" style="gap:6px;flex-wrap:nowrap"><button type="button" class="btn sm primary" data-tr="restore" data-id="${esc(t.id)}"><span class="always" style="display:inline"><i class="ic ic-undo"></i>되돌리기</span></button><button type="button" class="ib" data-tr="purge" data-id="${esc(t.id)}" title="완전히 지우기" style="color:var(--danger)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>`).join("")}</div>
         <div class="row" style="margin-top:10px;gap:6px"><button type="button" class="btn sm" data-tr="restoreall"><span class="always" style="display:inline"><i class="ic ic-undo"></i>모두 되돌리기</span></button><button type="button" class="btn sm danger" data-tr="empty"><span class="always" style="display:inline">휴지통 비우기</span></button></div>`
       : `<p class="muted" style="text-align:center;padding:24px 0;margin:0">휴지통이 비어 있어요</p>`;
@@ -1910,8 +1952,8 @@ function custSummaryRows(list) {
   return Object.values(m).sort((a, b) => cmp(a.고객명, b.고객명));
 }
 function productRows(list) {
-  const m = {}; list.forEach((o) => { if (!o.productNumber) return; const k = o.size ? `${o.productNumber} / ${o.size}` : o.productNumber; m[k] = (m[k] || 0) + (Number(o.quantity) || 0); });
-  return Object.entries(m).sort((a, b) => cmp(a[0], b[0])).map(([k, v], i) => ({ 순번: i + 1, "상품/품목": k, 수량: v }));
+  const m = {}, mU = {}; list.forEach((o) => { if (!o.productNumber) return; const k = o.size ? `${o.productNumber} / ${o.size}` : o.productNumber; m[k] = (m[k] || 0) + (Number(o.quantity) || 0); mU[k] = uAdd(mU[k], o); });
+  return Object.entries(m).sort((a, b) => cmp(a[0], b[0])).map(([k, v], i) => ({ 순번: i + 1, "상품/품목": k, 수량: v, ...(S.unitOn ? { 단위: uCol(mU[k]) } : {}) }));
 }
 async function backupDay() {
   const date = S.dateFilter; const list = S.orders.filter((o) => o.date === date).sort((a, b) => cmp(a.customerName, b.customerName));
@@ -1985,7 +2027,7 @@ async function openCustomer(name) {
     <div class="field" style="margin-top:8px"><label>주소</label><input class="inp" id="cuAddr" value="${esc(info.address)}" placeholder="배송 주소"></div>
     <div class="field" style="margin-top:8px"><label>메모 (주문 입력할 때 이름 아래에 보여요)</label><textarea class="inp" id="cuMemo" rows="3" style="width:100%" placeholder="예) 66사이즈, 단골, 합배송 원함">${esc(info.memo)}</textarea></div>
     <div style="margin-top:12px;font-size:12.5px"><div class="muted" style="margin-bottom:4px">최근 주문 ${st.mine.length ? `(지금 목록 ${st.mine.length}건 · 마지막 ${esc(st.last)})` : "없음"}</div>
-      ${recent.map((o) => `<div class="row between" style="padding:5px 0;border-bottom:1px solid var(--border);flex-wrap:nowrap"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.date)} · ${esc(o.productNumber || "")}${o.size ? " / " + esc(o.size) : ""} ×${esc(o.quantity)}</span><span>${won(amt(o))} ${o.isPaid || o.isCard ? "✅" : "❌"}</span></div>`).join("")}</div>
+      ${recent.map((o) => `<div class="row between" style="padding:5px 0;border-bottom:1px solid var(--border);flex-wrap:nowrap"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.date)} · ${esc(o.productNumber || "")}${o.size ? " / " + esc(o.size) : ""} ×${uq(o)}</span><span>${won(amt(o))} ${o.isPaid || o.isCard ? "✅" : "❌"}</span></div>`).join("")}</div>
     ${S.customers[name] ? `<button type="button" class="btn sm" id="cuDel" style="margin-top:10px"><span class="always" style="display:inline">고객 정보 지우기</span></button>` : ""}`;
   let del = false;
   const res = await modal({ title: `👤 ${name}`, bodyHTML: body, okText: "저장",
@@ -2005,7 +2047,7 @@ function yearUnpaidText(name) {
   const list = S.orders.filter((o) => o.customerName === name && String(o.date).startsWith(yy + "-") && !o.isPaid && !o.isCard).sort((a, b) => cmp(a.date, b.date));
   const loadedSum = list.reduce((s, o) => s + amt(o), 0);
   const total = row ? row.total : loadedSum;
-  let items = list.map((o) => `· ${o.date} ${o.productNumber || "상품"}${o.size ? " / " + o.size : ""} ×${o.quantity} = ${won(amt(o))}`).join("\n");
+  let items = list.map((o) => `· ${o.date} ${o.productNumber || "상품"}${o.size ? " / " + o.size : ""} ×${uq(o)} = ${won(amt(o))}`).join("\n");
   if (total > loadedSum) items += (items ? "\n" : "") + `· 그 이전 주문 ${won(total - loadedSum)}`;
   const tpl = S.config.templateYear || DEFAULT_YEAR_TEMPLATE;
   return tpl.replaceAll("{고객}", name).replaceAll("{날짜}", `20${yy}년`).replaceAll("{내역}", items).replaceAll("{금액}", won(total)).replaceAll("{계좌}", accountLine() || "(계좌는 설정에서 입력해 주세요)");
@@ -2050,7 +2092,7 @@ async function importOrders(file, preRows) {
     if (!date) { if (/^(정산|총합계|입금액|미입금액|합계)/.test(String(rawDate).trim()) || /^[\d,.\s-]+$/.test(name)) return; bad.push(i + 2); return; }
     const ca = Date.parse(String(pick(r, "created_at")).replace(" ", "T"));
     parsed.push({ date, customerName: name, productNumber: String(pick(r, "상품/품목", "상품", "품목", "상품번호", "product_number")).trim(), size: String(pick(r, "사이즈", "옵션", "size")).trim(),
-      quantity: Math.max(1, Number(pick(r, "수량", "quantity")) || 1), unitPrice: Math.max(0, Number(String(pick(r, "단가", "가격", "unit_price")).replace(/[^\d.-]/g, "")) || 0), _ca: isNaN(ca) ? 0 : ca,
+      quantity: Math.max(1, Number(pick(r, "수량", "quantity")) || 1), unit: uOk(pick(r, "단위", "unit")), unitPrice: Math.max(0, Number(String(pick(r, "단가", "가격", "unit_price")).replace(/[^\d.-]/g, "")) || 0), _ca: isNaN(ca) ? 0 : ca,
       isPaid: yes(pick(r, "입금여부", "입금", "is_paid")) || yes(pick(r, "카드", "is_card")), isCard: yes(pick(r, "카드", "is_card")) });
   });
   if (!parsed.length) { toast("불러올 주문을 찾지 못했어요. '고객명'과 '날짜' 칸이 있는 엑셀인지 확인해 주세요", "err", 5000); return; }
@@ -2124,7 +2166,7 @@ function pickFile(accept, cb) {
   document.body.appendChild(inp); inp.click();
 }
 const HELP = [
-  { id: "news", tab: "🆕 업데이트", steps: [["12월 24일 · 「한 | 영」 표시가 늘 보여요", "「주문 입력」 제목 줄 「마감」 옆에 「한 | 영」이 늘 보여요. 「한」이 진하면 자판이 영문이어도 한글로 들어가요. 누르면 이 컴퓨터의 기본을 영어로 바꾸거나 되돌려요. 칸을 누르면 칸 위에도 작은 「한 | 영」이 바로 떠서 그 칸만 바꿀 수 있어요(F2). 폰·태블릿에는 없어요."], ["12월 24일 · 입력칸은 처음부터 한글 (컴퓨터)", "컴퓨터 자판이 영문이어도 이름·상품·메모·검색 칸에 치면 바로 한글로 들어가요(dkssud → 안녕). 영어로 쓸 땐 XL·FREE 처럼 대문자로 치거나, F2 키 또는 칸 위 「한 | 영」을 누르면 방금 친 낱말까지 영어로 바뀌어요. 사이즈 칸의 s·m·l·free, 상품 코드 a1 은 그냥 쳐도 돼요. 아이디·비밀번호·숫자 칸은 그대로예요. 폰·태블릿은 마지막에 쓰던 자판이 떠요. 자세히: 사용법 「한글 입력」 탭."], ["12월 21일 · 판 이름 BASIC", "판 이름이 「BASIC」으로 통일됐어요(화면 맨 아래 버전·업그레이드 안내 창). 이름만 바뀌었고 주문·고객·아이디·이용료는 그대로예요."], ["12월 16일 · BASIC 이름 · 업그레이드 안내 새 요금", "basics 판 이름이 대문자 「BASIC」로 바뀌었어요(화면 맨 아래 버전·안내 창). 위쪽 「업그레이드」 안내 창에 새 요금(BASIC 월 9,900원 · PRO 월 14,900원)과 업체전용(우리 가게만의 독립 데이터·전용 계정·별도 환경)·맞춤개발(추가 기능·별도 화면·업무방식 변경) 안내가 들어갔어요. 지금 쓰는 판의 이용료는 그대로예요."], ["12월 16일 · 현황창 (작은 창으로 오늘 주문·미입금 보기)", "위쪽 「현황판 · 주문 작업」 줄 끝 「현황창」을 누르면 오늘 주문·고객·판매·입금·미입금과 방금 들어온 주문이 작은 창에 떠요. 컴퓨터(크롬·엣지)는 방송 프로그램 위에도 늘 떠 있고, 폰·태블릿은 화면 위 카드로 떠서 끌어 옮기거나 접어 둘 수 있어요. 자세히: 사용법 「현황창」 탭."], ["12월 16일 · 사이즈 버튼 설정 · 이름 비우면 같은 고객", "「설정 → 주문 입력 사이즈 버튼」에 사이즈를 쉼표로 적으면 주문 입력칸 아래 버튼이 그 순서로 나와요. 고객명 칸을 비우고 넣으면 바로 앞 고객 주문으로 들어가고(칸에 「비우면 ○○」 표시), 엑셀로 받으면 같은 고객이 이어지는 줄은 고객명이 첫 줄에만 나와요."], ["12월 16일 · 방송 마감 버튼 (결과 한 장·미입금 안내·택배센터)", "「주문 입력」 제목 옆 「마감」을 누르면 그 방송의 주문·고객·판매·입금·미입금·많이 팔린 상품이 한 장으로 보여요. 같은 화면에서 「미입금 안내 한꺼번에」「택배센터로 넘기기」「결과 복사」를 바로 눌러요. 「마감하기」를 누르면 같은 날 다시 방송할 때 그 뒤 주문을 2회차로 따로 봐요. 자세히: 사용법 「방송 마감」 탭."], ["12월 16일 · 빠른 입력 (최근 고객·사이즈 버튼·a1 코드·같은 주문 경고)", "입력칸 아래 「최근 고객」 버튼(이 방송에서 방금 주문한 5명)과 「사이즈」 버튼이 생겼어요. 상품 칸에 「a1」처럼 코드만 쓰고 Enter 하면 「a1 …」 상품과 단가가 채워져요. 같은 고객·상품·사이즈가 30초 안에 또 들어오면 확인창이 떠요. 컴퓨터는 「단축키」(또는 ? 키)에서 단축키와 이 기기 평균 입력 시간을 봐요. 입력칸 Esc = 비우기. 자세히: 사용법 「빠른 입력」 탭."], ["12월 15일 · 📲 오더혜 앱으로 설치 (홈 화면 아이콘)", "폰·태블릿·컴퓨터에 오더혜 아이콘을 만들 수 있어요. 받는 곳은 한 주소 orderhye.github.io/download (QR) — 기기를 알아서 구분해요. 갤럭시는 「📲 오더혜 앱 설치」 → 「설치」, 아이폰은 사파리 공유(□↑) → 「홈 화면에 추가」, 컴퓨터는 크롬 주소창 오른쪽 설치 아이콘. 아이콘으로 열면 주소창 없이 꽉 찬 화면이고, 기능이 바뀌어도 다시 받을 필요 없이 저절로 새 버전으로 열려요. 인터넷이 잠깐 끊겨도 아이콘을 누르면 열려요(아이폰은 아이콘에서 한 번만 다시 로그인)."], ["12월 15일 · 📅 체크한 주문 날짜 옮기기", "「✏️ 주문 작업」 주문 리스트에서 주문 왼쪽 네모를 체크하면 위에 「📅 N건 날짜 변경」 버튼이 떠요. 누르고 날짜를 고르면 체크한 주문이 그 날로 옮겨져요(금액·입금 표시는 그대로). 날짜를 잘못 넣었을 때, 킵 손님 주문을 다음 방송 날로 넘길 때 써요. 폰은 리스트 맨 위 「전체 선택」으로 한 번에 체크할 수 있어요."], ["12월 15일 · 폰·태블릿 위쪽 버튼은 글씨로", "폰·태블릿에서 위쪽 버튼이 그림 대신 「택배」「고객」「엑셀」「사용법」「설정」「더보기」처럼 글씨로만 보여요. 무슨 버튼인지 바로 알 수 있어요(컴퓨터 왼쪽 메뉴는 그대로)."], ["12월 15일 · 🔁 연속 입력 (한 고객이 여러 개 살 때)", "「주문 입력」 옆 「연속 입력」을 켜면 주문을 넣어도 고객명이 그대로 남고 상품칸으로 바로 가요. 다음 고객으로 넘어갈 땐 고객명만 고쳐 쓰면 돼요. 끄기 전까지 유지되고 기기마다 기억돼요. 컴퓨터에선 단가칸에서 Shift+Enter 로 그 한 번만 고객명을 남길 수도 있어요. 「상품·가격 고정」과 같이 쓰면 고객명·상품이 모두 남아요."], ["12월 15일 · ⏰ 기준 바꾸기 · 주의 고객 추천 · 📈 월별 보기", "반품·교환·불량 판 아래 「⏰ 3일 기준」을 눌러 회수 알림 날 수를 바꿔요. 최근 90일 반품·불량이 2번 이상인 고객은 「⚠ 주의 고객 추천」에 떠서 「주의에 넣기」 한 번으로 주의 고객이 돼요. 「📈 월별 보기」를 누르면 최근 6개월 반품·교환·불량 건수 그래프와 월별 환불이 보여요."], ["12월 15일 · 환불은 순이익에서 빼기 + ⏰ 회수 3일 넘음", "이번 달 반품·교환·불량 환불 합계가 「이번 달」 순이익(추정)에서 자동으로 빠져요(칸 아래 「환불 −금액」 표시). 「회수 중」으로 3일이 넘은 기록은 ⏰ N일째 표시가 뜨고, 「회수 중」 칸에 ⏰ 건수가 보여요."], ["12월 15일 · 환불 금액 · 📋 안내 문구 · 고객 창 반품 기록", "반품·교환·불량을 「완료」로 넘길 때 환불 금액을 적으면 현황판에 「이번 달 환불」 합계가 보여요. 줄의 📋 버튼은 고객에게 보낼 안내 문구를 복사해요(「안내 문구 바꾸기」로 고치기). 👤 고객 창에도 그 고객의 반품·교환·불량 기록과 환불 합계가 보여요."], ["12월 15일 · 반품 등록은 주문 줄 ↩ 버튼으로 + 엑셀 + 불량 많은 상품", "주문 리스트 줄마다 「↩」 버튼이 생겼어요. 누르면 그 고객·상품이 채워진 반품·교환·불량 등록 창이 떠요. 「↩ 반품·교환·불량」 판 아래 「📥 엑셀로 받기」로 기록 전체를 내려받고, 불량이 있으면 「🔧 불량 많은 상품」에 상품별 건수가 보여요(누르면 그 상품 기록만)."], ["12월 15일 · ↩ 반품·교환·불량 판 + 컴퓨터 처음 화면 고르기", "📊 현황판 아래에 「↩ 반품·교환·불량」 판이 생겼어요. 「+ 등록」으로 종류·고객·상품·메모를 적으면 접수 → 회수 중 → 완료 버튼으로 챙길 수 있고, 이번 달 종류별 건수도 보여요. 컴퓨터는 탭 오른쪽 「컴퓨터는 ✏️ 주문 작업부터 열기」를 켜면 처음부터 주문 작업 화면이 나와요."], ["12월 15일 · 컴퓨터도 첫 화면은 📊 현황판", "컴퓨터로 열어도 「📊 현황판」 화면이 먼저 나와요. 위쪽 「📊 현황판 / ✏️ 주문 작업」 버튼으로 바꿔 보세요. 「✏️ 주문 작업」은 예전처럼 주문 입력·주문 리스트 화면이고, 현황판 칸을 누르면 주문 작업 화면으로 넘어가 그 고객만 보여요."], ["12월 15일 · 입금·카드 버튼 칸 + 그래프·상품 수량은 현황판에", "주문 줄의 「입금」·「카드」 버튼도 고객 줄 버튼처럼 칸이 따로 생겼어요(켜지면 연한 초록·파랑). 폰·태블릿 「📊 현황판」에 상품/품목별 수량과 매출 그래프가 함께 나와요(「✏️ 주문 작업」 화면은 주문 입력·리스트만이라 더 가벼워요)."], ["12월 15일 · 📊 주문 현황판 + 폰·태블릿 첫 화면", "숫자 카드 아래 「주문 현황」 판이 생겼어요: 오늘 주문 건수·주문 고객 → 미입금·입금 완료·카드 고객 수가 한눈에 보여요. 폰·태블릿으로 열면 「📊 현황판」 화면이 먼저 나오고, 위쪽 「✏️ 주문 작업」을 누르면 예전처럼 주문 입력·주문 리스트 화면으로 가요(당일 숫자는 위에 그대로). 현황판 칸을 누르면 주문 작업 화면의 그 자리(미입금 → 고객별 미입금 표)로 바로 가요."], ["12월 15일 · 폰·태블릿 첫 화면은 📊 현황판", "폰·태블릿으로 열면 「📊 현황판」(오늘의 집계·이번 달·주문 현황) 화면이 먼저 나와요. 위쪽 「✏️ 주문 작업」 버튼을 누르면 예전처럼 주문 입력·거파·주의·주문 리스트 화면으로 가요(「오늘의 집계」 숫자는 위에 그대로). 현황판의 칸(미입금·택배 등)을 누르면 주문 작업 화면으로 바로 넘어가 그 고객만 보여요."], ["12월 15일 · 엑셀 도구는 한가할 때 · ⏱ 속도 확인표", "로그인 직후 엑셀 도구(약 0.9MB)를 바로 켜던 것을, 파일만 미리 받아 두고 손님 입력이 잠시 없을 때 켜도록 바꿨어요(첫 화면 직후 멈칫 줄임). 또 주소 끝에 #속도 를 붙여 열고 로그인하면 10초 뒤 화면 아래에 「⏱ 속도 확인」 표가 떠요(서버 확인·주문 받기·화면 그리기·멈칫 횟수). 「복사」해서 보내 주시면 느린 곳을 바로 찾아요."], ["12월 15일 · 화면이 깔끔해졌어요", "PRO 와 같은 깔끔한 화면이 됐어요: 밝은 화면이 기본(어두운 화면이 좋으면 「화면」/🌙 버튼), 컴퓨터에서는 위쪽 버튼들이 왼쪽 남색 메뉴로, 폰·태블릿에서는 버튼이 같은 종류끼리 묶여 칸으로 보여요(설정·사용법 / 엑셀·백업 / 오더혜 문의·송금). 숫자 카드도 더 읽기 쉬워졌어요. 기능·버튼은 그대로예요."], ["12월 11일 · 고객 정산서 카톡 문구는 그날 주문만", "당일 주문 화면에서 「고객 정산서」로 고객을 골라 「카톡용 복사」를 누르면 이제 그날 주문만 담겨요(예전엔 그 달 주문이 모두 나왔어요). 엑셀·달러 정산서도 같아요. 제목 옆에 「📅 날짜 주문만」이 보여요. 여러 날 주문을 한꺼번에 보내려면 「전체 날짜」를 켜고 복사하면 돼요."], ["12월 9일 · 업데이트 소식 24시간 표시", "업데이트가 나오면 24시간 동안 앱을 열 때마다 아래쪽에 「🆕 업데이트」 알림이 뜨고, 위쪽 「사용법」 버튼에 빨간 NEW 표시가 붙어요. 사용법 창도 이 「🆕 업데이트」 탭이 먼저 열려요. ✕를 누르면 이번에만 닫혀요. 24시간이 지나면 알림은 사라지고 이 탭에 기록으로 남아요."], ["12월 9일 · 로그인이 빨라졌어요", "로그인하거나 앱을 다시 열면 주문 화면이 더 빨리 떠요. 가게 확인과 주문·고객 불러오기를 한꺼번에 하고, 주문이 많아도 나눠서 동시에 받아요. 폰 신호가 약할 때 「서버 연결 도구를 불러오지 못했어요」가 뜨던 것도 막았어요. 화면·데이터는 그대로예요."], ["12월 9일 · 엑셀 도구는 화면이 뜬 뒤에", "엑셀 도구는 주문 화면이 뜬 다음에 받아요(그만큼 로그인이 빨라요). 앱을 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."], ["12월 9일 · 입금 차액 고객 칸", "「₩ 입금 차액 고객」 칸이 비어 있어도 다른 칸처럼 「데이터 없음」으로 보여요."], ["12월 9일 · 폰·태블릿 입력칸 확대 막기", "아이폰·아이패드에서 이름·상품·가격 칸을 눌러도 화면이 저절로 커지지 않아요. 두 손가락으로 크게 보기는 그대로 돼요."]] },   /*ohye-news*/
+  { id: "news", tab: "🆕 업데이트", steps: [["12월 24일 · 수량에 개·장·세트 단위", "주문 입력 수량 칸 오른쪽에서 「개 · 장 · 세트」를 골라요. 주문 줄·안내 문구·방송 마감·엑셀에 「2장」「1세트」로 나와요. 고른 단위는 다음 주문에도 남아 있어요. 금액은 늘 수량 × 단가 그대로이고, 단위 없이 넣은 예전 주문은 숫자만 보여요. 자세히: 사용법 「라방 중」 탭."], ["12월 24일 · 「한 | 영」 표시가 늘 보여요", "「주문 입력」 제목 줄 「마감」 옆에 「한 | 영」이 늘 보여요. 「한」이 진하면 자판이 영문이어도 한글로 들어가요. 누르면 이 컴퓨터의 기본을 영어로 바꾸거나 되돌려요. 칸을 누르면 칸 위에도 작은 「한 | 영」이 바로 떠서 그 칸만 바꿀 수 있어요(F2). 폰·태블릿에는 없어요."], ["12월 24일 · 입력칸은 처음부터 한글 (컴퓨터)", "컴퓨터 자판이 영문이어도 이름·상품·메모·검색 칸에 치면 바로 한글로 들어가요(dkssud → 안녕). 영어로 쓸 땐 XL·FREE 처럼 대문자로 치거나, F2 키 또는 칸 위 「한 | 영」을 누르면 방금 친 낱말까지 영어로 바뀌어요. 사이즈 칸의 s·m·l·free, 상품 코드 a1 은 그냥 쳐도 돼요. 아이디·비밀번호·숫자 칸은 그대로예요. 폰·태블릿은 마지막에 쓰던 자판이 떠요. 자세히: 사용법 「한글 입력」 탭."], ["12월 21일 · 판 이름 BASIC", "판 이름이 「BASIC」으로 통일됐어요(화면 맨 아래 버전·업그레이드 안내 창). 이름만 바뀌었고 주문·고객·아이디·이용료는 그대로예요."], ["12월 16일 · BASIC 이름 · 업그레이드 안내 새 요금", "basics 판 이름이 대문자 「BASIC」로 바뀌었어요(화면 맨 아래 버전·안내 창). 위쪽 「업그레이드」 안내 창에 새 요금(BASIC 월 9,900원 · PRO 월 14,900원)과 업체전용(우리 가게만의 독립 데이터·전용 계정·별도 환경)·맞춤개발(추가 기능·별도 화면·업무방식 변경) 안내가 들어갔어요. 지금 쓰는 판의 이용료는 그대로예요."], ["12월 16일 · 현황창 (작은 창으로 오늘 주문·미입금 보기)", "위쪽 「현황판 · 주문 작업」 줄 끝 「현황창」을 누르면 오늘 주문·고객·판매·입금·미입금과 방금 들어온 주문이 작은 창에 떠요. 컴퓨터(크롬·엣지)는 방송 프로그램 위에도 늘 떠 있고, 폰·태블릿은 화면 위 카드로 떠서 끌어 옮기거나 접어 둘 수 있어요. 자세히: 사용법 「현황창」 탭."], ["12월 16일 · 사이즈 버튼 설정 · 이름 비우면 같은 고객", "「설정 → 주문 입력 사이즈 버튼」에 사이즈를 쉼표로 적으면 주문 입력칸 아래 버튼이 그 순서로 나와요. 고객명 칸을 비우고 넣으면 바로 앞 고객 주문으로 들어가고(칸에 「비우면 ○○」 표시), 엑셀로 받으면 같은 고객이 이어지는 줄은 고객명이 첫 줄에만 나와요."], ["12월 16일 · 방송 마감 버튼 (결과 한 장·미입금 안내·택배센터)", "「주문 입력」 제목 옆 「마감」을 누르면 그 방송의 주문·고객·판매·입금·미입금·많이 팔린 상품이 한 장으로 보여요. 같은 화면에서 「미입금 안내 한꺼번에」「택배센터로 넘기기」「결과 복사」를 바로 눌러요. 「마감하기」를 누르면 같은 날 다시 방송할 때 그 뒤 주문을 2회차로 따로 봐요. 자세히: 사용법 「방송 마감」 탭."], ["12월 16일 · 빠른 입력 (최근 고객·사이즈 버튼·a1 코드·같은 주문 경고)", "입력칸 아래 「최근 고객」 버튼(이 방송에서 방금 주문한 5명)과 「사이즈」 버튼이 생겼어요. 상품 칸에 「a1」처럼 코드만 쓰고 Enter 하면 「a1 …」 상품과 단가가 채워져요. 같은 고객·상품·사이즈가 30초 안에 또 들어오면 확인창이 떠요. 컴퓨터는 「단축키」(또는 ? 키)에서 단축키와 이 기기 평균 입력 시간을 봐요. 입력칸 Esc = 비우기. 자세히: 사용법 「빠른 입력」 탭."], ["12월 15일 · 📲 오더혜 앱으로 설치 (홈 화면 아이콘)", "폰·태블릿·컴퓨터에 오더혜 아이콘을 만들 수 있어요. 받는 곳은 한 주소 orderhye.github.io/download (QR) — 기기를 알아서 구분해요. 갤럭시는 「📲 오더혜 앱 설치」 → 「설치」, 아이폰은 사파리 공유(□↑) → 「홈 화면에 추가」, 컴퓨터는 크롬 주소창 오른쪽 설치 아이콘. 아이콘으로 열면 주소창 없이 꽉 찬 화면이고, 기능이 바뀌어도 다시 받을 필요 없이 저절로 새 버전으로 열려요. 인터넷이 잠깐 끊겨도 아이콘을 누르면 열려요(아이폰은 아이콘에서 한 번만 다시 로그인)."], ["12월 15일 · 📅 체크한 주문 날짜 옮기기", "「✏️ 주문 작업」 주문 리스트에서 주문 왼쪽 네모를 체크하면 위에 「📅 N건 날짜 변경」 버튼이 떠요. 누르고 날짜를 고르면 체크한 주문이 그 날로 옮겨져요(금액·입금 표시는 그대로). 날짜를 잘못 넣었을 때, 킵 손님 주문을 다음 방송 날로 넘길 때 써요. 폰은 리스트 맨 위 「전체 선택」으로 한 번에 체크할 수 있어요."], ["12월 15일 · 폰·태블릿 위쪽 버튼은 글씨로", "폰·태블릿에서 위쪽 버튼이 그림 대신 「택배」「고객」「엑셀」「사용법」「설정」「더보기」처럼 글씨로만 보여요. 무슨 버튼인지 바로 알 수 있어요(컴퓨터 왼쪽 메뉴는 그대로)."], ["12월 15일 · 🔁 연속 입력 (한 고객이 여러 개 살 때)", "「주문 입력」 옆 「연속 입력」을 켜면 주문을 넣어도 고객명이 그대로 남고 상품칸으로 바로 가요. 다음 고객으로 넘어갈 땐 고객명만 고쳐 쓰면 돼요. 끄기 전까지 유지되고 기기마다 기억돼요. 컴퓨터에선 단가칸에서 Shift+Enter 로 그 한 번만 고객명을 남길 수도 있어요. 「상품·가격 고정」과 같이 쓰면 고객명·상품이 모두 남아요."], ["12월 15일 · ⏰ 기준 바꾸기 · 주의 고객 추천 · 📈 월별 보기", "반품·교환·불량 판 아래 「⏰ 3일 기준」을 눌러 회수 알림 날 수를 바꿔요. 최근 90일 반품·불량이 2번 이상인 고객은 「⚠ 주의 고객 추천」에 떠서 「주의에 넣기」 한 번으로 주의 고객이 돼요. 「📈 월별 보기」를 누르면 최근 6개월 반품·교환·불량 건수 그래프와 월별 환불이 보여요."], ["12월 15일 · 환불은 순이익에서 빼기 + ⏰ 회수 3일 넘음", "이번 달 반품·교환·불량 환불 합계가 「이번 달」 순이익(추정)에서 자동으로 빠져요(칸 아래 「환불 −금액」 표시). 「회수 중」으로 3일이 넘은 기록은 ⏰ N일째 표시가 뜨고, 「회수 중」 칸에 ⏰ 건수가 보여요."], ["12월 15일 · 환불 금액 · 📋 안내 문구 · 고객 창 반품 기록", "반품·교환·불량을 「완료」로 넘길 때 환불 금액을 적으면 현황판에 「이번 달 환불」 합계가 보여요. 줄의 📋 버튼은 고객에게 보낼 안내 문구를 복사해요(「안내 문구 바꾸기」로 고치기). 👤 고객 창에도 그 고객의 반품·교환·불량 기록과 환불 합계가 보여요."], ["12월 15일 · 반품 등록은 주문 줄 ↩ 버튼으로 + 엑셀 + 불량 많은 상품", "주문 리스트 줄마다 「↩」 버튼이 생겼어요. 누르면 그 고객·상품이 채워진 반품·교환·불량 등록 창이 떠요. 「↩ 반품·교환·불량」 판 아래 「📥 엑셀로 받기」로 기록 전체를 내려받고, 불량이 있으면 「🔧 불량 많은 상품」에 상품별 건수가 보여요(누르면 그 상품 기록만)."], ["12월 15일 · ↩ 반품·교환·불량 판 + 컴퓨터 처음 화면 고르기", "📊 현황판 아래에 「↩ 반품·교환·불량」 판이 생겼어요. 「+ 등록」으로 종류·고객·상품·메모를 적으면 접수 → 회수 중 → 완료 버튼으로 챙길 수 있고, 이번 달 종류별 건수도 보여요. 컴퓨터는 탭 오른쪽 「컴퓨터는 ✏️ 주문 작업부터 열기」를 켜면 처음부터 주문 작업 화면이 나와요."], ["12월 15일 · 컴퓨터도 첫 화면은 📊 현황판", "컴퓨터로 열어도 「📊 현황판」 화면이 먼저 나와요. 위쪽 「📊 현황판 / ✏️ 주문 작업」 버튼으로 바꿔 보세요. 「✏️ 주문 작업」은 예전처럼 주문 입력·주문 리스트 화면이고, 현황판 칸을 누르면 주문 작업 화면으로 넘어가 그 고객만 보여요."], ["12월 15일 · 입금·카드 버튼 칸 + 그래프·상품 수량은 현황판에", "주문 줄의 「입금」·「카드」 버튼도 고객 줄 버튼처럼 칸이 따로 생겼어요(켜지면 연한 초록·파랑). 폰·태블릿 「📊 현황판」에 상품/품목별 수량과 매출 그래프가 함께 나와요(「✏️ 주문 작업」 화면은 주문 입력·리스트만이라 더 가벼워요)."], ["12월 15일 · 📊 주문 현황판 + 폰·태블릿 첫 화면", "숫자 카드 아래 「주문 현황」 판이 생겼어요: 오늘 주문 건수·주문 고객 → 미입금·입금 완료·카드 고객 수가 한눈에 보여요. 폰·태블릿으로 열면 「📊 현황판」 화면이 먼저 나오고, 위쪽 「✏️ 주문 작업」을 누르면 예전처럼 주문 입력·주문 리스트 화면으로 가요(당일 숫자는 위에 그대로). 현황판 칸을 누르면 주문 작업 화면의 그 자리(미입금 → 고객별 미입금 표)로 바로 가요."], ["12월 15일 · 폰·태블릿 첫 화면은 📊 현황판", "폰·태블릿으로 열면 「📊 현황판」(오늘의 집계·이번 달·주문 현황) 화면이 먼저 나와요. 위쪽 「✏️ 주문 작업」 버튼을 누르면 예전처럼 주문 입력·거파·주의·주문 리스트 화면으로 가요(「오늘의 집계」 숫자는 위에 그대로). 현황판의 칸(미입금·택배 등)을 누르면 주문 작업 화면으로 바로 넘어가 그 고객만 보여요."], ["12월 15일 · 엑셀 도구는 한가할 때 · ⏱ 속도 확인표", "로그인 직후 엑셀 도구(약 0.9MB)를 바로 켜던 것을, 파일만 미리 받아 두고 손님 입력이 잠시 없을 때 켜도록 바꿨어요(첫 화면 직후 멈칫 줄임). 또 주소 끝에 #속도 를 붙여 열고 로그인하면 10초 뒤 화면 아래에 「⏱ 속도 확인」 표가 떠요(서버 확인·주문 받기·화면 그리기·멈칫 횟수). 「복사」해서 보내 주시면 느린 곳을 바로 찾아요."], ["12월 15일 · 화면이 깔끔해졌어요", "PRO 와 같은 깔끔한 화면이 됐어요: 밝은 화면이 기본(어두운 화면이 좋으면 「화면」/🌙 버튼), 컴퓨터에서는 위쪽 버튼들이 왼쪽 남색 메뉴로, 폰·태블릿에서는 버튼이 같은 종류끼리 묶여 칸으로 보여요(설정·사용법 / 엑셀·백업 / 오더혜 문의·송금). 숫자 카드도 더 읽기 쉬워졌어요. 기능·버튼은 그대로예요."], ["12월 11일 · 고객 정산서 카톡 문구는 그날 주문만", "당일 주문 화면에서 「고객 정산서」로 고객을 골라 「카톡용 복사」를 누르면 이제 그날 주문만 담겨요(예전엔 그 달 주문이 모두 나왔어요). 엑셀·달러 정산서도 같아요. 제목 옆에 「📅 날짜 주문만」이 보여요. 여러 날 주문을 한꺼번에 보내려면 「전체 날짜」를 켜고 복사하면 돼요."], ["12월 9일 · 업데이트 소식 24시간 표시", "업데이트가 나오면 24시간 동안 앱을 열 때마다 아래쪽에 「🆕 업데이트」 알림이 뜨고, 위쪽 「사용법」 버튼에 빨간 NEW 표시가 붙어요. 사용법 창도 이 「🆕 업데이트」 탭이 먼저 열려요. ✕를 누르면 이번에만 닫혀요. 24시간이 지나면 알림은 사라지고 이 탭에 기록으로 남아요."], ["12월 9일 · 로그인이 빨라졌어요", "로그인하거나 앱을 다시 열면 주문 화면이 더 빨리 떠요. 가게 확인과 주문·고객 불러오기를 한꺼번에 하고, 주문이 많아도 나눠서 동시에 받아요. 폰 신호가 약할 때 「서버 연결 도구를 불러오지 못했어요」가 뜨던 것도 막았어요. 화면·데이터는 그대로예요."], ["12월 9일 · 엑셀 도구는 화면이 뜬 뒤에", "엑셀 도구는 주문 화면이 뜬 다음에 받아요(그만큼 로그인이 빨라요). 앱을 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."], ["12월 9일 · 입금 차액 고객 칸", "「₩ 입금 차액 고객」 칸이 비어 있어도 다른 칸처럼 「데이터 없음」으로 보여요."], ["12월 9일 · 폰·태블릿 입력칸 확대 막기", "아이폰·아이패드에서 이름·상품·가격 칸을 눌러도 화면이 저절로 커지지 않아요. 두 손가락으로 크게 보기는 그대로 돼요."]] },   /*ohye-news*/
   { id: "before", tab: "라방 전", steps: [
     ["앱 열기", "컴퓨터·태블릿·폰 중 쓸 기기에서 이 앱을 열고 아이디·비밀번호로 로그인해요. 위쪽에 「● 실시간 동기화」가 보이면 모든 기기가 같은 주문을 봐요. 로그인하면 가게 확인과 주문·고객 불러오기를 한꺼번에 해서 바로 열려요(주문이 많거나 폰 신호가 약해도 빨라요). 엑셀 도구는 주문 화면이 뜬 뒤에 받아요 — 막 열자마자 엑셀 버튼을 누르면 「준비하고 있어요」가 뜰 수 있는데 2~3초 뒤 다시 누르면 돼요."],
     ["📊 현황판", "맨 위 숫자 카드 아래 「주문 현황」은 보고 있는 날짜의 주문 건수·주문 고객, 미입금·입금 완료·카드 고객 수예요. 폰·태블릿·컴퓨터 모두 처음 열면 「📊 현황판」 화면(숫자 카드 + 주문 현황 + ↩ 반품·교환·불량)이 먼저 나오고, 위쪽 「✏️ 주문 작업」을 누르면 주문 입력·주문 리스트·고객별 표 화면으로 가요(당일 숫자 카드는 위에 그대로). 현황판 칸을 누르면 주문 작업 화면의 그 자리(미입금 → 고객별 미입금 표, 주문 → 주문 리스트)로 바로 가요. 「↩ 반품·교환·불량」은 「+ 등록」(또는 주문 리스트 줄의 「↩」)으로 적고 접수 → 회수 중 → 완료 버튼으로 챙겨요. 「📥 엑셀로 받기」·「🔧 불량 많은 상품」도 있어요."],
@@ -2152,6 +2194,7 @@ const HELP = [
   { id: "during", tab: "라방 중", steps: [
     ["📌 상품·가격 고정", "라방에서 한 상품을 여러 고객이 살 때 써요. 상품·사이즈·단가를 넣고 「주문 입력」 옆 「상품·가격 고정」을 켜면, 주문을 넣어도 상품·사이즈·단가가 그대로 남아요(초록 테두리 + 📌). 그다음부터는 고객명만 쓰고 엔터 → 바로 들어가요. 칸을 고쳐 쓰면 그 상품으로 다시 고정돼요. 새로고침해도 기억돼요."],
     ["주문 받기", "고객명 → 상품 → 사이즈 → 수량 → 단가 순서로 쓰고 엔터를 누르면 다음 칸으로, 마지막 칸에서 엔터를 누르면 주문이 들어가요. 폰에서는 「추가」 버튼을 눌러요."],
+    ["수량 단위 (개·장·세트)", "수량 칸 오른쪽에서 「개 · 장 · 세트」를 골라요. 주문 줄·정산서·안내 문구·엑셀에 「2장」「1세트」로 나와요. 상품을 쓰면 그 상품에 마지막으로 쓴 단위가 저절로 골라져요. 단위는 구분 표시만이라 금액은 늘 수량 × 단가예요(세트 가격은 단가 칸에 한 세트 값으로). 잘못 골랐으면 연필(수정)에서 바꿔요. 단위 없이 넣은 예전 주문은 숫자만 보여요."],
     ["🔁 연속 입력", "한 고객이 여러 개 살 때 써요. 「주문 입력」 옆 「연속 입력」을 켜면 주문을 넣어도 고객명이 그대로 남고 상품칸으로 바로 가요(입력칸이 한 번 반짝). 다음 고객으로 넘어갈 땐 고객명만 고쳐 쓰면 돼요. 끄기 전까지 유지되고 기기마다 기억돼요. 켜지 않아도 컴퓨터에선 단가칸에서 Shift+Enter 를 누르면 그 한 번만 고객명이 남아요. 「상품·가격 고정」과 같이 켜면 고객명·상품이 모두 남고 사이즈칸으로 가요."],
     ["상품 이름은 똑같이", "같은 상품은 늘 같은 이름으로 써 주세요. 그래야 상품별 수량과 원가 계산이 맞아요."],
     ["바로 입금한 고객", "주문할 때 「입금」에 체크하거나, 목록에서 입금 칸을 눌러요. 카드 결제는 「카드」에 체크하면 입금도 자동으로 돼요."],
@@ -2198,7 +2241,7 @@ const HELP = [
     ["태블릿", "가로로 두면 컴퓨터처럼 표로, 세로로 두면 폰처럼 카드로 보여요."],
     ["화면 읽는 법", "맨 위 숫자 칸은 판매총액(흰 글씨) · 입금(초록) · 미입금(빨강)이에요. 칸 제목 왼쪽 작은 막대와 버튼 색은 ⚙ 설정의 「브랜드 색」을 따라가요. 해·달 버튼으로 밝은 화면/어두운 화면을 바꿔요."],
     ["휴대폰", "주문 목록이 카드 모양으로 보여요. 주문마다 「입금 | 카드」 버튼을 눌러 켜고 꺼요 (켜지면 입금은 초록, 카드는 브랜드 색). 연필 버튼을 누르면 수정 창이 떠요. 사파리·크롬 같은 인터넷 창에서 열면 돼요."],
-    ["버전 확인", "화면 맨 아래 「오더 BASIC 1.3 · 빌드 ○○」가 지금 버전이에요. 문의할 때 같이 알려 주면 더 빨리 도와드려요."],
+    ["버전 확인", "화면 맨 아래 「오더 BASIC 1.4 · 빌드 ○○」가 지금 버전이에요. 문의할 때 같이 알려 주면 더 빨리 도와드려요."],
     ["모든 기기 공통", "아이디·비밀번호로 한 번 로그인하면 계속 로그인돼 있어요. 폰에서는 공유 버튼 → 「홈 화면에 추가」를 하면 앱처럼 바로 열려요."],
     ["여러 기기 같이 쓰기", "폰·컴퓨터·태블릿에서 같이 써도 돼요. 다른 기기에서 넣은 주문은 실시간으로 바로 보이고, 잠깐 다른 앱을 보다 돌아오면 그사이 「바뀐 주문만」 받아서 맞춰요. 그래서 주문이 많아도 빠르고 데이터도 적게 써요. 1분 안에 돌아오면(카톡 보내고 오기 등) 다시 받지 않아요."],
   ] },
@@ -2342,7 +2385,7 @@ function openFavSets() {
 }
 function pinSave() { const on = $("#fPin").checked; try { localStorage.setItem("ho-pin", JSON.stringify(on ? { on: 1, p: $("#fProd").value, s: $("#fSize").value, pr: $("#fPrice").value } : { on: 0 })); } catch (e) {} }
 function pinMark() { $("#orderForm").classList.toggle("pinned", $("#fPin").checked); }
-function fTotalUpd() { const el = $("#fTotal"); if (!el) return; const t = Math.max(1, Number($("#fQty").value) || 1) * (Number($("#fPrice").value) || 0); el.textContent = won(t); el.classList.toggle("muted", !t); const u = $("#fTotalUsd"); if (u) u.textContent = fxOn() && t ? "≈ " + usd(t) : ""; }
+function fTotalUpd() { unitAuto(); const el = $("#fTotal"); if (!el) return; const t = Math.max(1, Number($("#fQty").value) || 1) * (Number($("#fPrice").value) || 0); el.textContent = won(t); el.classList.toggle("muted", !t); const u = $("#fTotalUsd"); if (u) u.textContent = fxOn() && t ? "≈ " + usd(t) : ""; }
 /* 💵 달러(USD) — ⚙ 설정 「달러·환율」에서 켜요. 저장은 언제나 원(₩) 그대로 */
 const fxOn = () => !!(S.config.usdOn && Number(S.config.fxRate) > 0);
 const usdOf = (w) => (Number(w) || 0) / (Number(S.config.fxRate) || 1);
@@ -2425,7 +2468,7 @@ async function addOrder(keepName) {
   const qty = Math.max(1, Number($("#fQty").value) || 1);
   const price = $("#fPrice").value === "" ? 0 : Number($("#fPrice").value) || 0;
   const isCard = $("#fCard").checked;
-  const o = { date: fullToShort(S.formDate), customerName: $("#fName").value.trim() || "(미입력)", productNumber: $("#fProd").value.trim(), size: $("#fSize").value.trim(), quantity: qty, unitPrice: price, isPaid: $("#fPaid").checked || isCard, isCard, createdAt: Date.now() };
+  const o = { date: fullToShort(S.formDate), customerName: $("#fName").value.trim() || "(미입력)", productNumber: $("#fProd").value.trim(), size: $("#fSize").value.trim(), quantity: qty, unit: unitNow(), unitPrice: price, isPaid: $("#fPaid").checked || isCard, isCard, createdAt: Date.now() };
   $("#fSubmit").disabled = true;
   try {
     await api.addOrder(o);
@@ -2551,14 +2594,14 @@ async function openEditModal(id) {
   const f = (k, label, v, t = "text", extra = "") => `<div class="field" style="flex:1;min-width:120px"><label>${label}</label><input class="inp" id="e_${k}" type="${t}" value="${esc(v)}" ${extra}></div>`;
   const body = `<div class="row" style="gap:10px">${f("date", "날짜 (26-11-19)", o.date)}${f("customerName", "고객명", o.customerName)}</div>
     <div class="row" style="gap:10px;margin-top:8px">${f("productNumber", "상품/품목", o.productNumber)}${f("size", "사이즈", o.size || "")}</div>
-    <div class="row" style="gap:10px;margin-top:8px">${f("quantity", "수량", o.quantity, "number", 'min="1" inputmode="numeric"')}${f("unitPrice", "단가", o.unitPrice, "number", 'min="0" inputmode="numeric"')}</div>
+    <div class="row" style="gap:10px;margin-top:8px">${f("quantity", "수량", o.quantity, "number", 'min="1" inputmode="numeric"')}${S.unitOn ? `<div class="field" style="flex:0 0 78px"><label>단위</label>${unitSel(o.unit, 'id="e_unit" style="width:100%"')}</div>` : ""}${f("unitPrice", "단가", o.unitPrice, "number", 'min="0" inputmode="numeric"')}</div>
     <div class="row" style="margin-top:12px;justify-content:space-between"><button type="button" class="btn danger sm" id="e_del"><span class="always" style="display:inline"><i class="ic ic-trash"></i>이 주문 삭제</span></button></div>`;
   let del = false;
   const res = await modal({ title: "✏ 주문 수정", bodyHTML: body, okText: "저장",
     onMount: (r) => r.querySelector("#e_del").addEventListener("click", () => { del = true; r.querySelector("#mOk").click(); }),
     validate: () => {
       if (del) return { del: true };
-      const u = { date: $("#e_date").value.trim(), customerName: $("#e_customerName").value.trim() || "(미입력)", productNumber: $("#e_productNumber").value.trim(), size: $("#e_size").value.trim(), quantity: Math.max(1, Number($("#e_quantity").value) || 1), unitPrice: Math.max(0, Number($("#e_unitPrice").value) || 0) };
+      const u = { date: $("#e_date").value.trim(), customerName: $("#e_customerName").value.trim() || "(미입력)", productNumber: $("#e_productNumber").value.trim(), size: $("#e_size").value.trim(), quantity: Math.max(1, Number($("#e_quantity").value) || 1), unit: $("#e_unit") ? uOk($("#e_unit").value) : o.unit || "", unitPrice: Math.max(0, Number($("#e_unitPrice").value) || 0) };
       if (!/^\d{2}-\d{2}-\d{2}$/.test(u.date)) { toast("날짜는 26-11-19 형식으로 입력해 주세요", "warn"); return false; }
       return u;
     } });
@@ -2725,7 +2768,7 @@ function bind() {
   tw.addEventListener("input", (e) => { const k = e.target.dataset.edit; if (!k) return; S.editData[k] = e.target.value; const tr = e.target.closest("tr"); const a = tr && tr.querySelector(".amt"); if (a) a.textContent = won((Number(S.editData.quantity) || 0) * (Number(S.editData.unitPrice) || 0)); });
   const saveEdit = async () => {
     const id = S.editingId, e = S.editData; if (!id) return;
-    const u = { date: String(e.date).trim(), customerName: String(e.customerName).trim() || "(미입력)", productNumber: String(e.productNumber).trim(), size: String(e.size).trim(), quantity: Math.max(1, Number(e.quantity) || 1), unitPrice: Math.max(0, Number(e.unitPrice) || 0) };
+    const u = { date: String(e.date).trim(), customerName: String(e.customerName).trim() || "(미입력)", productNumber: String(e.productNumber).trim(), size: String(e.size).trim(), quantity: Math.max(1, Number(e.quantity) || 1), unit: uOk(e.unit), unitPrice: Math.max(0, Number(e.unitPrice) || 0) };
     if (!/^\d{2}-\d{2}-\d{2}$/.test(u.date)) { toast("날짜는 26-11-19 형식으로 입력해 주세요", "warn"); return; }
     S.editingId = null; S.editData = {}; document.activeElement && document.activeElement.blur(); render();
     await updateOrder(id, u);
@@ -2733,7 +2776,7 @@ function bind() {
   tw.addEventListener("keydown", (e) => { if (!e.target.dataset.edit) return; if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); saveEdit(); } else if (e.key === "Escape") { S.editingId = null; S.editData = {}; render(); } });
   tw.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-act]"); if (!b) return;
-    if (b.dataset.act === "edit") { const o = S.orders.find((x) => x.id === b.dataset.id); if (!o) return; S.editingId = o.id; S.editData = { date: o.date, customerName: o.customerName, productNumber: o.productNumber, size: o.size || "", quantity: o.quantity, unitPrice: o.unitPrice }; render(); const f = tw.querySelector("[data-edit=customerName]"); f && f.focus(); }
+    if (b.dataset.act === "edit") { const o = S.orders.find((x) => x.id === b.dataset.id); if (!o) return; S.editingId = o.id; S.editData = { date: o.date, customerName: o.customerName, productNumber: o.productNumber, size: o.size || "", quantity: o.quantity, unit: o.unit || "", unitPrice: o.unitPrice }; render(); const f = tw.querySelector("[data-edit=customerName]"); f && f.focus(); }
     else if (b.dataset.act === "medit") openEditModal(b.dataset.id);
     else if (b.dataset.act === "cust") openCustomer(b.dataset.name);
     else if (b.dataset.act === "save") saveEdit();
@@ -2756,7 +2799,7 @@ function bind() {
       const ws = XLSX.utils.json_to_sheet(rows); XLSX.utils.sheet_add_aoa(ws, [[""], ["총합계", "", p.sorted.reduce((s, d) => s + d.total, 0)]], { origin: `A${rows.length + 2}` });
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "고객별합계"); saveWorkbook(wb, `${fileTag()}_${p.excel}.xlsx`);
     } else if (act === "prodexcel") {
-      const rows = (S.productRows || []).map((r, i) => ({ 순번: i + 1, "상품/품목": r.product, 수량: r.quantity }));
+      const rows = (S.productRows || []).map((r, i) => ({ 순번: i + 1, "상품/품목": r.product, 수량: r.quantity, ...(S.unitOn ? { 단위: uCol(r.u) } : {}) }));
       const ws = XLSX.utils.json_to_sheet(rows); XLSX.utils.sheet_add_aoa(ws, [[""], ["합계", "", rows.reduce((s, r) => s + r.수량, 0)]], { origin: `A${rows.length + 2}` });
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "상품별수량"); saveWorkbook(wb, `${fileTag()}_상품별_수량.xlsx`);
     } else if (act === "stexcel") {
@@ -2771,7 +2814,7 @@ function bind() {
       const list = stOrders().filter((o) => o.customerName === S.statementCustomer).sort((a, b) => cmp(a.date, b.date));
       const total = list.reduce((s, o) => s + amt(o), 0), paid = list.filter((o) => o.isPaid || o.isCard).reduce((s, o) => s + amt(o), 0);
       const ux = (w) => (fxOn() ? ` (≈ ${usd(w)})` : "");
-      const lines = [`[${S.statementCustomer}] 정산서${S.showAll || !S.dateFilter ? "" : ` (${S.dateFilter})`}`, `${S.config.storeName || "LIVE"} LIVE ORDER`, "", ...list.map((o) => `${o.date} ${o.productNumber}${o.size ? " / " + o.size : ""} ×${o.quantity} = ${won(amt(o))}${ux(amt(o))} ${o.isPaid || o.isCard ? "✅" : "❌"}`), "", `총합계: ${won(total)}${ux(total)}`, `입금액: ${won(paid)}${ux(paid)}`, `미입금액: ${won(total - paid)}${ux(total - paid)}`];
+      const lines = [`[${S.statementCustomer}] 정산서${S.showAll || !S.dateFilter ? "" : ` (${S.dateFilter})`}`, `${S.config.storeName || "LIVE"} LIVE ORDER`, "", ...list.map((o) => `${o.date} ${o.productNumber}${o.size ? " / " + o.size : ""} ×${uq(o)} = ${won(amt(o))}${ux(amt(o))} ${o.isPaid || o.isCard ? "✅" : "❌"}`), "", `총합계: ${won(total)}${ux(total)}`, `입금액: ${won(paid)}${ux(paid)}`, `미입금액: ${won(total - paid)}${ux(total - paid)}`];
       if (fxOn()) lines.push(`(환율 1달러 = ${fxRateTxt(S.config.fxRate)})`);
       if (total - paid > 0 && accountLine()) lines.push("", accountLine());
       copyText(lines.join("\n"), "정산서를 복사했어요. 카톡에 붙여넣기 하세요");
@@ -2980,7 +3023,7 @@ async function boot() {
 }
 // ohye-news-bar — 새 업데이트가 있으면 24시간 동안 주문 화면이 뜰 때마다 알려 줘요 (scripts/news.py)
 (function () {
-  const ID = "2612243", K = "ohye-news", DAY = 86400000;
+  const ID = "2612244", K = "ohye-news", DAY = 86400000;
   // 이 기기가 이 업데이트를 처음 본 때부터 24시간
   let at = 0; try { const v = JSON.parse(localStorage.getItem(K + "-at") || "null"); if (v && v.id === ID && v.at > 0) at = v.at; else { at = Date.now(); localStorage.setItem(K + "-at", JSON.stringify({ id: ID, at })); } } catch (e) {}
   const live = () => at > 0 && Date.now() - at < DAY;
@@ -2998,7 +3041,7 @@ async function boot() {
     const b = document.createElement("div"); b.id = "ohNews";
     b.style.cssText = "position:fixed;left:50%;bottom:62px;transform:translateX(-50%);z-index:290;display:flex;align-items:center;gap:8px;max-width:94vw;box-sizing:border-box;padding:9px 10px 9px 14px;border-radius:14px;background:#2b2236;color:#fff;font:600 13px/1.35 Pretendard,system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.28)";
     b.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button type="button" data-n="go" style="flex:none;border:0;border-radius:9px;padding:6px 10px;background:#e9789a;color:#fff;font-weight:800;cursor:pointer">자세히</button><button type="button" data-n="x" aria-label="닫기" style="flex:none;border:0;background:none;color:#cfc6dc;font-size:16px;cursor:pointer">✕</button>`;
-    b.firstChild.textContent = "🆕 업데이트 · 12월 24일 · 「한 | 영」 표시가 늘 보여요";
+    b.firstChild.textContent = "🆕 업데이트 · 12월 24일 · 수량에 개·장·세트 단위";
     b.addEventListener("click", (e) => { const x = e.target.closest("[data-n]"); if (!x) return; close(); if (x.dataset.n === "go") openHelp("news"); });
     document.body.appendChild(b);
   }, 1000);
@@ -3088,9 +3131,9 @@ async function boot() {
 <div class="w"><small>판매</small><b>${won(x.sales)}</b></div>
 ${x.late != null ? `<div class="${x.late > 0 ? "bad" : ""}"><small>출고 지연</small><b>${x.late}건</b></div><div class="${x.recheck > 0 ? "bad" : ""}"><small>주문 재확인</small><b>${x.recheck}건</b></div>` : ""}
 <div><small>입금·카드</small><b>${won(x.paid)}</b></div><div class="${x.due > 0 ? "bad" : ""}"><small>미입금 ${x.unpaidN}명</small><b>${won(x.due)}</b></div></div>
-${x.recent.length ? `<div class="mb-l"><h4>최근 주문</h4>${x.recent.map((o) => `<div><i>${hm(o.createdAt)}</i><span>${esc(o.customerName || "")} · ${esc(o.productNumber || "상품")}${o.size ? " " + esc(o.size) : ""}</span><i>${Number(o.quantity) || 0}개</i></div>`).join("")}</div>` : ""}
+${x.recent.length ? `<div class="mb-l"><h4>최근 주문</h4>${x.recent.map((o) => `<div><i>${hm(o.createdAt)}</i><span>${esc(o.customerName || "")} · ${esc(o.productNumber || "상품")}${o.size ? " " + esc(o.size) : ""}</span><i>${uq1(o)}</i></div>`).join("")}</div>` : ""}
 <div class="mb-f"><span>${live ? "실시간 반영 중" : "연결 확인 중"}</span><span>${hm(Date.now())} 기준</span></div></div>`;
-    return { live, html: `<div class="mb-h"><span class="mb-live${live ? "" : " off"}"></span><span class="mb-t">현황 · ${esc(dayLabel(x.d))}</span><button type="button" class="mb-x" data-mb="min" title="접기/펴기">–</button><button type="button" class="mb-x" data-mb="close" title="닫기">×</button></div>${g}`, key: JSON.stringify([loading, live, x.d, x.n, x.qty, x.names, x.sales, x.paid, x.unpaidN, x.recent.map((o) => o.id + ":" + o.quantity)]) };
+    return { live, html: `<div class="mb-h"><span class="mb-live${live ? "" : " off"}"></span><span class="mb-t">현황 · ${esc(dayLabel(x.d))}</span><button type="button" class="mb-x" data-mb="min" title="접기/펴기">–</button><button type="button" class="mb-x" data-mb="close" title="닫기">×</button></div>${g}`, key: JSON.stringify([loading, live, x.d, x.n, x.qty, x.names, x.sales, x.paid, x.unpaidN, x.recent.map((o) => o.id + ":" + uq(o))]) };
   }
 
   let pip = null, flo = null, timer = 0, lastKey = "", lastMin = "";
@@ -3398,7 +3441,7 @@ ${x.recent.length ? `<div class="mb-l"><h4>최근 주문</h4>${x.recent.map((o) 
     const unpaidN = [...unp.values()].filter((v) => v > 0).length;
     const before = new Set(S.orders.filter((o) => o.date < d).map((o) => o.customerName)); (S.custArchive || []).forEach((c) => before.add(c.customerName));
     const fresh = names.filter((n) => !before.has(n)).length;
-    const prod = new Map(); goods.forEach((o) => { const k = (o.productNumber || "상품") + (o.size ? " " + o.size : ""); const p = prod.get(k) || [0, 0]; p[0] += Number(o.quantity) || 0; p[1] += amt(o); prod.set(k, p); });
+    const prod = new Map(); goods.forEach((o) => { const k = (o.productNumber || "상품") + (o.size ? " " + o.size : ""); const p = prod.get(k) || [0, 0]; p[0] += Number(o.quantity) || 0; p[1] += amt(o); p[2] = uAdd(p[2], o); prod.set(k, p); });
     const ch = new Map(); L.forEach((o) => { const k = o.channel || chs()[0]; ch.set(k, (ch.get(k) || 0) + amt(o)); });
     const ts = goods.map((o) => o.createdAt || 0).filter(Boolean); const t1 = ts.length ? Math.min(...ts) : 0, t2 = ts.length ? Math.max(...ts) : 0;
     const qty = goods.reduce((s, o) => s + (Number(o.quantity) || 0), 0);
@@ -3411,7 +3454,7 @@ ${x.recent.length ? `<div class="mb-l"><h4>최근 주문</h4>${x.recent.map((o) 
       `주문 ${st.n}건 (${st.qty}개) · 고객 ${st.names}명${st.fresh ? ` (새 고객 ${st.fresh}명)` : ""}`,
       `판매 ${won(st.sales)} · 입금 ${won(st.paid)} · 미입금 ${won(st.due)} (${st.unpaidN}명)`,
       st.ch.length > 1 ? "채널: " + st.ch.map(([k, v]) => `${k} ${won(v)}`).join(" · ") : "",
-      st.prod.length ? "많이 팔린 상품\n" + st.prod.slice(0, 10).map(([k, v], i) => `${i + 1}. ${k} ${v[0]}개 ${won(v[1])}`).join("\n") : ""].filter(Boolean).join("\n");
+      st.prod.length ? "많이 팔린 상품\n" + st.prod.slice(0, 10).map(([k, v], i) => `${i + 1}. ${k} ${uSum(v[2])} ${won(v[1])}`).join("\n") : ""].filter(Boolean).join("\n");
   }
   function body(d, sc, st) {
     const segs = sc.cl.length ? `<div class="lc-seg"><button type="button" data-lcw="0" class="${sc.round ? "on" : ""}">이번 회차 (${sc.cl.length + 1}회차${sc.from ? " · " + hm(sc.from) + " 뒤" : ""})</button><button type="button" data-lcw="1" class="${sc.round ? "" : "on"}">오늘 전체</button></div>` : "";
@@ -3419,7 +3462,7 @@ ${x.recent.length ? `<div class="mb-l"><h4>최근 주문</h4>${x.recent.map((o) 
     return `${segs}<div class="lc-sum">
 <div><small>주문</small><b>${st.n}건 · ${st.qty}개</b></div><div><small>고객</small><b>${st.names}명${st.fresh ? ` <small style="display:inline">새 ${st.fresh}</small>` : ""}</b></div><div><small>방송 시간</small><b>${st.t1 ? hm(st.t1) + "~" + hm(st.t2) : "-"}</b></div>
 <div><small>판매</small><b>${won(st.sales)}</b></div><div><small>입금·카드</small><b>${won(st.paid)}</b></div><div class="${st.due > 0 ? "bad" : ""}"><small>미입금 ${st.unpaidN}명</small><b>${won(st.due)}</b></div></div>
-${st.prod.length ? `<div class="lc-sec"><h4>많이 팔린 상품</h4>${st.prod.slice(0, 6).map(([k, v]) => li(k, `${v[0]}개 · ${won(v[1])}`)).join("")}</div>` : ""}
+${st.prod.length ? `<div class="lc-sec"><h4>많이 팔린 상품</h4>${st.prod.slice(0, 6).map(([k, v]) => li(k, `${uSum(v[2])} · ${won(v[1])}`)).join("")}</div>` : ""}
 ${st.ch.length > 1 ? `<div class="lc-sec"><h4>채널</h4>${st.ch.map(([k, v]) => li(k, won(v))).join("")}</div>` : ""}
 <div class="lc-acts">
 <button type="button" class="btn ${st.unpaidN ? "primary" : ""}" data-lc="unpaid"${st.unpaidN ? "" : " disabled"}>미입금 안내 한꺼번에${st.unpaidN ? ` (${st.unpaidN}명)` : ""}</button>

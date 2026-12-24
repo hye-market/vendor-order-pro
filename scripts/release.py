@@ -103,7 +103,8 @@ JOBS = [("앱(업체 코드·basics·PRO·가계부·정지·폰)", [py, f"{S}/s
         ("PRO", [py, f"{S}/smoke_test.py", f"{tmp}/p", assets]),
         ("한글 기본 입력", [py, f"{S}/smoke_test_ko.py"]),
         ("수량 단위 PRO", [py, f"{S}/smoke_test_unit.py", assets, f"{tmp}/p"]), ("수량 단위 basics", [py, f"{S}/smoke_test_unit.py", assets, f"{tmp}/b"]),
-        ("수량 단위 SIMPLE", [py, f"{S}/smoke_test_unit.py", assets, f"{tmp}/s"]), ("수량 단위 ZERO", [py, f"{S}/smoke_test_unit.py", assets, f"{tmp}/z"])]
+        ("수량 단위 SIMPLE", [py, f"{S}/smoke_test_unit.py", assets, f"{tmp}/s"]), ("수량 단위 ZERO", [py, f"{S}/smoke_test_unit.py", assets, f"{tmp}/z"]),
+        ("주문 표 빠르기", [py, f"{S}/smoke_test_fast.py", assets, f"{tmp}/p", f"{tmp}/b", f"{tmp}/s", f"{tmp}/z"])]
 with ThreadPoolExecutor(max(1, min(len(JOBS), (os.cpu_count() or 2) // 2))) as ex:   # 서로 따로 도는 시험이라 한꺼번에 (컴퓨터 여유만큼)
     ok = all(list(ex.map(lambda j: run(*j), JOBS)))
 if not ok:
