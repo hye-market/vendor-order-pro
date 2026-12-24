@@ -18,6 +18,18 @@ jobs:
         with: { gradle-version: "8.11.1" }
       - name: Build AAB + APK (release, unsigned)
         run: gradle -p android bundleRelease assembleRelease --no-daemon
+      - name: Build test APK (debug 서명 — 혜 폰에 직접 까는 시험용, 스토어용 아님)
+        run: gradle -p android assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orderhye-test-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+      - name: Publish test APK to release android-test (debug 서명 — 키 없음, 시험용)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk orderhye-test.apk
+          gh release view android-test >/dev/null 2>&1 || gh release create android-test --prerelease --title "오더혜 갤럭시 앱 시험용 (폰에 직접 설치)" --notes "debug 서명 시험용. 스토어 앱을 깔기 전에 지우고 깔아요." --target "${{ github.sha }}"
+          gh release upload android-test orderhye-test.apk --clobber
       - uses: actions/upload-artifact@v4
         with:
           name: orderhye-android-unsigned
@@ -25,6 +37,7 @@ jobs:
             android/app/build/outputs/bundle/release/*.aab
             android/app/build/outputs/apk/release/*.apk
       - name: Publish to release android-unsigned (서명 전 파일 — 키 없음)
+        if: github.ref == 'refs/heads/main'   # 시험 가지 빌드는 Artifacts 만 (스토어용 release 는 main 만)
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           gh release view android-unsigned >/dev/null 2>&1 || gh release create android-unsigned --prerelease --title "오더혜 갤럭시 앱 (서명 전)" --notes "Actions 빌드 결과. 업로드 키로 서명한 뒤 Play 콘솔에 올려요." --target "${{ github.sha }}"

@@ -596,3 +596,12 @@ python3 scripts/make_shop.py 체험상점 pderfthftwkemhyxwrzx <키> /tmp/demo -
 - 빌드: GitHub Actions `android-app`(android/** 푸시 또는 수동) → Artifacts 「orderhye-android-unsigned」(AAB·APK). 서명은 업로드 키(혜 보관, 저장소에 없음)로 `jarsigner` 해서 Play 콘솔에 올려요.
 - 연결 확인 파일: `android/assetlinks.json` → `build_orderhye.py` 가 orderhye.github.io/.well-known/assetlinks.json 으로. Play 콘솔 「앱 무결성 → 앱 서명」의 SHA-256 을 이 파일 배열에 꼭 더해야 주소창이 사라져요.
 - 스토어 자료: `android/store/` (아이콘·대표 그림·스크린샷·설명 listing.md).
+
+### 📱 업체용 홈 화면 위젯 「오더혜 현황판」 — 앱 1.1.0 (versionCode 2), 2026-12-24 혜 결정 「지금 갤럭시 앱에 넣기」
+- 업체 화면: 홈 화면 빈 곳 길게 → 위젯 → 오더혜 → 「오더혜 현황판」. 처음엔 「연결 필요」 → 누르면 앱에서 연결 화면(`app/widget.html`)이 열리고 「위젯 연결하기」 한 번 → 「연결됐어요」 알림 → 위젯에 **출고 지연(큰 숫자) · 매출 · 미입금 · 재확인 · 출고 대기 · 오늘 주문**. 처리할 일이 있는 줄은 숫자 칸이 먹색. 회색 종이·먹색(다크 모드는 숯색). 30분쯤마다 + 오른쪽 위 둥근 화살표로 바로 새로고침, 위젯을 누르면 오더혜가 열림.
+- 손님 이름·전화·주소는 위젯에 안 나와요. 정지·체험 끝난 업체는 「이용 멈춤」. 「위젯 연결 끊기」(연결 화면) = 서버 열쇠도 지움. 다시 연결하면 예전 열쇠는 바로 못 써요(폰 바꿨을 때).
+- 아이디로 로그인하는 업체(셀러헬퍼식, live-order)만 돼요. 기존 3업체(업체 코드 ?s=)는 아직 안 됨 — 각 서버에 같은 함수가 필요.
+- 서버(live-order): 표 `hub_widget_keys`(업체당 열쇠 1개, sha256 만 보관, RLS·`my_shop()`), 함수 `hub_widget_key()`·`hub_widget_off()`(로그인 업체) · `widget_by_key()`(서버만) — `sql/hub-setup.sql` 맨 끝. edge function `ohye-shop-widget?k=열쇠`(원본 `supabase/functions/ohye-shop-widget/`). 매일 백업 표 목록에도 넣음.
+- 앱 코드: `android/app/src/main/java/com/orderhye/app/BoardWidget.java`(위젯) · `WidgetLinkActivity.java`(orderhye://widget?k=… 받기) · `res/layout/widget_board.xml`. 연결 화면은 orderhye.github.io/app/widget.html (`build_orderhye.py` 가 복사, 시험 smoke_test_app.py).
+- **혜마켓도 같은 위젯** (혜 요청 2026-12-24): 폰 크롬에서 혜마켓 오더 로그인 → hye-market.github.io/order/widget.html (혜마켓 오더 사용법 「현황창」 탭 「위젯 연결 화면 열기」) → 「위젯 연결하기」. 위젯이 혜마켓(shop `hyemarket`) 숫자면 누를 때 혜마켓 오더를, 연결이 풀리면 혜마켓 연결 화면을 브라우저로 열어요(`widget_by_key` 가 `shop` 을 함께 줘요). 한 폰에는 위젯 연결이 하나 — 혜마켓으로 연결하면 그 폰 위젯은 모두 혜마켓 숫자.
+- 빌드: 시험 가지 푸시는 Artifacts 만, `android-unsigned` 릴리스(스토어용 AAB)는 main 빌드만 덮어써요.

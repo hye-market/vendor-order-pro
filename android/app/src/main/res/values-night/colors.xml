@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_ground">#1C1D1B</color>
+    <color name="w_box">#2A2B28</color>
+    <color name="w_ink">#EDEDE8</color>
+    <color name="w_soft">#B5B6B1</color>
+    <color name="w_tag_on">#EDEDE8</color>
+    <color name="w_tag_on_text">#1C1D1B</color>
+    <color name="w_tag_off">#41423E</color>
+</resources>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>홈 화면 위젯 연결 · 오더혜</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+  :root { --paper: #dcddd8; --card: #f4f4f1; --ink: #2a2b28; --soft: #5a5b57; --line: #c9cac4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink); font: 16px/1.6 Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+  .card { width: 100%; max-width: 420px; background: var(--card); border-radius: 20px; padding: 28px 24px; }
+  .mark { display: block; margin: 0 auto 12px; }
+  .eye { text-align: center; letter-spacing: .12em; font-size: 12px; color: var(--soft); margin: 0; text-transform: uppercase; }
+  h1 { text-align: center; font-size: 22px; margin: 4px 0 12px; }
+  p { margin: 0 0 12px; color: var(--soft); }
+  ol { margin: 0 0 16px; padding-left: 20px; color: var(--ink); }
+  ol li { margin-bottom: 6px; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font: inherit; font-weight: 600; padding: 13px 16px; text-align: center; text-decoration: none; cursor: pointer; margin-top: 8px; }
+  .btn[disabled] { opacity: .5; }
+  .line { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .msg { min-height: 1.6em; margin-top: 12px; text-align: center; color: var(--ink); font-weight: 600; }
+  .small { font-size: 13px; }
+  .shop { text-align: center; font-weight: 600; color: var(--ink); }
+</style>
+</head>
+<body>
+<main class="card" id="box">
+  <img class="mark" src="./icons/logo-mark.png" alt="Order Hye" width="72" height="80">
+  <p class="eye">Widget</p>
+  <h1>홈 화면 위젯 연결</h1>
+  <p id="intro">갤럭시 홈 화면에 우리 가게의 <b>출고 지연 · 매출 · 미입금 · 재확인 · 출고 대기 · 오늘 주문</b> 숫자를 띄워요. 손님 이름·전화·주소는 위젯에 나오지 않아요.</p>
+  <div id="main"></div>
+  <p class="msg" id="msg"></p>
+</main>
+<script>
+/* 오더혜 업체용 홈 화면 위젯 연결 (갤럭시 오더혜 앱 전용)
+   1) 이 기기에 로그인된 오더혜 계정(셀러헬퍼식, live-order)으로 위젯 열쇠를 받아요 (hub_widget_key, sql/hub-setup.sql)
+   2) orderhye://widget?k=열쇠 로 앱(WidgetLinkActivity)에 넘겨요 → 위젯이 ohye-shop-widget 에서 그 가게 숫자만 받아요
+   열쇠를 다시 받으면 예전 열쇠는 바로 못 써요. 「연결 끊기」는 서버 열쇠도 지워요. */
+(function () {
+  "use strict";
+  var HUB_URL = "https://pderfthftwkemhyxwrzx.supabase.co", KEY = "sb_publishable_fhfbUFfz6MUVbF2yGutuIw_mPk9eSlu", AUTH = "orderhye-hub-auth";
+  var main = document.getElementById("main"), msg = document.getElementById("msg");
+  var inApp = /[?&]src=twa/.test(location.search) || /^android-app:\/\/com\.orderhye\.app/.test(document.referrer || "");
+  function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function save(s) { try { localStorage.setItem(AUTH, JSON.stringify(s)); } catch (e) {} }
+  function session() { try { var x = JSON.parse(ls(AUTH) || "null"); return x && x.access_token && x.refresh_token ? x : null; } catch (e) { return null; } }
+  function call(path, body, token) {
+    return fetch(HUB_URL + path, { method: "POST", headers: { apikey: KEY, "content-type": "application/json", authorization: "Bearer " + (token || KEY) }, body: JSON.stringify(body || {}) })
+      .then(function (r) { return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {} if (!r.ok) { var er = new Error((j && (j.message || j.msg)) || ("HTTP " + r.status)); er.status = r.status; throw er; } return j; }); });
+  }
+  function fresh() {   // 로그인이 오래됐으면 새로 받아 이어 써요 (앱 화면과 같은 로그인)
+    var s = session();
+    if (!s) return Promise.resolve(null);
+    if ((s.expires_at || 0) * 1000 > Date.now() + 60000) return Promise.resolve(s);
+    return call("/auth/v1/token?grant_type=refresh_token", { refresh_token: s.refresh_token }).then(function (n) {
+      if (!n || !n.access_token) return null;
+      if (!n.expires_at) n.expires_at = Math.floor(Date.now() / 1000) + (n.expires_in || 3600);
+      save(n); return n;
+    }, function () { return null; });
+  }
+  function needLogin() {
+    main.innerHTML = '<p>먼저 오더혜에 <b>아이디로 로그인</b>해 주세요. 로그인한 뒤 이 화면을 다시 열면 연결할 수 있어요.</p>'
+      + '<a class="btn" href="./?login=1">로그인하러 가기</a>'
+      + '<p class="small" style="margin-top:12px">업체 코드(?s=…)로 들어가는 기존 업체는 아직 위젯을 쓸 수 없어요. 오더혜에 문의해 주세요.</p>';
+  }
+  function steps() {
+    return '<ol><li>아래 <b>「위젯 연결하기」</b>를 눌러요. 「연결됐어요」 알림이 떠요.</li>'
+      + '<li>홈 화면 빈 곳을 길게 누르고 <b>위젯</b> → <b>오더혜</b> → <b>「오더혜 현황판」</b>을 놓아요.</li>'
+      + '<li>숫자는 30분쯤마다 저절로 바뀌고, 오른쪽 위 둥근 화살표를 누르면 바로 바뀌어요. 위젯을 누르면 오더혜가 열려요.</li></ol>';
+  }
+  function ready(s) {
+    if (!inApp) {
+      main.innerHTML = steps() + '<p>이 연결은 <b>갤럭시 「오더혜」 앱</b> 안에서만 돼요. 폰에 오더혜 앱을 깔고, 앱에서 이 화면(위젯을 누르면 열려요)을 열어 주세요.</p>'
+        + '<a class="btn line" href="./">오더혜로 돌아가기</a>';
+      return;
+    }
+    main.innerHTML = steps() + '<button class="btn" id="go">위젯 연결하기</button>'
+      + '<button class="btn line" id="off">위젯 연결 끊기</button><a class="btn line" href="./">오더혜로 돌아가기</a>';
+    var go = document.getElementById("go"), off = document.getElementById("off");
+    go.onclick = function () {
+      go.disabled = true; msg.textContent = "연결 중…";
+      fresh().then(function (t) {
+        if (!t) { needLogin(); msg.textContent = ""; return; }
+        return call("/rest/v1/rpc/hub_widget_key", {}, t.access_token).then(function (k) {
+          if (typeof k !== "string" || !/^ow[0-9a-f]{64}$/.test(k)) throw new Error("열쇠 모양이 이상해요");
+          var link = "intent://widget?k=" + k + "#Intent;scheme=orderhye;package=com.orderhye.app;end";
+          msg.innerHTML = '연결했어요. 「연결됐어요」 알림이 안 뜨면 아래를 눌러 주세요.<a class="btn" href="' + link + '">위젯에 넣기</a>';
+          go.disabled = false;
+          location.href = link;
+        });
+      }).catch(function (e) {
+        go.disabled = false;
+        msg.textContent = /not_signed_in/.test(e.message) ? "로그인이 풀렸거나 이용이 멈춘 계정이에요. 다시 로그인해 주세요." : "연결이 안 돼요. 인터넷을 확인하고 다시 눌러 주세요.";
+      });
+    };
+    off.onclick = function () {
+      off.disabled = true; msg.textContent = "끊는 중…";
+      fresh().then(function (t) { return t ? call("/rest/v1/rpc/hub_widget_off", {}, t.access_token) : null; })
+        .then(function () { msg.textContent = "위젯 연결을 끊었어요."; off.disabled = false; location.href = "intent://widget?off=1#Intent;scheme=orderhye;package=com.orderhye.app;end"; })
+        .catch(function () { off.disabled = false; msg.textContent = "끊지 못했어요. 다시 눌러 주세요."; });
+    };
+  }
+  var s = session();
+  if (!s) needLogin(); else ready(s);
+})();
+</script>
+</body>
+</html>

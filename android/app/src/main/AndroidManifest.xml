@@ -52,5 +52,21 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </service>
+        <!-- 홈 화면 위젯 「오더혜 현황판」 (업체별 숫자, 위젯 연결 열쇠로) -->
+        <receiver android:name=".BoardWidget" android:exported="false" android:label="@string/widgetName">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_board_info" />
+        </receiver>
+        <activity android:name=".WidgetLinkActivity" android:exported="true" android:noHistory="true"
+            android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="orderhye" android:host="widget" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

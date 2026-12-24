@@ -27,6 +27,8 @@ for f in ("index.html", "ledger.html", "privacy.html"):
 # 혜 관리자 화면: 혼자 서는 페이지라 그대로 복사 (공용 서버에 직접 연결)
 shutil.copy(os.path.join(src, "admin.html"), os.path.join(out, "app", "admin.html"))
 # 관리 안 「돈 관리」 가계부·세무 (판매허브 사본, scripts/build_hub_apps.py) — 관리와 같은 주소여야 로그인이 이어져요
+# 📱 홈 화면 위젯 연결 화면 (갤럭시 오더혜 앱 위젯이 엶) — 입구와 같은 주소여야 로그인이 이어져요
+shutil.copy(os.path.join(src, "widget.html"), os.path.join(out, "app", "widget.html"))
 for f in ("hub-books.html", "hub-tax.html"):
     shutil.copy(os.path.join(src, f), os.path.join(out, "app", f))
 
