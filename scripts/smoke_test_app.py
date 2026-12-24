@@ -430,6 +430,8 @@ with sync_playwright() as p:
     check("업체 삭제 → 「남기기」면 주문관리 고객은 해지로", dr and dr[-1].get("status") == "해지" and "dara" not in pg2.inner_text("#main"))
     pg2.goto(APP + "admin.html#cust"); pg2.wait_for_timeout(500)
     pg2.wait_for_timeout(500)
+    if pg2.locator("#fq").count():
+        from qe_smoke import han_key; h = han_key(pg2, "#fq"); check(f"관리 검색 칸 한/영 키 → 영어, 한 번 더 → 한글 {h}", h == ["hye", "hye혜"])
     if pg2.locator("#fq").count(): pg2.focus("#fq"); pg2.keyboard.type("dkssud"); check("관리 검색 칸도 영문 자판 → 한글", pg2.input_value("#fq") == "안녕"); pg2.fill("#fq", "")
     else: check("관리 검색 칸 찾음", False)
     pg2.set_viewport_size({"width": 390, "height": 800}); pg2.goto(APP + "admin.html#dash"); pg2.wait_for_selector(".cards"); pg2.wait_for_timeout(500)

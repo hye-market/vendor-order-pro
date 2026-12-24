@@ -18,7 +18,7 @@ import os, re, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "template-basics")
 dst = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "template-simple")
-SIMPLE_VER = "1.5"
+SIMPLE_VER = "1.6"
 BASICS_DEMO = "https://orderhye.github.io/app/?s=demo-basics"
 PRO_DEMO = "https://orderhye.github.io/app/?s=demo"
 
@@ -49,7 +49,7 @@ h = rep(h, "라방 주문 입력부터 입금 확인, 고객 정산서까지<br>
         "주문 받고, 입금 확인하고, 안내 문구 복사까지<br>꼭 필요한 것만 한 화면에 담았어요.")
 h = rep(h, "처음이시네요! <b>업체명</b>과 <b>브랜드 색</b>을 먼저 정해 주세요.",
         "처음이시네요! <b>업체명</b>과 <b>입금 계좌</b>를 먼저 넣어 주세요.")
-h = rep(h, 'const BASICS_VER = "1.6"', f'const BASICS_VER = "{SIMPLE_VER}"')
+h = rep(h, 'const BASICS_VER = "1.7"', f'const BASICS_VER = "{SIMPLE_VER}"')
 h = rep(h, "`오더 BASIC ${BASICS_VER}", "`오더 SIMPLE ${BASICS_VER}")
 h = rep(h, '<meta name="viewport"', '<meta name="app-edition" content="simple">\n<meta name="viewport"')
 
