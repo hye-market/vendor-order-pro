@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widgetName">오더혜 현황판</string>
+    <string name="widgetDesc">출고 지연 · 미입금 · 재확인 · 출고 대기 · 오늘 주문</string>
+</resources>

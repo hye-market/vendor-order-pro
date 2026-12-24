@@ -1,2 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><color name="paper">#DCDDD8</color></resources>
+<resources>
+    <color name="paper">#DCDDD8</color>
+    <!-- 홈 화면 위젯: 회색 종이 바탕 · 먹색 글씨 · 먹색 꼬리표 -->
+    <color name="w_ground">#EDEDE9</color>
+    <color name="w_box">#FFFFFF</color>
+    <color name="w_ink">#2A2B28</color>
+    <color name="w_soft">#5A5B57</color>
+    <color name="w_tag_on">#2A2B28</color>
+    <color name="w_tag_on_text">#FFFFFF</color>
+    <color name="w_tag_off">#DCDCD7</color>
+</resources>

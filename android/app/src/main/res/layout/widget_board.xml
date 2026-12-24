@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 오더혜 업체용 홈 화면 위젯: 출고 지연(큰 숫자) · 매출 · 미입금 · 재확인 · 출고 대기 · 오늘 주문 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/w_ground" android:padding="16dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/label" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="출고 지연" android:textColor="@color/w_soft" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" />
+        <ImageView android:id="@+id/refresh" android:layout_width="32dp" android:layout_height="32dp" android:padding="6dp" android:src="@drawable/w_refresh" android:contentDescription="새로고침" />
+    </LinearLayout>
+    <TextView android:id="@+id/hero" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="–" android:textColor="@color/w_ink" android:textSize="40sp" android:textStyle="bold" android:maxLines="1" android:includeFontPadding="false" />
+    <TextView android:id="@+id/meta" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="" android:textColor="@color/w_soft" android:textSize="13sp" android:maxLines="2" />
+    <LinearLayout android:id="@+id/rows" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="10dp" android:orientation="vertical" android:background="@drawable/w_box" android:paddingStart="12dp" android:paddingEnd="10dp" android:paddingTop="4dp" android:paddingBottom="4dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:id="@+id/n0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="미입금" android:textColor="@color/w_ink" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" />
+            <TextView android:id="@+id/on0" android:layout_width="wrap_content" android:layout_height="26dp" android:minWidth="34dp" android:gravity="center" android:paddingStart="7dp" android:paddingEnd="7dp" android:background="@drawable/w_tag_on" android:textColor="@color/w_tag_on_text" android:textSize="14sp" android:textStyle="bold" android:visibility="gone" />
+            <TextView android:id="@+id/off0" android:layout_width="wrap_content" android:layout_height="26dp" android:minWidth="34dp" android:gravity="center" android:paddingStart="7dp" android:paddingEnd="7dp" android:background="@drawable/w_tag_off" android:textColor="@color/w_ink" android:textSize="14sp" android:textStyle="bold" android:text="0" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:id="@+id/n1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="재확인" android:textColor="@color/w_ink" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" />
+            <TextView android:id="@+id/on1" android:layout_width="wrap_content" android:layout_height="26dp" android:minWidth="34dp" android:gravity="center" android:paddingStart="7dp" android:paddingEnd="7dp" android:background="@drawable/w_tag_on" android:textColor="@color/w_tag_on_text" android:textSize="14sp" android:textStyle="bold" android:visibility="gone" />
+            <TextView android:id="@+id/off1" android:layout_width="wrap_content" android:layout_height="26dp" android:minWidth="34dp" android:gravity="center" android:paddingStart="7dp" android:paddingEnd="7dp" android:background="@drawable/w_tag_off" android:textColor="@color/w_ink" android:textSize="14sp" android:textStyle="bold" android:text="0" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:id="@+id/n2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="출고 대기" android:textColor="@color/w_ink" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" />
+            <TextView android:id="@+id/on2" android:layout_width="wrap_content" android:layout_height="26dp" android:minWidth="34dp" android:gravity="center" android:paddingStart="7dp" android:paddingEnd="7dp" android:background="@drawable/w_tag_on" android:textColor="@color/w_tag_on_text" android:textSize="14sp" android:textStyle="bold" android:visibility="gone" />
+            <TextView android:id="@+id/off2" android:layout_width="wrap_content" android:layout_height="26dp" android:minWidth="34dp" android:gravity="center" android:paddingStart="7dp" android:paddingEnd="7dp" android:background="@drawable/w_tag_off" android:textColor="@color/w_ink" android:textSize="14sp" android:textStyle="bold" android:text="0" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:id="@+id/n3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="오늘 주문" android:textColor="@color/w_ink" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" />
+            <TextView android:id="@+id/on3" android:layout_width="wrap_content" android:layout_height="26dp" android:minWidth="34dp" android:gravity="center" android:paddingStart="7dp" android:paddingEnd="7dp" android:background="@drawable/w_tag_on" android:textColor="@color/w_tag_on_text" android:textSize="14sp" android:textStyle="bold" android:visibility="gone" />
+            <TextView android:id="@+id/off3" android:layout_width="wrap_content" android:layout_height="26dp" android:minWidth="34dp" android:gravity="center" android:paddingStart="7dp" android:paddingEnd="7dp" android:background="@drawable/w_tag_off" android:textColor="@color/w_ink" android:textSize="14sp" android:textStyle="bold" android:text="0" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

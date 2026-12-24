@@ -25,6 +25,7 @@ jobs:
             android/app/build/outputs/bundle/release/*.aab
             android/app/build/outputs/apk/release/*.apk
       - name: Publish to release android-unsigned (서명 전 파일 — 키 없음)
+        if: github.ref == 'refs/heads/main'   # 시험 가지 빌드는 Artifacts 만 (스토어용 release 는 main 만)
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           gh release view android-unsigned >/dev/null 2>&1 || gh release create android-unsigned --prerelease --title "오더혜 갤럭시 앱 (서명 전)" --notes "Actions 빌드 결과. 업로드 키로 서명한 뒤 Play 콘솔에 올려요." --target "${{ github.sha }}"

@@ -83,6 +83,7 @@ def _del(b):
     HUB_SHOPS[:] = [x for x in HUB_SHOPS if x["id"] != b["p_id"]]; return {"deleted": b["p_id"]}
 ADMIN_FN["hub_delete_shop"] = _adm("hub_delete_shop", _del)
 HUBME = {"v": {"shop": "gana", "name": "가나상회", "edition": "pro", "hub": True, "paused": False, "admin": False}}
+WIDGET = {"auth": [], "off": 0}
 
 
 def check(name, cond):
@@ -110,6 +111,8 @@ def supa(route, req, ref):
         fn = path.rsplit("/", 1)[1]
         if fn == "storage_usage": return jf(route, {"db_bytes": 9_000_000, "orders": 0, "trash": 0})
         if fn == "hub_me": return jf(route, HUBME["v"])
+        if fn == "hub_widget_key": WIDGET["auth"].append(req.headers.get("authorization")); return jf(route, "ow" + "a" * 64)
+        if fn == "hub_widget_off": WIDGET["off"] += 1; return jf(route, None)
         if fn == "demo_enter":
             DEMO["calls"] += 1; dv = req.headers.get("x-ohye-device")
             if dv: DEMO["dev_hdr"].add(dv)
@@ -262,6 +265,16 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_selector("#app:not(.hide)", timeout=20000)
     pg2 = page(ctx); pg2.goto(APP + "ledger.html"); pg2.wait_for_timeout(2500)
     check("가계부 주소 직접 → 같은 업체·로그인 유지", "가계부" in pg2.title() and "가나상회" in pg2.title() and pg2.is_visible("#app")); pg2.close()
+    # 📱 업체용 홈 화면 위젯 연결 화면 (갤럭시 오더혜 앱 위젯이 엶: widget.html?src=twa)
+    pw = page(ctx); pw.goto(APP + "widget.html?src=twa"); pw.wait_for_selector("#go")
+    check("위젯 연결 화면: 사용법 3단계 + 「위젯 연결하기」", "오더혜 현황판" in pw.inner_text("#main") and pw.is_visible("#go") and pw.is_visible("#off"))
+    pw.click("#go"); pw.wait_for_selector("#msg a.btn", timeout=8000)
+    check("「위젯 연결하기」 → 로그인한 계정으로 열쇠 받아 앱에 넘김(orderhye://widget)", WIDGET["auth"] and WIDGET["auth"][-1] == "Bearer tok"
+          and (pw.get_attribute("#msg a.btn", "href") or "").startswith("intent://widget?k=ow" + "a" * 64 + "#Intent;scheme=orderhye;package=com.orderhye.app"))
+    pw.close(); pw = page(ctx); pw.goto(APP + "widget.html?src=twa"); pw.wait_for_selector("#off"); pw.click("#off"); pw.wait_for_timeout(800)
+    check("「위젯 연결 끊기」 → 서버 열쇠 지움", WIDGET["off"] == 1); pw.close()
+    pw = page(ctx); pw.goto(APP + "widget.html"); pw.wait_for_selector("#main a.btn")
+    check("앱 밖(브라우저)에서 열면 「갤럭시 오더혜 앱 안에서만」 안내, 연결 버튼 없음", "앱" in pw.inner_text("#main") and pw.locator("#go").count() == 0); pw.close()
     HUBME["v"] = dict(HUBME["v"], edition="basics", name="가나상회")
     pg.reload(); pg.wait_for_selector("#fName", state="visible", timeout=20000)
     check("관리자가 basics로 바꾸면 다음 열 때 basics 화면", "가나상회" in pg.title() and "PRO" not in pg.title())
@@ -270,6 +283,8 @@ with sync_playwright() as p:
     check("정지하면 「잠시 멈춰 있어요」", "멈춰" in pg.inner_text(".hm-h"))
     HUBME["v"] = dict(HUBME["v"], paused=False, edition="pro")
     pg.evaluate("localStorage.removeItem('orderhye-hub-auth')"); pg.goto(APP + "?login=1"); pg.wait_for_selector("#hbForm")
+    pw = page(ctx); pw.goto(APP + "widget.html?src=twa"); pw.wait_for_selector("#main a.btn")
+    check("위젯 연결 화면: 로그인 안 했으면 「로그인하러 가기」", "로그인" in pw.inner_text("#main") and pw.locator("#go").count() == 0); pw.close()
     check("로그아웃(로그인 기록 없음) → 오더혜 로그인 화면", pg.is_visible("#hbId"))
     HUBME["v"] = {"shop": "hyemarket", "name": "혜마켓", "edition": None, "hub": False, "paused": False, "admin": True}
     pg.fill("#hbId", "hye-market@naver.com"); pg.fill("#hbPw", "1234"); pg.click("#hbBtn"); pg.wait_for_selector(".hm-h")

@@ -7,7 +7,7 @@ const TABLES: Record<string, string | null> = {
   shops: "id", members: "user_id", shop_config: "shop_id", orders: "id", trash: "id", customers: null, customer_totals: null,
   memos: null, product_costs: null, sales_archive: null, parcel_customers: "id", ledger: "id", ledger_fixed: "id",
   ledger_docs: null, ledger_archive: null, live_settings: "shop_id", live_rooms: "id", live_products: "id",
-  live_customers: "id", live_orders: "id", live_order_items: "id",
+  live_customers: "id", live_orders: "id", live_order_items: "id", hub_widget_keys: "shop_id",
 };
 const KEEP = 14;
 

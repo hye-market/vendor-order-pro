@@ -358,3 +358,62 @@ grant execute on function public.hub_delete_shop(text,text), public.hub_demo_get
 grant execute on function public._hub_demo_id(text) to authenticated;
 
 notify pgrst, 'reload schema';
+
+
+-- ═══ 2026-12-24 추가: 업체용 홈 화면 위젯(갤럭시 오더혜 앱) — 위젯 연결 열쇠 ═══
+-- (추가만. 다시 실행해도 안전) 열쇠 원문은 앱 위젯에만 저장, 서버엔 sha256 만 보관.
+-- 열쇠로 볼 수 있는 것: 그 업체 현황판 건수·오늘 매출·업체 이름뿐 (이름·전화·주소 없음, 읽기 전용).
+create table if not exists public.hub_widget_keys (
+  shop_id text primary key references public.shops(id) on delete cascade,
+  key_hash text not null unique,
+  created_at timestamptz not null default now(),
+  used_at timestamptz
+);
+alter table public.hub_widget_keys enable row level security;
+revoke all on public.hub_widget_keys from public, anon, authenticated;
+drop policy if exists hub_widget_keys_own on public.hub_widget_keys;
+create policy hub_widget_keys_own on public.hub_widget_keys for select to authenticated using (shop_id = (select public.my_shop()));
+grant select on public.hub_widget_keys to service_role;
+
+-- 로그인한 업체가 새 열쇠 받기 (다시 받으면 예전 열쇠는 바로 못 씀)
+create or replace function public.hub_widget_key() returns text
+language plpgsql volatile security definer set search_path = public as $$
+declare s text := public.my_shop(); k text;
+begin
+  if s is null then raise exception 'not_signed_in'; end if;
+  k := 'ow' || replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '');
+  insert into public.hub_widget_keys (shop_id, key_hash) values (s, encode(sha256(convert_to(k, 'UTF8')), 'hex'))
+    on conflict (shop_id) do update set key_hash = excluded.key_hash, created_at = now(), used_at = null;
+  return k;
+end $$;
+
+-- 위젯 연결 끊기 (폰을 잃어버렸을 때 등)
+create or replace function public.hub_widget_off() returns void
+language sql volatile security definer set search_path = public as $$
+  delete from public.hub_widget_keys where shop_id = public.my_shop();
+$$;
+
+-- 위젯 숫자 (edge function ohye-shop-widget 만 부름 — service_role)
+create or replace function public.widget_by_key(p_key text) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare s record;
+begin
+  if coalesce(p_key, '') !~ '^ow[0-9a-f]{64}$' then return null; end if;
+  select w.shop_id, w.used_at, sh.name, sh.paused, sh.trial_until into s
+    from public.hub_widget_keys w join public.shops sh on sh.id = w.shop_id
+   where w.key_hash = encode(sha256(convert_to(p_key, 'UTF8')), 'hex');
+  if not found then return null; end if;
+  if s.paused or (s.trial_until is not null and s.trial_until < (now() at time zone 'Asia/Seoul')::date) then
+    return jsonb_build_object('stopped', true, 'name', s.name);
+  end if;
+  if s.used_at is null or s.used_at < now() - interval '1 hour' then
+    update public.hub_widget_keys set used_at = now() where shop_id = s.shop_id;
+  end if;
+  return public.widget_board_data(s.shop_id) || public.widget_today_sales(s.shop_id) || jsonb_build_object('name', s.name);
+end $$;
+
+revoke all on function public.hub_widget_key(), public.hub_widget_off(), public.widget_by_key(text) from public, anon;
+revoke all on function public.widget_by_key(text) from authenticated;
+grant execute on function public.hub_widget_key(), public.hub_widget_off() to authenticated;
+grant execute on function public.widget_by_key(text) to service_role;
+notify pgrst, 'reload schema';
