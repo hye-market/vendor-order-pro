@@ -17,7 +17,7 @@ import os, re, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "template-simple")
 dst = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "template-zero")
-ZERO_VER = "1.0"
+ZERO_VER = "1.1"
 NEWS_ID = "z2612241"   # ZERO 전용 소식 번호 (SIMPLE 소식은 고객명 이야기가 많아 따로 써요)
 NEWS = [["12월 24일 · 오더 ZERO 가 나왔어요", "수량과 단가만 넣는 가장 가벼운 오더예요. 입금·카드 체크, 방송 마감, 엑셀은 그대로 쓸 수 있어요."]]
 

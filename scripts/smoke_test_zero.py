@@ -174,7 +174,7 @@ with sync_playwright() as p:
             check("설정: 업체명만 (사이즈·계좌·차액·문구 숨김)", pg.is_visible("#sName") and not any(pg.is_visible(s) for s in ("#sQeSizes", "#sAcc", "#sDepOn", "#sTpl", "#sRate", "#sFx", "#sTplYear")))
             pg.fill("#sName", "제로가게"); pg.click("#mOk"); pg.wait_for_timeout(800)
             check("설정 저장", "제로가게" in pg.inner_text("#brandName") and "ZERO" in pg.inner_text("#brandName"))
-            check("화면 아래 버전 「오더 ZERO 1.0」", "오더 ZERO 1.0" in pg.inner_text("#appVer"))
+            check("화면 아래 버전 「오더 ZERO 1.1」", "오더 ZERO 1.1" in pg.inner_text("#appVer"))
         else:
             n0 = len(DB["orders"]); pg.fill("#fPrice", "9000"); pg.click("#fSubmit"); pg.wait_for_timeout(700)
             check("폰: 주문 추가", len(DB["orders"]) == n0 + 1 and "9,000원" in pg.text_content("#tableWrap"), (n0, len(DB["orders"])))   # 화면 밖 카드는 inner_text 에 안 잡혀요(content-visibility)

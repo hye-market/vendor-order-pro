@@ -64,7 +64,8 @@
   }
 
   // ── 지금 치는 낱말 ──
-  var run = null, fld = { key: null, en: false, native: false, shown: false }, outAt = 0, busy = false, caps = false, shift = false;
+  var run = null, fld = { key: null, en: false, native: false }, outAt = 0, busy = false, caps = false, shift = false;
+  function off() { try { return localStorage.getItem("ohye-koi") === "en"; } catch (e) { return false; } }   // 이 기기에서 영문 기본으로 바꿔 둔 경우
   function keyOf(el) { return el.id || el.name || el.getAttribute("data-edit") || el.placeholder || el; }
   function live() {   // 커서가 아직 그 낱말 끝에 있나 (화면이 다시 그려져 칸이 새로 생겨도 이어 써요)
     var el = D.activeElement; if (!run || !el || !ok(el) || keyOf(el) !== run.key) return false;
@@ -84,12 +85,20 @@
   }
   function draw(el, ks, open) { var t = view(el, ks), s = run.start, e = s + run.text.length; run = ks.length ? { key: run.key, start: s, ks: ks, text: t, open: open } : null; put(el, s, e, t); }
 
+  function key(ch) { return { c: ch, j: caps ? (shift ? ch.toUpperCase() : ch.toLowerCase()) : ch }; }
+  function english(el) {   // 영어로 두기로 한 칸인가
+    if (!el.value) fld.native = false;   // 칸이 비었으면 다시 한글 기본부터
+    if (fld.native && !fld.en) { fld.en = true; tip(el); }   // 한글 자판으로 쓰다가 한/영으로 바꿔 친 영어 = 일부러
+    return fld.en;
+  }
+  function midWord(head) { return /[A-Za-z][A-Za-z0-9_.-]*$/.test(head) || /[@/]\S*$/.test(head); }   // 이미 영어로 쓴 낱말·@아이디를 이어 쓰는 중
+  var decided = false;
   D.addEventListener("beforeinput", function (e) {
     if (root !== D.documentElement) return;   // 앱 입구가 화면을 통째로 바꿔 그린 뒤 남은 예전 코드
-    var el = e.target; if (busy || e.isComposing || e.inputType !== "insertText" || !e.data || e.data.length !== 1 || !ok(el)) return;
+    var el = e.target; if (busy) return; decided = false;
+    if (e.isComposing || e.inputType !== "insertText" || !e.data || e.data.length !== 1 || !ok(el)) return;
     var ch = e.data;
-    if (fld.native && !el.value) fld.native = false;   // 칸이 비었으면 다시 한글 기본부터
-    if (fld.en || fld.native) return;
+    if (english(el)) { decided = true; return; }
     if (!/[A-Za-z]/.test(ch)) {
       // 「a1」 같은 상품 코드: 글자가 안 된 자음·모음 뒤에 숫자가 오면 영어로 되돌려요 (ㅋㅋ·ㅠㅠ 는 그대로)
       if (/[0-9-]/.test(ch) && live() && run.ks.length < 3 && /^[ㄱ-ㅣ]+$/.test(run.text) && !/^(.)\1$/.test(run.text) && e.cancelable) {
@@ -97,15 +106,28 @@
       } else run = null;
       return;
     }
-    if (!e.cancelable) return;
-    var k = { c: ch, j: caps ? (shift ? ch.toUpperCase() : ch.toLowerCase()) : ch };
+    if (!e.cancelable) return;   // 막을 수 없으면 들어간 뒤 바꿔요 (아래 late)
+    decided = true;
     if (!live()) {
-      var a = el.selectionStart, b = el.selectionEnd, head = el.value.slice(0, a);
-      if (/[A-Za-z][A-Za-z0-9_.-]*$/.test(head) || /[@/]\S*$/.test(head)) { run = null; return; }   // 이미 영어로 쓴 낱말·@아이디를 이어 쓰는 중
-      e.preventDefault(); var t = view(el, [k]);
-      run = { key: keyOf(el), start: a, ks: [k], text: t, open: true }; put(el, a, b, t);
-    } else { e.preventDefault(); draw(el, run.ks.concat(k), true); }
-    fld.shown = true; tip(el);
+      var a = el.selectionStart, b = el.selectionEnd;
+      if (midWord(el.value.slice(0, a))) { run = null; return; }
+      e.preventDefault(); var t = view(el, [key(ch)]);
+      run = { key: keyOf(el), start: a, ks: [key(ch)], text: t, open: true }; put(el, a, b, t);
+    } else { e.preventDefault(); draw(el, run.ks.concat(key(ch)), true); }
+    tip(el);
+  }, true);
+  // 윈도우 자판 프로그램에 따라 영문이 「조합」으로 들어와 미리 막을 수 없는 경우: 들어간 글자를 바로 바꿔요
+  function late(el, ch) {
+    if (!ok(el) || english(el)) return;
+    var p = el.selectionStart; if (p !== el.selectionEnd || el.value[p - 1] !== ch) return;
+    var s = p - 1, ks = [key(ch)];
+    if (run && run.key === keyOf(el) && run.start + run.text.length === s && el.value.slice(run.start, s) === run.text) { ks = run.ks.concat(ks); s = run.start; }
+    else if (midWord(el.value.slice(0, s))) { run = null; return; }
+    run = { key: keyOf(el), start: s, ks: ks, text: el.value.slice(s, p), open: true }; draw(el, ks, true); tip(el);
+  }
+  D.addEventListener("input", function (e) {
+    if (busy || decided || root !== D.documentElement || !e.isTrusted || e.isComposing || e.inputType !== "insertText" || !/^[A-Za-z]$/.test(e.data || "")) return;
+    late(e.target, e.data);
   }, true);
 
   addEventListener("keydown", function (e) {
@@ -118,16 +140,24 @@
       var one = run.open && last.n > 1; draw(el, run.ks.slice(0, one ? -1 : -last.n), one);
     }
   }, true);
-  D.addEventListener("compositionstart", function (e) { if (ok(e.target)) { fld.native = true; run = null; hide(); } }, true);   // 자판이 진짜 한글 → 그 뒤 영문은 일부러 바꾼 것
+  D.addEventListener("compositionupdate", function (e) {   // 자판이 진짜 한글 → 원래 한글 입력에 맡겨요
+    if (root !== D.documentElement || !ok(e.target) || !/[ㄱ-ㅣ가-힣]/.test(e.data || "")) return;
+    fld.native = true; run = null; if (fld.en) { fld.en = false; tip(e.target); }
+  }, true);
+  D.addEventListener("compositionend", function (e) {
+    var el = e.target, ch = e.data || ""; if (root !== D.documentElement || !/^[A-Za-z]$/.test(ch) || !ok(el)) return;
+    setTimeout(function () { if (D.activeElement === el) late(el, ch); }, 0);
+  }, true);
   D.addEventListener("focusin", function (e) {
-    var el = e.target; if (!ok(el)) { hide(); return; }
-    if (keyOf(el) !== fld.key || Date.now() - outAt > 150) { fld = { key: keyOf(el), en: false, native: false, shown: false }; run = null; hide(); } else if (fld.shown) tip(el);
+    var el = e.target; if (root !== D.documentElement) return; if (!ok(el)) { hide(); return; }
+    if (keyOf(el) !== fld.key || Date.now() - outAt > 150) { fld = { key: keyOf(el), en: off(), native: false }; run = null; }
+    tip(el);   // 칸을 누르면 바로 「한 | 영」 표시
   }, true);
   D.addEventListener("focusout", function () { outAt = Date.now(); hide(); }, true);
 
   // ── 한 | 영 바꾸기 ──
   function toggle(el) {
-    var on = !fld.en && !fld.native;
+    var on = !fld.en;
     if (on) { if (live()) { var r = run; run = null; put(el, r.start, r.start + r.text.length, rawOf(r.ks)); } fld.en = true; }
     else {
       fld.en = fld.native = false; var p = el.selectionStart, m = /[A-Za-z]+$/.exec(el.value.slice(0, p));
@@ -136,7 +166,7 @@
         run = { key: keyOf(el), start: p - m[0].length, ks: ks, text: m[0], open: true }; draw(el, ks, true);
       }
     }
-    fld.shown = true; tip(el);
+    tip(el);
   }
   var box = null;
   function hide() { if (box) box.style.display = "none"; }
@@ -151,12 +181,27 @@
       box.addEventListener("click", function (e) { e.stopPropagation(); var a = D.activeElement; if (ok(a)) toggle(a); });
     }
     if (!box.isConnected) D.body.appendChild(box);
-    [].forEach.call(box.children, function (s, i) { var sel = (i === 1) === fld.en; s.style.cssText = "padding:0 6px;border-radius:5px;background:" + (sel ? "#2a2826" : "transparent") + ";color:" + (sel ? "#fff" : "#8b8780"); });
+    seg(box, fld.en);
     if (D.activeElement !== el) el = D.activeElement;
+    if (!ok(el)) { hide(); return; }
     var r = el.getBoundingClientRect(); box.style.display = "flex";
     box.style.left = Math.max(4, Math.min(innerWidth, r.right) - box.offsetWidth) + "px"; box.style.top = (r.top > 30 ? r.top - 27 : r.bottom + 4) + "px";
   }
-  addEventListener("scroll", hide, true); addEventListener("resize", hide);
+  function seg(b, en) { [].forEach.call(b.children, function (s, i) { var sel = (i === 1) === en; s.style.cssText = "padding:0 6px;border-radius:5px;line-height:18px;background:" + (sel ? "#2a2826" : "transparent") + ";color:" + (sel ? "#fff" : "#8b8780"); }); }
+  function again() { var a = D.activeElement; if (box && box.style.display !== "none") { if (ok(a)) tip(a); else hide(); } }
+  addEventListener("scroll", again, true); addEventListener("resize", again);
+
+  // ── 「주문 입력」 제목 줄에 늘 보이는 「한 | 영」 = 이 기기의 기본 입력 ──
+  var tries = 0, iv = setInterval(function () {
+    if (root !== D.documentElement || ++tries > 600) { clearInterval(iv); return; }
+    var at = D.getElementById("lcBtn"); if (!at || D.getElementById("koiBase")) return;
+    clearInterval(iv);
+    var b = D.createElement("button"); b.type = "button"; b.id = "koiBase"; b.className = "btn sm"; b.style.cssText = "gap:0;padding:0 4px";
+    b.innerHTML = "<span>한</span><span>영</span>";
+    function paint() { var en = off(); seg(b, en); b.title = "입력칸 기본: " + (en ? "영어 — 누르면 한글로" : "한글 (자판이 영문이어도 한글로) — 누르면 영어로"); b.setAttribute("aria-label", b.title); }
+    b.addEventListener("click", function () { try { localStorage.setItem("ohye-koi", off() ? "ko" : "en"); } catch (e) {} fld.en = off(); run = null; paint(); });
+    paint(); at.insertAdjacentElement("afterend", b);
+  }, 300);
 })();</script>
 <script data-nozoom>(function(n,m){if(m&&/iPhone|iPad|iPod|Macintosh/.test(n.userAgent)&&(n.maxTouchPoints>1||!/Macintosh/.test(n.userAgent)))m.setAttribute("content",m.getAttribute("content").replace(/,\s*maximum-scale=[\d.]+/g,"")+",maximum-scale=1")})(navigator,document.querySelector('meta[name="viewport"]'))</script>
 <meta name="referrer" content="no-referrer">

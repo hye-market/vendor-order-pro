@@ -10,6 +10,7 @@
 def koi_checks(pg, check, DB, tag):
     """가 자판이 영문이어도 한글로 (ko_input.js) — 진짜로 한 글자씩 쳐서 주문까지. 규칙 시험은 smoke_test_ko.py"""
     def ty(sel, keys): pg.fill(sel, ""); pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(170); pg.focus(sel); pg.keyboard.type(keys); return pg.input_value(sel)
+    if pg.viewport_size["width"] >= 1100 or pg.locator("#koiBase").count(): check(f"{tag} 제목 줄에 「한|영」 늘 보임", pg.is_visible("#koiBase"))
     got = [ty("#fName", "gksrmfthssla"), ty("#fProd", "b3 qmffor slxm"), ty("#fSize", "free"), ty("#fPrice", "5000").replace(",", "")]
     check(f"{tag} 영문 자판으로 쳐도 한글 (이름·상품·사이즈·단가)", got == ["한글손님", "b3 블랙 니트", "free", "5000"], got)
     import os

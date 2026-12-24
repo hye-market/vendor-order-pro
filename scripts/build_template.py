@@ -272,7 +272,7 @@ rep('.hbtns .btn.ask{width:auto;padding:0 10px}\n', '.hbtns .btn.ask{width:auto;
 
 # ───────── 판매본 표시 + 새 버전 알림용 빌드 번호 ─────────
 import datetime as _dt
-VERSION = "1.3"   # 업체용은 늘 1.x (혜마켓 오더 2.x · 송금링크 0.x — README 「버전 번호 규칙」)
+VERSION = "1.4"   # 업체용은 늘 1.x (혜마켓 오더 2.x · 송금링크 0.x — README 「버전 번호 규칙」)
 if not VERSION.startswith("1."): sys.exit("[실패] 업체용 PRO 버전은 1.x 여야 해요")
 rep_re(r'const APP_VER = "[^"]*";[^\n]*', f'const APP_VER = "{VERSION}";')
 rep('"혜마켓 오더 " + APP_VER', '"오더 PRO " + APP_VER')

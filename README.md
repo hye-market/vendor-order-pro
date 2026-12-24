@@ -35,11 +35,11 @@
 
 | 프로그램 | 앞자리 | 지금 | 화면 맨 아래 표기 | 번호가 적힌 곳 |
 |---|---|---|---|---|
-| 혜마켓 오더 | **2.x** | 2.1 (예전 표기 「오더혜 PRO 1.2」) | `혜마켓 오더 2.1 · 빌드 ○○` | `hye-market/order` index.html `APP_VER` |
-| 오더혜 PRO | **1.x** | 1.3 | `오더 PRO 1.3 · 빌드 ○○` | `scripts/build_template.py` `VERSION` |
-| 오더혜 BASIC | **1.x** | 1.2 | `오더 BASIC 1.2 · 빌드 ○○` | `demo-basics/index.html` `BASICS_VER` |
-| 오더혜 SIMPLE | **1.x** | 1.1 | `오더 SIMPLE 1.1 · 빌드 ○○` | `scripts/build_simple.py` `SIMPLE_VER` |
-| 오더혜 ZERO | **1.x** | 1.0 | `오더 ZERO 1.0 · 빌드 ○○` | `scripts/build_zero.py` `ZERO_VER` |
+| 혜마켓 오더 | **2.x** | 2.2 (예전 표기 「오더혜 PRO 1.2」) | `혜마켓 오더 2.2 · 빌드 ○○` | `hye-market/order` index.html `APP_VER` |
+| 오더혜 PRO | **1.x** | 1.4 | `오더 PRO 1.4 · 빌드 ○○` | `scripts/build_template.py` `VERSION` |
+| 오더혜 BASIC | **1.x** | 1.3 | `오더 BASIC 1.3 · 빌드 ○○` | `demo-basics/index.html` `BASICS_VER` |
+| 오더혜 SIMPLE | **1.x** | 1.2 | `오더 SIMPLE 1.2 · 빌드 ○○` | `scripts/build_simple.py` `SIMPLE_VER` |
+| 오더혜 ZERO | **1.x** | 1.1 | `오더 ZERO 1.1 · 빌드 ○○` | `scripts/build_zero.py` `ZERO_VER` |
 | 기존 3업체·데모·체험 | **1.x** | 쓰는 판과 같음 | 위와 같음 | (따로 없음 — 같은 출시본) |
 | 송금링크 | **0.x** | 0.2 | `오더혜 송금링크 0.2` | `pay/index.html` `#ver` |
 
@@ -95,6 +95,7 @@
 
 ### 가 입력칸 기본 입력 한글 (2026-12-24, 혜 요청 「모든 입력칸 기본 입력을 한글로」) — 혜마켓 오더 2.1 · PRO 1.3 · BASIC 1.2 · SIMPLE 1.1 · ZERO 1.0 · 데모·기존 3업체·가계부
 - 업체 화면: 컴퓨터 자판이 영문이어도 이름·상품·메모·검색 칸에 치면 바로 한글(dkssud → 안녕). 자판이 이미 한글이면 원래 그대로
+- **「한 | 영」 표시**(혜마켓 오더 2.2 · PRO 1.4 · BASIC 1.3 · SIMPLE 1.2 · ZERO 1.1): 「주문 입력」 제목 줄 「마감」 옆에 늘 보임 = 이 컴퓨터의 기본(누르면 바뀜, localStorage ohye-koi). 칸을 누르면 칸 위에도 바로 떠서 그 칸만 바꿔요
 - 영어로 쓰기: 대문자 두 글자 이상(XL·FREE) 그대로 · **F2** 또는 칸 위 「한 | 영」 = 방금 친 낱말까지 영어로 · 다음 칸으로 가면 다시 한글
 - 그냥 쳐도 영어인 것: 사이즈 칸 s·m·l·xl·free, 상품 코드 a1·b12, @아이디. 빼는 칸: 아이디·비밀번호·숫자·전화·이메일·링크 주소(칸 하나만 빼려면 `data-koi="off"`)
 - 관리·오더혜 장부·송금링크·판매 안내 신청서도 같아요(같은 날 추가). **한/영 키로 영문을 골라도** 빈 칸이면 한글 — 처음 출시본은 칸을 누른 뒤 한/영을 누르면 그 칸이 영어로 남던 것을 고침
