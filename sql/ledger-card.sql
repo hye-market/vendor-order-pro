@@ -19,6 +19,7 @@ create index if not exists ledger_card_log_find on public.ledger_card_log (shop_
 alter table public.ledger_card_keys enable row level security;
 alter table public.ledger_card_log enable row level security;
 revoke all on public.ledger_card_keys, public.ledger_card_log from anon, authenticated;
+grant select on public.ledger_card_keys, public.ledger_card_log to service_role;   -- 매일 백업(hub-backup)이 읽어요
 
 -- 가맹점 이름이 같은 곳인지 (문자와 앱 알림은 이름이 조금 달라요 → 앞 3글자)
 create or replace function public._card_same(a text, b text) returns boolean language sql immutable set search_path to 'public' as $$
