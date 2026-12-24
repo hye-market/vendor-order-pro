@@ -45,6 +45,12 @@ with sync_playwright() as p:
     pg.fill("#n", ""); pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(170); pg.focus("#n"); c = pg.context.new_cdp_session(pg)
     c.send("Input.imeSetComposition", {"text": "혜", "selectionStart": 1, "selectionEnd": 1}); c.send("Input.insertText", {"text": "혜"}); pg.keyboard.type("abc")
     chk("한글 자판 → 영문 전환은 그대로", pg.input_value("#n"), "혜abc")
+    for nm, prm in [("한/영 키", {"key": "HangulMode", "code": "Lang1", "windowsVirtualKeyCode": 21}), ("오른쪽 Alt 한/영", {"key": "Process", "code": "AltRight", "windowsVirtualKeyCode": 229})]:
+        pg.fill("#n", ""); pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(170); pg.focus("#n")
+        c.send("Input.dispatchKeyEvent", {"type": "rawKeyDown", **prm}); c.send("Input.dispatchKeyEvent", {"type": "keyUp", **prm}); pg.keyboard.type("dkssud")
+        chk(f"칸을 누른 뒤 {nm}로 영문을 골라도 한글", pg.input_value("#n"), "안녕")
+    pg.fill("#n", ""); c.send("Input.imeSetComposition", {"text": "혜", "selectionStart": 1, "selectionEnd": 1}); c.send("Input.insertText", {"text": "혜"}); pg.keyboard.press("Backspace"); pg.keyboard.type("gP")
+    chk("한글 자판으로 쓴 걸 다 지우고 영문으로 치면 다시 한글", pg.input_value("#n"), "혜")
     ph = b.new_context(**p.devices["Galaxy S9+"]).new_page(); ph.set_content(H); ph.focus("#n"); ph.keyboard.type("abc"); chk("폰은 켜지 않음", ph.input_value("#n"), "abc")
     chk("화면 오류 없음", errs, []); b.close()
 print("한글 입력 시험", "모두 통과" if not bad else f"{bad}개 실패"); sys.exit(1 if bad else 0)
