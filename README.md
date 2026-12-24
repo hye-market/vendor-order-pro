@@ -41,7 +41,7 @@
 | 오더혜 SIMPLE | **1.x** | 1.1 | `오더 SIMPLE 1.1 · 빌드 ○○` | `scripts/build_simple.py` `SIMPLE_VER` |
 | 오더혜 ZERO | **1.x** | 1.0 | `오더 ZERO 1.0 · 빌드 ○○` | `scripts/build_zero.py` `ZERO_VER` |
 | 기존 3업체·데모·체험 | **1.x** | 쓰는 판과 같음 | 위와 같음 | (따로 없음 — 같은 출시본) |
-| 송금링크 | **0.x** | 0.1 | `오더혜 송금링크 0.1` | `pay/index.html` `#ver` |
+| 송금링크 | **0.x** | 0.2 | `오더혜 송금링크 0.2` | `pay/index.html` `#ver` |
 
 - PRO 틀을 혜마켓 오더에서 다시 뽑아도 `build_template.py` 가 2.x 표기·소식을 1.x 로 바꿔요. 혜 관리 화면(3.x)은 따로예요.
 
@@ -75,7 +75,7 @@
 
 등록 후 커밋·푸시하면 1~2분 뒤 적용. 업체에게는 `app/?s=코드` 주소만 보내면 돼요.
 
-**등록된 업체**: tomato(토마토) = **SIMPLE 무료** (2026-12-09 혜 요청, `add_shop.py tomato --simple` — 데이터·로그인 그대로) · jjinune(찌누네) · loveyourlook(러브유어룩) = basics **무료** / demo(PRO 체험) · demo-basics(basics 체험) = 무료
+**등록된 업체**: tomato(토마토) = **ZERO 무료** (2026-12-24 혜 요청, `add_shop.py tomato --zero` — 데이터·로그인 그대로, 되돌리기 `--simple`) · jjinune(찌누네) · loveyourlook(러브유어룩) = basics **무료** / demo(PRO 체험) · demo-basics(basics 체험) = 무료
 - 기존 3업체가 PRO로 올라가면 `--pro` 와 함께 PRO 요금을 받을지 정해서 `--monthly` (무료 업체를 `--pro` 하면 스크립트가 알려 줘요)
 - 예전 주소(`hye-market.github.io/tomato-order/` 등)는 앱 주소로 자동 이동, 로그인 그대로. 비상시 예전 화면: 각 저장소 `old.html`
 - 서버 깨우기(7일 정지 방지): `.github/workflows/keepalive.yml` 이 3일마다 `app/s/` 모든 업체를 깨워요 (새 업체 자동 포함)
@@ -93,12 +93,13 @@
 - 업체 연결은 **업체코드**로 해요 → 업체가 자기 서버든 live-order 공용 서버든 똑같이 연결돼요
 - 앱 안 「사용법」 탭에 자세한 설명. 파일 하나: `admin/index.html` (release 단계 없음, 업체 앱과 무관)
 
-### 가 입력칸 기본 입력 한글 (2026-12-24, 혜 요청 「모든 입력칸 기본 입력을 한글로」) — 혜마켓 오더 2.1 · PRO 1.3 · BASIC 1.2 · SIMPLE 1.1 · 데모·기존 3업체·가계부
+### 가 입력칸 기본 입력 한글 (2026-12-24, 혜 요청 「모든 입력칸 기본 입력을 한글로」) — 혜마켓 오더 2.1 · PRO 1.3 · BASIC 1.2 · SIMPLE 1.1 · ZERO 1.0 · 데모·기존 3업체·가계부
 - 업체 화면: 컴퓨터 자판이 영문이어도 이름·상품·메모·검색 칸에 치면 바로 한글(dkssud → 안녕). 자판이 이미 한글이면 원래 그대로
 - 영어로 쓰기: 대문자 두 글자 이상(XL·FREE) 그대로 · **F2** 또는 칸 위 「한 | 영」 = 방금 친 낱말까지 영어로 · 다음 칸으로 가면 다시 한글
 - 그냥 쳐도 영어인 것: 사이즈 칸 s·m·l·xl·free, 상품 코드 a1·b12, @아이디. 빼는 칸: 아이디·비밀번호·숫자·전화·이메일·링크 주소(칸 하나만 빼려면 `data-koi="off"`)
+- 관리·오더혜 장부·송금링크·판매 안내 신청서도 같아요(같은 날 추가). **한/영 키로 영문을 골라도** 빈 칸이면 한글 — 처음 출시본은 칸을 누른 뒤 한/영을 누르면 그 칸이 영어로 남던 것을 고침
 - **폰·태블릿은 적용 안 됨**: 웹 화면은 화면 자판의 언어를 정할 수 없어요. 마지막에 쓴 자판이 뜨니 한 번 한글로 바꿔 두면 돼요
-- 코드 `scripts/ko_input.js` · 넣기 `scripts/ko_input.py` (업체 틀은 brand_ohye 자동, 혜마켓 오더는 `python3 scripts/ko_input.py ../order/index.html`) · 사용법 「한글 입력」 탭 · 서버 변경 없음
+- 코드 `scripts/ko_input.js` · 넣기 `scripts/ko_input.py` (업체 틀은 brand_ohye 자동, 혜마켓 오더는 `python3 scripts/ko_input.py ../order/index.html`, 관리·송금·판매는 `… app/admin.html app/index.html pay/index.html sales/index.html` 뒤 build_orderhye.py) · 사용법 「한글 입력」 탭 · 서버 변경 없음
 - 시험: `scripts/smoke_test_ko.py`(규칙) + qe_smoke.py `koi_checks`(판마다 실제로 쳐서 주문). release.py 는 시험들을 한꺼번에 돌려요(약 2분)
 
 ### ⚡⏹ 빠른 입력·방송 마감·사이즈 설정을 모든 판에 (2026-12-16 밤, 혜 요청 「데모/심플/베이직/프로/3업체 모두 적용」)
@@ -290,7 +291,7 @@ PRO·혜마켓 오더를 폰·태블릿(가로 1100px 미만)으로 열면 위�
 - **요금 (2026-12-24 혜 결정)**: 월 1,900원(하루 63원) · 처음 설치비 5,000원(다른 판과 같음). SIMPLE·BASIC·PRO 로 올려도 넣은 주문은 그대로 (고객명은 「(미입력)」)
 - **심플처럼 따로 갖춘 것** (혜 「심플버젼처럼 제로버젼을 따로 만들어줘」): 관리 화면 업체 추가·판 바꾸기·상품(「오더 ZERO」)·체험 계정 `zero01~10`(서버 `demo-z01~10`) · 앱 첫 화면·요금 안내(`?plans=1`)·체험 로그인(`?trial=zero`)·신청서 · 판매 안내(sales/)·홍보 이미지 · 송금(pay/)
 - 데모: `…/app/?s=demo-zero` (로그인 없이, 기기마다 1시간). 서버 live-order 의 전용 칸 `zero`·전용 아이디 `zero` 를 써서 SIMPLE 데모와 주문이 서로 안 보여요. 로그인 없이 바로 열리도록 비밀번호는 `app/s/demo-zero.json` 에 공개돼요(데모 전용, 서버와 같아야 해요)
-- 서버: `sql/zero-edition.sql` (판 허용·업체 등록 함수·데모 칸·체험 계정), 신청서는 `sql/crm-setup.sql` 맨 끝. **이 SQL 을 먼저 돌린 뒤에** 화면을 올려요
+- 서버: `sql/zero-edition.sql` (판 허용·업체 등록 함수·데모 칸·체험 계정), 신청서는 `sql/crm-setup.sql` 맨 끝. 둘 다 2026-12-24 서버에 적용했어요
 - 기존 업체별 서버 업체는 `add_shop.py <코드> --zero` 로 바꿔요
 
 ### 🆕 오더 SIMPLE (2026-12-09) — 가장 가벼운 판 · 오픈 특가 월 2,900원 (설치비 5,000원)

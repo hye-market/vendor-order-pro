@@ -2,7 +2,8 @@
    컴퓨터 자판이 영문(A) 상태여도 입력칸에 치면 두벌식 한글로 들어가요. 웹 화면은 한/영 상태를 직접 못 바꿔서 글자를 바꿔 넣는 방식.
    - 윈도우·맥 자판이 이미 한글이면 아무것도 안 해요 (원래 한글 입력 그대로)
    - 폰·태블릿은 화면 자판에 보이는 글자와 어긋나므로 켜지 않아요
-   - 영어로: 대문자(Shift·Caps Lock) 두 글자 이상은 그대로 · F2 또는 칸 위 「한 | 영」 · 한/영 키로 영문을 고른 칸 */
+   - 영어로: 대문자(Shift·Caps Lock) 두 글자 이상은 그대로 · F2 또는 칸 위 「한 | 영」 · 그 칸에 한글 자판으로 쓰다가 한/영으로 바꾼 뒤
+   - 한/영 키를 눌렀다는 것만으로는 끄지 않아요 (칸을 누른 뒤 영문으로 바꿔도 한글로 — 2026-12-24 고침) */
 (function () {
   "use strict";
   var D = document, N = navigator, root = D.documentElement;
@@ -46,7 +47,7 @@
     if (el.tagName === "INPUT") { if (!/^(text|search)$/.test(el.type)) return false; } else if (el.tagName !== "TEXTAREA") return false;
     var a = function (n) { return el.getAttribute(n) || ""; };
     return !(/^(numeric|decimal|tel|email|url|none)$/.test(a("inputmode")) || /^(none|off)$/.test(a("autocapitalize"))
-      || /username|password|email|url|tel|one-time/.test(a("autocomplete")) || /link|url|email|token|apikey/i.test(el.id + " " + el.name) || /https?:|@/.test(a("placeholder")) || a("data-koi") === "off");
+      || /username|password|email|url|tel|one-time/.test(a("autocomplete")) || /link|url|email|token|apikey/i.test(el.id + " " + el.name) || /(Id|Url|Key)$|^(admId|lid|ilid|hbId)$/.test(el.id) || el.hasAttribute("data-lk") || /https?:|@/.test(a("placeholder")) || /^https?:/.test(el.value) || a("data-koi") === "off");
   }
   function isSize(el) { return /size/i.test(el.id + " " + el.name + " " + (el.getAttribute("data-edit") || "")) || /사이즈/.test(el.placeholder) && el.placeholder.length < 8; }
   // 이 글자 묶음은 영어 그대로 두기: XL·FREE 같은 대문자, 사이즈 칸의 s·m·l·xl·free
@@ -79,8 +80,10 @@
   function draw(el, ks, open) { var t = view(el, ks), s = run.start, e = s + run.text.length; run = ks.length ? { key: run.key, start: s, ks: ks, text: t, open: open } : null; put(el, s, e, t); }
 
   D.addEventListener("beforeinput", function (e) {
+    if (root !== D.documentElement) return;   // 앱 입구가 화면을 통째로 바꿔 그린 뒤 남은 예전 코드
     var el = e.target; if (busy || e.isComposing || e.inputType !== "insertText" || !e.data || e.data.length !== 1 || !ok(el)) return;
     var ch = e.data;
+    if (fld.native && !el.value) fld.native = false;   // 칸이 비었으면 다시 한글 기본부터
     if (fld.en || fld.native) return;
     if (!/[A-Za-z]/.test(ch)) {
       // 「a1」 같은 상품 코드: 글자가 안 된 자음·모음 뒤에 숫자가 오면 영어로 되돌려요 (ㅋㅋ·ㅠㅠ 는 그대로)
@@ -103,8 +106,7 @@
   addEventListener("keydown", function (e) {
     caps = !!(e.getModifierState && e.getModifierState("CapsLock")); shift = e.shiftKey;
     var el = e.target;
-    if (e.key === "HangulMode" || e.code === "Lang1" || e.keyCode === 21 || (e.keyCode === 229 && e.code === "AltRight") || (e.code === "CapsLock" && /Mac/.test(N.platform))) { if (ok(el)) { fld.native = true; run = null; hide(); } return; }
-    if (e.isComposing || !ok(el)) return;
+    if (root !== D.documentElement || e.isComposing || !ok(el)) return;
     if (e.key === "F2" && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); toggle(el); return; }
     if (e.key === "Backspace" && !e.ctrlKey && !e.altKey && !e.metaKey && live() && run.text !== rawOf(run.ks)) {   // 자음·모음 하나씩, 끝난 글자는 한 글자씩
       var a = compose(run.ks), last = a[a.length - 1]; e.preventDefault();
