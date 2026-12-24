@@ -10,6 +10,8 @@ import os, re, sys
 
 src, dst = sys.argv[1], sys.argv[2]
 h = open(src, encoding="utf-8").read()
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import card_sms; h = card_sms.strip(h)   # 카드 문자 칸은 마지막에 다시 넣어요
 
 
 def rep(old, new, count=1):
@@ -208,5 +210,6 @@ from inapp_ledger import patch_ledger
 h = patch_ledger(h)
 from brand_ohye import brand   # 오더혜 로고·서명·문의(카카오톡 채널)
 h = brand(h, True)
+h = card_sms.apply(h)   # 카드 문자·알림 → 지출 자동 입력
 open(dst, "w", encoding="utf-8").write(h)
 print("완료:", dst, len(h.encode()), "bytes")

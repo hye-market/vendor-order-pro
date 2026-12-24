@@ -6,7 +6,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 const TABLES: Record<string, string | null> = {
   shops: "id", members: "user_id", shop_config: "shop_id", orders: "id", trash: "id", customers: null, customer_totals: null,
   memos: null, product_costs: null, sales_archive: null, parcel_customers: "id", ledger: "id", ledger_fixed: "id",
-  ledger_docs: null, ledger_archive: null, live_settings: "shop_id", live_rooms: "id", live_products: "id",
+  ledger_docs: null, ledger_archive: null, ledger_card_keys: "shop_id", ledger_card_log: "id", live_settings: "shop_id", live_rooms: "id", live_products: "id",
   live_customers: "id", live_orders: "id", live_order_items: "id",
 };
 const KEEP = 14;

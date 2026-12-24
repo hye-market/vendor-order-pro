@@ -429,13 +429,14 @@ const SB_KEY='sb_publishable_eKlArOsIwfV7x49EjAV19A_KlU4blFi';
 const ID_DOMAIN='@hyemarket.app';
 const CACHE='crm-cache-v2', OLD_KEY='hye_app_orders_v1';
 const REPO_API='https://api.github.com/repos/hye-market/vendor-order-pro/contents/app/s';
-const VERSION='오더혜 관리 3.25';
+const VERSION='오더혜 관리 3.26';
 /* 새로 바뀐 점: 관리 화면을 고칠 때마다 ADMIN_NEWS 맨 앞에 한 줄 + ADMIN_NEWS_ID·ADMIN_NEWS_AT(출시 시각)·VERSION 바꾸기
    출시 후 24시간 동안은 열 때마다 아래 알림줄 + 메뉴 「사용법」에 NEW 표시 (24시간이 지나도 아직 안 본 기기엔 한 번 더) */
-const ADMIN_NEWS_ID='2026-12-24j';
-const ADMIN_NEWS_AT=Date.parse('2026-12-24T14:35:00Z');
+const ADMIN_NEWS_ID='2026-12-24k';
+const ADMIN_NEWS_AT=Date.parse('2026-12-24T14:50:00Z');
 const NEWS_HOURS=24;
 const ADMIN_NEWS=[
+ ['12월 24일','3.26 카드 문자가 가계부 지출로 자동 입력 (혜마켓 오더 2.8 · PRO 1.9)','판매허브 가계부와 업체 PRO 가계부의 「입력·내역」에 「카드 문자 자동 입력」 칸이 생겼어요. 승인 문자를 붙여 넣거나, 갤럭시(MacroDroid)·아이폰(단축어)에 연결 주소를 한 번 넣어 두면 카드를 쓸 때마다 저절로 들어와요. 오더혜 장부(오더혜 판매 전용)에는 넣지 않았어요 — 두 장부가 섞이지 않게요. BASIC·SIMPLE·ZERO 는 가계부가 없어서 그대로예요.'],
  ['12월 24일','3.25 체험 계정을 고르면 체험상점에 바로 표시','고객 창에서 체험 계정(zero01 등)을 고르면 고객 유형이 「무료체험」으로 같이 바뀌고, 저장하면 「체험상점」에 고객 이름과 끝나는 날이 바로 나와요. 예전에 유형이 「무료」인 채로 저장한 고객은 체험상점 그 계정 줄의 「무료체험으로 바꾸기」를 한 번 누르면 돼요.'],
  ['12월 24일','3.24 메뉴에 등록 순서 번호','왼쪽 메뉴 이름 앞에 등록 순서가 보여요: 1 앱 업체 → 2 고객 → 3 체험상점. 「앱 업체」에 먼저 추가하면 「고객」은 자동으로 생기고, 「체험상점」은 데모·체험 계정을 쓸 때만 설정하면 돼요.'],
  ['12월 24일','3.23 한/영 키로 한글 ↔ 영어','입력칸에서 한/영 키를 누르면 평소처럼 한글과 영어가 바로 바뀌고, 칸 위 「한 | 영」에 지금 상태가 보여요. 칸을 새로 누르면 늘 한글부터예요. 관리·오더혜 장부·혜마켓 오더 2.7·PRO 1.8·BASIC 1.7·SIMPLE 1.6·ZERO 1.6·송금링크 0.3·판매 안내 신청서 모두 같아요. 비밀번호 칸은 크롬이 한글을 막아서 한/영과 상관없이 늘 영문·숫자로 들어가고, 로그인 칸 아래에도 적어 두었어요.'],

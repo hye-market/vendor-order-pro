@@ -37,8 +37,8 @@
 
 | 프로그램 | 앞자리 | 지금 | 화면 맨 아래 표기 | 번호가 적힌 곳 |
 |---|---|---|---|---|
-| 혜마켓 오더 | **2.x** | 2.7 (예전 표기 「오더혜 PRO 1.2」) | `혜마켓 오더 2.7 · 빌드 ○○` | `hye-market/order` index.html `APP_VER` |
-| 오더혜 PRO | **1.x** | 1.8 | `오더 PRO 1.8 · 빌드 ○○` | `scripts/build_template.py` `VERSION` |
+| 혜마켓 오더 | **2.x** | 2.8 (예전 표기 「오더혜 PRO 1.2」) | `혜마켓 오더 2.8 · 빌드 ○○` | `hye-market/order` index.html `APP_VER` |
+| 오더혜 PRO | **1.x** | 1.9 | `오더 PRO 1.9 · 빌드 ○○` | `scripts/build_template.py` `VERSION` |
 | 오더혜 BASIC | **1.x** | 1.7 | `오더 BASIC 1.7 · 빌드 ○○` | `demo-basics/index.html` `BASICS_VER` |
 | 오더혜 SIMPLE | **1.x** | 1.6 | `오더 SIMPLE 1.6 · 빌드 ○○` | `scripts/build_simple.py` `SIMPLE_VER` |
 | 오더혜 ZERO | **1.x** | 1.6 | `오더 ZERO 1.6 · 빌드 ○○` | `scripts/build_zero.py` `ZERO_VER` |
@@ -121,6 +121,16 @@
 - 코드 `scripts/qty_unit.py` (업체 틀은 brand_ohye·build_simple·build_zero 자동, 혜마켓 오더·PRO 틀은 `python3 scripts/qty_unit.py ../order/index.html template/index.html`, 빠른 입력·마감·현황창 스크립트를 다시 돌린 뒤엔 이것도 다시). 단위를 늘리려면 이 파일의 UNITS 와 수량 칸 option
 - 시험: `scripts/smoke_test_unit.py <npm 자료> <화면 폴더>` (PC·폰·칸 없는 서버) — release.py 가 자동으로 돌려요
 - 같이 고침: BASIC·SIMPLE 에서 「최근 고객·사이즈」 버튼 줄이 고객명 옆에 끼어 단가 칸이 아래로 밀리던 것 → 입력칸 아래 한 줄로
+
+### 💳 카드 문자·알림 → 가계부 지출 자동 입력 (2026-12-24, 혜 요청) — 판매허브 가계부 · 업체 PRO 가계부 (혜마켓 오더 2.8 · PRO 1.9 · 관리 3.26)
+- **붙여 넣기 (어느 폰이든 바로)**: 가계부 → 입력·내역 → 「카드 문자 자동 입력」에 승인 문자를 붙여 넣기 → 날짜·금액·가맹점·항목을 읽어서 보여 줌 → 「지출로 넣기」. 여러 건도 한 번에
+- **저절로 받기**: 같은 칸 「폰을 연결하면…」 → 「연결 주소 만들기」 → 갤럭시는 MacroDroid(문자·카드 앱 알림), 아이폰은 단축어 자동화(문자, 앱 알림은 iOS 27부터)에 주소를 한 번만. 확인은 내 번호로 「승인 연결시험」 문자 → 「연결 시험 성공」
+- 규칙: 같은 결제가 문자·알림으로 두 번 와도 한 번 · 승인취소는 원래 줄 삭제(부분취소는 금액만 줄임) · 항목은 같은 가맹점에 지난번 쓴 항목 → 가맹점 이름 짐작 → 기타 · 인증번호·청구·입금·정산·거절 문자는 넘김 · 해외 결제(원화 없음)는 직접
+- 「받을 카드」: 개인 카드와 섞이지 않게 카드 이름·끝 4자리를 쉼표로. 비우면 모두
+- 안전: 주소의 열쇠는 업체마다 다르고 **지출 넣기만** 돼요(장부 읽기 안 됨). 「새 주소로 바꾸기」·「연결 끊기」로 바로 막아요. **문자 원문은 저장 안 함**. 정지·체험 끝난 업체는 안 받아요
+- 서버: `sql/ledger-card.sql` + edge function `ledger-card`(`--no-verify-jwt`, 열쇠로 확인). live-order(업체)와 hyemarket-tax(혜마켓 장부, `hyemarket-tax/ledger/ledger-card.sql` 은 자동 생성) **두 서버에 각각**. 업체마다 서버(기존 3업체)가 PRO로 오면 그 서버에도
+- 코드: 읽기 규칙 `scripts/card_sms_parse.js`(화면·서버 공용) · 화면 `python3 scripts/card_sms.py ../hyemarket-tax/ledger/index.html template/ledger.html` · 서버 원본 `--edge`·`--sql` · build_ledger 자동. **오더혜 장부(hub-books)는 일부러 뺌**
+- 안 읽히는 카드 문자가 있으면: 문자 모양을 `scripts/test_card_sms.js` 에 더하고 규칙을 고쳐요. 시험: `node scripts/test_card_sms.js` · `python3 scripts/smoke_test_card.py <npm 자료> <가계부.html>` (release.py 자동)
 
 ### 가 입력칸 기본 입력 한글 (2026-12-24, 혜 요청 「모든 입력칸 기본 입력을 한글로」) — 혜마켓 오더 2.1 · PRO 1.3 · BASIC 1.2 · SIMPLE 1.1 · ZERO 1.0 · 데모·기존 3업체·가계부
 - 업체 화면: 컴퓨터 자판이 영문이어도 이름·상품·메모·검색 칸에 치면 바로 한글(dkssud → 안녕). 자판이 이미 한글이면 원래 그대로

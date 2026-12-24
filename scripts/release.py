@@ -102,6 +102,7 @@ JOBS = [("앱(업체 코드·basics·PRO·가계부·정지·폰)", [py, f"{S}/s
         ("ZERO", [py, f"{S}/smoke_test_zero.py", f"{tmp}/z", assets] + ch),
         ("PRO", [py, f"{S}/smoke_test.py", f"{tmp}/p", assets]),
         ("한글 기본 입력", [py, f"{S}/smoke_test_ko.py"]),
+        ("카드 문자 읽기", ["node", f"{S}/test_card_sms.js"]), ("가계부 카드 문자 화면", [py, f"{S}/smoke_test_card.py", assets, f"{tmp}/p/ledger.html"]),
         ("수량 단위 PRO", [py, f"{S}/smoke_test_unit.py", assets, f"{tmp}/p"]), ("수량 단위 basics", [py, f"{S}/smoke_test_unit.py", assets, f"{tmp}/b"]),
         ("수량 단위 SIMPLE", [py, f"{S}/smoke_test_unit.py", assets, f"{tmp}/s"]), ("수량 단위 ZERO", [py, f"{S}/smoke_test_unit.py", assets, f"{tmp}/z"]),
         ("주문 표 빠르기", [py, f"{S}/smoke_test_fast.py", assets, f"{tmp}/p", f"{tmp}/b", f"{tmp}/s", f"{tmp}/z"])]
