@@ -170,7 +170,7 @@ with sync_playwright() as p:
             check("설정: 브랜드 색·순이익·달러·거파 숨김", not pg.is_visible("#sSw") and not pg.is_visible("#sRate") and not pg.is_visible("#sFx") and not pg.is_visible("#sTplYear"))
             pg.fill("#sBank", "오더은행"); pg.click("#mOk"); pg.wait_for_timeout(800)
             check("설정 저장", any("오더은행" in json.dumps(r.get("data", {}), ensure_ascii=False) for r in DB["shop_config"]))
-            check("화면 아래 버전 「오더 SIMPLE 1.0」", "오더 SIMPLE 1.0" in pg.inner_text("#appVer"))
+            check("화면 아래 버전 「오더 SIMPLE 1.1」", "오더 SIMPLE 1.1" in pg.inner_text("#appVer"))
             quick_checks(pg, check, DB, "SIMPLE", parcel=False)
         check("상단 「오더혜 문의」 주소", pg.get_attribute("#bAsk", "href") == "https://pf.kakao.com/_xnwteX")
         pg.click("#bUpg"); pg.wait_for_timeout(300)

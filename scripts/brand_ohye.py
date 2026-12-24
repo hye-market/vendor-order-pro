@@ -14,6 +14,7 @@
 - 깔끔한 화면 + 🧭 현황판 (PRO 틀만, scripts/clean_look.py)
 - 로그인 직후 버벅임 줄이기: 그래프 너비 기억 · 첫 2.5초 다시 그리기 모으기 (PRO 틀만, scripts/smooth_start.py)
 - ⏱ 속도 확인표: 주소 끝 #속도 → 로그인 10초 뒤 단계별 시간 (scripts/speed_probe.py)
+- 가 입력칸 기본 입력 한글: 자판이 영문이어도 한글로 (컴퓨터, scripts/ko_input.py)
 - 로그인 화면 「이용료 송금 (오더혜 송금링크)」: basics는 「오더혜 문의」 아래, PRO는 「오더혜 문의」와 함께 개인정보 안내 위
 build_template.py · build_ledger.py · build_basics.py 가 끝날 때 자동으로 불러요 → 틀을 다시 뽑아도 유지
 """
@@ -26,6 +27,7 @@ from pl_manage import apply as plmanage   # 📒 손익관리 (오더 PRO 틀만
 from quick_entry import apply as quickentry   # ⚡ 빠른 입력·사이즈 설정·이름 비우기·엑셀 고객명 첫 줄만 (모든 판)
 from live_close import apply as liveclose   # ⏹ 방송 마감 (모든 판, 택배센터는 있는 판만)
 from mini_board import apply as miniboard   # ▣ 미니 현황창 (위젯)
+from ko_input import apply as koinput   # 가 입력칸 기본 입력 한글 (모든 판·가계부, 컴퓨터)
 from board_more import more   # 현황판: ↩ 반품·교환·불량 판 + PRO 주문 현황 「오늘 | 최근 30일」
 from smooth_start import smooth   # 로그인 직후 버벅임 줄이기 (PRO 틀만)
 from speed_probe import probe   # ⏱ 속도 확인표 (#속도)
@@ -95,6 +97,7 @@ def brand(s, is_html):
     s = plmanage(s)
     s = quickentry(s)
     s = liveclose(s)
+    s = koinput(s)
     s = news(s)
     s = DIAMOND.sub(LOGO, s)
     s = re.sub(r'(<form id="lgForm"[^>]*>\s*)(<h1 id="lgTitle">)', lambda m: m.group(1) + LOGO + "\n      " + m.group(2), s)   # PRO 로그인 카드 맨 위

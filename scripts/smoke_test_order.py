@@ -93,6 +93,8 @@ with sync_playwright() as p:
         pg.evaluate("window.__mb.close()"); pg.wait_for_timeout(200)
         # ⚡ 빠른 입력 A~F (2026-12-16 혜 결정)
         chk(f"{tag} 빠른 입력: 최근 고객 버튼", pg.is_visible("#qeRecent [data-qen='새손님']"))
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) if "__file__" in globals() else None
+        from qe_smoke import koi_checks; koi_checks(pg, chk, DB, "order")
         cnt = lambda: sum(1 for o in DB["orders"] if o.get("customer_name") == "새손님")
         n0 = cnt(); pg.fill("#fName", "새손님"); pg.fill("#fProd", "77"); pg.fill("#fPrice", "12000"); pg.press("#fPrice", "Enter"); pg.wait_for_timeout(400)
         chk(f"{tag} 30초 안 같은 주문 → 확인창", "방금 같은 주문" in pg.inner_text("#modalRoot"))
