@@ -72,3 +72,6 @@ alter table public.crm_applications add column if not exists daily_orders text n
 
 -- ===== 오더 SIMPLE 신청 (2026-12-09, 마이그레이션 crm_apply_simple_plan) =====
 -- crm_apply 의 종류(p_plan)에 'simple' 추가: ('trial','simple','basics','pro','consult'). 나머지 본문은 그대로
+
+-- ===== 오더 ZERO 신청 (2026-12-24, 마이그레이션 crm_apply_zero_plan) =====
+-- crm_apply 의 종류(p_plan)에 'zero' 추가: ('trial','zero','simple','basics','pro','consult'). 나머지 본문은 그대로

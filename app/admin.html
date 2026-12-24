@@ -320,7 +320,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#fafbfc}
 .sec{margin:18px 0 8px;font-size:14px;font-weight:750}
 .notice{background:var(--amber2);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:13.5px}
 .notice.bad{background:var(--red2)}
-.seg{display:inline-flex;border:1px solid #d9dbe1;border-radius:8px;overflow:hidden}
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;border:1px solid #d9dbe1;border-radius:8px;overflow:hidden}
 .seg button{border:0;background:#fff;padding:6px 12px;font-weight:650;font-size:13px;cursor:pointer;color:var(--sub);min-height:36px}
 .seg button.on{background:var(--ink);color:#fff}
 .edit{background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:14px;margin:4px 0 8px}
@@ -382,14 +382,15 @@ const SB_KEY='sb_publishable_eKlArOsIwfV7x49EjAV19A_KlU4blFi';
 const ID_DOMAIN='@hyemarket.app';
 const CACHE='crm-cache-v2', OLD_KEY='hye_app_orders_v1';
 const REPO_API='https://api.github.com/repos/hye-market/vendor-order-pro/contents/app/s';
-const VERSION='오더혜 관리 3.19';
+const VERSION='오더혜 관리 3.20';
 /* 새로 바뀐 점: 관리 화면을 고칠 때마다 ADMIN_NEWS 맨 앞에 한 줄 + ADMIN_NEWS_ID·ADMIN_NEWS_AT(출시 시각)·VERSION 바꾸기
    출시 후 24시간 동안은 열 때마다 아래 알림줄 + 메뉴 「사용법」에 NEW 표시 (24시간이 지나도 아직 안 본 기기엔 한 번 더) */
-const ADMIN_NEWS_ID='2026-12-24c';
-const ADMIN_NEWS_AT=Date.parse('2026-12-24T11:07:00Z');
+const ADMIN_NEWS_ID='2026-12-24e';
+const ADMIN_NEWS_AT=Date.parse('2026-12-24T11:13:00Z');
 const NEWS_HOURS=24;
 const ADMIN_NEWS=[
- ['12월 24일','3.19 「한 | 영」 표시','칸을 누르면 칸 위에 「한 | 영」이 바로 떠요(누르거나 F2 로 그 칸만 바꾸기). 혜마켓 오더 2.2·PRO 1.4·BASIC 1.3·SIMPLE 1.2·ZERO 1.1 은 「주문 입력」 제목 줄에도 「한 | 영」이 늘 보여요.'],
+ ['12월 24일','3.20 「한 | 영」 표시','칸을 누르면 칸 위에 「한 | 영」이 바로 떠요(누르거나 F2 로 그 칸만 바꾸기). 혜마켓 오더 2.2·PRO 1.4·BASIC 1.3·SIMPLE 1.2·ZERO 1.1 은 「주문 입력」 제목 줄에도 「한 | 영」이 늘 보여요.'],
+ ['12월 24일','3.19 오더 ZERO 추가','수량·단가만 넣는 가장 가벼운 판 ZERO(월 1,900원, 처음 설치비 5,000원)가 심플처럼 따로 생겼어요. 「업체 추가」와 업체의 「판」에서 ZERO를 고를 수 있고, 체험 계정 zero01~zero10 과 ZERO 전용 데모(심플 데모와 주문이 섞이지 않아요)도 있어요. 판매 안내·앱 요금 화면·신청서·이용료 송금에도 ZERO가 나와요. SIMPLE·BASIC·PRO로 올려도 넣은 주문은 그대로예요.'],
  ['12월 24일','3.18 입력칸은 처음부터 한글','컴퓨터 자판이 영문이어도 관리·오더혜 장부의 이름·메모·검색 칸에 치면 바로 한글로 들어가요(dkssud → 안녕). 영어로 쓸 땐 F2 키나 칸 위 「한 | 영」, 또는 대문자. 아이디·비밀번호·업체 코드·금액·주소 칸은 그대로예요. 혜마켓 오더·PRO·BASIC·SIMPLE·데모·3업체·송금링크·판매 안내 신청서도 같아요. 폰·태블릿은 마지막에 쓰던 자판이 떠요.'],
  ['12월 24일','3.17 프로그램별 버전 번호','버전 앞자리로 어떤 프로그램인지 바로 알 수 있어요: 혜마켓 오더 2.x(지금 2.0) · 오더혜 1.x(지금 SIMPLE 1.0 · BASIC 1.1 · PRO 1.2, 토마토·찌누네·러브유어룩도 쓰는 판과 같음) · 송금링크 0.x(지금 0.1). 각 화면 맨 아래에 보여요. 고객 창 「버전 추가」를 누르면 송금링크만 산 고객은 0.x, 나머지는 1.x 로 번호가 채워져요. 이미 적어 둔 고객 버전은 그대로예요.'],
  ['12월 21일','3.16 판 이름 BASIC','basics 판의 화면 이름이 「BASIC」으로 통일됐어요(관리·판매 안내·앱 요금 화면·송금 페이지·업체 앱 업그레이드 창·홍보 이미지). 주소(demo-basics)와 저장된 판 코드는 그대로라 업체 데이터·로그인은 바뀌지 않아요.'],
@@ -425,14 +426,14 @@ function newsBar(){let seen='',hid='';try{seen=localStorage.getItem(NEWS_KEY)||'
   document.body.appendChild(b);const done=()=>{try{localStorage.setItem(NEWS_KEY,ADMIN_NEWS_ID);sessionStorage.setItem(NEWS_KEY,ADMIN_NEWS_ID)}catch(e){}b.remove()};
   b.querySelector('#newsMore').onclick=()=>{done();location.hash='help'};b.querySelector('#newsX').onclick=done}
 const DEF_SETTINGS={
-  products:[{name:'송금링크',price:5000,monthly:0},{name:'오더 SIMPLE',price:5000,monthly:4900},{name:'오더 basics',price:5000,monthly:9900},{name:'오더 PRO',price:5000,monthly:14900},{name:'세무',price:0,monthly:0},{name:'가계부',price:0,monthly:0}],
+  products:[{name:'송금링크',price:5000,monthly:0},{name:'오더 ZERO',price:5000,monthly:1900},{name:'오더 SIMPLE',price:5000,monthly:4900},{name:'오더 basics',price:5000,monthly:9900},{name:'오더 PRO',price:5000,monthly:14900},{name:'세무',price:0,monthly:0},{name:'가계부',price:0,monthly:0}],
   statuses:['상담','체험','제작중','납품완료','운영중','보류','해지'],
   types:['상담','무료체험','유료','무료'],
   sources:['카톡채널','인스타그램','스레드','네이버밴드','지인소개','홈페이지','기타'],
   trialSlots:5, trialDays:3, noticeDays:3, soonDays:3, events:[],
   platforms:['밴드','인스타그램','유튜브','틱톡','카카오톡','그립','기타'], orderSizes:['20건 미만','20~50건','50~100건','100건 이상'],
   trialUrl:'https://orderhye.github.io/app/',
-  trialAccounts:[...Array.from({length:10},(_,i)=>({id:'pro'+String(i+1).padStart(2,'0'),ed:'pro',pw:'',dirty:false})),...Array.from({length:10},(_,i)=>({id:'basic'+String(i+1).padStart(2,'0'),ed:'basics',pw:'',dirty:false})),...Array.from({length:10},(_,i)=>({id:'simple'+String(i+1).padStart(2,'0'),ed:'simple',pw:'',dirty:false}))],
+  trialAccounts:[...Array.from({length:10},(_,i)=>({id:'pro'+String(i+1).padStart(2,'0'),ed:'pro',pw:'',dirty:false})),...Array.from({length:10},(_,i)=>({id:'basic'+String(i+1).padStart(2,'0'),ed:'basics',pw:'',dirty:false})),...Array.from({length:10},(_,i)=>({id:'simple'+String(i+1).padStart(2,'0'),ed:'simple',pw:'',dirty:false})),...Array.from({length:10},(_,i)=>({id:'zero'+String(i+1).padStart(2,'0'),ed:'zero',pw:'',dirty:false}))],
   account:'', appBase:'https://orderhye.github.io/app/?s=',
   templates:{
     '결제 안내':'[오더혜] {업체명} {고객명}님, 안녕하세요.\n이용료 {금액}원 안내드려요.\n결제일: {결제일}\n입금 계좌: {계좌}\n감사합니다 :)',
@@ -483,7 +484,7 @@ let route='dash';
 
 function cacheSave(){try{localStorage.setItem(CACHE,JSON.stringify({customers:[...C.values()],settings:SET,pending:[...pending],mode,at:Date.now()}))}catch(e){}}
 function cacheLoad(){try{const d=JSON.parse(localStorage.getItem(CACHE)||'null');if(!d)return false;C=new Map((d.customers||[]).map(c=>[c.id,norm(c)]));SET=normSet(d.settings);pending=new Set(d.pending||[]);return true}catch(e){return false}}
-function normSet(s){const o=Object.assign(structuredClone(DEF_SETTINGS),s||{});if(!Array.isArray(o.trialAccounts)||!o.trialAccounts.length)o.trialAccounts=structuredClone(DEF_SETTINGS.trialAccounts);if(!o.trialAccounts.some(a=>a.ed==='simple'))o.trialAccounts.push(...structuredClone(DEF_SETTINGS.trialAccounts.filter(a=>a.ed==='simple')));/* 2026-12-09 SIMPLE 체험 계정 */o.templates=Object.assign({},DEF_SETTINGS.templates,(s||{}).templates||{});if(!Array.isArray(o.events))o.events=[];if(!o.paylink2612){const x=(o.products||[]).find(x=>x.name==='송금링크');if(x&&!N(x.price))x.price=5000;o.paylink2612=1}/* 2026-12-16 혜: 송금링크 설치비 5,000원·월 0원 */if(!o.price2612){const NP={'오더 SIMPLE':[2900,4900],'오더 basics':[4900,9900],'오더 PRO':[9900,14900]};(o.products||[]).forEach(x=>{const z=NP[x.name];if(z&&N(x.monthly)===z[0])x.monthly=z[1]});o.price2612=1}/* 2026-12-16 새 요금: 상품 목록만, 기존 업체 금액은 그대로 */if(!o.trial30){if(N(o.trialDays)===14)o.trialDays=30;o.trial30=1}if(!o.trial7){if([14,30].includes(N(o.trialDays)))o.trialDays=7;o.trial7=1}if(!o.trial3){if([7,14,30].includes(N(o.trialDays)))o.trialDays=3;o.trial3=1}/* 2026-12-15 무료체험 7일→3일 *//* 2026-12-10 무료체험 30일→7일 *//* 2026-12-09 무료체험 14일→30일 (예전 기본값 그대로면 30일로 한 번만) */return o}
+function normSet(s){const o=Object.assign(structuredClone(DEF_SETTINGS),s||{});if(!Array.isArray(o.trialAccounts)||!o.trialAccounts.length)o.trialAccounts=structuredClone(DEF_SETTINGS.trialAccounts);if(!o.trialAccounts.some(a=>a.ed==='simple'))o.trialAccounts.push(...structuredClone(DEF_SETTINGS.trialAccounts.filter(a=>a.ed==='simple')));/* 2026-12-09 SIMPLE 체험 계정 */if(!o.zero2612){if(!o.trialAccounts.some(a=>a.ed==='zero'))o.trialAccounts.push(...structuredClone(DEF_SETTINGS.trialAccounts.filter(a=>a.ed==='zero')));if(Array.isArray(o.products)&&!o.products.some(x=>x.name==='오더 ZERO')){const i=o.products.findIndex(x=>x.name==='오더 SIMPLE');o.products.splice(i<0?o.products.length:i,0,{name:'오더 ZERO',price:5000,monthly:1900})}o.zero2612=1}/* 2026-12-24 ZERO: 상품 월 1,900원 · 체험 계정 (한 번만) */o.templates=Object.assign({},DEF_SETTINGS.templates,(s||{}).templates||{});if(!Array.isArray(o.events))o.events=[];if(!o.paylink2612){const x=(o.products||[]).find(x=>x.name==='송금링크');if(x&&!N(x.price))x.price=5000;o.paylink2612=1}/* 2026-12-16 혜: 송금링크 설치비 5,000원·월 0원 */if(!o.price2612){const NP={'오더 SIMPLE':[2900,4900],'오더 basics':[4900,9900],'오더 PRO':[9900,14900]};(o.products||[]).forEach(x=>{const z=NP[x.name];if(z&&N(x.monthly)===z[0])x.monthly=z[1]});o.price2612=1}/* 2026-12-16 새 요금: 상품 목록만, 기존 업체 금액은 그대로 */if(!o.trial30){if(N(o.trialDays)===14)o.trialDays=30;o.trial30=1}if(!o.trial7){if([14,30].includes(N(o.trialDays)))o.trialDays=7;o.trial7=1}if(!o.trial3){if([7,14,30].includes(N(o.trialDays)))o.trialDays=3;o.trial3=1}/* 2026-12-15 무료체험 7일→3일 *//* 2026-12-10 무료체험 30일→7일 *//* 2026-12-09 무료체험 14일→30일 (예전 기본값 그대로면 30일로 한 번만) */return o}
 function norm(c){
   c=Object.assign({id:uid(),company:'',name:'',phone:'',regDate:today(),type:'상담',source:'',status:'상담',products:[],edition:'',shopCode:'',ver:'',deliverDate:'',memo:'',
     links:{},billing:{},trial:{},platforms:[],dailyOrders:'',trialAccount:'',charges:[],payments:[],deposits:[],schedules:[],versions:[],features:[],consults:[],notices:[]},c||{});
@@ -510,11 +511,11 @@ function payState(c,a=alloc(c)){if(a.billed<=0)return '';if(a.unpaid<=0)return '
 const isActive=c=>!['해지','보류'].includes(c.status);
 const isMonthly=c=>c.billing.cycle==='monthly'&&isActive(c)&&c.type!=='무료체험';
 const dispP=s=>s==='오더 basics'?'오더 BASIC':s;/* 저장 이름은 그대로, 화면·안내 문구엔 BASIC (2026-12-16) */
-const progName=c=>[c.edition==='pro'?'오더 PRO':c.edition==='basics'?'오더 BASIC':c.edition==='simple'?'오더 SIMPLE':'',...c.products.filter(p=>!/^오더/.test(p))].filter(Boolean).join(' · ')||c.products.join(' · ');
-const verTxt=c=>{const v=c.ver||(c.versions.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]||{}).ver||'';return [c.edition==='pro'?'PRO':c.edition==='basics'?'BASIC':c.edition==='simple'?'SIMPLE':'',v].filter(Boolean).join(' ')||'-'};
+const progName=c=>[c.edition==='pro'?'오더 PRO':c.edition==='basics'?'오더 BASIC':c.edition==='simple'?'오더 SIMPLE':c.edition==='zero'?'오더 ZERO':'',...c.products.filter(p=>!/^오더/.test(p))].filter(Boolean).join(' · ')||c.products.join(' · ');
+const verTxt=c=>{const v=c.ver||(c.versions.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]||{}).ver||'';return [c.edition==='pro'?'PRO':c.edition==='basics'?'BASIC':c.edition==='simple'?'SIMPLE':c.edition==='zero'?'ZERO':'',v].filter(Boolean).join(' ')||'-'};
 const who=c=>c.company||c.name||'(이름 없음)';
 const prodPrice=name=>SET.products.find(p=>p.name===name)||{price:0,monthly:0};
-const edProd=c=>c.edition==='pro'?'오더 PRO':c.edition==='basics'?'오더 basics':c.edition==='simple'?'오더 SIMPLE':(c.billing.product||c.products[0]||(/^pro/.test(c.trialAccount||'')?'오더 PRO':/^basic/.test(c.trialAccount||'')?'오더 basics':/^simple/.test(c.trialAccount||'')?'오더 SIMPLE':''));
+const edProd=c=>c.edition==='pro'?'오더 PRO':c.edition==='basics'?'오더 basics':c.edition==='simple'?'오더 SIMPLE':c.edition==='zero'?'오더 ZERO':(c.billing.product||c.products[0]||(/^pro/.test(c.trialAccount||'')?'오더 PRO':/^basic/.test(c.trialAccount||'')?'오더 basics':/^simple/.test(c.trialAccount||'')?'오더 SIMPLE':/^zero/.test(c.trialAccount||'')?'오더 ZERO':''));
 
 function events(){ // 캘린더·알림용 모든 일정
   const ev=[];
@@ -604,7 +605,7 @@ function subscribe(){
 }
 
 /* 판매 페이지 신청서 → 고객 자동 등록 (신청서 id = 고객 id 라 두 번 생기지 않아요) */
-const PLAN={trial:'무료체험',simple:'오더 SIMPLE',basics:'오더 basics',pro:'오더 PRO',consult:'상담'};
+const PLAN={trial:'무료체험',zero:'오더 ZERO',simple:'오더 SIMPLE',basics:'오더 basics',pro:'오더 PRO',consult:'상담'};
 const digits=v=>String(v||'').replace(/[^0-9]/g,'');
 const fmtPhone=v=>{const d=digits(v);return d.length===11?d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7):d.length===10?d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6):d};
 let appBusy=false;
@@ -620,8 +621,8 @@ async function pullApps(){
       if(c){ if(!c.consults.some(x=>x.id===con.id))c.consults.push(con); c.newApp=true; c.appPlan=pn; if(a.platforms&&!c.platforms.length)c.platforms=a.platforms.split(',').filter(Boolean); if(a.daily_orders&&!c.dailyOrders)c.dailyOrders=a.daily_orders; }
       else{
         c=C.get(a.id)||norm({id:a.id,company:a.shop_name,name:a.name,phone:fmtPhone(a.phone),regDate:d,source:a.source||'홈페이지',status:'상담',
-          type:a.plan==='trial'?'무료체험':'상담',edition:a.plan==='pro'?'pro':a.plan==='basics'?'basics':a.plan==='simple'?'simple':'',
-          products:a.plan==='pro'?['오더 PRO']:a.plan==='basics'?['오더 basics']:a.plan==='simple'?['오더 SIMPLE']:[],consults:[con],memo:a.message||'',platforms:(a.platforms||'').split(',').filter(Boolean),dailyOrders:a.daily_orders||''});
+          type:a.plan==='trial'?'무료체험':'상담',edition:a.plan==='pro'?'pro':a.plan==='basics'?'basics':a.plan==='simple'?'simple':a.plan==='zero'?'zero':'',
+          products:a.plan==='pro'?['오더 PRO']:a.plan==='basics'?['오더 basics']:a.plan==='simple'?['오더 SIMPLE']:a.plan==='zero'?['오더 ZERO']:[],consults:[con],memo:a.message||'',platforms:(a.platforms||'').split(',').filter(Boolean),dailyOrders:a.daily_orders||''});
         c.newApp=true;c.appPlan=pn;
       }
       const ok=await saveCustomer(c,true);
@@ -633,14 +634,14 @@ async function pullApps(){
 }
 /* ================= 체험 계정 짝짓기 ================= */
 const acc=id=>SET.trialAccounts.find(a=>a.id===id);
-const accShop=id=>/^pro/.test(id)?'demo-p'+id.slice(3):/^simple/.test(id)?'demo-s'+id.slice(6):'demo-b'+id.slice(5);
-const accEd=id=>/^pro/.test(id)?'pro':/^simple/.test(id)?'simple':'basics';
+const accShop=id=>/^pro/.test(id)?'demo-p'+id.slice(3):/^simple/.test(id)?'demo-s'+id.slice(6):/^zero/.test(id)?'demo-z'+id.slice(4):'demo-b'+id.slice(5);
+const accEd=id=>/^pro/.test(id)?'pro':/^simple/.test(id)?'simple':/^zero/.test(id)?'zero':'basics';
 const resetSql=id=>`select public.demo_reset('${accShop(id)}', ${/^pro/.test(id)});`;
 const usingTrial=c=>c.type==='무료체험'&&isActive(c)&&c.trialAccount;
 function accUser(id){return [...C.values()].find(c=>usingTrial(c)&&c.trialAccount===id)}
 function pickAccount(ed){const free=SET.trialAccounts.filter(a=>a.ed===ed&&!accUser(a.id));return free.find(a=>!a.dirty)||free[0]||null}
 async function startTrial(c,quiet){
-  const ed=c.edition==='basics'||c.edition==='simple'?c.edition:'pro';
+  const ed=['basics','simple','zero'].includes(c.edition)?c.edition:'pro';
   if(!c.trialAccount||!acc(c.trialAccount)||(accUser(c.trialAccount)&&accUser(c.trialAccount).id!==c.id)){
     const a=pickAccount(ed);if(!a){toast(`비어 있는 ${EDS[ed]} 체험 계정이 없어요 (설정에서 추가)`);return false}
     if(a.dirty&&!quiet&&!await ask(`비어 있는 계정이 「${a.id}」뿐인데 아직 초기화 전이에요.\n이전 사람이 넣은 주문이 남아 있어요. 그래도 배정할까요?`,{ok:'배정'}))return false;
@@ -666,8 +667,8 @@ const sentFor=(c,kind,key)=>c.notices.some(n=>n.kind===kind&&(!key||n.key===key)
 
 /* ================= 관리 서버 (live-order: 앱 업체·체험상점) ================= */
 const HUB_URL='https://pderfthftwkemhyxwrzx.supabase.co',HUB_KEY='sb_publishable_fhfbUFfz6MUVbF2yGutuIw_mPk9eSlu',HUB_AUTH='orderhye-hub-auth',HUB_ID='ohye-hub-id';
-const APP_URL='https://orderhye.github.io/app/',KAKAO='https://pf.kakao.com/_xnwteX',PRICE={simple:4900,basics:9900,pro:14900},OLD_PRICE={simple:2900,basics:4900,pro:9900};
-const EDN={pro:'오더 PRO',basics:'오더 basics',simple:'오더 SIMPLE'},EDS={pro:'PRO',basics:'BASIC',simple:'SIMPLE'};/* EDN = 저장용 상품 이름(바꾸지 않아요), 화면엔 BASIC */
+const APP_URL='https://orderhye.github.io/app/',KAKAO='https://pf.kakao.com/_xnwteX',PRICE={zero:1900,simple:4900,basics:9900,pro:14900},OLD_PRICE={zero:1900,simple:2900,basics:4900,pro:9900};
+const EDN={pro:'오더 PRO',basics:'오더 basics',simple:'오더 SIMPLE',zero:'오더 ZERO'},EDS={pro:'PRO',basics:'BASIC',simple:'SIMPLE',zero:'ZERO'};/* EDN = 저장용 상품 이름(바꾸지 않아요), 화면엔 BASIC */
 const LEGACY=['tomato','jjinune','loveyourlook'];
 const PAGES=/\/vendor-order-pro\//.test(location.pathname)?location.origin+'/vendor-order-pro/':'https://hye-market.github.io/vendor-order-pro/';
 const FAKE={bank:'체험은행',holder:'체험상점',account:'123-456-789012'};
@@ -769,8 +770,8 @@ async function hubToCrm(id,ch){
   const n=[];
   if(ch.name&&ch.name!==c.company){c.company=ch.name;n.push('업체명 '+ch.name)}
   if(ch.edition&&ch.edition!==c.edition){const old=c.edition;c.edition=ch.edition;const pn=EDN[ch.edition]||'오더 basics';
-    c.products=c.products.filter(x=>!/^오더 (PRO|basics|SIMPLE)$/.test(x));c.products.push(pn);if(/^오더/.test(c.billing.product||''))c.billing.product=pn;
-    if(isMonthly(c)&&(!N(c.billing.amount)||[PRICE[old],OLD_PRICE[old]].includes(N(c.billing.amount))))c.billing.amount=PRICE[ch.edition];n.push(ch.edition==='pro'?'PRO 전환':ch.edition==='simple'?'SIMPLE로':'BASIC로')}
+    c.products=c.products.filter(x=>!/^오더 (PRO|basics|SIMPLE|ZERO)$/.test(x));c.products.push(pn);if(/^오더/.test(c.billing.product||''))c.billing.product=pn;
+    if(isMonthly(c)&&(!N(c.billing.amount)||[PRICE[old],OLD_PRICE[old]].includes(N(c.billing.amount))))c.billing.amount=PRICE[ch.edition];n.push(ch.edition==='pro'?'PRO 전환':ch.edition==='simple'?'SIMPLE로':ch.edition==='zero'?'ZERO로':'BASIC로')}
   if(ch.billing==='free'&&c.type==='유료'){c.type='무료';c.billing.cycle='none';n.push('무료로')}
   if(ch.billing==='monthly'&&c.type==='무료'){c.type='유료';c.billing.cycle='monthly';if(!N(c.billing.amount))c.billing.amount=PRICE[c.edition]||0;if(!c.billing.nextBill)c.billing.nextBill=ch.paid_until?addDays(ch.paid_until,1):today();c.billing.anchor=pd(c.billing.nextBill).getDate();n.push('월정액으로')}
   if(typeof ch.paused==='boolean'&&ch.paused!==ch.prevPaused)n.push(ch.paused?'앱 정지':'앱 다시 열기');
@@ -785,7 +786,7 @@ async function crmFromShop(sh,x){
   let c=x.custId?C.get(x.custId):[...C.values()].find(y=>y.shopCode===sh.id);
   if(!c)c=norm({company:sh.name,name:x.person||'',phone:fmtPhone(x.phone||''),regDate:today(),source:x.source||'',status:'운영중',type:sh.billing==='free'?'무료':'유료'});
   Object.assign(c,{shopCode:sh.id,edition:sh.edition,company:c.company||sh.name});
-  if(!c.products.includes(pn)){c.products=c.products.filter(y=>!/^오더 (PRO|basics|SIMPLE)$/.test(y));c.products.push(pn)}
+  if(!c.products.includes(pn)){c.products=c.products.filter(y=>!/^오더 (PRO|basics|SIMPLE|ZERO)$/.test(y));c.products.push(pn)}
   if(sh.billing==='monthly'){if(c.type!=='무료체험')c.type='유료';if(c.billing.cycle!=='monthly')Object.assign(c.billing,{cycle:'monthly',amount:N(c.billing.amount)||PRICE[sh.edition],nextBill:c.billing.nextBill||first,product:pn,auto:true,useDeposit:true,anchor:pd(c.billing.nextBill||first).getDate()})}
   else if(c.type==='유료')c.type='무료';
   if(['상담','체험',''].includes(c.status)&&c.type!=='무료체험')c.status='운영중';
@@ -962,7 +963,7 @@ const seg=(name,opts,v)=>`<span class="seg" data-seg="${name}">${opts.map(([k,t]
 const segVal=(box,name)=>{const b=box.querySelector(`[data-seg="${name}"] .on`);return b?b.dataset.v:null};
 const pin4=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return String(1000+a[0]%9000)};
 const ago=t=>{if(!t)return '없음';const ms=typeof t==='number'?t:Date.parse(t);if(!ms)return '없음';const d=Math.floor((Date.now()-ms)/864e5);return d<=0?'오늘':d===1?'어제':d<31?d+'일 전':Math.floor(d/30)+'달 전'};
-const edB=e=>e==='pro'?'<span class="b b-pink">PRO</span>':e==='basics'?'<span class="b b-blue">BASIC</span>':e==='simple'?'<span class="b b-mint">SIMPLE</span>':'';
+const edB=e=>e==='pro'?'<span class="b b-pink">PRO</span>':e==='basics'?'<span class="b b-blue">BASIC</span>':e==='simple'?'<span class="b b-mint">SIMPLE</span>':e==='zero'?'<span class="b b-gray">ZERO</span>':'';
 const custOf=code=>crmOK?[...C.values()].find(c=>c.shopCode===code):null;
 function addForm(){
   if(ADDED){const x=ADDED,msg=`${x.name} 사장님, 오더혜 준비 끝났어요 🎉\n\n📱 앱 주소: ${APP_URL}\n🔑 아이디: ${x.login} / 비밀번호: ${x.pin}\n\n✔ 폰에서는 주소를 연 뒤 공유 버튼 → 「홈 화면에 추가」 하면 앱처럼 바로 열려요.\n✔ 컴퓨터·태블릿도 같은 주소예요. 한 번 로그인하면 계속 로그인돼 있어요.\n✔ 쓰는 법은 앱 위쪽 「사용법」에 다 있어요.`;
@@ -973,7 +974,7 @@ function addForm(){
    <div><label>업체 코드 (영문 소문자)</label><input id="aId" maxlength="30" placeholder="gana" autocapitalize="none" spellcheck="false" value="${esc(p.id||'')}"></div>
    <div><label>아이디 (비우면 업체 코드)</label><input id="aLogin" maxlength="30" placeholder="gana" autocapitalize="none" spellcheck="false"></div>
    <div><label>비밀번호 숫자 4자리</label><input id="aPin" maxlength="4" inputmode="numeric" value="${pin4()}"></div>
-   <div><label>판</label>${seg('aEd',[['simple','SIMPLE 4,900원'],['basics','BASIC 9,900원'],['pro','PRO 14,900원']],p.edition||'basics')}</div>
+   <div class="full"><label>판</label>${seg('aEd',[['zero','ZERO 1,900원'],['simple','SIMPLE 4,900원'],['basics','BASIC 9,900원'],['pro','PRO 14,900원']],p.edition||'basics')}</div>
    <div><label>요금</label>${seg('aBill',[['monthly','월정액'],['free','무료']],p.billing||'monthly')}</div>
    ${p.custId?'':`<div><label>담당자 (주문관리 고객)</label><input id="aPerson" maxlength="20" placeholder="선택"></div><div><label>전화번호</label><input id="aPhone" type="tel" placeholder="선택"></div>`}
    <div><label>첫 결제일 (월정액)</label><input id="aFirst" type="date" value="${today()}"></div>
@@ -982,7 +983,7 @@ function addForm(){
 function shopEdit(s){const c=custOf(s.id);return `<tr><td colspan="9" style="padding:0 8px 10px"><div class="edit" data-edit="${esc(s.id)}"><div class="form">
   <div><label>업체 이름</label><input data-f2="name" maxlength="30" value="${esc(s.name)}"></div>
   <div><label>메모 (입금일 등)</label><input data-f2="note" maxlength="60" value="${esc(s.note||'')}"></div>
-  <div><label>판</label>${seg('ed',[['simple','SIMPLE'],['basics','BASIC'],['pro','PRO']],s.edition)}</div>
+  <div><label>판</label>${seg('ed',[['zero','ZERO'],['simple','SIMPLE'],['basics','BASIC'],['pro','PRO']],s.edition)}</div>
   <div><label>요금</label>${seg('bill',[['monthly','월정액'],['free','무료']],s.billing)}</div>
   <div><label>이용료 낸 기간 (~까지)</label><input type="date" data-f2="paid" value="${esc(s.paid_until||'')}"></div>
   <div><label>상태</label>${seg('pause',[['false','사용'],['true','정지']],String(!!s.paused))}</div></div>
@@ -1051,11 +1052,11 @@ function bindShops(){
 }
 
 /* ================= 관리: 체험상점 ================= */
-const LINKS=[['심플 데모 (홍보용)',APP_URL+'?s=demo-simple'],['베이직 데모 (홍보용)',APP_URL+'?s=demo-basics'],['프로 데모 (홍보용)',APP_URL+'?s=demo'],['심플 체험용 로그인',APP_URL+'?trial=simple'],['베이직 체험용 로그인',APP_URL+'?trial=basics'],['프로 체험용 로그인',APP_URL+'?trial=pro']];
+const LINKS=[['제로 데모 (홍보용)',APP_URL+'?s=demo-zero'],['심플 데모 (홍보용)',APP_URL+'?s=demo-simple'],['베이직 데모 (홍보용)',APP_URL+'?s=demo-basics'],['프로 데모 (홍보용)',APP_URL+'?s=demo'],['제로 체험용 로그인',APP_URL+'?trial=zero'],['심플 체험용 로그인',APP_URL+'?trial=simple'],['베이직 체험용 로그인',APP_URL+'?trial=basics'],['프로 체험용 로그인',APP_URL+'?trial=pro']];
 function myDev(){let d=null;try{d=localStorage.getItem('ohye-dv')}catch(e){}if(!d){const m=document.cookie.match(/(?:^|; )ohye-dv=([A-Za-z0-9-]{16,64})/);if(m)d=m[1]}return /^[A-Za-z0-9-]{16,64}$/.test(d||'')?d:null}
 function ensureDev(){let d=myDev();if(!d){const a=new Uint8Array(16);crypto.getRandomValues(a);d='dv-'+[...a].map(x=>('0'+x.toString(16)).slice(-2)).join('')}try{localStorage.setItem('ohye-dv',d)}catch(e){}try{document.cookie='ohye-dv='+d+'; max-age=31536000; path=/; samesite=lax; secure'}catch(e){}return d}
 function devName(){const u=navigator.userAgent;return (/iPhone/.test(u)?'아이폰':/iPad/.test(u)?'아이패드':/Android/.test(u)?(/Mobile/.test(u)?'안드로이드 폰':'안드로이드 태블릿'):/Mac/.test(u)?'맥':/Windows/.test(u)?'윈도우 PC':'기기')+' · '+location.hostname.split('.')[0]}
-const loginOf=id=>/^demo-p/.test(id)?'pro'+id.slice(6):/^demo-b/.test(id)?'basic'+id.slice(6):/^demo-s/.test(id)?'simple'+id.slice(6):id;
+const loginOf=id=>/^demo-p/.test(id)?'pro'+id.slice(6):/^demo-b/.test(id)?'basic'+id.slice(6):/^demo-s/.test(id)?'simple'+id.slice(6):/^demo-z/.test(id)?'zero'+id.slice(6):id;
 function cfgForm(x){const g=x.cfg||{};return `<div class="form" data-cfg="${esc(x.id)}">
   <div><label>상점 이름 (앱 위쪽)</label><input data-c="storeName" maxlength="40" value="${esc(g.storeName||x.name||'')}"></div>
   <div><label>은행</label><input data-c="bank" maxlength="40" value="${esc(g.bank||'')}"></div>
@@ -1072,7 +1073,7 @@ function vTrial(){
   ${real.length?`<div class="notice bad"><b>확인 필요:</b> ${real.map(x=>`데모용 ${EDS[x.edition]||'BASIC'}`).join(', ')}에 진짜처럼 보이는 계좌(${esc(real[0].cfg.bank||'')} ${esc(real[0].cfg.account)})가 들어가 있어요. 데모는 누구나 같은 아이디로 들어와서 설정을 바꿀 수 있어요. 아래 「체험용 가짜 계좌로」를 눌러 주세요.</div>`:''}
   ${D?'':'<div class="notice">체험상점 설정을 바꾸는 서버 기능이 아직 준비되지 않았어요. 기간·시간 설정은 그대로 쓸 수 있어요.</div>'}
   <div class="box"><h3>데모용 (홍보용) <span class="muted" style="font-weight:500">누구나 같은 아이디 · 기기마다 정해진 시간 뒤 닫혀요</span></h3>
-   ${['demo','basic','simple'].map(id=>{const x=demos.find(y=>y.id===id)||{id,name:'체험상점',edition:id==='demo'?'pro':id==='simple'?'simple':'basics'},s=st(id),ended=N(s.devices)-N(s.active);return `<div style="border-top:1px solid var(--line);padding:14px 0" data-demo="${id}">
+   ${['demo','basic','simple','zero'].map(id=>{const x=demos.find(y=>y.id===id)||{id,name:'체험상점',edition:id==='demo'?'pro':id==='simple'||id==='zero'?id:'basics'},s=st(id),ended=N(s.devices)-N(s.active);return `<div style="border-top:1px solid var(--line);padding:14px 0" data-demo="${id}">
      <div class="row"><b>데모용 ${EDS[x.edition]||'BASIC'}</b><span class="muted">(${id} · 주문 ${N(x.orders)}건)</span><span class="sp"></span>
      <span class="muted">사용 중 ${N(s.active)}대 · 끝남 ${Math.max(0,ended)}대 · 오늘 새로 ${N(s.today)}대${s.last_at?' · 마지막 '+esc(ago(s.last_at)):''}</span></div>
      <div class="row"><span>기기마다</span><input type="number" min="1" max="720" value="${N(s.hours||x.hours)||24}" style="width:80px" data-dh><span>시간</span><button class="btn sm gh" data-dact="hours">시간 저장</button><button class="btn sm gh" data-dact="clear">기기 기록 지우기</button></div>
@@ -1086,7 +1087,7 @@ function vTrial(){
     <td>${u?'<span class="b b-mint">사용 중</span>':a&&a.dirty?'<span class="b b-amber">초기화 필요</span>':'<span class="b b-gray">깨끗</span>'}</td><td class="num">${N(x.orders)}</td>
     <td class="nw">${D?`<button class="btn sm gh" data-reset="${esc(lg)}">초기화</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">체험용 계정이 없어요</td></tr>'}</table></div></div>
   ${D?`<div class="box"><h3>체험용 계정 한 번에 바꾸기</h3><p class="muted" style="margin-top:0">비워 둔 칸은 그대로 두고, 적은 칸만 골라 둔 계정 모두에 넣어요.</p>
-   <div class="form" id="bulk"><div><label>대상</label><select id="bkT"><option value="all">체험용 전체 (${trials.length}개)</option><option value="pro">PRO 계정만</option><option value="basics">BASIC 계정만</option></select></div>
+   <div class="form" id="bulk"><div><label>대상</label><select id="bkT"><option value="all">체험용 전체 (${trials.length}개)</option><option value="pro">PRO 계정만</option><option value="basics">BASIC 계정만</option><option value="simple">SIMPLE 계정만</option><option value="zero">ZERO 계정만</option></select></div>
     <div><label>상점 이름</label><input data-c="storeName" maxlength="40" placeholder="그대로"></div><div><label>은행</label><input data-c="bank" maxlength="40" placeholder="그대로"></div>
     <div><label>예금주</label><input data-c="holder" maxlength="40" placeholder="그대로"></div><div><label>계좌번호</label><input data-c="account" maxlength="40" placeholder="그대로"></div><div><label>택배비 (원)</label><input data-c="shipFee" type="number" min="0" placeholder="그대로"></div></div>
    <div class="row" style="margin:10px 0 0"><button class="btn sm pk" id="bkGo">골라 둔 계정에 넣기</button></div></div>`:''}
@@ -1264,7 +1265,7 @@ function vCust(){
   <div class="row"><button class="btn pk" id="newC">+ 새 고객</button><input id="fq" placeholder="업체·이름·전화·업체코드 검색" value="${esc(F.q)}" style="flex:1;min-width:180px">
    <select id="ft"><option value="">유형 전체</option>${o(SET.types,F.type)}</select>
    <select id="fs"><option value="">상태 전체</option>${o(SET.statuses,F.status)}</select>
-   <select id="fe"><option value="">판 전체</option><option value="pro" ${F.ed==='pro'?'selected':''}>PRO</option><option value="basics" ${F.ed==='basics'?'selected':''}>BASIC</option><option value="simple" ${F.ed==='simple'?'selected':''}>SIMPLE</option></select>
+   <select id="fe"><option value="">판 전체</option><option value="pro" ${F.ed==='pro'?'selected':''}>PRO</option><option value="basics" ${F.ed==='basics'?'selected':''}>BASIC</option><option value="simple" ${F.ed==='simple'?'selected':''}>SIMPLE</option><option value="zero" ${F.ed==='zero'?'selected':''}>ZERO</option></select>
    <select id="fp"><option value="">결제 전체</option>${o(['결제지남','미입금','부분입금','완납'],F.pay)}</select>
    <select id="fo"><option value="reg" ${F.sort==='reg'?'selected':''}>최근 등록순</option><option value="name" ${F.sort==='name'?'selected':''}>이름순</option><option value="bill" ${F.sort==='bill'?'selected':''}>결제일 빠른순</option><option value="unpaid" ${F.sort==='unpaid'?'selected':''}>미수금 많은순</option></select>
    <button class="btn gh" id="csv">엑셀(CSV)</button></div>
@@ -1480,7 +1481,7 @@ function vSet(){
   <div class="box"><h3>체험 계정</h3><p class="muted">무료체험 고객에게 자동으로 배정해요. 비밀번호는 <b>혜 계정만 볼 수 있는 서버</b>에 저장돼요(공개 저장소에는 안 올라가요). 체험이 끝난 계정은 「초기화 필요」가 되고, 「초기화」 버튼 한 번이면 깨끗해져요.</p>
    <div class="scroll mini"><table><tr><th>아이디</th><th>판</th><th>비밀번호</th><th>지금 쓰는 고객</th><th>상태</th><th></th></tr>
    ${SET.trialAccounts.map((a,i)=>{const u=accUser(a.id);return `<tr><td><b>${esc(a.id)}</b></td><td>${edB(a.ed)}</td><td><input data-apw="${i}" value="${esc(a.pw)}" inputmode="numeric" maxlength="8" style="width:90px" autocomplete="off"></td><td>${u?`<a href="#" data-open="${u.id}">${esc(who(u))}</a> <span class="muted">~${esc(u.trial.end||'')}</span>`:'<span class="muted">비어 있음</span>'}</td><td>${u?'<span class="b b-mint">사용 중</span>':a.dirty?'<span class="b b-amber">초기화 필요</span>':'<span class="b b-gray">깨끗</span>'}</td><td class="nw">${H.ok?(u?'':`<button class="btn sm gh" data-reset="${esc(a.id)}">초기화</button>`):`<button class="btn sm gh" data-cmd="${esc(resetSql(a.id))}">초기화 명령</button>${a.dirty&&!u?` <button class="btn sm" data-clean="${esc(a.id)}">초기화 완료</button>`:''}`} <button class="btn sm rd" data-adel="${i}">✕</button></td></tr>`}).join('')}</table></div>
-   <div class="row" style="margin-top:8px"><button class="btn sm" id="accAddP">+ PRO 계정</button><button class="btn sm" id="accAddB">+ BASIC 계정</button><button class="btn sm" id="accAddS">+ SIMPLE 계정</button><span class="muted">새 계정은 서버에도 만들어야 해요 (Claude에게 「체험 계정 추가해 줘」) · 끝나는 날·초기화·상점 설정은 「관리 → 체험상점」</span></div></div>
+   <div class="row" style="margin-top:8px"><button class="btn sm" id="accAddP">+ PRO 계정</button><button class="btn sm" id="accAddB">+ BASIC 계정</button><button class="btn sm" id="accAddS">+ SIMPLE 계정</button><button class="btn sm" id="accAddZ">+ ZERO 계정</button><span class="muted">새 계정은 서버에도 만들어야 해요 (Claude에게 「체험 계정 추가해 줘」) · 끝나는 날·초기화·상점 설정은 「관리 → 체험상점」</span></div></div>
   <div class="box"><h3>안내 문자 틀</h3><p class="muted">넣을 수 있는 칸: {업체명} {고객명} {금액} {월정액} {미수금} {결제일} {만료일} {남은날} {밀린결제일} {계좌} {예치금} {체험종료일} {체험남은날} {상품} {프로그램} {버전} {앱주소} {납기일}</p>
    ${Object.entries(SET.templates).map(([k,v])=>`<div style="margin-bottom:10px"><div class="row" style="margin-bottom:4px"><b>${esc(k)}</b><span class="sp"></span><button class="btn sm rd" data-tdel="${esc(k)}">삭제</button></div><textarea data-tpl="${esc(k)}" rows="4">${esc(v)}</textarea></div>`).join('')}
    <button class="btn sm" id="tadd">+ 문자 틀 추가</button></div>
@@ -1508,8 +1509,8 @@ function vSet(){
   document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>copy(b.dataset.cmd));
   document.querySelectorAll('[data-clean]').forEach(b=>b.onclick=async()=>{const a=acc(b.dataset.clean);if(a){a.dirty=false;await saveSettings(true);vSet()}});
   document.querySelectorAll('[data-adel]').forEach(b=>b.onclick=async()=>{const a=SET.trialAccounts[+b.dataset.adel];if(accUser(a.id)){toast('사용 중인 계정은 지울 수 없어요');return}if(await ask(`체험 계정 ${a.id}를 목록에서 뺄까요?`,{danger:true,ok:'빼기'})){SET.trialAccounts.splice(+b.dataset.adel,1);await saveSettings(true);vSet()}});
-  const addAcc=ed=>async()=>{const pre=ed==='pro'?'pro':ed==='simple'?'simple':'basic';const n=SET.trialAccounts.filter(a=>a.ed===ed).map(a=>N(a.id.replace(pre,''))).reduce((m,x)=>Math.max(m,x),0)+1;SET.trialAccounts.push({id:pre+String(n).padStart(2,'0'),ed,pw:'',dirty:false});await saveSettings(true);vSet()};
-  $('#accAddP').onclick=addAcc('pro');$('#accAddB').onclick=addAcc('basics');$('#accAddS').onclick=addAcc('simple');
+  const addAcc=ed=>async()=>{const pre=ed==='pro'?'pro':ed==='simple'||ed==='zero'?ed:'basic';const n=SET.trialAccounts.filter(a=>a.ed===ed).map(a=>N(a.id.replace(pre,''))).reduce((m,x)=>Math.max(m,x),0)+1;SET.trialAccounts.push({id:pre+String(n).padStart(2,'0'),ed,pw:'',dirty:false});await saveSettings(true);vSet()};
+  $('#accAddP').onclick=addAcc('pro');$('#accAddB').onclick=addAcc('basics');$('#accAddS').onclick=addAcc('simple');$('#accAddZ').onclick=addAcc('zero');
   document.querySelectorAll('#main [data-open]').forEach(e=>e.onclick=ev=>{ev.preventDefault();openCust(e.dataset.open)});
   $('#bJ').onclick=()=>download(`앱주문관리_백업_${today()}.json`,JSON.stringify({app:'crm',v:2,settings:SET,customers:[...C.values()]},null,1),'application/json');
   $('#bC').onclick=exportCSV;
@@ -1560,7 +1561,7 @@ function vHelp(){
    <li><b>오더혜 사용현황</b>: 앱 아이디로 들어오는 업체(관리)와 예전 주소 업체(토마토·찌누네·러브유어룩)를 함께 보여줘요. 「방식」 칸에 어느 쪽인지 나와요. 고객과 연결 안 된 업체는 「고객 등록」 한 번으로 만들어요.</li></ul>
   <h3>4. 고객 · 고객 창</h3><ul>
    <li>고객 목록은 한 줄 보기(업체명·등록일·고객명·유형·유입경로·버전·결제일·예치금·미수금·상태). 검색·거르기·정렬, 엑셀(CSV).</li>
-   <li><b>버전 번호</b>: 혜마켓 오더 2.x · 오더혜(SIMPLE·BASIC·PRO·기존 3업체) 1.x · 송금링크 0.x. 각 화면 맨 아래에서 확인해요.</li>
+   <li><b>버전 번호</b>: 혜마켓 오더 2.x · 오더혜(ZERO·SIMPLE·BASIC·PRO·기존 3업체) 1.x · 송금링크 0.x. 각 화면 맨 아래에서 확인해요.</li>
    <li>고객 창 탭: 기본 / 결제·예치금 / 일정·버전 / 상담 / 추가기능 / 문자. 정기결제를 켜면 결제일에 청구가 자동으로 생기고 다음 결제일이 한 달 뒤로 넘어가요. 예치금이 있으면 자동 차감돼요.</li>
    <li><b>고객 삭제</b>: 고객 창 왼쪽 아래 「고객 삭제」. 연결된 앱 업체는 남아요(지우려면 관리에서).</li></ul>
   <h3>5. 캘린더 · 상담·진행 · 결제 · 통계</h3><ul>
@@ -1571,7 +1572,7 @@ function vHelp(){
    <li>결제: 결제 지난 고객(미납 문자, 앱 업체는 「앱 정지」 버튼), 남은 청구, 입금 기록. 통계: 월별·상품별 매출, 유입경로·플랫폼·주문 수별 고객.</li>
    <li>월말 정산 엑셀: 결제·통계 맨 위에서 월을 고르고 「엑셀 받기」 (시트 7장).</li></ul>
   <h3>6. 관리 → 앱 업체</h3><ul>
-   <li><b>업체 추가</b>: 업체 이름·업체 코드(영문)·아이디(비우면 코드)·비밀번호 4자리·SIMPLE/BASIC/PRO·월정액/무료 (+ 담당자·전화·첫 결제일) → 「업체 추가」 → 나오는 <b>카톡 문구 복사</b>해서 업체에 보내요. 업체는 ${esc(APP_URL)} 에서 아이디로 로그인해요.</li>
+   <li><b>업체 추가</b>: 업체 이름·업체 코드(영문)·아이디(비우면 코드)·비밀번호 4자리·ZERO/SIMPLE/BASIC/PRO·월정액/무료 (+ 담당자·전화·첫 결제일) → 「업체 추가」 → 나오는 <b>카톡 문구 복사</b>해서 업체에 보내요. 업체는 ${esc(APP_URL)} 에서 아이디로 로그인해요.</li>
    <li>업체 줄을 누르면 관리 칸이 열려요: 이름·메모·판·요금·이용료 낸 기간·상태(사용/정지) → 「저장」. 업체가 다음에 앱을 열 때 바로 바뀌어요.</li>
    <li>「비밀번호 새로 만들기」: 새 4자리를 업체에 알려 주세요. 「이 업체 내려받기」: 데이터 파일(.json).</li>
    <li><b>업체 삭제</b>: 관리 칸 오른쪽 아래 「업체 삭제」 → 업체 코드를 똑같이 한 번 더 적어야 지워져요. 지우기 전에 그 업체 데이터 파일이 기기에 먼저 내려받아지고, 서버에도 30일 보관돼요(실수로 지웠으면 Claude에게 「○○ 업체 되살려 줘」). 연결된 주문관리 고객은 같이 지울지, 「해지」로 남길지 골라요.</li>
@@ -1650,7 +1651,7 @@ function tInfo(c,a,shop){return `<div class="form">
   <div><label>진행 상태</label><select data-f="status">${L(SET.statuses,c.status)}</select></div>
   <div><label>납기일</label><input data-f="deliverDate" type="date" value="${esc(c.deliverDate)}"></div>
   <div class="full chk"><label style="display:block;color:var(--sub);font-size:12px">주문 상품 (여러 개)</label>${SET.products.map(p=>`<label><input type="checkbox" data-prod="${esc(p.name)}" ${c.products.includes(p.name)?'checked':''}>${esc(dispP(p.name))}</label>`).join('')}</div>
-  <div><label>오더혜 판</label><select data-f="edition"><option value="">해당 없음</option><option value="simple" ${c.edition==='simple'?'selected':''}>SIMPLE</option><option value="basics" ${c.edition==='basics'?'selected':''}>BASIC</option><option value="pro" ${c.edition==='pro'?'selected':''}>PRO</option></select></div>
+  <div><label>오더혜 판</label><select data-f="edition"><option value="">해당 없음</option><option value="zero" ${c.edition==='zero'?'selected':''}>ZERO</option><option value="simple" ${c.edition==='simple'?'selected':''}>SIMPLE</option><option value="basics" ${c.edition==='basics'?'selected':''}>BASIC</option><option value="pro" ${c.edition==='pro'?'selected':''}>PRO</option></select></div>
   <div><label>업체코드 (오더혜 앱)</label><input data-f="shopCode" value="${esc(c.shopCode)}" placeholder="예: tomato" autocapitalize="off"></div>
   <div><label>프로그램 버전</label><input data-f="ver" value="${esc(c.ver)}" placeholder="예: 1.1"></div>
   <div class="full"><label>앱 상태 (관리)</label><div class="row" style="margin:0;padding:4px 0">${appStatus(c,shop)}</div></div>
@@ -1716,7 +1717,7 @@ function bindModal(){
   const mk=$('#mkShop');if(mk)mk.onclick=async()=>{if(dirty&&!await ask('저장하지 않은 내용이 있어요. 저장하지 않고 넘어갈까요?',{ok:'넘어가기'}))return;PRE_ADD={custId:c.id,name:c.company||c.name,edition:c.edition||'basics',billing:c.type==='무료'?'free':'monthly'};$('#mask').classList.remove('on');cur=null;location.hash='#shops';render();window.scrollTo(0,0)};
   M.querySelectorAll('[data-f]').forEach(i=>i.oninput=i.onchange=()=>{c[i.dataset.f]=i.value;mark();
     if(i.dataset.f==='type'&&i.value==='무료체험'&&!c.trial.start){c.trial.start=today();c.trial.end=addDays(today(),N(SET.trialDays)||3);drawModal()}
-    if(i.dataset.f==='edition'&&i.value){const p=EDN[i.value]||'오더 basics';c.products=c.products.filter(x=>!/^오더 (PRO|basics|SIMPLE)$/.test(x));if(SET.products.some(x=>x.name===p))c.products.push(p);if(!N(c.billing.amount))c.billing.amount=prodPrice(p).monthly;drawModal()}
+    if(i.dataset.f==='edition'&&i.value){const p=EDN[i.value]||'오더 basics';c.products=c.products.filter(x=>!/^오더 (PRO|basics|SIMPLE|ZERO)$/.test(x));if(SET.products.some(x=>x.name===p))c.products.push(p);if(!N(c.billing.amount))c.billing.amount=prodPrice(p).monthly;drawModal()}
     if(i.dataset.f==='shopCode'){c.shopCode=i.value.trim()}});
   M.querySelectorAll('[data-t]').forEach(i=>i.onchange=()=>{c.trial[i.dataset.t]=i.value;if(i.dataset.t==='start'&&i.value&&!c.trial.end){c.trial.end=addDays(i.value,N(SET.trialDays)||3);const e=M.querySelector('[data-t=end]');if(e)e.value=c.trial.end}mark()});
   M.querySelectorAll('[data-lk]').forEach(i=>i.oninput=()=>{c.links[i.dataset.lk]=i.value;mark()});
