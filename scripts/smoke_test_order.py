@@ -34,6 +34,11 @@ with sync_playwright() as p:
         if True:   # 폰·태블릿·컴퓨터: 첫 화면 = 📊 현황판(매출 그래프 포함) → 「✏️ 주문 작업」 (12-15 혜 요청)
             chk(f"{tag} 첫 화면은 현황판 (그래프 보임 · 주문 입력 숨김)", pg.is_visible("#ckTabs") and pg.is_visible("#metrics") and pg.is_visible("#chartPanel") and not pg.is_visible("#formCard"))
         chk(f"{tag} 로그인 → 주문 화면", pg.is_visible("#metrics"))
+        # 현황판 정리 (2026-12-24 혜 요청)
+        chk(f"{tag} 현황판: 0명 카드 칸 숨김", not pg.is_visible("#metrics .ck-st.zero[data-v=card]") and pg.is_visible("#metrics .ck-st[data-v=unpaid]"))
+        chk(f"{tag} 현황판: 오늘의 할 일에서 「오늘 들어온 주문」 뺌", pg.locator("#metrics .pb-big[data-v=b_today]").count() == 0 or not pg.is_visible("#metrics .pb-big[data-v=b_today]"))
+        if pg.locator("#ckRx .rx-empty").count():
+            chk(f"{tag} 현황판: 처리할 반품 없으면 한 줄로 접힘", not pg.is_visible("#ckRx .rx-sum") and pg.is_visible("#ckRx .rx-add"))
         # ▣ 미니 현황창 (2026-12-16 혜 요청 「위젯」)
         def mbtext():
             return pg.evaluate("()=>{const w=window.documentPictureInPicture&&documentPictureInPicture.window;if(w)return 'PIP:'+w.document.body.innerText;const f=document.getElementById('mbFloat');return f?'FLO:'+f.innerText:''}")

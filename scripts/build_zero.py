@@ -16,7 +16,7 @@ import os, re, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "template-simple")
 dst = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "template-zero")
-ZERO_VER = "1.4"
+ZERO_VER = "1.5"
 NEWS_ID = "z2612244"   # ZERO 전용 소식 번호 (SIMPLE 소식에는 상품·사이즈 이야기가 있어 따로 써요)
 NEWS = [["12월 24일 · 버벅임 없이 빠르게", "주문이 많은 날에도 글자 치기·주문 저장·입금 체크·검색·화면 넘기기가 바로 반응해요. 화면에 보이는 주문 줄만 그리도록 바꿨어요. 주문·버튼·쓰는 방법은 그대로이고, 표의 칸 너비만 늘 같은 자리로 고정돼요. 새로고침 한 번이면 적용돼요."],
         ["12월 24일 · 수량에 개·장·세트 단위", "수량 칸 오른쪽에서 「개 · 장 · 세트」를 골라요. 주문 줄·안내 문구·엑셀에 「2장」「1세트」로 나와요. 금액은 늘 수량 × 단가 그대로예요."],

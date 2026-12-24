@@ -29,6 +29,7 @@ from live_close import apply as liveclose   # ⏹ 방송 마감 (모든 판, 택
 from mini_board import apply as miniboard   # ▣ 미니 현황창 (위젯)
 from ko_input import apply as koinput   # 가 입력칸 기본 입력 한글 (모든 판·가계부, 컴퓨터)
 from fast_table import apply as fasttable   # ⚡ 주문 표: 화면에 보이는 줄만 그리기 (모든 판)
+from board_tidy import apply as boardtidy   # 현황판 정리 (0인 칸·겹치는 칸 숨김)
 from board_more import more   # 현황판: ↩ 반품·교환·불량 판 + PRO 주문 현황 「오늘 | 최근 30일」
 from smooth_start import smooth   # 로그인 직후 버벅임 줄이기 (PRO 틀만)
 from speed_probe import probe   # ⏱ 속도 확인표 (#속도)
@@ -96,6 +97,7 @@ def brand(s, is_html):
     s = cleanlook(s)   # 현황판이 먼저 있어야 news 의 「현황판」 소식이 들어가요
     s = more(s)
     s = miniboard(s)
+    s = boardtidy(s)
     s = plmanage(s)
     s = quickentry(s)
     s = liveclose(s)

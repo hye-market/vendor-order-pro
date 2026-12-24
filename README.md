@@ -35,11 +35,11 @@
 
 | 프로그램 | 앞자리 | 지금 | 화면 맨 아래 표기 | 번호가 적힌 곳 |
 |---|---|---|---|---|
-| 혜마켓 오더 | **2.x** | 2.4 (예전 표기 「오더혜 PRO 1.2」) | `혜마켓 오더 2.4 · 빌드 ○○` | `hye-market/order` index.html `APP_VER` |
-| 오더혜 PRO | **1.x** | 1.6 | `오더 PRO 1.6 · 빌드 ○○` | `scripts/build_template.py` `VERSION` |
-| 오더혜 BASIC | **1.x** | 1.5 | `오더 BASIC 1.5 · 빌드 ○○` | `demo-basics/index.html` `BASICS_VER` |
-| 오더혜 SIMPLE | **1.x** | 1.4 | `오더 SIMPLE 1.4 · 빌드 ○○` | `scripts/build_simple.py` `SIMPLE_VER` |
-| 오더혜 ZERO | **1.x** | 1.4 | `오더 ZERO 1.4 · 빌드 ○○` | `scripts/build_zero.py` `ZERO_VER` |
+| 혜마켓 오더 | **2.x** | 2.5 (예전 표기 「오더혜 PRO 1.2」) | `혜마켓 오더 2.5 · 빌드 ○○` | `hye-market/order` index.html `APP_VER` |
+| 오더혜 PRO | **1.x** | 1.7 | `오더 PRO 1.7 · 빌드 ○○` | `scripts/build_template.py` `VERSION` |
+| 오더혜 BASIC | **1.x** | 1.6 | `오더 BASIC 1.6 · 빌드 ○○` | `demo-basics/index.html` `BASICS_VER` |
+| 오더혜 SIMPLE | **1.x** | 1.5 | `오더 SIMPLE 1.5 · 빌드 ○○` | `scripts/build_simple.py` `SIMPLE_VER` |
+| 오더혜 ZERO | **1.x** | 1.5 | `오더 ZERO 1.5 · 빌드 ○○` | `scripts/build_zero.py` `ZERO_VER` |
 | 기존 3업체·데모·체험 | **1.x** | 쓰는 판과 같음 | 위와 같음 | (따로 없음 — 같은 출시본) |
 | 송금링크 | **0.x** | 0.2 | `오더혜 송금링크 0.2` | `pay/index.html` `#ver` |
 
@@ -142,6 +142,13 @@
 - 엑셀(ordersWorkbook): 같은 날 같은 고객이 이어지는 줄은 고객명 첫 줄만. 엑셀 불러오기(importOrders)는 빈 고객명 = 바로 위 고객으로 읽음(백업 다시 불러와도 그대로)
 - 고침: 확인창(같은 주문 경고)을 Enter 로 닫을 때 그 Enter 가 비워진 칸에서 빈 주문을 한 번 더 넣던 문제
 - 본체 고침은 quick_entry.py 의 CORE(이미 있으면 건너뜀), 시험 smoke_test_order.py(엑셀은 openpyxl 로 확인)
+
+### 현황판 정리 (2026-12-24, 혜 요청 「현황판을 좀 더 깔끔하고 꼭 있어야 하는 것들로만」) — 모든 판
+- 현황판(첫 화면, body.ck-home)에서만 모양을 바꿔요. 「주문 작업」 화면·기능·데이터는 그대로.
+- 0인 「그때만 쓰는 칸」 숨김: 카드·위탁·바로출고·보관(주문 현황), 위탁·바로출고·보관·킵·공구(최근 30일). 1명이라도 생기면 다시 보임. 컴퓨터에선 남은 칸이 한 줄에 같은 너비로.
+- 혜마켓 오더 「오늘의 할 일」: 「오늘 들어온 주문」 뺌(위 숫자와 겹침) → 출고 지연·주문 재확인 두 칸.
+- 반품·교환·불량 판: 처리할 것이 없으면(.rx-empty) 제목 한 줄 + 「+ 등록」만, 생기면 숫자 판이 다시 보임.
+- 코드 scripts/board_tidy.py (CSS 한 덩어리 `<style id="ohye-tidy">`, brand_ohye 자동, 혜마켓 오더는 `python3 scripts/board_tidy.py ../order/index.html`). 시험 smoke_test_order.py.
 
 ### ▣ 현황창 = 위젯 (2026-12-16, 혜 요청 「혜마켓오더/오더혜 위젯」) — 모든 판 (혜마켓 오더·PRO·basics·SIMPLE·데모)
 - 업체 화면: 위쪽 「현황판 · 주문 작업」 줄 끝 **「현황창」** → 주문 입력 날짜의 주문 건수·개수, 고객 수, 판매, 입금·카드, 미입금(명·금액), 방금 들어온 주문 4건이 작은 창으로. 1.5초마다 바뀐 것만 다시 그려요(다른 기기 주문도 실시간).
