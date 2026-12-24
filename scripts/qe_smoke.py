@@ -7,6 +7,19 @@
 """
 
 
+def koi_checks(pg, check, DB, tag):
+    """가 자판이 영문이어도 한글로 (ko_input.js) — 진짜로 한 글자씩 쳐서 주문까지. 규칙 시험은 smoke_test_ko.py"""
+    def ty(sel, keys): pg.fill(sel, ""); pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(170); pg.focus(sel); pg.keyboard.type(keys); return pg.input_value(sel)
+    got = [ty("#fName", "gksrmfthssla"), ty("#fProd", "b3 qmffor slxm"), ty("#fSize", "free"), ty("#fPrice", "5000").replace(",", "")]
+    check(f"{tag} 영문 자판으로 쳐도 한글 (이름·상품·사이즈·단가)", got == ["한글손님", "b3 블랙 니트", "free", "5000"], got)
+    import os
+    if os.environ.get("KOI_DIR"): ty("#fName", "gksrmfthssla"); pg.screenshot(path=os.path.join(os.environ["KOI_DIR"], f"koi-{tag}-{pg.viewport_size['width']}.png")); pg.focus("#fPrice")
+    pg.press("#fPrice", "Enter"); pg.wait_for_timeout(800)
+    check(f"{tag} 한글로 친 주문이 저장됨", any(o.get("customer_name") == "한글손님" and o.get("product_number") == "b3 블랙 니트" for o in DB["orders"]))
+    ty("#search", "gksrmf"); pg.wait_for_timeout(500)
+    check(f"{tag} 검색 칸도 한글", pg.input_value("#search") == "한글", pg.input_value("#search")); pg.fill("#search", ""); pg.wait_for_timeout(400)
+
+
 def quick_checks(pg, check, DB, tag, parcel=False, settings=True):
     def cnt(n, p=None):
         return sum(1 for o in DB["orders"] if o.get("customer_name") == n and (p is None or o.get("product_number") == p))
@@ -54,3 +67,4 @@ def quick_checks(pg, check, DB, tag, parcel=False, settings=True):
     pg.click("[data-lc=unpaid]"); pg.wait_for_timeout(500)
     check(f"{tag} 미입금 안내 한꺼번에 창", "2회손님" in pg.inner_text("#modalRoot"))
     pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+    koi_checks(pg, check, DB, tag)
