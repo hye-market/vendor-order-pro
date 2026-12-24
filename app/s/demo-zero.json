@@ -1,0 +1,13 @@
+{
+  "name": "체험상점",
+  "ref": "pderfthftwkemhyxwrzx",
+  "key": "sb_publishable_fhfbUFfz6MUVbF2yGutuIw_mPk9eSlu",
+  "edition": "zero",
+  "billing": "free",
+  "authKey": "demo-vendor-zero-auth",
+  "kind": "demo",
+  "open": {
+    "id": "simple",
+    "pw": "simple-demo-open"
+  }
+}

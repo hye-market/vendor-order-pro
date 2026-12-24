@@ -31,11 +31,12 @@
   var TPL = {
     pro:    { main: at("release/pro/index.html", "../release/pro/index.html"),       ledger: at("release/pro/ledger.html", "../release/pro/ledger.html"), privacy: at("release/pro/privacy.html", "../release/pro/privacy.html") },
     basics: { main: at("release/basics/index.html", "../release/basics/index.html"), ledger: null,                                                         privacy: at("release/basics/privacy.html", "../release/basics/privacy.html") },
-    simple: { main: at("release/simple/index.html", "../release/simple/index.html"), ledger: null,                                                         privacy: at("release/simple/privacy.html", "../release/simple/privacy.html") }
+    simple: { main: at("release/simple/index.html", "../release/simple/index.html"), ledger: null,                                                         privacy: at("release/simple/privacy.html", "../release/simple/privacy.html") },
+    zero:   { main: at("release/zero/index.html", "../release/zero/index.html"),     ledger: null,                                                         privacy: at("release/zero/privacy.html", "../release/zero/privacy.html") }   // SIMPLE 에서 닉네임 입력을 뺀 판 (2026-12-24)
   };
   // 판 이름 (화면 글자) · 신청서 종류
-  function edName(e) { return e === "pro" ? "PRO" : e === "simple" ? "SIMPLE" : "BASIC"; }
-  function edPlan(e) { return e === "pro" ? "pro" : e === "simple" ? "simple" : "basics"; }
+  function edName(e) { return e === "pro" ? "PRO" : e === "simple" ? "SIMPLE" : e === "zero" ? "ZERO" : "BASIC"; }
+  function edPlan(e) { return e === "pro" ? "pro" : e === "simple" ? "simple" : e === "zero" ? "trial" : "basics"; }   // zero: 요금·정식 신청 종류가 정해지면 바꿔요
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -49,7 +50,7 @@
       && typeof d.name === "string" && d.name.length > 0 && d.name.length <= 30 && !/[<>"&`$\\]/.test(d.name)
       && /^[a-z0-9]{20}$/.test(d.ref || "")
       && /^(sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9._-]+)$/.test(d.key || "")
-      && (d.edition === "pro" || d.edition === "basics" || d.edition === "simple")
+      && (d.edition === "pro" || d.edition === "basics" || d.edition === "simple" || d.edition === "zero")
       && (d.authKey == null || /^[A-Za-z0-9_-]{3,80}$/.test(d.authKey));
   }
 
@@ -353,7 +354,7 @@
     if (/__[A-Z_]+__/.test(html.replace(/__proto__|__esModule/g, ""))) throw new Error("틀에 바꾸지 못한 자리가 있어요");
     if (d.kind === "demo") {   // 데모(홍보용): 기기마다 1시간 + 끝나면 그 자리에서 체험 신청 (신청서 서버만 더 허용)
       html = headInject(html, demoScript(d, PAGE === "main"));
-      if (PAGE === "main" && d.open && /^[a-z0-9-]{2,30}$/.test(d.open.id || "") && typeof d.open.pw === "string") html = headInject(html, openDemoScript(d.open));   // SIMPLE 데모: 로그인 없이 바로
+      if (PAGE === "main" && d.open && /^[a-z0-9-]{2,30}$/.test(d.open.id || "") && typeof d.open.pw === "string") html = headInject(html, openDemoScript({ id: d.open.id, pw: d.open.pw, key: d.authKey }));   // SIMPLE·ZERO 데모: 로그인 없이 바로 (데모마다 한 번)
       html = all(html, "connect-src 'self'", "connect-src 'self' https://qiftxoamhjptmxrhnqnd.supabase.co");
     }          // 데모(홍보용): 기기마다 1시간
     else if (d.trial && PAGE === "main") html = headInject(html, trialScript(d));           // 체험용(지정 계정)
@@ -430,7 +431,7 @@
   /* 로그인 없이 바로 여는 데모 (업체 정보 "open": {id, pw} — 지금은 SIMPLE 데모만, 혜 2026-12-15)
    * 로그인 화면이 뜨면 데모 아이디를 대신 넣고 눌러요. 실패하면 한 번만 하고 그대로 로그인 화면(이 창에서 다시 시도 안 함) */
   function openDemoScript(o) {
-    return '<script>(function(){var O=' + JSON.stringify({ id: o.id, pw: o.pw }) + ',K="ohye-open-try",n=0;'
+    return '<script>(function(){var O=' + JSON.stringify({ id: o.id, pw: o.pw }) + ',K=' + JSON.stringify("ohye-open-try:" + (o.key || o.id)) + ',n=0;'
       + 'try{if(sessionStorage.getItem(K))return;}catch(e){}'
       + 'var t=setInterval(function(){if(++n>80){clearInterval(t);return}var f=document.getElementById("lgForm"),i=document.getElementById("lgId"),p=document.getElementById("lgPw");'
       + 'if(!f||!i||!p)return;var l=document.getElementById("login");if(!l||l.classList.contains("hide")||!f.offsetParent)return;'
@@ -454,7 +455,7 @@
       + 'function fmt(n){var h=Math.floor(n/60),mm=n%60;return h?h+"시간 "+(mm?mm+"분":""):mm+"분"}'
       + 'function card(inner){var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483646;background:rgba(40,40,36,.72);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;font-family:Pretendard,system-ui,sans-serif";'
       + 'o.innerHTML="<div style=\\"max-width:390px;width:100%;max-height:96vh;overflow:auto;box-sizing:border-box;background:#ecece8;border:1px solid #c6c7c1;color:#2a2b28;border-radius:18px;padding:26px 22px;text-align:center\\"><img src=\\"./icons/logo-mark.png\\" alt=\\"Order Hye\\" width=\\"64\\" height=\\"71\\" style=\\"display:block;margin:0 auto 4px\\">"+inner+"</div>";(document.body||document.documentElement).appendChild(o);return o}'
-      + 'function form(box,end){ohApplyForm({box:box,plan:"trial",plans:[["trial","무료체험 (내 가게 전용)"],[ED==="PRO"?"pro":ED==="SIMPLE"?"simple":"basics","바로 정식 "+ED]],title:"무료체험 신청",sub:"내 가게 전용 체험용 계정을 보내 드려요. 체험 뒤 정식으로 이어 쓰면 데이터 그대로예요.",msg:"오더 "+ED+" 데모"+(end?" 1시간 사용 끝":" 사용 중")+" → 신청",page:"app-demo-"+(end?"end":"pill")+":"+ED.toLowerCase(),kakao:KA,rpc:C.RPC,key:C.RK})}'
+      + 'function form(box,end){ohApplyForm({box:box,plan:"trial",plans:[["trial","무료체험 (내 가게 전용)"]].concat(ED==="ZERO"?[]:[[ED==="PRO"?"pro":ED==="SIMPLE"?"simple":"basics","바로 정식 "+ED]]),title:"무료체험 신청",sub:"내 가게 전용 체험용 계정을 보내 드려요. 체험 뒤 정식으로 이어 쓰면 데이터 그대로예요.",msg:"오더 "+ED+" 데모"+(end?" 1시간 사용 끝":" 사용 중")+" → 신청",page:"app-demo-"+(end?"end":"pill")+":"+ED.toLowerCase(),kakao:KA,rpc:C.RPC,key:C.RK})}'
       + 'function pill(j){var b=document.getElementById("ohDemo");if(!document.body||!C.MAIN)return;if(!b){b=document.createElement("div");b.id="ohDemo";b.style.cssText="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147483000;background:#2a2b28;color:#f4f4f0;border-radius:999px;padding:7px 14px;font:600 12.5px/1.3 Pretendard,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis";document.body.appendChild(b)}'
       + 'b.innerHTML="<b>데모용</b> · "+(j.exempt?"관리자 기기 · 시간 제한 없음":"이 기기에서 "+fmt(j.left_min)+" 남았어요")+" · <a href=\\"#\\" id=\\"ohPillApply\\" style=\\"color:#e6e1c8\\">무료체험 신청</a>";'
       + 'document.getElementById("ohPillApply").onclick=function(ev){ev.preventDefault();var o=card("<div id=\\"ohPf\\"></div><button id=\\"ohPfX\\" style=\\"margin-top:10px;background:none;border:0;color:#889;font-size:13px;text-decoration:underline;cursor:pointer\\">닫기</button>");form(o.querySelector("#ohPf"),false);o.querySelector("#ohPfX").onclick=function(){o.remove()}}}'
@@ -474,7 +475,7 @@
       + 'setInterval(function(){var s=null;try{s=JSON.parse(localStorage.getItem(AK)||"null")}catch(e){}if(s&&s.access_token)enter("Bearer "+s.access_token).then(got)},120000);'
       // 로그인 화면: 「데모용」 표시
       + 'function lg(){var f=document.getElementById("lgForm");if(!f||document.getElementById("ohLgDemo"))return;var c=document.createElement("div");c.id="ohLgDemo";c.style.cssText="margin:0 0 14px;padding:10px 12px;border-radius:12px;background:#e6e7e2;color:#3a3b36;font-size:12.5px;line-height:1.55;border:1px solid #c6c7c1";'
-      + 'c.innerHTML="<b style=\\"display:inline-block;background:#2a2b28;color:#f4f4f0;border-radius:4px;padding:1px 7px;margin-right:6px\\">데모용 "+ED+"</b><b>홍보용 체험판</b>이에요. 기기마다 <b>1시간</b> 둘러볼 수 있어요.<br>내 가게 전용 <b>체험용 계정(simple01·basic01·pro01…)</b>은 <a href=\\"./?trial="+(ED==="PRO"?"pro":ED==="SIMPLE"?"simple":"basics")+"\\" style=\\"color:inherit\\">체험용 로그인</a>에서 들어가요.";f.insertBefore(c,f.firstChild)}'
+      + 'c.innerHTML="<b style=\\"display:inline-block;background:#2a2b28;color:#f4f4f0;border-radius:4px;padding:1px 7px;margin-right:6px\\">데모용 "+ED+"</b><b>홍보용 체험판</b>이에요. 기기마다 <b>1시간</b> 둘러볼 수 있어요.<br>내 가게 전용 <b>체험용 계정(simple01·basic01·pro01…)</b>은 <a href=\\"./?trial="+(ED==="PRO"?"pro":ED==="SIMPLE"||ED==="ZERO"?"simple":"basics")+"\\" style=\\"color:inherit\\">체험용 로그인</a>에서 들어가요.";f.insertBefore(c,f.firstChild)}'
       + 'document.addEventListener("DOMContentLoaded",lg);var t=0,iv=setInterval(function(){lg();if(++t>40)clearInterval(iv)},250);'
       + '})();<\/script>';
   }

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""출시: 틀(template/·template-basics/·template-simple/) → release/ (업체 앱이 실제로 불러오는 곳)
+"""출시: 틀(template/·template-basics/·template-simple/·template-zero/) → release/ (업체 앱이 실제로 불러오는 곳)
 
-  python3 scripts/release.py --assets <npm 자료 폴더> [--chrome <크롬 경로>]   시험 통과해야 출시
+  python3 scripts/release.py --assets <npm 자료 폴더> [--chrome <크롬 경로>] [--parallel]   시험 통과해야 출시 (--parallel = 시험을 한꺼번에, 더 빨라요)
   python3 scripts/release.py --rollback                                       바로 전 출시로 되돌리기
   python3 scripts/release.py --status                                         지금 출시 버전 보기
 
-순서: 지금 release/ 보관 → 새 틀을 release/에 놓기 → 시험(앱·basics·SIMPLE·PRO) → 하나라도 실패하면 원래대로 되돌리고 멈춤
+순서: 지금 release/ 보관 → 새 틀을 release/에 놓기 → 시험(앱·basics·SIMPLE·ZERO·PRO) → 하나라도 실패하면 원래대로 되돌리고 멈춤
 통과하면 이전 버전은 release/previous/ 에 남아서 --rollback 한 번으로 되돌릴 수 있어요.
 출시 후 커밋·푸시해야 업체에 나가요 (1~2분).
 """
@@ -16,7 +16,8 @@ REL = os.path.join(ROOT, "release")
 PREV = os.path.join(REL, "previous")
 FILES = {"pro": ("template", ["index.html", "ledger.html", "privacy.html"]),
          "basics": ("template-basics", ["index.html", "privacy.html"]),
-         "simple": ("template-simple", ["index.html", "privacy.html"])}
+         "simple": ("template-simple", ["index.html", "privacy.html"]),
+         "zero": ("template-zero", ["index.html", "privacy.html"])}
 args = sys.argv[1:]
 
 
@@ -85,18 +86,25 @@ for ed, (src, names) in FILES.items():
 py = sys.executable; S = os.path.join(ROOT, "scripts")
 tmp = tempfile.mkdtemp()
 def run(name, cmd):
-    print(f"── 시험: {name}"); r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=900)
-    lines = r.stdout.strip().splitlines(); last = (lines or ["(출력 없음)"])[-1]; print("   ", last)
+    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=900)
+    lines = r.stdout.strip().splitlines(); last = (lines or ["(출력 없음)"])[-1]; print(f"── 시험: {name}\n    {last}", flush=True)
     if r.returncode:   # 실패하면 어느 시험이 왜 떨어졌는지 같이 보여 줘요
         for l in [l for l in lines if ("✘" in l or "❌" in l or "오류:" in l or "viewport:" in l)][:15]: print("   ", l.strip())
         if r.stderr.strip(): print("   ", r.stderr.strip().splitlines()[-1])
     return r.returncode == 0
 mk = lambda out, *x: subprocess.run([py, f"{S}/make_shop.py", "테스트상점", "abcdefghijklmnopqrst", "sb_publishable_TEST", out, *x], cwd=ROOT, capture_output=True, check=True)
-mk(f"{tmp}/p"); mk(f"{tmp}/b", "--basics"); mk(f"{tmp}/s", "--simple")
-ok = run("앱(업체 코드·basics·PRO·가계부·정지·폰)", [py, f"{S}/smoke_test_app.py", assets] + ([chrome] if chrome else [])) \
-     and run("basics", [py, f"{S}/smoke_test_basics.py", f"{tmp}/b", assets] + ([chrome] if chrome else [])) \
-     and run("SIMPLE", [py, f"{S}/smoke_test_simple.py", f"{tmp}/s", assets] + ([chrome] if chrome else [])) \
-     and run("PRO", [py, f"{S}/smoke_test.py", f"{tmp}/p", assets])
+mk(f"{tmp}/p"); mk(f"{tmp}/b", "--basics"); mk(f"{tmp}/s", "--simple"); mk(f"{tmp}/z", "--zero")
+C = [chrome] if chrome else []
+SUITES = [("앱(업체 코드·basics·PRO·가계부·정지·폰)", [py, f"{S}/smoke_test_app.py", assets] + C),
+          ("basics", [py, f"{S}/smoke_test_basics.py", f"{tmp}/b", assets] + C),
+          ("SIMPLE", [py, f"{S}/smoke_test_simple.py", f"{tmp}/s", assets] + C),
+          ("ZERO", [py, f"{S}/smoke_test_zero.py", f"{tmp}/z", assets] + C),
+          ("PRO", [py, f"{S}/smoke_test.py", f"{tmp}/p", assets])]
+if "--parallel" in args:   # 시험끼리 서로 안 건드려서 한꺼번에 돌려도 돼요 (모두 통과해야 출시인 건 같아요)
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(len(SUITES)) as ex: ok = all(list(ex.map(lambda x: run(*x), SUITES)))
+else:
+    ok = all(run(*x) for x in SUITES)
 if not ok:
     restore(backup)
     sys.exit("[출시 취소] 시험에 실패해서 release/는 원래대로 두었어요. 업체 화면은 바뀌지 않아요")
