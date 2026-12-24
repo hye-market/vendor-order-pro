@@ -429,13 +429,14 @@ const SB_KEY='sb_publishable_eKlArOsIwfV7x49EjAV19A_KlU4blFi';
 const ID_DOMAIN='@hyemarket.app';
 const CACHE='crm-cache-v2', OLD_KEY='hye_app_orders_v1';
 const REPO_API='https://api.github.com/repos/hye-market/vendor-order-pro/contents/app/s';
-const VERSION='오더혜 관리 3.24';
+const VERSION='오더혜 관리 3.25';
 /* 새로 바뀐 점: 관리 화면을 고칠 때마다 ADMIN_NEWS 맨 앞에 한 줄 + ADMIN_NEWS_ID·ADMIN_NEWS_AT(출시 시각)·VERSION 바꾸기
    출시 후 24시간 동안은 열 때마다 아래 알림줄 + 메뉴 「사용법」에 NEW 표시 (24시간이 지나도 아직 안 본 기기엔 한 번 더) */
-const ADMIN_NEWS_ID='2026-12-24i';
-const ADMIN_NEWS_AT=Date.parse('2026-12-24T14:09:00Z');
+const ADMIN_NEWS_ID='2026-12-24j';
+const ADMIN_NEWS_AT=Date.parse('2026-12-24T14:35:00Z');
 const NEWS_HOURS=24;
 const ADMIN_NEWS=[
+ ['12월 24일','3.25 체험 계정을 고르면 체험상점에 바로 표시','고객 창에서 체험 계정(zero01 등)을 고르면 고객 유형이 「무료체험」으로 같이 바뀌고, 저장하면 「체험상점」에 고객 이름과 끝나는 날이 바로 나와요. 예전에 유형이 「무료」인 채로 저장한 고객은 체험상점 그 계정 줄의 「무료체험으로 바꾸기」를 한 번 누르면 돼요.'],
  ['12월 24일','3.24 메뉴에 등록 순서 번호','왼쪽 메뉴 이름 앞에 등록 순서가 보여요: 1 앱 업체 → 2 고객 → 3 체험상점. 「앱 업체」에 먼저 추가하면 「고객」은 자동으로 생기고, 「체험상점」은 데모·체험 계정을 쓸 때만 설정하면 돼요.'],
  ['12월 24일','3.23 한/영 키로 한글 ↔ 영어','입력칸에서 한/영 키를 누르면 평소처럼 한글과 영어가 바로 바뀌고, 칸 위 「한 | 영」에 지금 상태가 보여요. 칸을 새로 누르면 늘 한글부터예요. 관리·오더혜 장부·혜마켓 오더 2.7·PRO 1.8·BASIC 1.7·SIMPLE 1.6·ZERO 1.6·송금링크 0.3·판매 안내 신청서 모두 같아요. 비밀번호 칸은 크롬이 한글을 막아서 한/영과 상관없이 늘 영문·숫자로 들어가고, 로그인 칸 아래에도 적어 두었어요.'],
  ['12월 24일','3.22 업체 앱 현황판 정리 (혜마켓 오더 2.5 · PRO 1.7 · BASIC 1.6 · SIMPLE 1.5 · ZERO 1.5)','모든 판의 현황판(첫 화면)에서 0명인 카드·위탁·바로출고·보관·킵·공구 칸을 숨기고(생기면 다시 보여요), 반품·교환·불량 판은 처리할 것이 없으면 제목 한 줄로 접혀요. 혜마켓 오더 「오늘의 할 일」은 위 숫자와 겹치는 「오늘 들어온 주문」을 빼고 출고 지연·주문 재확인 두 칸만. 「주문 작업」 화면과 기능은 그대로예요.'],
@@ -690,6 +691,11 @@ const accEd=id=>/^pro/.test(id)?'pro':/^simple/.test(id)?'simple':/^zero/.test(i
 const resetSql=id=>`select public.demo_reset('${accShop(id)}', ${/^pro/.test(id)});`;
 const usingTrial=c=>c.type==='무료체험'&&isActive(c)&&c.trialAccount;
 function accUser(id){return [...C.values()].find(c=>usingTrial(c)&&c.trialAccount===id)}
+/* 체험 계정은 골랐는데 고객 유형이 「무료체험」이 아닌 고객 → 체험상점·체험 기간에 안 잡혀요 (유료 전환해서 반납한 계정은 빼고). 알려 주고 한 번에 바꿔요 */
+const trialOff=c=>!!c.trialAccount&&isActive(c)&&!['무료체험','유료'].includes(c.type);
+function accWait(id){const t=today();return [...C.values()].find(c=>trialOff(c)&&c.trialAccount===id&&(!c.trial.end||c.trial.end>=t))}
+function toTrial(c){c.type='무료체험';if(['상담','운영중',''].includes(c.status))c.status='체험';if(!c.edition)c.edition=accEd(c.trialAccount);
+  if(!c.trial.start)c.trial.start=today();if(!c.trial.end)c.trial.end=addDays(c.trial.start,N(SET.trialDays)||3)}
 function pickAccount(ed){const free=SET.trialAccounts.filter(a=>a.ed===ed&&!accUser(a.id));return free.find(a=>!a.dirty)||free[0]||null}
 async function startTrial(c,quiet){
   const ed=['basics','simple','zero'].includes(c.edition)?c.edition:'pro';
@@ -799,6 +805,7 @@ const hubOf=c=>c&&c.shopCode?H.shops.find(s=>s.id===c.shopCode&&!s.demo):null;
 function want(c){const a=alloc(c);return {name:(c.company||'').trim(),edition:c.edition||'',billing:c.type==='무료'?'free':c.type==='유료'?'monthly':'',
   pu:isMonthly(c)&&c.billing.nextBill?addDays(a.overDue||c.billing.nextBill,-1):'',acc:usingTrial(c)?c.trialAccount:'',end:usingTrial(c)?(c.trial.end||''):''}}
 function shadowAll(){SH.clear();for(const c of C.values())SH.set(c.id,want(c))}
+function setUntil(id,v){for(const l of [H.shops,H.dcfg||[]]){const t=l.find(x=>x.id===id);if(t)t.trial_until=v}}
 async function syncHub(c){
   const w=want(c),o=SH.get(c.id)||w;SH.set(c.id,w);
   if(!H.ok)return;
@@ -811,9 +818,9 @@ async function syncHub(c){
       if(w.billing&&w.billing!==o.billing&&w.billing!==s.billing)p.p_billing=w.billing;
       if(w.pu&&w.pu!==o.pu&&w.pu!==s.paid_until)p.p_paid_until=w.pu;
       if(Object.keys(p).length>1){await rpc('hub_set_shop',p);Object.assign(s,{name:p.p_name||s.name,edition:p.p_edition||s.edition,billing:p.p_billing||s.billing,paid_until:p.p_paid_until||s.paid_until});msgs.push('앱 업체 '+s.id)}}
-    if(w.acc&&w.end&&(w.acc!==o.acc||w.end!==o.end)){const id=accShop(w.acc),t=H.shops.find(x=>x.id===id);if(!t||t.trial_until!==w.end){await rpc('hub_set_trial',{p_id:id,p_until:w.end});if(t)t.trial_until=w.end;msgs.push(`체험 계정 ${w.acc} ~${w.end}`)}}
-    if(o.acc&&o.acc!==w.acc&&!accUser(o.acc)){const id=accShop(o.acc),y=addDays(today(),-1),t=H.shops.find(x=>x.id===id);await rpc('hub_set_trial',{p_id:id,p_until:y});if(t)t.trial_until=y;msgs.push(`체험 계정 ${o.acc} 닫음`)}
-    if(msgs.length){buildShops();toast('관리에도 반영했어요 · '+msgs.join(' · '))}
+    if(w.acc&&w.end&&(w.acc!==o.acc||w.end!==o.end)){const id=accShop(w.acc),t=H.shops.find(x=>x.id===id);if(!t||t.trial_until!==w.end){await rpc('hub_set_trial',{p_id:id,p_until:w.end});setUntil(id,w.end);msgs.push(`체험 계정 ${w.acc} ~${w.end}`)}}
+    if(o.acc&&o.acc!==w.acc&&!accUser(o.acc)){const id=accShop(o.acc),y=addDays(today(),-1);await rpc('hub_set_trial',{p_id:id,p_until:y});setUntil(id,y);msgs.push(`체험 계정 ${o.acc} 닫음`)}
+    if(msgs.length){buildShops();if(location.hash==='#trial'&&!$('#mask').classList.contains('on'))vTrial();toast('관리에도 반영했어요 · '+msgs.join(' · '))}
   }catch(e){toast('관리에 반영하지 못했어요: '+e.message)}
 }
 async function hubToCrm(id,ch){
@@ -1134,8 +1141,8 @@ function vTrial(){
    <p class="red" id="dErr" style="min-height:1.2em;margin:0"></p></div>
   <div class="box" style="padding:0"><div class="row" style="padding:14px 16px 4px;margin:0"><h3 style="margin:0">체험용 계정 (고객에게 하나씩)</h3><span class="sp"></span><span class="muted">끝나는 날 다음 날부터 「체험 기간이 끝났어요」 화면이 떠요</span></div>
    <div class="scroll"><table><tr><th>계정</th><th>판</th><th>지금 쓰는 고객</th><th>끝나는 날</th><th>상태</th><th class="num">주문</th><th></th></tr>
-   ${trials.map(x=>{const lg=loginOf(x.id),u=crmOK?accUser(lg):null,a=crmOK?acc(lg):null;return `<tr data-tr="${esc(x.id)}"><td><b>${esc(lg)}</b><br><span class="muted">${esc(x.id)}${x.name&&x.name!=='체험상점'?' · '+esc(x.name):''}</span></td><td>${edB(x.edition)}</td>
-    <td class="nw">${u?`<a href="#" data-opencust="${u.id}">${esc(who(u))}</a>`:'<span class="muted">비어 있음</span>'}</td>
+   ${trials.map(x=>{const lg=loginOf(x.id),u=crmOK?accUser(lg):null,a=crmOK?acc(lg):null,w=crmOK&&!u?accWait(lg):null;return `<tr data-tr="${esc(x.id)}"><td><b>${esc(lg)}</b><br><span class="muted">${esc(x.id)}${x.name&&x.name!=='체험상점'?' · '+esc(x.name):''}</span></td><td>${edB(x.edition)}</td>
+    <td class="nw">${u?`<a href="#" data-opencust="${u.id}">${esc(who(u))}</a>`:w?`<a href="#" data-opencust="${w.id}">${esc(who(w))}</a><br><span class="muted">고객 유형이 「${esc(w.type||'없음')}」이에요</span><br><button class="btn sm pk" data-totrial="${w.id}">무료체험으로 바꾸기</button>`:'<span class="muted">비어 있음</span>'}</td>
     <td class="nw"><input type="date" data-tu value="${esc(x.trial_until||'')}" style="width:150px"> ${x.trial_until?ddTxt(x.trial_until):''}<br><span class="row" style="margin:4px 0 0;gap:4px">${[[7,'+7일'],[14,'+14일'],[30,'+30일']].map(([n,t])=>`<button type="button" class="btn sm gh" data-tadd="${n}">${t}</button>`).join('')}<button type="button" class="btn sm gh" data-tadd="0">기간 없음</button><button type="button" class="btn sm pk" data-tsave>저장</button></span></td>
     <td>${u?'<span class="b b-mint">사용 중</span>':a&&a.dirty?'<span class="b b-amber">초기화 필요</span>':'<span class="b b-gray">깨끗</span>'}</td><td class="num">${N(x.orders)}</td>
     <td class="nw">${D?`<button class="btn sm gh" data-reset="${esc(lg)}">초기화</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">체험용 계정이 없어요</td></tr>'}</table></div></div>
@@ -1154,6 +1161,9 @@ function vTrial(){
 function bindTrial(trials){
   const M=$('#main'),err=$('#dErr');
   M.querySelectorAll('[data-opencust]').forEach(b=>b.onclick=e=>{e.preventDefault();openCust(b.dataset.opencust)});
+  M.querySelectorAll('[data-totrial]').forEach(b=>b.onclick=async()=>{const o=C.get(b.dataset.totrial);if(!o)return;b.disabled=true;const c=structuredClone(o),old=c.type;toTrial(c);
+    c.consults.push({id:sid(),date:today(),how:'메모',content:`체험 계정 ${c.trialAccount} 사용: 고객 유형 ${old||'없음'} → 무료체험 (${c.trial.start} ~ ${c.trial.end})`,next:''});
+    const a=acc(c.trialAccount);if(a&&!a.dirty){a.dirty=true;saveSettings(true)}await saveCustomer(c,true);render();toast(`${c.trialAccount} → 「${who(c)}」 무료체험으로 바꿨어요`)});
   M.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(b.dataset.copy));
   M.querySelectorAll('[data-dact]').forEach(b=>b.onclick=async()=>{const row=b.closest('[data-demo]'),id=row.dataset.demo,act=b.dataset.dact,hrs=parseInt(row.querySelector('[data-dh]').value,10);
     if(act==='hours'&&!(hrs>=1&&hrs<=720)){err.textContent='시간은 1~720 사이로 넣어 주세요';return}
@@ -1633,7 +1643,8 @@ function vHelp(){
    <li>예전 주소 업체 3곳은 아래 칸에 따로 보여요. 이 업체들의 정지·PRO 전환은 Claude에게 말해 주세요.</li></ul>
   <h3>7. 관리 → 체험상점</h3><ul>
    <li><b>데모용(홍보용)</b> PRO·BASIC: 기기마다 몇 시간 쓸 수 있는지(기본 24시간), 「기기 기록 지우기」(두 번 눌러야 해요). 「상점 설정 바꾸기」를 열면 <b>상점 이름·은행·예금주·계좌·택배비·주문 안내 문구</b>를 바꿔요. 데모에 진짜 계좌가 들어가 있으면 빨간 안내가 뜨고 「체험용 가짜 계좌로」 한 번에 되돌려요(데모는 누구나 같은 아이디라 손님이 바꿀 수 있어요).</li>
-   <li><b>체험용 계정</b>(basic01~·pro01~): 쓰는 고객, 끝나는 날(+7·+14·+30일·기간 없음 → 저장), 상태(사용 중·초기화 필요·깨끗), 「초기화」 버튼 — 전 사람 주문을 지우고 예시 주문으로 새로 채워요(쓰는 고객이 있으면 막혀요). 이제 Claude에게 명령을 붙여넣지 않아도 돼요.</li>
+   <li><b>고객 연결</b>: 「고객」 → 고객 창 「체험 계정」에서 계정을 고르고 저장하면 유형이 「무료체험」으로 바뀌면서 그 계정 줄에 이름이 나와요(앱 업체 등록만으로는 안 나와요). 「고객 유형이 무료예요」가 보이면 「무료체험으로 바꾸기」를 눌러요.</li>
+   <li><b>체험용 계정</b>(zero01~·simple01~·basic01~·pro01~): 쓰는 고객, 끝나는 날(+7·+14·+30일·기간 없음 → 저장), 상태(사용 중·초기화 필요·깨끗), 「초기화」 버튼 — 전 사람 주문을 지우고 예시 주문으로 새로 채워요(쓰는 고객이 있으면 막혀요). 이제 Claude에게 명령을 붙여넣지 않아도 돼요.</li>
    <li><b>체험용 계정 한 번에 바꾸기</b>: 대상(전체·PRO만·BASIC만)을 고르고 적은 칸(상점 이름·은행·예금주·계좌·택배비)만 모든 계정에 넣어요.</li>
    <li>혜 기기(데모 시간 제한 없이), 보낼 링크(데모·체험용 로그인 주소 복사)도 여기 있어요.</li></ul>
   <h3>8. 관리 → 서버·백업 · 설정</h3><ul>
@@ -1711,7 +1722,7 @@ function tInfo(c,a,shop){return `<div class="form">
   <div class="full"><label>앱 상태 (관리)</label><div class="row" style="margin:0;padding:4px 0">${appStatus(c,shop)}</div></div>
   <div class="full chk"><label style="display:block;color:var(--sub);font-size:12px">방송 플랫폼</label>${SET.platforms.map(p=>`<label><input type="checkbox" data-pf="${esc(p)}" ${c.platforms.includes(p)?'checked':''}>${esc(p)}</label>`).join('')}</div>
   <div><label>하루 주문 수</label><select data-f="dailyOrders">${L(SET.orderSizes,c.dailyOrders)}</select></div>
-  <div><label>체험 계정</label><div class="row" style="margin:0;gap:6px"><select data-f="trialAccount" style="flex:1"><option value="">없음</option>${SET.trialAccounts.map(a=>{const u=accUser(a.id);return `<option value="${esc(a.id)}" ${a.id===c.trialAccount?'selected':''}>${esc(a.id)}${u&&u.id!==c.id?' (사용 중: '+esc(who(u))+')':a.dirty?' (초기화 전)':''}</option>`}).join('')}</select><button class="btn sm pk" id="autoAcc" type="button">자동 배정</button></div></div>
+  <div><label>체험 계정</label><div class="row" style="margin:0;gap:6px"><select data-f="trialAccount" style="flex:1"><option value="">없음</option>${SET.trialAccounts.map(a=>{const u=accUser(a.id);return `<option value="${esc(a.id)}" ${a.id===c.trialAccount?'selected':''}>${esc(a.id)}${u&&u.id!==c.id?' (사용 중: '+esc(who(u))+')':a.dirty?' (초기화 전)':''}</option>`}).join('')}</select><button class="btn sm pk" id="autoAcc" type="button">자동 배정</button></div>${trialOff(c)?`<div class="notice" style="margin:6px 0 0">고객 유형이 「${esc(c.type||'없음')}」이라 체험상점에 안 나와요. <button class="btn sm pk" id="toTrialB" type="button">무료체험으로 바꾸기</button></div>`:''}</div>
   <div><label>무료체험 시작</label><input data-t="start" type="date" value="${esc(c.trial.start)}"></div>
   <div><label>무료체험 종료 (결제 D-day)</label><input data-t="end" type="date" value="${esc(c.trial.end)}"></div>
   <div class="full"><label>앱 주소 (고객이 쓰는 주소)</label><input data-lk="url" value="${esc(c.links.url)}" placeholder="${esc(c.shopCode?SET.appBase+c.shopCode:'https://…')}"></div>
@@ -1769,7 +1780,14 @@ function bindModal(){
   $('#mx').onclick=()=>closeModal();$('#mcl').onclick=()=>closeModal();$('#msv').onclick=saveCur;
   const del=$('#mdel');if(del)del.onclick=async()=>{const hs=hubOf(c);if(!await ask(`「${who(c)}」 고객을 지울까요?\n결제·상담 기록도 모두 지워져요.${hs?`\n\n앱 업체 「${hs.name}」(${hs.id})는 그대로 남아요. 앱 업체도 지우려면 관리 → 앱 업체 → 관리 → 업체 삭제.`:''}`,{danger:true,ok:'삭제'}))return;await deleteCustomer(c.id);SH.delete(c.id);closeModal(true);toast('지웠어요')};
   const mk=$('#mkShop');if(mk)mk.onclick=async()=>{if(dirty&&!await ask('저장하지 않은 내용이 있어요. 저장하지 않고 넘어갈까요?',{ok:'넘어가기'}))return;PRE_ADD={custId:c.id,name:c.company||c.name,edition:c.edition||'basics',billing:c.type==='무료'?'free':'monthly'};$('#mask').classList.remove('on');cur=null;location.hash='#shops';render();window.scrollTo(0,0)};
-  M.querySelectorAll('[data-f]').forEach(i=>i.oninput=i.onchange=()=>{c[i.dataset.f]=i.value;mark();
+  const tt=$('#toTrialB');if(tt)tt.onclick=()=>{toTrial(c);mark();drawModal();toast('무료체험으로 바꿨어요 — 저장을 눌러 주세요')};
+  M.querySelectorAll('[data-f]').forEach(i=>i.oninput=i.onchange=async e=>{
+    if(i.dataset.f==='trialAccount'){   // 체험 계정을 고르면 유형도 무료체험으로 (안 바꾸면 체험상점에 안 나와요)
+      if(e.type!=='change')return;const old=c.trialAccount,v=i.value;
+      if(v&&c.type==='유료'&&!await ask(`지금 「유료」 고객이에요. 체험 계정 ${v}을(를) 주면 고객 유형이 「무료체험」으로 바뀌고 월정액 청구가 멈춰요. 바꿀까요?`,{ok:'무료체험으로'})){i.value=old;return}
+      c.trialAccount=v;if(v)toTrial(c);mark();drawModal();return}
+    c[i.dataset.f]=i.value;mark();
+    if(i.dataset.f==='type'&&e.type==='change'&&c.trialAccount&&i.value!=='무료체험')drawModal();
     if(i.dataset.f==='type'&&i.value==='무료체험'&&!c.trial.start){c.trial.start=today();c.trial.end=addDays(today(),N(SET.trialDays)||3);drawModal()}
     if(i.dataset.f==='edition'&&i.value){const p=EDN[i.value]||'오더 basics';c.products=c.products.filter(x=>!/^오더 (PRO|basics|SIMPLE|ZERO)$/.test(x));if(SET.products.some(x=>x.name===p))c.products.push(p);if(!N(c.billing.amount))c.billing.amount=prodPrice(p).monthly;drawModal()}
     if(i.dataset.f==='shopCode'){c.shopCode=i.value.trim()}});
