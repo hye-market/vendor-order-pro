@@ -33,6 +33,9 @@ public class BoardWidget extends AppWidgetProvider {
     static final String DATA_URL = "https://pderfthftwkemhyxwrzx.supabase.co/functions/v1/ohye-shop-widget?k=";
     static final String APP_URL = "https://orderhye.github.io/app/?src=twa";
     static final String LINK_URL = "https://orderhye.github.io/app/widget.html?src=twa";
+    // 혜마켓(운영자 가게, shop hyemarket)은 혜마켓 오더 주소로 — 크롬에서 열어요 (혜마켓 오더 로그인이 크롬에 있어요)
+    static final String HYE_URL = "https://hye-market.github.io/order/";
+    static final String HYE_LINK_URL = "https://hye-market.github.io/order/widget.html";
     static final int[] ROW_ON = {R.id.on0, R.id.on1, R.id.on2, R.id.on3};
     static final int[] ROW_OFF = {R.id.off0, R.id.off1, R.id.off2, R.id.off3};
     static final String[] ROW_KEY = {"unpaid", "recheck", "parcelWait", "todayOrders"};
@@ -108,6 +111,12 @@ public class BoardWidget extends AppWidgetProvider {
         return PendingIntent.getActivity(ctx, req, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
+    static PendingIntent openBrowser(Context ctx, String url, int req) {
+        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return PendingIntent.getActivity(ctx, req, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
     static void drawAll(Context ctx) {
         AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
         int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, BoardWidget.class));
@@ -122,8 +131,11 @@ public class BoardWidget extends AppWidgetProvider {
         Intent r = new Intent(ctx, BoardWidget.class).setAction(ACTION_REFRESH);
         v.setOnClickPendingIntent(R.id.refresh, PendingIntent.getBroadcast(ctx, 1, r, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         String key = p.getString("key", ""), state = p.getString("state", ""), data = p.getString("data", "");
+        JSONObject d;
+        try { d = new JSONObject(data.isEmpty() ? "{}" : data); } catch (Exception e) { d = new JSONObject(); }
+        boolean hye = "hyemarket".equals(d.optString("shop", ""));
         if (key.isEmpty() || "relink".equals(state)) {
-            v.setOnClickPendingIntent(R.id.root, openApp(ctx, LINK_URL, 2));
+            v.setOnClickPendingIntent(R.id.root, hye ? openBrowser(ctx, HYE_LINK_URL, 4) : openApp(ctx, LINK_URL, 2));
             v.setTextViewText(R.id.label, "오더혜 현황판");
             v.setTextViewText(R.id.hero, "연결 필요");
             v.setTextViewTextSize(R.id.hero, android.util.TypedValue.COMPLEX_UNIT_SP, 28);
@@ -132,10 +144,8 @@ public class BoardWidget extends AppWidgetProvider {
             v.setViewVisibility(R.id.refresh, View.GONE);
             return v;
         }
-        v.setOnClickPendingIntent(R.id.root, openApp(ctx, APP_URL, 3));
+        v.setOnClickPendingIntent(R.id.root, hye ? openBrowser(ctx, HYE_URL, 5) : openApp(ctx, APP_URL, 3));
         v.setViewVisibility(R.id.refresh, View.VISIBLE);
-        JSONObject d;
-        try { d = new JSONObject(data.isEmpty() ? "{}" : data); } catch (Exception e) { d = new JSONObject(); }
         if (d.optBoolean("stopped", false)) {
             v.setTextViewText(R.id.label, d.optString("name", "오더혜"));
             v.setTextViewText(R.id.hero, "이용 멈춤");

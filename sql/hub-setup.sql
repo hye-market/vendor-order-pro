@@ -404,12 +404,12 @@ begin
    where w.key_hash = encode(sha256(convert_to(p_key, 'UTF8')), 'hex');
   if not found then return null; end if;
   if s.paused or (s.trial_until is not null and s.trial_until < (now() at time zone 'Asia/Seoul')::date) then
-    return jsonb_build_object('stopped', true, 'name', s.name);
+    return jsonb_build_object('stopped', true, 'name', s.name, 'shop', s.shop_id);
   end if;
   if s.used_at is null or s.used_at < now() - interval '1 hour' then
     update public.hub_widget_keys set used_at = now() where shop_id = s.shop_id;
   end if;
-  return public.widget_board_data(s.shop_id) || public.widget_today_sales(s.shop_id) || jsonb_build_object('name', s.name);
+  return public.widget_board_data(s.shop_id) || public.widget_today_sales(s.shop_id) || jsonb_build_object('name', s.name, 'shop', s.shop_id);   -- shop: 위젯이 누를 때 열 주소를 골라요 (hyemarket → 혜마켓 오더)
 end $$;
 
 revoke all on function public.hub_widget_key(), public.hub_widget_off(), public.widget_by_key(text) from public, anon;

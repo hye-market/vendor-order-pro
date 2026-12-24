@@ -603,4 +603,5 @@ python3 scripts/make_shop.py 체험상점 pderfthftwkemhyxwrzx <키> /tmp/demo -
 - 아이디로 로그인하는 업체(셀러헬퍼식, live-order)만 돼요. 기존 3업체(업체 코드 ?s=)는 아직 안 됨 — 각 서버에 같은 함수가 필요.
 - 서버(live-order): 표 `hub_widget_keys`(업체당 열쇠 1개, sha256 만 보관, RLS·`my_shop()`), 함수 `hub_widget_key()`·`hub_widget_off()`(로그인 업체) · `widget_by_key()`(서버만) — `sql/hub-setup.sql` 맨 끝. edge function `ohye-shop-widget?k=열쇠`(원본 `supabase/functions/ohye-shop-widget/`). 매일 백업 표 목록에도 넣음.
 - 앱 코드: `android/app/src/main/java/com/orderhye/app/BoardWidget.java`(위젯) · `WidgetLinkActivity.java`(orderhye://widget?k=… 받기) · `res/layout/widget_board.xml`. 연결 화면은 orderhye.github.io/app/widget.html (`build_orderhye.py` 가 복사, 시험 smoke_test_app.py).
+- **혜마켓도 같은 위젯** (혜 요청 2026-12-24): 폰 크롬에서 혜마켓 오더 로그인 → hye-market.github.io/order/widget.html (혜마켓 오더 사용법 「현황창」 탭 「위젯 연결 화면 열기」) → 「위젯 연결하기」. 위젯이 혜마켓(shop `hyemarket`) 숫자면 누를 때 혜마켓 오더를, 연결이 풀리면 혜마켓 연결 화면을 브라우저로 열어요(`widget_by_key` 가 `shop` 을 함께 줘요). 한 폰에는 위젯 연결이 하나 — 혜마켓으로 연결하면 그 폰 위젯은 모두 혜마켓 숫자.
 - 빌드: 시험 가지 푸시는 Artifacts 만, `android-unsigned` 릴리스(스토어용 AAB)는 main 빌드만 덮어써요.
