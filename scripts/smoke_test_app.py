@@ -283,6 +283,7 @@ with sync_playwright() as p:
         pg2.click("#dlgYes" if yes else "#dlgNo"); pg2.wait_for_timeout(500)
     pg2 = page(ctx); pg2.goto(APP + "admin.html"); pg2.wait_for_selector("#side", timeout=15000); pg2.wait_for_selector("[data-shop]", timeout=15000)
     check("관리: 앱 로그인 그대로 바로 열림 · 왼쪽 메뉴(주문관리·관리)", "가나상회" in pg2.inner_text("#main") and all(x in pg2.inner_text("#side") for x in ("대시보드", "고객", "앱 업체", "체험상점")))
+    check("관리: 메뉴 이름 앞 등록 순서 (1 앱 업체 · 2 고객 · 3 체험상점)", pg2.evaluate("[...document.querySelectorAll('#nav .stp')].map(e=>e.parentElement.dataset.r+e.textContent).sort().join()") == "cust2,shops1,trial3")
     check("관리: 서버 공간·이용료 표시", "3.8%" in pg2.inner_text("#main") and "9,900원" in pg2.inner_text("#main"))
     check("관리: 체험용 계정은 앱 업체 목록에 안 나옴", "pro01" not in pg2.inner_text("#main"))
     # 🆕 새로 바뀐 점: 처음 한 번 아래 알림줄 → 「자세히」 = 사용법 맨 위 → 다시 열면 안 떠요
